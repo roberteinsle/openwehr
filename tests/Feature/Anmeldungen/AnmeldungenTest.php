@@ -167,3 +167,50 @@ test('the start page shows open Anmeldungen and a copy keeps fields without date
     $copy = $this->service->duplicate($form, $this->jugendwart);
     expect($copy->title)->toBe('Jahresabschlussfahrt (Kopie)')->and($copy->fields)->toBe($form->fields)->and($copy->starts_on)->toBeNull()->and($copy->status)->toBe('draft');
 });
+
+test('parents see and register a child without module access of its own (Jugendabteilung excludes the module)', function () {
+    Notification::fake();
+    $this->jf->update(['excluded_modules' => ['anmeldungen']]);
+    Cache::flush();
+    expect($this->paul->fresh()->canUseModule('anmeldungen'))->toBeFalse();
+
+    $form = fahrt(['member_signature' => false]);
+    $this->service->open($form, $this->jugendwart);
+
+    // Paul is in the audience through his mother; Lena (no access, no guardian) is not
+    Notification::assertSentTo($this->mum, GuardianFormNotification::class);
+    Notification::assertNotSentTo($this->lena, FormOpenedNotification::class);
+    expect($this->service->audience($form)->pluck('id')->all())->toContain($this->paul->id)->not->toContain($this->lena->id);
+    Livewire::actingAs($this->jugendwart)->test(FormView::class, ['form' => $form])->assertSee('Noch nicht angemeldet')->assertSee('Paul Pumpe');
+
+    Auth::guard('guardian')->login($this->mum);
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('Anmeldungen');
+    Livewire::test(ParentForms::class, ['childId' => $this->paul->id])->assertSee('Jahresabschlussfahrt');
+    Livewire::test(RegistrationForm::class, ['formId' => $form->id, 'childId' => $this->paul->id])
+        ->set('answers', answers($form))->set('consents', array_fill_keys(array_column($form->consents, 'key'), true))
+        ->set('signature', signaturePng())->call('submit')->assertHasNoErrors()->assertSee('Paul Pumpe ist angemeldet');
+    expect(Registration::sole())->user_id->toBe($this->paul->id)->guardian_id->toBe($this->mum->id);
+
+    // The reminder skips him now that he is registered
+    Notification::fake();
+    $this->service->remind($form, $this->jugendwart);
+    Notification::assertNothingSentTo($this->mum);
+});
+
+test('without guardian_required a child without module access is not reached, and parents see nothing outside the audience', function () {
+    $this->jf->update(['excluded_modules' => ['anmeldungen']]);
+    Cache::flush();
+    $selfService = fahrt(['guardian_required' => false]);
+    $this->service->open($selfService, $this->jugendwart);
+    expect($this->service->isFor($selfService, $this->paul->fresh()))->toBeFalse();
+
+    // A form for another Abteilung: Paul is not in its audience, with or without module access
+    $aktive = Group::create(['name' => 'Aktive']);
+    $other = fahrt(['title' => 'Kameradschaftsabend', 'group_ids' => [$aktive->id]]);
+    $this->service->open($other, $this->jugendwart);
+    expect($this->service->openFor($this->paul->fresh()))->toBeEmpty();
+
+    Auth::guard('guardian')->login($this->mum);
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertDontSee('Kameradschaftsabend')->assertDontSee('Jahresabschlussfahrt');
+    Livewire::test(RegistrationForm::class, ['formId' => $other->id, 'childId' => $this->paul->id])->call('submit')->assertNotFound();
+});

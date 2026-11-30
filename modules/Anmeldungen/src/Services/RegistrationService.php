@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\Guardian;
 use App\Models\User;
 use App\Services\ActivityRecorder;
+use App\Services\ModuleRegistry;
 use App\Support\Csv;
 use App\Support\SignatureImage;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -193,17 +194,35 @@ class RegistrationService
         $form->delete();
     }
 
-    /** @return EloquentCollection<int, User> active Kameraden the form is meant for (members of its Abteilungen, everyone if none) */
+    /**
+     * @return EloquentCollection<int, User> active Kameraden the form is meant for (members of its Abteilungen,
+     *                                       everyone if none) who can register or be registered (reaches())
+     */
     public function audience(Form $form): EloquentCollection
     {
         return User::active()->when($form->group_ids !== [], fn ($q) => $q->whereHas('groups', fn ($g) => $g->whereIn('groups.id', $form->group_ids)))
-            ->orderBy('name')->get()->filter(fn (User $u) => $u->canUseModule(self::MODULE))->values();
+            ->withExists('guardians')->orderBy('name')->get()->filter(fn (User $u) => $this->reaches($form, $u))->values();
     }
 
     public function isFor(Form $form, User $member): bool
     {
-        return $member->is_active && $member->canUseModule(self::MODULE)
+        return $member->is_active && $this->reaches($form, $member)
             && ($form->group_ids === [] || $member->groups()->whereIn('groups.id', $form->group_ids)->exists());
+    }
+
+    /**
+     * Who can take part: a Kamerad with module access registers themselves. A child whose Erziehungsberechtigte
+     * register it (guardian_required) needs no module access of its own – like the Kleiderkammer's Eltern part,
+     * so a Jugendabteilung that excludes the module (or a blocked child) still gets its Anmeldungen to the parents.
+     */
+    private function reaches(Form $form, User $member): bool
+    {
+        if ($member->canUseModule(self::MODULE)) {
+            return true;
+        }
+
+        return $form->guardian_required && app(ModuleRegistry::class)->isActive(self::MODULE)
+            && (bool) ($member->getAttribute('guardians_exists') ?? $member->guardians()->exists());
     }
 
     /** @return EloquentCollection<int, Form> open forms for this Kamerad, by deadline */
