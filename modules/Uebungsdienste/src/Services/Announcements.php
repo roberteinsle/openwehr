@@ -163,7 +163,9 @@ class Announcements
             }
             $this->send($user, (new ServicesAnnouncedNotification($own))->onlyVia($mail ? ['mail', 'database'] : ['database']));
             if ($mail) {
-                $user->guardians->each(fn (Guardian $g) => $this->send($g, new ServicesAnnouncedNotification($own, $user)));
+                foreach (Guardian::where('user_id', $user->id)->orderBy('name')->get() as $guardian) {
+                    $this->send($guardian, new ServicesAnnouncedNotification($own, $user));
+                }
             }
         }
     }
