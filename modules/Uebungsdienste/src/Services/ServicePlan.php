@@ -261,6 +261,10 @@ class ServicePlan
         $this->assertMayPlanFor($by, $data['owner_group_id']);
         $service = Service::create($data);
         app(CalendarLink::class)->sync($service, $by, (bool) ($details['notify'] ?? false));
+        // Without "informieren" the Dienst stays "noch nicht angekündigt" for a collected announcement (Announcements)
+        if ($details['notify'] ?? false) {
+            app(Announcements::class)->announceCreated(collect([$service]), $by);
+        }
         $this->bookVehicles($service, $details['vehicle_ids'] ?? [], $by);
 
         return $service;
@@ -289,6 +293,7 @@ class ServicePlan
         // One mail for the whole series (with the number of Dienste), not one per Dienst
         if ($details['notify'] ?? false) {
             app(CalendarLink::class)->announceSeries($created, $by);
+            app(Announcements::class)->announceCreated($created, $by);
         }
 
         return $created;

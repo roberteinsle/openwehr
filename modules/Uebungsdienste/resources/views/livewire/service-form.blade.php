@@ -87,6 +87,7 @@
                     <p class="text-xs text-gray-500">Die Kameraden antworten im Kalender und können ihre Antwort bis zum Beginn ändern. Die Verantwortlichen des Dienstes sind automatisch zugesagt.</p>
                 @endif
                 <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="notify" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> {{ $service ? 'Änderung von Zeit oder Ort an die Kameraden per E-Mail schicken' : 'Kameraden per E-Mail informieren (bei einer Serie eine Mail für alle Dienste)' }}</label>
+                @unless($service)<p class="text-xs text-gray-500">Ohne Haken bleibt der Dienst „noch nicht angekündigt“: Im Plan kündigst du alle neuen Dienste später mit einer Nachricht an – sofort oder zu einem gewählten Zeitpunkt.</p>@endunless
             </div>
         @endif
 
