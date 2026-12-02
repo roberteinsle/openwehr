@@ -10,13 +10,17 @@ use App\Models\User;
 use App\Services\VehicleBookingRegistry;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Modules\Uebungsdienste\src\Models\Service;
+use Modules\Uebungsdienste\src\Models\ServiceFile;
 use Modules\Uebungsdienste\src\Services\CalendarLink;
 use Modules\Uebungsdienste\src\Services\ServicePlan;
 
 /** Admins and Übungsdienstplaner: a new Übungsdienst (single or series, with its vehicles) or changing one */
 class ServiceForm extends Component
 {
+    use WithFileUploads;
+
     public ?Service $service = null;
 
     public string $date = '';
@@ -59,6 +63,12 @@ class ServiceForm extends Component
 
     public bool $notify = true;
 
+    /** Hinweise für Teilnehmer (Markdown): in the Kalender Termin, the mails and the Eltern-Bereich */
+    public string $hints = '';
+
+    /** @var array<int, mixed> new files for the participants (single Dienst only) */
+    public array $uploads = [];
+
     /** @var list<string> vehicles to book (30 minutes before until 30 minutes after) */
     public array $vehicleIds = [];
 
@@ -85,6 +95,7 @@ class ServiceForm extends Component
             $this->groupIds = array_map('strval', $service->group_ids ?? []);
             $this->functionIds = array_map('strval', $service->function_ids ?? []);
             $this->userIds = array_map('strval', $service->user_ids ?? []);
+            $this->hints = (string) $service->hints;
         } else {
             // A new Dienst: the first Abteilung the planner may plan for, its target group, the first saved place
             $this->ownerGroupId = (string) array_key_first($options);
@@ -114,13 +125,16 @@ class ServiceForm extends Component
         return ['ends_at' => $this->endTime, 'place_id' => $this->placeId ?: null, 'dress_code_ids' => $this->dressCodeIds,
             'group_ids' => $this->groupIds, 'function_ids' => $this->functionIds, 'user_ids' => $this->userIds, 'owner_group_id' => $this->ownerGroupId !== '' ? (int) $this->ownerGroupId : null,
             'organizer' => $this->organizer, 'vehicle_ids' => $this->vehicleIds,
-            'rsvp' => $this->rsvp, 'rsvp_days' => $this->rsvpDays, 'notify' => $this->notify];
+            'rsvp' => $this->rsvp, 'rsvp_days' => $this->rsvpDays, 'notify' => $this->notify,
+            'hints' => $this->hints, 'files' => $this->series && ! $this->service ? [] : array_values($this->uploads)];
     }
 
     public function save(ServicePlan $plan)
     {
         $this->authorize('plan-uebungsdienste');
         $user = auth()->user();
+        // The type is checked by extension in ServicePlan (FileResponse::allowedExtensions()), as FileResponse serves it
+        $this->validate(['uploads.*' => ['file', 'max:'.ServiceFile::MAX_KB]], ['uploads.*.max' => 'Eine Datei ist zu groß (höchstens 10 MB).']);
 
         try {
             if ($this->service) {
@@ -145,6 +159,17 @@ class ServiceForm extends Component
         return redirect()->route('uebungsdienste.index', ['jahr' => substr($this->date, 0, 4)]);
     }
 
+    public function removeFile(int $id, ServicePlan $plan): void
+    {
+        $this->authorize('plan-uebungsdienste');
+        abort_unless($this->service !== null, 404);
+        try {
+            $plan->removeFile(auth()->user(), $this->service, $id);
+        } catch (ValidationException $e) {
+            $this->addError('plan', collect($e->errors())->flatten()->first());
+        }
+    }
+
     public function delete(ServicePlan $plan)
     {
         $this->authorize('plan-uebungsdienste');
@@ -164,6 +189,7 @@ class ServiceForm extends Component
             'people' => User::active()->orderBy('name')->pluck('name', 'id'),
             'functions' => MemberFunction::with('parent')->orderBy('sort_order')->orderBy('name')->get()->mapWithKeys(fn (MemberFunction $f) => [$f->id => $f->fullLabel()])->sort(),
             'inCalendar' => CalendarLink::available(),
+            'files' => $this->service ? $this->service->files()->get() : collect(),
             'owners' => ServicePlan::ownerOptions(auth()->user()),
             'vehicles' => app(VehicleBookingRegistry::class)->vehicles(),
         ]);

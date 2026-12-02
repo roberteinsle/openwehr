@@ -77,6 +77,27 @@
             <input type="text" wire:model="organizer" maxlength="100" class="{{ $input }}">
         </label>
 
+        <div class="space-y-2 rounded-lg border border-amber-100 bg-amber-50/40 p-3">
+            <label class="block text-sm font-medium text-gray-700">Hinweise für Teilnehmer <span class="font-normal text-gray-500">(optional, z. B. Regeln des Wettkampfs, was mitzubringen ist)</span>
+                <textarea wire:model="hints" rows="4" maxlength="{{ \Modules\Uebungsdienste\src\Services\ServicePlan::HINTS_MAX }}" class="{{ $input }}"></textarea>
+                <span class="mt-1 block text-xs font-normal text-gray-500">Für die Teilnehmer gedacht: steht beim Termin im Kalender, in der Mail zum Dienst und im Eltern-Bereich. **fett**, Listen mit „- “ und Links gehen. Thema und Verantwortliche bleiben intern.</span>
+            </label>
+            @error('hints')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+            @if($series && ! $service)
+                <p class="text-xs text-gray-500">Dateien hängst du danach beim einzelnen Dienst an („Ändern“) – der Text gilt für alle Dienste der Serie.</p>
+            @else
+                <div class="space-y-1">
+                    <p class="text-sm font-medium text-gray-700">Dateien <span class="font-normal text-gray-500">(PDF, Bilder, Office; je bis 10 MB)</span></p>
+                    @foreach($files as $f)
+                        <p class="text-xs text-gray-600" wire:key="f-{{ $f->id }}">📎 <a href="{{ route('uebungsdienste.file', $f) }}" target="_blank" rel="noopener" class="underline">{{ $f->filename }}</a> {{ $f->sizeLabel() }}
+                            <button type="button" wire:click="removeFile({{ $f->id }})" wire:confirm="Datei entfernen?" class="text-red-600 underline">entfernen</button></p>
+                    @endforeach
+                    <input type="file" wire:model="uploads" multiple class="text-sm">
+                    @error('uploads')<p class="text-sm text-red-600">{{ $message }}</p>@enderror @error('uploads.*')<p class="text-sm text-red-600">{{ $message }}</p>@enderror @error('files')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+                </div>
+            @endif
+        </div>
+
         @if($inCalendar)
             <div class="space-y-2 rounded-lg border border-gray-100 p-3">
                 <label class="flex items-center gap-2 text-sm font-medium text-gray-700"><input type="checkbox" wire:model.live="rsvp" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Rückmeldung erwünscht (zusagen, absagen, vielleicht)</label>
