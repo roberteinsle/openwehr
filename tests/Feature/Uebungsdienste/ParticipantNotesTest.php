@@ -46,7 +46,7 @@ function serviceWithNotes(User $by, Group $group, bool $notify = false): Service
         ->set('date', '2027-03-20')->set('time', '10:00')->set('endTime', '16:00')
         ->set('ownerGroupId', (string) $group->id)->set('notify', $notify)
         ->set('hints', "Wettkampf nach den Regeln des Leistungsabzeichens.\n\n- **Helm** und Handschuhe mitbringen\n- Getränke für den ganzen Tag")
-        ->set('uploads', [UploadedFile::fake()->create('regeln.pdf', 20, 'application/pdf')])
+        ->set('uploads', [UploadedFile::fake()->createWithContent('regeln.pdf', "%PDF-1.4\n%%EOF")])
         ->call('save')->assertHasNoErrors()->assertRedirect();
 
     return Service::sole();
@@ -135,7 +135,7 @@ test('files: removed again, only allowed types, not for a series, only by planne
 
     // Not every file type
     Livewire::actingAs($this->admin)->test(ServiceForm::class, ['service' => $service->fresh()])
-        ->set('uploads', [UploadedFile::fake()->create('virus.exe', 5)])->call('save')->assertHasErrors('uploads.0');
+        ->set('uploads', [UploadedFile::fake()->createWithContent('virus.exe', 'MZ')])->call('save')->assertHasErrors('plan');
     expect(ServiceFile::count())->toBe(1);
 
     // Only planners remove a file

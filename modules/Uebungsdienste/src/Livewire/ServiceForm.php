@@ -8,7 +8,6 @@ use App\Models\MemberFunction;
 use App\Models\Place;
 use App\Models\User;
 use App\Services\VehicleBookingRegistry;
-use App\Support\FileResponse;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -134,10 +133,8 @@ class ServiceForm extends Component
     {
         $this->authorize('plan-uebungsdienste');
         $user = auth()->user();
-        $this->validate(['uploads.*' => ['file', 'max:'.ServiceFile::MAX_KB, 'extensions:'.implode(',', FileResponse::allowedExtensions())]], [
-            'uploads.*.max' => 'Eine Datei ist zu groß (höchstens 10 MB).',
-            'uploads.*.extensions' => 'Bitte nur PDF, Bilder oder Office-Dateien anhängen.',
-        ]);
+        // The type is checked by extension in ServicePlan (FileResponse::allowedExtensions()), as FileResponse serves it
+        $this->validate(['uploads.*' => ['file', 'max:'.ServiceFile::MAX_KB]], ['uploads.*.max' => 'Eine Datei ist zu groß (höchstens 10 MB).']);
 
         try {
             if ($this->service) {
