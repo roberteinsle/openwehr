@@ -39,15 +39,27 @@ beforeEach(function () {
     $this->plan = app(ServicePlan::class);
 });
 
+/**
+ * Livewire's upload cleanup removes temporary files that look older than a day; under travelTo() the
+ * meta file with the original name looks that old, so the upload itself happens at the real time.
+ */
+function uploadAtRealTime($component, string $name, string $content): void
+{
+    $now = Carbon::now();
+    Carbon::setTestNow();
+    $component->set('uploads', [UploadedFile::fake()->createWithContent($name, $content)]);
+    Carbon::setTestNow($now);
+}
+
 /** A Dienst of an Abteilung (owner and target group) with Hinweise and a file, made in the form like a planner does */
 function serviceWithNotes(User $by, Group $group, bool $notify = false): Service
 {
-    Livewire::actingAs($by)->test(ServiceForm::class)
+    $form = Livewire::actingAs($by)->test(ServiceForm::class)
         ->set('date', '2027-03-20')->set('time', '10:00')->set('endTime', '16:00')
         ->set('ownerGroupId', (string) $group->id)->set('notify', $notify)
-        ->set('hints', "Wettkampf nach den Regeln des Leistungsabzeichens.\n\n- **Helm** und Handschuhe mitbringen\n- Getränke für den ganzen Tag")
-        ->set('uploads', [UploadedFile::fake()->createWithContent('regeln.pdf', "%PDF-1.4\n%%EOF")])
-        ->call('save')->assertHasNoErrors()->assertRedirect();
+        ->set('hints', "Wettkampf nach den Regeln des Leistungsabzeichens.\n\n- **Helm** und Handschuhe mitbringen\n- Getränke für den ganzen Tag");
+    uploadAtRealTime($form, 'regeln.pdf', "%PDF-1.4\n%%EOF");
+    $form->call('save')->assertHasNoErrors()->assertRedirect();
 
     return Service::sole();
 }
@@ -134,8 +146,9 @@ test('files: removed again, only allowed types, not for a series, only by planne
     expect($service->fresh()->hints)->toContain('**Helm**')->and(Event::sole()->description)->toContain('Wettkampf');
 
     // Not every file type
-    Livewire::actingAs($this->admin)->test(ServiceForm::class, ['service' => $service->fresh()])
-        ->set('uploads', [UploadedFile::fake()->createWithContent('virus.exe', 'MZ')])->call('save')->assertHasErrors('plan');
+    $form = Livewire::actingAs($this->admin)->test(ServiceForm::class, ['service' => $service->fresh()]);
+    uploadAtRealTime($form, 'virus.exe', 'MZ');
+    $form->call('save')->assertHasErrors('plan');
     expect(ServiceFile::count())->toBe(1);
 
     // Only planners remove a file
