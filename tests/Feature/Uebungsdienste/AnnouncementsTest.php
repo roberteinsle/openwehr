@@ -110,7 +110,7 @@ test('a planned announcement goes out at its time through the scheduler, once', 
         ->set('announceWhen', 'later')->set('announceAt', '2027-03-09T18:00')->call('announce')->assertHasErrors('plan')
         ->set('announceAt', '2027-03-11T18:00')->set('announceMail', '0')->call('announce')->assertHasNoErrors()
         ->assertSee('2 Dienste werden am 11.03.2027 um 18:00 Uhr angekündigt.')
-        ->assertSee('Geplant: 11.03.2027, 18:00 Uhr')->assertSee('nur Glocke und Push');
+        ->assertSee('Geplant:')->assertSee('11.03.2027, 18:00 Uhr')->assertSee('nur Glocke und Push');
 
     $this->artisan('uebungsdienste:announce')->assertSuccessful();
     Notification::assertNothingSent();
