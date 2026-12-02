@@ -17,7 +17,7 @@ openwehr bringt die Abläufe einer Freiwilligen Feuerwehr aufs Handy: Fahrzeuge 
 
 ## Installation & Schnellstart
 
-openwehr läuft als fertiges Docker-Image (`ghcr.io/roberteinsle/openwehr`) mit einer PostgreSQL-Datenbank. Gebraucht werden ein kleiner Server (ab **2 CPU-Kernen, 4 GB RAM, 50 GB Speicher**), eine Domain und ein Postfach zum Versenden der Mails. Programmieren muss niemand.
+openwehr läuft als fertiges Docker-Image (`ghcr.io/roberteinsle/openwehr`) mit einer PostgreSQL-Datenbank. Gebraucht werden ein kleiner Server (ab **2 CPU-Kernen, 4 GB RAM, 50 GB Speicher**), eine Domain und ein normales E-Mail-Postfach (z. B. beim Webhoster oder bei GMX), über das openwehr die Login-Links per SMTP verschickt – ein eigener Mailserver ist nicht nötig. Programmieren muss niemand.
 
 Die **[Schritt-für-Schritt-Anleitung im Wiki](https://github.com/roberteinsle/openwehr/wiki/Installation)** führt in etwa einer Stunde durch alles:
 

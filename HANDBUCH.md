@@ -931,7 +931,7 @@ MAGIC_LINK_TTL_MINUTES=15
 
 - **`APP_KEY`** verschlüsselt Sitzungen und gespeicherte Schlüssel. Einmal erzeugen und **nie wieder ändern**: `echo "base64:$(openssl rand -base64 32)"`
 - **`DISPLAY_TOKEN`** ist der Schlüssel für den Wachen-Monitor, den Fahrzeug-Monitor und den Termin-Monitor ohne Login: `openssl rand -hex 24`. Leer lassen, wenn kein Monitor gebraucht wird.
-- **E-Mail:** Ohne funktionierenden Mailversand kann sich niemand anmelden – die Login-Links kommen per Mail. Am einfachsten ist ein eigenes Postfach der Wehr beim Domain-Anbieter. Für Port 587 gilt `MAIL_SCHEME=smtp`, für Port 465 `smtps`. Zum Ausprobieren ohne Versand: `MAIL_MAILER=log` (die Mails stehen dann im Log der App).
+- **E-Mail:** Ohne funktionierenden Mailversand kann sich niemand anmelden – die Login-Links kommen per Mail. Am einfachsten ist ein eigenes Postfach der Wehr beim Domain-Anbieter. Für Port 587 gilt `MAIL_SCHEME=smtp`, für Port 465 `smtps`. Zum Ausprobieren ohne Versand: `MAIL_MAILER=log` (die Mails stehen dann im Log der App). Ein eigener Mailserver ist nicht nötig, ein normales Postfach reicht – Details unter [E-Mail-Versand](#e-mail-versand).
 - **`ADMIN_EMAILS`:** eine oder mehrere Adressen (mit Komma getrennt), die bei jedem Start als aktive Admins angelegt werden.
 
 Jetzt **Deploy** klicken. Coolify lädt das Image, die App legt beim ersten Start alle Tabellen an und holt das HTTPS-Zertifikat. Wenn der Status auf *Running (healthy)* steht, ist openwehr unter `https://openwehr.ff-musterstadt.de` erreichbar.
@@ -1050,6 +1050,27 @@ Alle Einstellungen laufen über Umgebungsvariablen (in Coolify unter **Environme
 | `LOG_CHANNEL`            | Im Docker-Image `stderr`, damit Fehler in den Container-Logs erscheinen |
 
 Alle Mails werden sofort verschickt, ein Queue-Worker ist nicht nötig. Der Laravel-Scheduler läuft im Docker-Image als eigener Dienst neben nginx und PHP-FPM mit, ein separater Container oder Cronjob ist nicht nötig. Er verschickt jede Minute fällige Erinnerungsmails und räumt täglich abgelaufene Login-Tokens auf.
+
+### E-Mail-Versand
+
+openwehr hat keine Anmeldung mit Passwort. Wer sich anmeldet, bekommt einen Link und einen 6-stelligen Code per Mail; ohne Mailversand kommt also niemand hinein. Ein eigener Mailserver ist dafür **nicht** nötig: openwehr verschickt über SMTP, und dafür reicht ein ganz normales Postfach, mit dem man sich auch in Thunderbird oder Outlook anmelden würde – beim Webhoster oder Domain-Anbieter der Wehr, oder bei einem Mail-Anbieter wie GMX, web.de, Yahoo oder Gmail. Die Zugangsdaten (Server, Port, Benutzer, Passwort) nennt der Anbieter in seiner Hilfe unter „SMTP“ oder „Postausgangsserver“.
+
+```env
+MAIL_MAILER=smtp
+MAIL_SCHEME=smtps            # Port 465; für Port 587 (STARTTLS): smtp
+MAIL_HOST=smtp.example.com
+MAIL_PORT=465
+MAIL_USERNAME=openwehr@example.com
+MAIL_PASSWORD=<Passwort des Postfachs>
+MAIL_FROM_ADDRESS="openwehr@example.com"
+MAIL_FROM_NAME="FF Musterstadt"
+```
+
+- **Absender:** `MAIL_FROM_ADDRESS` muss in der Regel die Adresse des Postfachs selbst sein, sonst lehnt der Anbieter die Mail ab oder sie landet im Spam.
+- **App-Passwort:** Gmail, Yahoo und andere Anbieter mit Zwei-Faktor-Anmeldung verlangen für SMTP ein eigenes App-Passwort statt des normalen Passworts; bei manchen muss der Zugriff per SMTP/IMAP erst in den Einstellungen eingeschaltet werden.
+- **Versandlimits:** Kostenlose Postfächer begrenzen die Zahl der Mails pro Tag oder Stunde. Für eine Wehr reicht das meist; verschickt eine Mitteilung an alle Kameraden zu viele Mails auf einmal, ist ein Postfach der eigenen Domain beim Webhoster die bessere Wahl.
+- **Prüfen:** Das Admin-Dashboard zeigt unter **Verbindungen**, ob sich openwehr am SMTP-Server anmelden kann; der Schritt „Mailversand“ der **Einrichtung** hakt sich ab, sobald die erste Mail wirklich verschickt wurde. Fehlgeschlagene Mails stehen unter Admin → Analyse.
+- **Nur zum Ausprobieren:** Mit `MAIL_MAILER=log` wird nichts verschickt; jede Mail – auch der Login-Link mit Code – steht dann im Log der App (in Coolify unter **Logs** der App, bei einer lokalen Installation in `storage/logs/laravel.log`). So kann sich ein Admin für einen ersten Test anmelden. Für den Betrieb taugt das nicht: Kameraden bekommen weder Login-Links noch Benachrichtigungen per Mail.
 
 ## Sicherheit
 
