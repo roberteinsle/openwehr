@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\CspReports;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,8 +11,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Security headers on every response: no MIME sniffing (stored uploads are served with their own
  * type), no framing by other sites (except the public calendar, which Wehren embed on their
  * website), a strict Referrer-Policy, only the browser features the app uses, HSTS over HTTPS and a
- * Content-Security-Policy. The CSP is report-only for now: it shows violations in the browser
- * console without blocking anything, until it has proven itself on real instances.
+ * Content-Security-Policy. The CSP is report-only unless the operator sets CSP_ENFORCE=true: the
+ * browsers report violations to route csp.report (CspReports, shown under Analyse) without blocking
+ * anything, until it has proven itself on the instance.
  */
 class SecurityHeaders
 {
@@ -34,7 +36,10 @@ class SecurityHeaders
         if (! $request->routeIs(...self::EMBEDDABLE)) {
             $headers->set('X-Frame-Options', 'SAMEORIGIN');
             if (! $headers->has('Content-Security-Policy') && ! $headers->has('Content-Security-Policy-Report-Only')) {
-                $headers->set('Content-Security-Policy-Report-Only', self::CSP);
+                $report = route('csp.report');
+                $headers->set(CspReports::enforced() ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only',
+                    self::CSP.'; report-uri '.$report.'; report-to csp');
+                $headers->set('Reporting-Endpoints', 'csp="'.$report.'"');
             }
         }
         if ($request->isSecure()) {

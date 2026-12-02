@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlarmWebhookController;
+use App\Services\CspReports;
 use App\Services\SystemStatus;
 use Illuminate\Support\Facades\Route;
 
@@ -18,3 +19,11 @@ Route::match(['GET', 'POST'], '/webhooks/backup/{token}', function (string $toke
 // the alarm appears on the Wachen-Monitor and goes on to the modules (AlarmRegistry)
 Route::post('/webhooks/alarm/{key}', AlarmWebhookController::class)
     ->where('key', '[A-Za-z0-9]{20,80}')->middleware('throttle:alarm')->name('webhooks.alarm');
+
+// Browsers report Content-Security-Policy violations here (report-uri and Reporting API); grouped
+// under Admin → Analyse. No session, no CSRF, its own rate limit; always 204
+Route::post('/csp-meldung', function (CspReports $reports) {
+    $reports->record((string) request()->getContent());
+
+    return response()->noContent();
+})->middleware('throttle:csp')->name('csp.report');

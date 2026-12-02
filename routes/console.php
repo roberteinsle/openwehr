@@ -3,6 +3,7 @@
 use App\Models\ActivityLog;
 use App\Models\Alarm;
 use App\Models\AppError;
+use App\Models\CspReport;
 use App\Models\EmailChangeRequest;
 use App\Models\Heartbeat;
 use App\Models\LoginToken;
@@ -22,7 +23,7 @@ $output = is_writable('/proc/1/fd/2') ? '/proc/1/fd/2' : storage_path('logs/sche
 // technical logs (errors, request figures, heartbeats) after their retention,
 // Verbandbuch entries after their retention time daily
 Schedule::command('model:prune', ['--model' => [LoginToken::class, EmailChangeRequest::class, MailLog::class, ActivityLog::class, DiveraRequest::class, Alarm::class, UserNotification::class, VerbandbuchEntry::class, Exposure::class,
-    AppError::class, RequestMetric::class, Heartbeat::class]])->daily()->appendOutputTo($output);
+    AppError::class, RequestMetric::class, Heartbeat::class, CspReport::class]])->daily()->appendOutputTo($output);
 
 // Admin "Analyse": the app is up this minute; daily certificate, backup and job check with a mail to the admins
 Schedule::command('app:heartbeat')->everyMinute()->appendOutputTo($output);

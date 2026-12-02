@@ -143,6 +143,15 @@
         @else
             <table class="an-table"><tbody>@foreach($security['rights'] as $l)<tr><td>{{ $l->created_at->setTimezone($tz)->format('d.m. H:i') }}</td><td>{{ $l->user?->name ?? 'System' }}</td><td>{{ \App\Models\ActivityLog::EVENTS[$l->event] ?? $l->event }}: {{ $l->subject_label }}</td><td class="an-small">{{ collect($l->changes ?? [])->keys()->implode(', ') }}</td></tr>@endforeach</tbody></table>
         @endif
+        <h4 class="mt-4 mb-1 text-sm font-semibold">Content-Security-Policy ({{ $cspEnforced ? 'durchgesetzt' : 'Beobachtungsmodus' }})</h4>
+        <p class="an-small">{{ $cspEnforced
+            ? 'Die Browser blockieren alles, was die Policy nicht erlaubt, und melden es hier.'
+            : 'Die Browser melden hier, was die Policy blockieren würde, ohne etwas zu blockieren. Bleibt die Liste über einige Wochen leer oder enthält nur Fremdes, kann der Betreiber sie mit CSP_ENFORCE=true durchsetzen.' }}
+            {{ $num($csp['total']) }} Meldungen in {{ $csp['groups'] }} Gruppen (30 Tage).</p>
+        @if($csp['latest']->isNotEmpty())
+            <table class="an-table"><thead><tr><th>Zuletzt</th><th>Regel</th><th>Blockiert</th><th>Seite</th><th class="n">Anzahl</th></tr></thead>
+                <tbody>@foreach($csp['latest'] as $r)<tr><td>{{ $r->last_seen_at->setTimezone($tz)->format('d.m. H:i') }}</td><td>{{ $r->directive }}</td><td>{{ $r->blocked }}</td><td class="an-small">{{ $r->page }}</td><td class="n">{{ $num($r->count) }}</td></tr>@endforeach</tbody></table>
+        @endif
         <h4 class="mt-4 mb-1 text-sm font-semibold">Audit-Log – die letzten 5 Einträge</h4>
         <table class="an-table"><tbody>@forelse($audit as $l)<tr><td>{{ $l->created_at->setTimezone($tz)->format('d.m. H:i') }}</td><td>{{ $l->user?->name ?? 'System' }}</td><td>{{ \App\Models\ActivityLog::EVENTS[$l->event] ?? $l->event }}</td><td>{{ \App\Models\ActivityLog::typeLabel($l->subject_type) }}{{ $l->subject_label ? ': '.$l->subject_label : '' }}</td></tr>@empty<tr><td>Noch keine Einträge.</td></tr>@endforelse</tbody></table>
         <p class="mt-2 text-sm"><a href="{{ $logsUrl }}" class="underline">Alle Einträge unter Logs →</a></p>
