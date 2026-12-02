@@ -49,6 +49,12 @@
                 </div>
                 <span class="rounded px-2 py-0.5 text-xs font-medium" style="{{ $event->colorStyle() }}">{{ $event->typeLabel() }}</span>
             </div>
+            @if($event->managed_by === 'uebungsdienste' && view()->exists('uebungsdienste::partials.event-notes'))
+                {{-- An Übungsdienst: the Hinweise für Teilnehmer with the files (parent download route) --}}
+                @include('uebungsdienste::partials.event-notes', ['event' => $event, 'childId' => $childId, 'class' => 'mt-2'])
+            @elseif($event->description)
+                <p class="mt-2 whitespace-pre-line text-sm text-gray-700">{{ $event->description }}</p>
+            @endif
             @if($event->rsvp)
                 <p class="mt-2 text-sm text-gray-700">
                     @if($r?->guardian_status)

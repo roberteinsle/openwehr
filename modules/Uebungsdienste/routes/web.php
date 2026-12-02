@@ -1,8 +1,31 @@
 <?php
 
+use App\Models\User;
+use App\Services\ModuleRegistry;
+use App\Services\ParentAccess;
+use App\Support\FileResponse;
 use Illuminate\Support\Facades\Route;
 use Modules\Uebungsdienste\src\Models\Service;
+use Modules\Uebungsdienste\src\Models\ServiceFile;
 use Modules\Uebungsdienste\src\Services\ServicePlan;
+
+$serveFile = fn (ServiceFile $file) => FileResponse::make(base64_decode((string) ServiceFile::whereKey($file->id)->value('data')), $file->filename);
+
+// A file of the Hinweise für Teilnehmer: for the participants (Kalender Termin), also without access to the plan
+Route::get('/uebungsdienste/datei/{file}', function (ServiceFile $file) use ($serveFile) {
+    $user = auth()->user();
+    abort_unless($user instanceof User && app(ModuleRegistry::class)->isActive('uebungsdienste') && ServicePlan::mayViewFiles($user, $file->service), 404);
+
+    return $serveFile($file);
+})->middleware(['auth', 'active', 'throttle:60,1'])->whereNumber('file')->name('uebungsdienste.file');
+
+// Eltern-Bereich: the same file when the Dienst is for one of the parent's children
+Route::get('/eltern/uebungsdienste/datei/{file}', function (ServiceFile $file) use ($serveFile) {
+    abort_unless(app(ModuleRegistry::class)->isActive('uebungsdienste'), 404);
+    abort_unless(app(ParentAccess::class)->children()->contains(fn ($child) => ServicePlan::mayViewFiles($child, $file->service)), 404);
+
+    return $serveFile($file);
+})->middleware(['parent', 'throttle:60,1'])->whereNumber('file')->name('uebungsdienste.parent-file');
 
 Route::prefix('uebungsdienste')->name('uebungsdienste.')
     ->middleware(['auth', 'active', 'module:uebungsdienste'])

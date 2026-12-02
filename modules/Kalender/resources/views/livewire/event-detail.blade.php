@@ -37,7 +37,10 @@
                 </div>
             @endif
         </div>
-        @if($event->description)<p class="mt-4 text-sm text-gray-800 whitespace-pre-line">{{ $event->description }}</p>@endif
+        @if($event->managed_by === 'uebungsdienste' && view()->exists('uebungsdienste::partials.event-notes'))
+            {{-- An Übungsdienst: its Hinweise für Teilnehmer as Markdown, with the files --}}
+            @include('uebungsdienste::partials.event-notes', ['event' => $event])
+        @elseif($event->description)<p class="mt-4 text-sm text-gray-800 whitespace-pre-line">{{ $event->description }}</p>@endif
     </div>
 
     @if($event->rsvp && $isAudience)

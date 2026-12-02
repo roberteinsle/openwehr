@@ -14,7 +14,8 @@ use Throwable;
 /**
  * While the Kalender is on, every Übungsdienst is a Termin "Übungsdienst" (type Übung) in the
  * Kalender of its target group: time, place, Kleidung and target group follow the plan. The topic
- * and the responsible people stay in the plan for the Vorstand – the Termin never shows them.
+ * and the responsible people stay in the plan for the Vorstand – the Termin never shows them. The
+ * Hinweise für Teilnehmer are the Termin's description (with the names of the files).
  */
 class CalendarLink
 {
@@ -38,7 +39,7 @@ class CalendarLink
         $data = [
             'title' => self::TITLE, 'type' => 'uebung', 'starts_at' => $start, 'ends_at' => $end, 'all_day' => ! $service->starts_at,
             'location' => $service->place?->name ?? $service->location, 'place_id' => $service->place_id,
-            'dress_code_ids' => $service->dress_code_ids ?: null, 'description' => null, 'managed_by' => 'uebungsdienste', 'organizer' => $service->organizer,
+            'dress_code_ids' => $service->dress_code_ids ?: null, 'description' => self::description($service), 'managed_by' => 'uebungsdienste', 'organizer' => $service->organizer,
             // Rückmeldung in the Termin; the Frist is the end of the day $rsvp_days before the Dienst
             'rsvp' => (bool) $service->rsvp,
             'rsvp_deadline' => $service->rsvp && $service->rsvp_days !== null ? $day->copy()->subDays($service->rsvp_days)->endOfDay()->utc() : null,
@@ -60,6 +61,15 @@ class CalendarLink
         }
         $service->forceFill(['event_id' => $event->id, 'calendar_synced_at' => now()])->saveQuietly();
         $this->syncResponsible($service);
+    }
+
+    /** The Hinweise für Teilnehmer as Termin description (feeds, mails): the text, then the files to find at the Termin in the app */
+    public static function description(Service $service): ?string
+    {
+        $names = $service->files()->pluck('filename')->all();
+        $text = trim(($service->hints ?? '').($names !== [] ? "\n\nAnhänge (in der App beim Termin, für Eltern im Eltern-Bereich): ".implode(', ', $names) : ''));
+
+        return $text !== '' ? mb_substr($text, 0, 5000) : null;
     }
 
     /** @param  Collection<int, Service>  $services  a new series: one mail to the target group, with the number of Dienste */
@@ -90,6 +100,12 @@ class CalendarLink
                 app(EventService::class)->respondFor($event, $user, 'yes', $user);
             }
         }
+    }
+
+    /** $user sees the Termin of the Dienst in the Kalender (participants, also without access to the plan) */
+    public static function visibleTo(User $user, Service $service): bool
+    {
+        return self::available() && $service->event_id && Event::visibleTo($user)->whereKey($service->event_id)->exists();
     }
 
     /** The Dienst is gone: its Termin too */

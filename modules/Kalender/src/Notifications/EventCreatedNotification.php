@@ -5,6 +5,7 @@ namespace Modules\Kalender\src\Notifications;
 use App\Models\DressCode;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\Markdown;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Kalender\src\Models\Event;
@@ -39,7 +40,8 @@ class EventCreatedNotification extends Notification
             $mail->line('Kleidung: '.implode(', ', $dress));
         }
         if ($event->description) {
-            $mail->line($event->description);
+            // Markdown (e.g. the Hinweise of an Übungsdienst); line breaks stay, which line() would join
+            $mail->line(Markdown::html($event->description));
         }
         if ($event->rsvp) {
             $mail->line('Bitte gib eine Rückmeldung'.($event->rsvp_deadline ? ' bis '.$event->rsvp_deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i').' Uhr' : '').'.');

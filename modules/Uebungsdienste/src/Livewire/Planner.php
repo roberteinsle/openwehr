@@ -163,7 +163,7 @@ class Planner extends Component
         $user = auth()->user();
         $today = ServicePlan::today();
         $visible = ServicePlan::visibleTo($user);
-        $all = (clone $visible)->with(['responsible', 'ownerGroup', 'vehicles'])->whereYear('date', $this->year)->orderBy('date')->orderBy('starts_at')->get();
+        $all = (clone $visible)->with(['responsible', 'ownerGroup', 'vehicles', 'files'])->whereYear('date', $this->year)->orderBy('date')->orderBy('starts_at')->get();
         $past = $all->filter(fn (Service $s) => $s->date->lt($today));
         $years = (clone $visible)->selectRaw('distinct extract(year from date)::int as y')->pluck('y')->push($today->year)->push($this->year)->unique()->sort()->values();
         $swaps = Swap::with(['requester', 'targetUser', 'service', 'targetService'])->where('status', 'pending')

@@ -110,6 +110,12 @@
                             \App\Models\DressCode::names($service->dress_code_ids) ? 'Kleidung: '.implode(', ', \App\Models\DressCode::names($service->dress_code_ids)) : null, $service->audienceLabel() ? 'Für: '.$service->audienceLabel() : null,
                             $service->vehicles->isNotEmpty() ? 'Fahrzeuge: '.$service->vehicles->map(fn ($v) => ($vehicleNames[$v->vehicle_id] ?? 'Fahrzeug').($v->booking_id ? '' : ' (nicht gebucht)'))->implode(', ') : null]))
                         @if($extras)<p class="text-xs text-gray-500">{{ implode(' · ', $extras) }}</p>@endif
+                        @if($service->hints || $service->files->isNotEmpty())
+                            <details class="text-xs text-gray-600"><summary class="cursor-pointer">Hinweise für Teilnehmer{{ $service->files->isNotEmpty() ? ' · '.$service->files->count().' '.($service->files->count() === 1 ? 'Datei' : 'Dateien') : '' }}</summary>
+                                @if($service->hints)<div class="md mt-1 text-gray-800">{{ \App\Support\Markdown::html($service->hints) }}</div>@endif
+                                @foreach($service->files as $file)<p><a href="{{ route('uebungsdienste.file', $file) }}" target="_blank" rel="noopener" class="text-fw-navy underline">📎 {{ $file->filename }}</a></p>@endforeach
+                            </details>
+                        @endif
                     </div>
                     <p class="hidden md:block text-gray-700">{{ $service->timeLabel() ?? '–' }}</p>
                     <div class="mt-2 md:mt-0">

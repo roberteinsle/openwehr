@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\ModuleRegistry;
 use App\Services\OrganizationSettings;
+use App\Support\Markdown;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -15,7 +16,7 @@ use Modules\Uebungsdienste\src\Models\Service;
 
 /**
  * The collected announcement of new Übungsdienste: one message per Kamerad with all newly announced Dienste
- * of their target group (date, time, place – never topic or responsible people, like the Kalender). With the
+ * of their target group (date, time, place and the Hinweise für Teilnehmer – never topic or responsible people, like the Kalender). With the
  * mail option a copy goes to the Erziehungsberechtigte of a Kamerad ($child).
  */
 class ServicesAnnouncedNotification extends Notification
@@ -39,6 +40,13 @@ class ServicesAnnouncedNotification extends Notification
             });
         foreach ($this->services as $service) {
             $mail->line('• '.self::label($service));
+            // The Hinweise für Teilnehmer (Markdown) and the names of the files, which wait at the Termin in the app
+            if ($service->hints) {
+                $mail->line(Markdown::html($service->hints));
+            }
+            if (($files = $service->files()->pluck('filename')->all()) !== []) {
+                $mail->line('Anhänge (in der App beim Termin): '.implode(', ', $files));
+            }
         }
         [$text, $url] = $this->target($notifiable);
 

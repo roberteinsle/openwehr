@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $location
  * @property ?string $topic
  * @property ?string $organizer
+ * @property ?string $hints Hinweise für Teilnehmer (Markdown), shown in the Kalender Termin, the mails and the Eltern-Bereich
  * @property bool $rsvp
  * @property ?int $rsvp_days
  * @property ?int $owner_group_id
@@ -44,7 +45,7 @@ class Service extends Model
     public const DEFAULT_MINUTES = 120;
 
     protected $fillable = ['date', 'starts_at', 'ends_at', 'location', 'place_id', 'dress_code_ids', 'group_ids', 'function_ids', 'user_ids', 'topic', 'event_id', 'calendar_synced_at',
-        'owner_group_id', 'organizer', 'rsvp', 'rsvp_days'];
+        'owner_group_id', 'organizer', 'rsvp', 'rsvp_days', 'hints'];
 
     protected function casts(): array
     {
@@ -69,6 +70,13 @@ class Service extends Model
     public function vehicles(): HasMany
     {
         return $this->hasMany(ServiceVehicle::class, 'service_id');
+    }
+
+    /** Files for the participants, without their content */
+    /** @return HasMany<ServiceFile, $this> */
+    public function files(): HasMany
+    {
+        return $this->hasMany(ServiceFile::class, 'service_id')->select(['id', 'service_id', 'filename', 'size', 'created_at'])->orderBy('id');
     }
 
     /** Swap requests waiting for an answer that involve this Dienst */

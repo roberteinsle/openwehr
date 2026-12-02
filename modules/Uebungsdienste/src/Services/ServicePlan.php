@@ -9,12 +9,15 @@ use App\Models\Place;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\VehicleBookingRegistry;
+use App\Support\FileResponse;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Modules\Uebungsdienste\src\Models\Service;
+use Modules\Uebungsdienste\src\Models\ServiceFile;
 use Modules\Uebungsdienste\src\Models\ServiceVehicle;
 use Modules\Uebungsdienste\src\Models\Swap;
 use Modules\Uebungsdienste\src\Notifications\ResponsibleNotification;
@@ -40,6 +43,9 @@ class ServicePlan
 
     /** Setting: Betreuer plan the Dienste of their own Abteilungen ('1') or only read them (default) */
     public const BETREUER_SETTING = 'uebungsdienste.betreuer_plan';
+
+    /** Hinweise für Teilnehmer: at most this many characters (the Kalender description holds 5000) */
+    public const HINTS_MAX = 4000;
 
     /** Vehicles are booked this long before the start and after the end */
     public const VEHICLE_BUFFER_MINUTES = 30;
@@ -216,6 +222,20 @@ class ServicePlan
         return $query->where(fn ($q) => $q->whereNull('owner_group_id')->orWhereIn('owner_group_id', $groups));
     }
 
+    /**
+     * The Hinweise and files of a Dienst are for its participants: whoever sees its Termin in the Kalender, whoever
+     * sees the Dienst in the plan, and its planners.
+     */
+    public static function mayViewFiles(User $user, Service $service): bool
+    {
+        if (! $user->is_active) {
+            return false;
+        }
+
+        return self::mayEdit($user, $service) || CalendarLink::visibleTo($user, $service)
+            || ($user->canUseModule(self::MODULE) && self::visibleTo($user)->whereKey($service->id)->exists());
+    }
+
     /** @return list<string> */
     public function warnings(): array
     {
@@ -252,14 +272,17 @@ class ServicePlan
     }
 
     /**
-     * @param  array{ends_at?: ?string, place_id?: ?int, dress_code_ids?: list<int>, group_ids?: list<int>, function_ids?: list<int>, owner_group_id?: ?int, organizer?: ?string, vehicle_ids?: list<int|string>, rsvp?: bool, rsvp_days?: int|string|null, notify?: bool}  $details
+     * @param  array{ends_at?: ?string, place_id?: ?int, dress_code_ids?: list<int>, group_ids?: list<int>, function_ids?: list<int>, owner_group_id?: ?int, organizer?: ?string, vehicle_ids?: list<int|string>, rsvp?: bool, rsvp_days?: int|string|null, notify?: bool, hints?: ?string, files?: list<UploadedFile>}  $details
      */
     public function add(User $by, string $date, ?string $time, ?string $location, array $details = []): Service
     {
         $this->warnings = [];
         $data = $this->schedule($date, $time, $location, $details);
         $this->assertMayPlanFor($by, $data['owner_group_id']);
+        $files = $details['files'] ?? [];
+        $this->assertFiles($files);
         $service = Service::create($data);
+        $this->storeFiles($service, $files, $by);
         app(CalendarLink::class)->sync($service, $by, (bool) ($details['notify'] ?? false));
         // Without "informieren" the Dienst stays "noch nicht angekündigt" for a collected announcement (Announcements)
         if ($details['notify'] ?? false) {
@@ -275,6 +298,10 @@ class ServicePlan
     {
         $this->warnings = [];
         $this->assertMayPlanFor($by, $this->schedule($from, $time, $location, $details)['owner_group_id']);
+        // Files are attached to a single Dienst, not copied into every Dienst of a series
+        if (($details['files'] ?? []) !== []) {
+            throw ValidationException::withMessages(['files' => 'Dateien bitte beim einzelnen Dienst anhängen, nicht bei einer Serie.']);
+        }
         $start = $this->date($from);
         $end = $this->date($until);
 
@@ -306,10 +333,13 @@ class ServicePlan
         // Callers that don't know the details keep them
         $details ??= ['ends_at' => $service->ends_at, 'place_id' => $service->place_id, 'dress_code_ids' => $service->dress_code_ids ?? [],
             'group_ids' => $service->group_ids ?? [], 'function_ids' => $service->function_ids ?? [], 'user_ids' => $service->user_ids ?? [],
-            'owner_group_id' => $service->owner_group_id, 'organizer' => $service->organizer, 'rsvp' => $service->rsvp, 'rsvp_days' => $service->rsvp_days, 'vehicle_ids' => $service->vehicles()->pluck('vehicle_id')->all()];
+            'owner_group_id' => $service->owner_group_id, 'organizer' => $service->organizer, 'rsvp' => $service->rsvp, 'rsvp_days' => $service->rsvp_days, 'hints' => $service->hints, 'vehicle_ids' => $service->vehicles()->pluck('vehicle_id')->all()];
         $data = $this->schedule($date, $time, $location, $details);
         $this->assertMayPlanFor($by, $data['owner_group_id']);
+        $files = $details['files'] ?? [];
+        $this->assertFiles($files, $service);
         $service->update($data);
+        $this->storeFiles($service, $files, $by);
         app(CalendarLink::class)->sync($service->refresh(), $by, (bool) ($details['notify'] ?? false));
         // The time may have moved: book the vehicles anew
         $this->releaseVehicles($service);
@@ -322,6 +352,46 @@ class ServicePlan
         app(CalendarLink::class)->remove($service);
         $this->releaseVehicles($service);
         $service->delete();
+    }
+
+    // ─── Hinweise für Teilnehmer: files ──────────────────────────────────────
+
+    /** Removes a file of the Dienst; the Termin in the Kalender follows */
+    public function removeFile(User $by, Service $service, int $fileId): void
+    {
+        $this->assertMayEdit($by, $service);
+        if (ServiceFile::where('service_id', $service->id)->whereKey($fileId)->delete()) {
+            app(CalendarLink::class)->sync($service->refresh(), $by);
+        }
+    }
+
+    /**
+     * PDFs, pictures and Office files up to MAX_KB each, checked by extension (FileResponse serves them by
+     * extension too), at most MAX_FILES per Dienst.
+     *
+     * @param  list<UploadedFile>  $files
+     */
+    private function assertFiles(array $files, ?Service $service = null): void
+    {
+        $existing = $service ? ServiceFile::where('service_id', $service->id)->count() : 0;
+        if ($existing + count($files) > ServiceFile::MAX_FILES) {
+            throw ValidationException::withMessages(['files' => 'Höchstens '.ServiceFile::MAX_FILES.' Dateien je Dienst.']);
+        }
+        foreach ($files as $file) {
+            if (! $file instanceof UploadedFile || ! in_array(mb_strtolower($file->getClientOriginalExtension()), FileResponse::allowedExtensions(), true)
+                || $file->getSize() > ServiceFile::MAX_KB * 1024) {
+                throw ValidationException::withMessages(['files' => '„'.($file instanceof UploadedFile ? $file->getClientOriginalName() : 'Datei').'“: bitte PDF, Bild oder Office-Datei bis 10 MB.']);
+            }
+        }
+    }
+
+    /** @param  list<UploadedFile>  $files */
+    private function storeFiles(Service $service, array $files, User $by): void
+    {
+        foreach ($files as $file) {
+            ServiceFile::create(['service_id' => $service->id, 'filename' => mb_substr($file->getClientOriginalName(), 0, 200), 'size' => (int) $file->getSize(),
+                'data' => base64_encode((string) file_get_contents($file->getRealPath())), 'created_by' => $by->id]);
+        }
     }
 
     // ─── vehicles ────────────────────────────────────────────────────────────
@@ -570,8 +640,11 @@ class ServicePlan
         $organizer = trim((string) ($details['organizer'] ?? ''));
 
         $rsvpDays = filled($details['rsvp_days'] ?? null) ? max(0, min(60, (int) $details['rsvp_days'])) : null;
+        // Callers that don't pass the Hinweise keep them (array_key_exists, not null)
+        $hints = array_key_exists('hints', $details) ? ['hints' => $this->hints($details['hints'])] : [];
 
         return [
+            ...$hints,
             'rsvp' => (bool) ($details['rsvp'] ?? false),
             'rsvp_days' => ($details['rsvp'] ?? false) ? $rsvpDays : null,
             'owner_group_id' => $owner,
@@ -587,6 +660,16 @@ class ServicePlan
             'function_ids' => $functionIds ?: null,
             'user_ids' => $userIds ?: null,
         ];
+    }
+
+    private function hints(?string $value): ?string
+    {
+        $value = trim(str_replace("\r\n", "\n", (string) $value));
+        if (mb_strlen($value) > self::HINTS_MAX) {
+            throw ValidationException::withMessages(['hints' => 'Die Hinweise sind zu lang (höchstens '.self::HINTS_MAX.' Zeichen).']);
+        }
+
+        return $value !== '' ? $value : null;
     }
 
     private function date(string $value): Carbon
