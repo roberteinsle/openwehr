@@ -319,18 +319,6 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\MemberStatus\:\:Active will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/User.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and App\\Enums\\MemberStatus\:\:Left will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -757,12 +745,6 @@ parameters:
 			path: modules/Ausruestung/src/Filament/Resources/EquipmentResource.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Retired will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/EquipmentResource.php
-
-		-
 			message: '#^Unsafe call to private method Modules\\Ausruestung\\src\\Filament\\Resources\\EquipmentResource\:\:categoryValue\(\) through static\:\:\.$#'
 			identifier: staticClassAccess.privateMethod
 			count: 3
@@ -808,18 +790,6 @@ parameters:
 			message: '#^Cannot call method label\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/LoanResource.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\LoanStatus\:\:Active will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/LoanResource.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\LoanStatus\:\:Reserved will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 2
 			path: modules/Ausruestung/src/Filament/Resources/LoanResource.php
 
 		-
@@ -877,12 +847,6 @@ parameters:
 			path: modules/Ausruestung/src/Filament/Resources/RecallResource/RelationManagers/AffectedEquipmentRelationManager.php
 
 		-
-			message: '#^Call to function in_array\(\) with arguments string, array\{Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Available, Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Loaned\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: modules/Ausruestung/src/Livewire/EquipmentDetail.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -937,18 +901,6 @@ parameters:
 			path: modules/Ausruestung/src/Models/Equipment.php
 
 		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 2
-			path: modules/Ausruestung/src/Models/Equipment.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Available will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Models/Equipment.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -957,18 +909,6 @@ parameters:
 		-
 			message: '#^Cannot call method isPast\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: modules/Ausruestung/src/Models/Loan.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Models/Loan.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\LoanStatus\:\:Active will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: modules/Ausruestung/src/Models/Loan.php
 
@@ -1051,12 +991,6 @@ parameters:
 			path: modules/Ausruestung/src/Services/EquipmentService.php
 
 		-
-			message: '#^Call to function in_array\(\) with arguments string, array\{Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Defective, Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:InRepair\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: modules/Ausruestung/src/Services/EquipmentService.php
-
-		-
 			message: '#^Cannot call method isOpen\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -1113,24 +1047,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$equipment of method Modules\\Ausruestung\\src\\Services\\EquipmentService\:\:takeOutOfService\(\) expects Modules\\Ausruestung\\src\\Models\\Equipment, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/Ausruestung/src/Services/EquipmentService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Services/EquipmentService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Locked will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 2
-			path: modules/Ausruestung/src/Services/EquipmentService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Retired will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: modules/Ausruestung/src/Services/EquipmentService.php
 
@@ -1195,12 +1111,6 @@ parameters:
 			path: modules/Ausruestung/src/Services/LoadPlanService.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Available will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Services/LoadPlanService.php
-
-		-
 			message: '#^Anonymous function has an unused use \$by\.$#'
 			identifier: closure.unusedUse
 			count: 2
@@ -1219,33 +1129,9 @@ parameters:
 			path: modules/Ausruestung/src/Services/LoanService.php
 
 		-
-			message: '#^Call to function in_array\(\) with arguments string, array\{Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Retired, Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Locked, Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Defective, Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:InRepair\} and true will always evaluate to false\.$#'
-			identifier: function.impossibleType
-			count: 1
-			path: modules/Ausruestung/src/Services/LoanService.php
-
-		-
 			message: '#^Method Modules\\Ausruestung\\src\\Services\\LoanService\:\:reserve\(\) should return Modules\\Ausruestung\\src\\Models\\Loan but returns Illuminate\\Database\\Eloquent\\Model\.$#'
 			identifier: return.type
 			count: 1
-			path: modules/Ausruestung/src/Services/LoanService.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and Modules\\Ausruestung\\src\\Enums\\LoanStatus\:\:Active will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: modules/Ausruestung/src/Services/LoanService.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and Modules\\Ausruestung\\src\\Enums\\LoanStatus\:\:Reserved will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 2
-			path: modules/Ausruestung/src/Services/LoanService.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 3
 			path: modules/Ausruestung/src/Services/LoanService.php
 
 		-
@@ -1261,28 +1147,10 @@ parameters:
 			path: modules/Ausruestung/src/Services/RecallService.php
 
 		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Services/RecallService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Locked will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 2
-			path: modules/Ausruestung/src/Services/RecallService.php
-
-		-
 			message: '#^Parameter \#1 \$user of method Modules\\Ausruestung\\src\\Services\\AusruestungMailer\:\:send\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/Ausruestung/src/Services/ReminderService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Loaned will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Ausruestung/src/Services/StocktakeService.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$user_id\.$#'
@@ -3265,12 +3133,6 @@ parameters:
 			path: modules/Kleiderkammer/src/Services/IssuingService.php
 
 		-
-			message: '#^Strict comparison using \!\=\= between string and App\\Enums\\MemberStatus\:\:Active will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: modules/Kleiderkammer/src/Services/IssuingService.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$course\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3577,12 +3439,6 @@ parameters:
 			path: modules/Maengelmanagement/src/Livewire/DefectDetail.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Maengelmanagement\\src\\Enums\\DefectStatus\:\:Open will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Maengelmanagement/src/Livewire/DefectDetail.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3603,18 +3459,6 @@ parameters:
 		-
 			message: '#^Cannot call method gt\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: modules/Maengelmanagement/src/Models/Defect.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 3
-			path: modules/Maengelmanagement/src/Models/Defect.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Maengelmanagement\\src\\Enums\\DefectStatus\:\:Resolved will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: modules/Maengelmanagement/src/Models/Defect.php
 
@@ -3651,18 +3495,6 @@ parameters:
 		-
 			message: '#^Cannot call method label\(\) on string\.$#'
 			identifier: method.nonObject
-			count: 1
-			path: modules/Maengelmanagement/src/Notifications/DefectReportedNotification.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Maengelmanagement\\src\\Enums\\Urgency\:\:Critical will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Maengelmanagement/src/Notifications/DefectReportedNotification.php
-
-		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
 			count: 1
 			path: modules/Maengelmanagement/src/Notifications/DefectReportedNotification.php
 
@@ -3741,30 +3573,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$user of method Modules\\Maengelmanagement\\src\\Services\\DefectService\:\:send\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/Maengelmanagement/src/Services/DefectService.php
-
-		-
-			message: '#^Result of && is always false\.$#'
-			identifier: booleanAnd.alwaysFalse
-			count: 1
-			path: modules/Maengelmanagement/src/Services/DefectService.php
-
-		-
-			message: '#^Strict comparison using \!\=\= between string and Modules\\Maengelmanagement\\src\\Enums\\DefectStatus will always evaluate to true\.$#'
-			identifier: notIdentical.alwaysTrue
-			count: 1
-			path: modules/Maengelmanagement/src/Services/DefectService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Maengelmanagement\\src\\Enums\\DefectStatus will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: modules/Maengelmanagement/src/Services/DefectService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Maengelmanagement\\src\\Enums\\Urgency will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: modules/Maengelmanagement/src/Services/DefectService.php
 
@@ -4815,12 +4623,6 @@ parameters:
 		-
 			message: '#^Parameter \#4 \$equipment of method Modules\\Wartung\\src\\Services\\WartungService\:\:validateProtocol\(\) expects Modules\\Ausruestung\\src\\Models\\Equipment\|null, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/Wartung/src/Services/WartungService.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between string and Modules\\Ausruestung\\src\\Enums\\EquipmentStatus\:\:Retired will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
 			count: 1
 			path: modules/Wartung/src/Services/WartungService.php
 

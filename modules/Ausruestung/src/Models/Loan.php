@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Ausruestung\src\Enums\LoanStatus;
 
+/**
+ * @property LoanStatus $status
+ */
 class Loan extends Model
 {
     protected $table = 'ar_loans';

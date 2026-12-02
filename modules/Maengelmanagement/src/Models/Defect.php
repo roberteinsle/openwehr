@@ -11,6 +11,10 @@ use Modules\Fahrzeugbuchung\src\Models\Vehicle;
 use Modules\Maengelmanagement\src\Enums\DefectStatus;
 use Modules\Maengelmanagement\src\Enums\Urgency;
 
+/**
+ * @property DefectStatus $status
+ * @property Urgency $urgency
+ */
 class Defect extends Model
 {
     protected $table = 'mm_defects';
