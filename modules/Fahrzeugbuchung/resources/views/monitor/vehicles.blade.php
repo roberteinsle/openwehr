@@ -27,7 +27,7 @@
                     @if($item['state'] === 'alarm' && $size !== 'quarter')
                         <p class="truncate text-sm">Alarm: {{ $item['alarm'] }}</p>
                     @elseif($booking && $item['state'] !== 'free' && $size !== 'quarter')
-                        <p class="truncate text-sm">{{ $booking->purpose }} · {{ $short($booking->user?->name) }}</p>
+                        <p class="truncate text-sm">{{ $short($booking->user?->name) }}</p>
                     @endif
                 </div>
             @endforeach
@@ -40,7 +40,8 @@
                     <p class="mt-2 text-lg text-white/50">Keine Buchungen.</p>
                 @else
                     {{-- One row per booking: Datum/Uhrzeit/Name stay bounded (yield in narrow fields),
-                         Fahrzeug stays full (like the tiles), Grund takes the rest and truncates. --}}
+                         Fahrzeug stays full (like the tiles) and takes the rest. The purpose is not shown
+                         on the station screen. --}}
                     <table class="mt-2 w-full text-lg">
                         <tbody class="divide-y divide-white/10">
                             @foreach($upcoming->take($rows) as $b)
@@ -50,8 +51,7 @@
                                     <td class="max-w-[7rem] truncate py-1 pr-2 font-semibold tabular-nums">{{ $start->isToday() ? 'Heute' : ($start->isTomorrow() ? 'Morgen' : $weekdays[$start->dayOfWeek].' '.$start->format('d.m.')) }}</td>
                                     <td class="max-w-[8.5rem] truncate py-1 pr-2 tabular-nums">{{ $start->format('H:i') }}–{{ $start->isSameDay($end) ? $end->format('H:i') : $end->isoFormat('D.M. HH:mm') }}</td>
                                     <td class="max-w-[7rem] truncate py-1 pr-2">{{ $short($b->user?->name) }}</td>
-                                    <td class="whitespace-nowrap py-1 pr-2 font-semibold"><span class="mr-1 inline-block h-3 w-3 rounded-full align-middle" style="background-color: {{ $b->vehicle->color }}"></span>{{ $b->vehicle->displayName() }}</td>
-                                    <td class="w-full max-w-0 truncate py-1 text-white/70">@if($b->isPending())<span class="rounded bg-[#ffcc00] px-1.5 text-sm font-semibold text-black">Angefragt</span> @endif{{ $b->purpose }}</td>
+                                    <td class="w-full whitespace-nowrap py-1 font-semibold"><span class="mr-1 inline-block h-3 w-3 rounded-full align-middle" style="background-color: {{ $b->vehicle->color }}"></span>{{ $b->vehicle->displayName() }}@if($b->isPending()) <span class="ml-1 rounded bg-[#ffcc00] px-1.5 align-middle text-sm font-semibold text-black">Angefragt</span>@endif</td>
                                 </tr>
                             @endforeach
                         </tbody>
