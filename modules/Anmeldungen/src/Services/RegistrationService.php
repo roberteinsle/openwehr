@@ -49,6 +49,11 @@ class RegistrationService
 
     public const SENDS_PER_HOUR = 10;
 
+    /** Days before the start the start page tile shows: default and most */
+    public const CARD_DAYS = 2;
+
+    public const MAX_CARD_DAYS = 30;
+
     public static function canManage(User $user): bool
     {
         return $user->is_active && ($user->is_admin || ($user->canUseModule(self::MODULE) && $user->hasModuleRole(self::MODULE, self::ROLE)));
@@ -136,6 +141,17 @@ class RegistrationService
         if ($startsOn && $endsOn && $endsOn->lt($startsOn)) {
             $errors['ends_on'] = 'Das Ende liegt vor dem Beginn.';
         }
+        $times = [];
+        foreach (['start_time' => 'Die Uhrzeit des Beginns', 'end_time' => 'Die Uhrzeit des Endes'] as $key => $label) {
+            $value = trim((string) ($data[$key] ?? ''));
+            if ($value !== '' && ! preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $value)) {
+                $errors[$key] = $label.' ist ungültig.';
+            }
+            $times[$key] = $value === '' ? null : substr($value, 0, 5);
+        }
+        if ($startsOn && $times['start_time'] && $times['end_time'] && (! $endsOn || $endsOn->isSameDay($startsOn)) && $times['end_time'] <= $times['start_time']) {
+            $errors['end_time'] = 'Das Ende liegt vor dem Beginn.';
+        }
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
@@ -145,6 +161,7 @@ class RegistrationService
             'description' => filled($data['description'] ?? null) ? trim((string) $data['description']) : null,
             'location' => filled($data['location'] ?? null) ? mb_substr(trim((string) $data['location']), 0, 200) : null,
             'starts_on' => $startsOn, 'ends_on' => $endsOn,
+            'start_time' => $startsOn ? $times['start_time'] : null, 'end_time' => $startsOn ? $times['end_time'] : null,
             'deadline' => filled($data['deadline'] ?? null) ? Carbon::parse($data['deadline'], 'Europe/Berlin')->utc() : null,
             'fields' => $fields, 'consents' => $consents,
             'group_ids' => Group::whereIn('id', array_map('intval', $data['group_ids'] ?? []))->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
@@ -155,6 +172,7 @@ class RegistrationService
             'member_signature' => (bool) ($data['member_signature'] ?? false),
             'max_participants' => filled($data['max_participants'] ?? null) ? max(1, (int) $data['max_participants']) : null,
             'purge_days' => max(0, min(365, (int) ($data['purge_days'] ?? 14))),
+            'card_days' => filled($data['card_days'] ?? null) ? max(0, min(self::MAX_CARD_DAYS, (int) $data['card_days'])) : self::CARD_DAYS,
         ];
 
         return DB::transaction(function () use ($form, $values, $by, $data) {
@@ -176,7 +194,7 @@ class RegistrationService
     {
         $this->assertManager($by);
 
-        $copy = Form::create($form->only(['description', 'location', 'fields', 'consents', 'group_ids', 'function_ids', 'user_ids', 'require_signature', 'guardian_required', 'member_signature', 'max_participants', 'purge_days'])
+        $copy = Form::create($form->only(['description', 'location', 'fields', 'consents', 'group_ids', 'function_ids', 'user_ids', 'require_signature', 'guardian_required', 'member_signature', 'max_participants', 'purge_days', 'card_days', 'start_time', 'end_time'])
             + ['title' => mb_substr($form->title.' (Kopie)', 0, 150), 'status' => 'draft', 'created_by' => $by->id]);
         $copy->helpers()->sync($form->helpers()->pluck('users.id')->all());
 
@@ -352,6 +370,31 @@ class RegistrationService
         });
 
         return $count;
+    }
+
+    // ─── the Veranstaltung on the start page ─────────────────────────────────
+
+    /**
+     * Veranstaltungen whose start page tile shows today for $user: those they are registered for and –
+     * with $asHelper – those they are Betreuer of, from card_days before the start until the end.
+     *
+     * @return EloquentCollection<int, Form> by start
+     */
+    public function currentFor(User $user, bool $asHelper = true): EloquentCollection
+    {
+        $today = now('Europe/Berlin')->toDateString();
+        $registered = Registration::where('user_id', $user->id)->where('status', 'registered')->select('form_id');
+
+        return Form::where('status', '!=', 'draft')
+            ->whereNotNull('starts_on')
+            ->where('starts_on', '<=', now('Europe/Berlin')->addDays(self::MAX_CARD_DAYS)->toDateString())
+            ->whereRaw('coalesce(ends_on, starts_on) >= ?', [$today])
+            ->where(fn ($q) => $q->whereIn('id', $registered)
+                ->when($asHelper, fn ($q) => $q->orWhereHas('helpers', fn ($h) => $h->whereKey($user->id))))
+            ->orderBy('starts_on')->orderBy('id')
+            ->get()
+            ->filter(fn (Form $form) => $form->showsCard())
+            ->values();
     }
 
     // ─── Betreuer, Teilnehmerliste and files ──────────────────────────────────

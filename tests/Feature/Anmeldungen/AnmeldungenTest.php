@@ -5,6 +5,7 @@ use App\Models\Group;
 use App\Models\Guardian;
 use App\Models\Module;
 use App\Models\User;
+use App\Services\DashboardRegistry;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -16,6 +17,7 @@ use Livewire\Livewire;
 use Modules\Anmeldungen\src\Livewire\FormEditor;
 use Modules\Anmeldungen\src\Livewire\FormList;
 use Modules\Anmeldungen\src\Livewire\FormView;
+use Modules\Anmeldungen\src\Livewire\ParentEvent;
 use Modules\Anmeldungen\src\Livewire\ParentForms;
 use Modules\Anmeldungen\src\Livewire\RegistrationForm;
 use Modules\Anmeldungen\src\Models\Form;
@@ -340,4 +342,101 @@ test('files at the Anmeldung: Betreuer always, participants and their parents on
     Livewire::actingAs($this->lena)->test(FormView::class, ['form' => $form])->call('deleteFile', $file->id)->assertForbidden();
     Livewire::actingAs($this->jugendwart)->test(FormView::class, ['form' => $form])->call('deleteFile', $file->id);
     expect(FormFile::count())->toBe(0);
+});
+
+/** The TOP cards of the start page for $user, as one HTML string */
+function topCards(User $user): string
+{
+    return implode('', app(DashboardRegistry::class)->for($user, DashboardRegistry::TOP));
+}
+
+test('the Veranstaltung shows on top of the start page for participants and Betreuer from card_days before the start until the end', function () {
+    $form = fahrt(['member_signature' => false, 'helper_ids' => [$this->other->id], 'start_time' => '17:00', 'end_time' => '14:00']);
+    expect($form->card_days)->toBe(2)->and(substr($form->start_time, 0, 5))->toBe('17:00');
+    $this->service->open($form, $this->jugendwart);
+    $this->service->register($form, $this->lena, answers($form), array_column($form->consents, 'key'), signaturePng(), by: $this->lena);
+
+    // Not yet three days before; a draft never shows
+    $this->travelTo(Carbon::parse('2027-12-07 20:00', 'Europe/Berlin'));
+    expect(topCards($this->lena))->not->toContain('data-current-event');
+
+    $this->travelTo(Carbon::parse('2027-12-08 08:00', 'Europe/Berlin'));
+    expect(topCards($this->lena))->toContain('data-current-event="'.$form->id.'"')->toContain('Jahresabschlussfahrt')
+        ->toContain('Fr, 10.12.2027, 17:00 Uhr – So, 12.12.2027, 14:00 Uhr')->toContain('noch 2 Tage')->not->toContain('Du bist Betreuer')
+        ->and(topCards($this->other))->toContain('Du bist Betreuer')->toContain('Teilnehmerliste')
+        // Neither registered nor Betreuer: nothing
+        ->and(topCards($this->jugendwart))->not->toContain('data-current-event');
+    $this->actingAs($this->lena)->get(route('home'))->assertOk()->assertSee('data-current-event="'.$form->id.'"', false);
+
+    // A tap opens all details: Ort with the route, Zeiten, Betreuer – Betreuer also the list with the Notfallnummern
+    Livewire::actingAs($this->lena)->test(FormView::class, ['form' => $form])
+        ->assertSee('Navigation starten')->assertSee('destination=Jugendherberge%20Musterstadt', false)->assertSee('17:00 Uhr')->assertSee('Otto Aktiv')
+        ->assertDontSee('Namensliste');
+    Livewire::actingAs($this->other)->test(FormView::class, ['form' => $form])
+        ->assertSee('Namensliste: 1 Teilnehmer')->assertSee('Lena Leiter')->assertSee('0170 1234567');
+
+    // Running until the last day, gone the day after
+    $this->travelTo(Carbon::parse('2027-12-10 18:00', 'Europe/Berlin'));
+    expect(topCards($this->lena))->toContain('Veranstaltung läuft');
+    $this->travelTo(Carbon::parse('2027-12-12 22:00', 'Europe/Berlin'));
+    expect(topCards($this->lena))->toContain('data-current-event');
+    $this->travelTo(Carbon::parse('2027-12-13 00:30', 'Europe/Berlin'));
+    expect(topCards($this->lena))->not->toContain('data-current-event')->and(topCards($this->other))->not->toContain('data-current-event');
+
+    // Withdrawn registrations and drafts don't show
+    $this->travelTo(Carbon::parse('2027-12-11 10:00', 'Europe/Berlin'));
+    Registration::where('user_id', $this->lena->id)->update(['status' => 'cancelled']);
+    expect(topCards($this->lena))->not->toContain('data-current-event');
+    $form->forceFill(['status' => 'draft'])->save();
+    expect(topCards($this->other))->not->toContain('data-current-event');
+});
+
+test('the organiser sets the days before the start and the times; invalid values are refused', function () {
+    Livewire::actingAs($this->jugendwart)->test(FormEditor::class)
+        ->set('title', 'Kreiszeltlager')->set('startsOn', '2027-07-01')->set('startTime', '09:30')->set('endsOn', '2027-07-04')->set('endTime', '15:00')
+        ->set('cardDays', '5')->call('save')->assertHasNoErrors();
+    $form = Form::where('title', 'Kreiszeltlager')->sole();
+    expect($form->card_days)->toBe(5)->and($form->scheduleLabel())->toBe('Do, 01.07.2027, 09:30 Uhr – So, 04.07.2027, 15:00 Uhr');
+    Livewire::actingAs($this->jugendwart)->test(FormEditor::class, ['form' => $form])->assertSet('cardDays', '5')->assertSet('startTime', '09:30');
+
+    expect($this->service->save(['title' => 'A', 'starts_on' => '2027-07-01', 'card_days' => '99'], $this->jugendwart)->card_days)->toBe(30)
+        ->and($this->service->save(['title' => 'B', 'starts_on' => '2027-07-01'], $this->jugendwart)->card_days)->toBe(2)
+        ->and($this->service->save(['title' => 'C', 'starts_on' => '2027-07-01', 'start_time' => '10:00', 'end_time' => '12:00'], $this->jugendwart)->scheduleLabel())
+        ->toBe('Do, 01.07.2027, 10:00 Uhr bis 12:00 Uhr');
+    expect(fn () => $this->service->save(['title' => 'D', 'starts_on' => '2027-07-01', 'start_time' => '25:00'], $this->jugendwart))->toThrow(ValidationException::class);
+    expect(fn () => $this->service->save(['title' => 'E', 'starts_on' => '2027-07-01', 'start_time' => '14:00', 'end_time' => '13:00'], $this->jugendwart))->toThrow(ValidationException::class);
+
+    // card_days 0: only from the first day
+    $same = fahrt(['card_days' => '0']);
+    $this->service->open($same, $this->jugendwart);
+    $this->service->register($same, $this->lena, answers($same), array_column($same->consents, 'key'), signaturePng(), by: $this->lena);
+    $this->travelTo(Carbon::parse('2027-12-09 20:00', 'Europe/Berlin'));
+    expect(topCards($this->lena))->not->toContain('data-current-event');
+    $this->travelTo(Carbon::parse('2027-12-10 07:00', 'Europe/Berlin'));
+    expect(topCards($this->lena))->toContain('data-current-event')->toContain('Veranstaltung läuft');
+});
+
+test('parents see the Veranstaltung of their registered child on top of the Eltern-Bereich', function () {
+    $form = fahrt(['member_signature' => false]);
+    $this->service->open($form, $this->jugendwart);
+    $this->service->register($form, $this->paul, answers($form), array_column($form->consents, 'key'), signaturePng(), guardian: $this->mum);
+    $this->service->addFile($form, UploadedFile::fake()->createWithContent('Packliste.pdf', "%PDF-1.4\n%%EOF"), true, $this->jugendwart);
+    $this->service->addFile($form, UploadedFile::fake()->createWithContent('Notfallplan.pdf', "%PDF-1.4\n%%EOF"), false, $this->jugendwart);
+    Auth::guard('guardian')->login($this->mum);
+
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertDontSee('data-current-event', false);
+
+    $this->travelTo(Carbon::parse('2027-12-09 18:00', 'Europe/Berlin'));
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('data-current-event="'.$form->id.'"', false);
+    Livewire::test(ParentEvent::class, ['childId' => $this->paul->id])
+        ->assertSee('Jahresabschlussfahrt')->assertSee('Paul Pumpe ist angemeldet')->assertSee('Navigation starten')
+        ->assertSee('Packliste.pdf')->assertDontSee('Notfallplan.pdf')->assertDontSee('0170 1234567');
+
+    // Another child's parent gets nothing
+    Auth::guard('guardian')->logout();
+    $lisa = User::factory()->create(['name' => 'Lisa Löschzug', 'email' => null]);
+    $lisa->groups()->attach($this->jf);
+    Auth::guard('guardian')->login(Guardian::create(['user_id' => $lisa->id, 'name' => 'Lutz Löschzug', 'email' => 'lutz@example.com']));
+    Livewire::test(ParentEvent::class, ['childId' => $this->paul->id])->assertNotFound();
+    $this->get(route('parents.child', $lisa))->assertOk()->assertDontSee('data-current-event', false);
 });

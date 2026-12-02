@@ -20,10 +20,17 @@
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div><label class="block text-sm font-medium text-gray-700">Ort</label><input type="text" wire:model="location" maxlength="200" class="{{ $input }} mt-1"></div>
             <div><label class="block text-sm font-medium text-gray-700">Anmeldeschluss</label><input type="datetime-local" wire:model="deadline" class="{{ $input }} mt-1"></div>
-            <div><label class="block text-sm font-medium text-gray-700">Beginn</label><input type="date" wire:model="startsOn" class="{{ $input }} mt-1"></div>
-            <div><label class="block text-sm font-medium text-gray-700">Ende</label><input type="date" wire:model="endsOn" class="{{ $input }} mt-1">@error('ends_on')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
+            <div><label class="block text-sm font-medium text-gray-700">Beginn</label>
+                <div class="mt-1 flex gap-2"><input type="date" wire:model="startsOn" class="{{ $input }}"><input type="time" wire:model="startTime" aria-label="Uhrzeit Beginn (optional)" class="{{ $input }} max-w-32"></div>
+                @error('start_time')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
+            <div><label class="block text-sm font-medium text-gray-700">Ende</label>
+                <div class="mt-1 flex gap-2"><input type="date" wire:model="endsOn" class="{{ $input }}"><input type="time" wire:model="endTime" aria-label="Uhrzeit Ende (optional)" class="{{ $input }} max-w-32"></div>
+                @error('ends_on')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                @error('end_time')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror</div>
             <div><label class="block text-sm font-medium text-gray-700">Höchstzahl Teilnehmer (optional)</label><input type="number" min="1" wire:model="maxParticipants" class="{{ $input }} mt-1"></div>
             <div><label class="block text-sm font-medium text-gray-700">Gesundheitsangaben löschen nach (Tage nach dem Ende)</label><input type="number" min="0" max="365" wire:model="purgeDays" class="{{ $input }} mt-1"></div>
+            <div class="sm:col-span-2"><label class="block text-sm font-medium text-gray-700" for="an-card-days">Auf der Startseite zeigen ab (Tage vor Beginn)</label><input id="an-card-days" type="number" min="0" max="30" wire:model="cardDays" class="{{ $input }} mt-1 max-w-32">
+                <p class="mt-1 text-xs text-gray-500">Angemeldete, ihre Eltern und die Betreuer sehen die Veranstaltung dann bis zum Ende ganz oben auf der Startseite – mit Ablauf, Ort, Zeiten, Betreuern und Dateien.</p></div>
         </div>
         <fieldset>
             <legend class="text-sm font-medium text-gray-700">Für wen? (keine Auswahl = alle mit Zugang)</legend>
