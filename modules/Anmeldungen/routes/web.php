@@ -4,6 +4,7 @@ use App\Services\ModuleRegistry;
 use App\Services\ParentAccess;
 use App\Support\FileResponse;
 use Illuminate\Support\Facades\Route;
+use Modules\Anmeldungen\src\Http\Middleware\EnsureParticipantAccess;
 use Modules\Anmeldungen\src\Livewire\FormEditor;
 use Modules\Anmeldungen\src\Livewire\FormList;
 use Modules\Anmeldungen\src\Livewire\FormView;
@@ -20,10 +21,14 @@ Route::get('/eltern/anmeldungen/datei/{file}', function (FormFile $file, Registr
     return FileResponse::make($file->bytes(), $file->filename);
 })->middleware(['parent', 'throttle:60,1'])->whereNumber('file')->name('anmeldungen.parent-file');
 
-Route::prefix('anmeldungen')->name('anmeldungen.')->middleware(['auth', 'active', 'module:anmeldungen'])->group(function () {
+// The list and a form: children registered by their parents see them without module access of their own
+Route::prefix('anmeldungen')->name('anmeldungen.')->middleware(['auth', 'active', EnsureParticipantAccess::class])->group(function () {
     Route::get('/', FormList::class)->name('index');
-    Route::get('/neu', FormEditor::class)->middleware('can:anmeldungen-manage')->name('create');
     Route::get('/{form}', FormView::class)->whereNumber('form')->name('show');
+});
+
+Route::prefix('anmeldungen')->name('anmeldungen.')->middleware(['auth', 'active', 'module:anmeldungen'])->group(function () {
+    Route::get('/neu', FormEditor::class)->middleware('can:anmeldungen-manage')->name('create');
     Route::get('/{form}/bearbeiten', FormEditor::class)->whereNumber('form')->middleware('can:anmeldungen-manage')->name('edit');
 
     // Teilnehmerliste for the folder on the trip: organisers with every field (health answers while they
