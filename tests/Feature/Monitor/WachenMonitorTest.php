@@ -195,7 +195,7 @@ test('the Kalender column lists the next 14 days with their Termine, weekends ma
         ->assertDontSee('repeat(2, minmax(0, 1fr))', false);
 });
 
-test('the Fahrzeugbelegung lists the next bookings in order of time: Datum, Uhrzeit, Name, Fahrzeug, Grund', function () {
+test('the Fahrzeugbelegung lists the next bookings in order of time: Datum, Uhrzeit, Name, Fahrzeug, without the purpose', function () {
     $mtw = Vehicle::factory()->create(['name' => 'MTW', 'short_name' => 'MTW', 'sort_order' => 1]);
     $lf = Vehicle::factory()->create(['name' => 'LF', 'short_name' => 'LF', 'sort_order' => 2]);
     $later = now('Europe/Berlin')->addDays(3)->setTime(10, 0);
@@ -209,8 +209,10 @@ test('the Fahrzeugbelegung lists the next bookings in order of time: Datum, Uhrz
 
     Livewire::test(Board::class)
         ->assertSeeInOrder(['Nächste Buchungen',
-            $sooner->format('d.m.'), '18:00–20:00', 'Hanna H.', 'LF', 'Maschinistenausbildung',
-            $later->format('d.m.'), '10:00–12:00', 'Bernd B.', 'MTW', 'Einkauf'])
+            $sooner->format('d.m.'), '18:00–20:00', 'Hanna H.', 'LF',
+            $later->format('d.m.'), '10:00–12:00', 'Bernd B.', 'MTW'])
+        ->assertDontSee('Maschinistenausbildung')
+        ->assertDontSee('Einkauf')
         ->assertDontSee('Bernd Blaulicht');
 });
 
@@ -235,7 +237,7 @@ test('Nächste Buchungen shows the full Fahrzeugname so similar Funkrufnamen sta
             ->assertSee('whitespace-nowrap', false)
             ->assertSee('max-w-[7rem] truncate', false)
             ->assertSee('max-w-[8.5rem] truncate', false)
-            ->assertSee('max-w-0 truncate', false);
+            ->assertDontSee('Zwecktext');
     }
 });
 
@@ -319,7 +321,7 @@ test('the refresh interval is chosen in the settings and used by the screen', fu
     expect(MonitorSettings::get()['refresh'])->toBe(1);
 });
 
-test('the Fahrzeugbelegung shows the state with shortened names', function () {
+test('the Fahrzeugbelegung tiles show the state with shortened names but not the purpose', function () {
     $mtw = Vehicle::factory()->create(['name' => 'MTW neu', 'short_name' => 'MTW-N']);
     Booking::factory()->create([
         'vehicle_id' => $mtw->id,
@@ -333,7 +335,7 @@ test('the Fahrzeugbelegung shows the state with shortened names', function () {
 
     Livewire::test(Board::class)
         ->assertSee('MTW-N')
-        ->assertSee('Jugendfeuerwehr Ausflug')
+        ->assertDontSee('Jugendfeuerwehr Ausflug')
         ->assertSee('Hanna H.')
         ->assertDontSee('Hanna Hydrant');
 });
