@@ -39,21 +39,19 @@
                 @if($upcoming->isEmpty())
                     <p class="mt-2 text-lg text-white/50">Keine Buchungen.</p>
                 @else
-                    {{-- One row per booking, in order of time: Datum, Uhrzeit, Name, Fahrzeug, Grund --}}
-                    <table class="mt-2 w-full table-fixed text-lg">
-                        <colgroup>
-                            <col style="width: 7rem"><col style="width: 7.5rem"><col style="width: 7rem"><col style="width: 8rem"><col>
-                        </colgroup>
+                    {{-- One row per booking: Datum/Uhrzeit/Name stay bounded (yield in narrow fields),
+                         Fahrzeug stays full (like the tiles), Grund takes the rest and truncates. --}}
+                    <table class="mt-2 w-full text-lg">
                         <tbody class="divide-y divide-white/10">
                             @foreach($upcoming->take($rows) as $b)
                                 @php($start = $b->starts_at->setTimezone($tz))
                                 @php($end = $b->ends_at->setTimezone($tz))
                                 <tr>
-                                    <td class="truncate py-1 pr-2 font-semibold tabular-nums">{{ $start->isToday() ? 'Heute' : ($start->isTomorrow() ? 'Morgen' : $weekdays[$start->dayOfWeek].' '.$start->format('d.m.')) }}</td>
-                                    <td class="truncate py-1 pr-2 tabular-nums">{{ $start->format('H:i') }}–{{ $start->isSameDay($end) ? $end->format('H:i') : $end->isoFormat('D.M. HH:mm') }}</td>
-                                    <td class="truncate py-1 pr-2">{{ $short($b->user?->name) }}</td>
-                                    <td class="truncate py-1 pr-2 font-semibold"><span class="mr-1 inline-block h-3 w-3 rounded-full align-middle" style="background-color: {{ $b->vehicle->color }}"></span>{{ $b->vehicle->displayName() }}</td>
-                                    <td class="truncate py-1 text-white/70">@if($b->isPending())<span class="rounded bg-[#ffcc00] px-1.5 text-sm font-semibold text-black">Angefragt</span> @endif{{ $b->purpose }}</td>
+                                    <td class="max-w-[7rem] truncate py-1 pr-2 font-semibold tabular-nums">{{ $start->isToday() ? 'Heute' : ($start->isTomorrow() ? 'Morgen' : $weekdays[$start->dayOfWeek].' '.$start->format('d.m.')) }}</td>
+                                    <td class="max-w-[8.5rem] truncate py-1 pr-2 tabular-nums">{{ $start->format('H:i') }}–{{ $start->isSameDay($end) ? $end->format('H:i') : $end->isoFormat('D.M. HH:mm') }}</td>
+                                    <td class="max-w-[7rem] truncate py-1 pr-2">{{ $short($b->user?->name) }}</td>
+                                    <td class="whitespace-nowrap py-1 pr-2 font-semibold"><span class="mr-1 inline-block h-3 w-3 rounded-full align-middle" style="background-color: {{ $b->vehicle->color }}"></span>{{ $b->vehicle->displayName() }}</td>
+                                    <td class="w-full max-w-0 truncate py-1 text-white/70">@if($b->isPending())<span class="rounded bg-[#ffcc00] px-1.5 text-sm font-semibold text-black">Angefragt</span> @endif{{ $b->purpose }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

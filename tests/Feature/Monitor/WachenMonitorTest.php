@@ -214,6 +214,31 @@ test('the Fahrzeugbelegung lists the next bookings in order of time: Datum, Uhrz
         ->assertDontSee('Bernd Blaulicht');
 });
 
+test('Nächste Buchungen shows the full Fahrzeugname so similar Funkrufnamen stay distinguishable', function () {
+    $one = Vehicle::factory()->create(['name' => 'MTW 1/19/01', 'short_name' => 'MTW 1/19/01', 'sort_order' => 1]);
+    $two = Vehicle::factory()->create(['name' => 'MTW 1/19/02', 'short_name' => 'MTW 1/19/02', 'sort_order' => 2]);
+    $start = now('Europe/Berlin')->addDay()->setTime(9, 0);
+    Booking::factory()->create(['vehicle_id' => $one->id, 'user_id' => User::factory()->create(['name' => 'Bernd Blaulicht'])->id, 'purpose' => 'Jugendfeuerwehr mit sehr langem Zwecktext für die Spalte',
+        'starts_at' => $start->copy()->utc(), 'ends_at' => $start->copy()->addHours(3)->utc()]);
+    Booking::factory()->create(['vehicle_id' => $two->id, 'user_id' => User::factory()->create(['name' => 'Hanna Hydrant'])->id, 'purpose' => 'Lehrgang',
+        'starts_at' => $start->copy()->addHours(4)->utc(), 'ends_at' => $start->copy()->addHours(7)->utc()]);
+
+    // half/third also render the list; full names must appear without table-fixed truncation,
+    // while date/time/name stay bounded so narrow fields do not clip the vehicle suffix
+    foreach ([1, 2, 3] as $fields) {
+        MonitorSettings::save($fields, array_pad(['fahrzeugbuchung.belegung'], $fields, 'mitteilungen.aktuell'), []);
+
+        Livewire::test(Board::class)
+            ->assertSee('MTW 1/19/01')
+            ->assertSee('MTW 1/19/02')
+            ->assertDontSee('table-fixed', false)
+            ->assertSee('whitespace-nowrap', false)
+            ->assertSee('max-w-[7rem] truncate', false)
+            ->assertSee('max-w-[8.5rem] truncate', false)
+            ->assertSee('max-w-0 truncate', false);
+    }
+});
+
 test('Mitteilungen show only those ticked for the monitor and meant for everyone, important first', function () {
     Announcement::create(['title' => 'Grillabend Samstag', 'body' => 'Bitte **Salate** mitbringen.', 'on_monitor' => true]);
     Announcement::create(['title' => 'Neue Alarmordnung', 'important' => true, 'on_monitor' => true]);
