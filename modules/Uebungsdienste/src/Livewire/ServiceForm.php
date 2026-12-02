@@ -165,7 +165,7 @@ class ServiceForm extends Component
     public function removeFile(int $id, ServicePlan $plan): void
     {
         $this->authorize('plan-uebungsdienste');
-        abort_unless($this->service, 404);
+        abort_unless($this->service !== null, 404);
         try {
             $plan->removeFile(auth()->user(), $this->service, $id);
         } catch (ValidationException $e) {

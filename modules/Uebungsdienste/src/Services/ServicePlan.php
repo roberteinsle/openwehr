@@ -378,9 +378,8 @@ class ServicePlan
             throw ValidationException::withMessages(['files' => 'Höchstens '.ServiceFile::MAX_FILES.' Dateien je Dienst.']);
         }
         foreach ($files as $file) {
-            if (! $file instanceof UploadedFile || ! in_array(mb_strtolower($file->getClientOriginalExtension()), FileResponse::allowedExtensions(), true)
-                || $file->getSize() > ServiceFile::MAX_KB * 1024) {
-                throw ValidationException::withMessages(['files' => '„'.($file instanceof UploadedFile ? $file->getClientOriginalName() : 'Datei').'“: bitte PDF, Bild oder Office-Datei bis 10 MB.']);
+            if (! in_array(mb_strtolower($file->getClientOriginalExtension()), FileResponse::allowedExtensions(), true) || $file->getSize() > ServiceFile::MAX_KB * 1024) {
+                throw ValidationException::withMessages(['files' => '„'.$file->getClientOriginalName().'“: bitte PDF, Bild oder Office-Datei bis 10 MB.']);
             }
         }
     }
