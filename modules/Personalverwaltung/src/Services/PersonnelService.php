@@ -480,7 +480,7 @@ class PersonnelService
 
         DB::transaction(function () use ($user, $single, $many) {
             $single('rank', filled($user->rank) ? $user->rank : null, $user->rank_since);
-            $single('status', $user->status?->label(), $user->joined_at);
+            $single('status', $user->status->label(), $user->joined_at);
             $many('group', $user->groups->mapWithKeys(fn (Group $g) => [$g->id => $g->name]));
             $many('function', $user->functions->mapWithKeys(fn (MemberFunction $f) => [$f->id => $f->fullLabel()]));
         });

@@ -81,7 +81,9 @@ class LoanService
 
             $loan->update(['status' => LoanStatus::Active, 'handed_out_at' => now()]);
             $equipment->update(['status' => EquipmentStatus::Loaned]);
-            $this->equipment->log($equipment, $by, 'loan', 'Ausgegeben an '.$loan->user->name.', zurück bis '.$loan->due_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i'));
+            /** @var Carbon $due */
+            $due = $loan->due_at;
+            $this->equipment->log($equipment, $by, 'loan', 'Ausgegeben an '.$this->borrowerName($loan).', zurück bis '.$due->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i'));
         });
     }
 
@@ -102,7 +104,7 @@ class LoanService
                 $equipment->update(['status' => EquipmentStatus::Available]);
             }
 
-            $this->equipment->log($equipment, $by, 'return', 'Zurückgegeben von '.$loan->user->name);
+            $this->equipment->log($equipment, $by, 'return', 'Zurückgegeben von '.$this->borrowerName($loan));
 
             if (filled($damage)) {
                 $this->equipment->reportDamage($equipment->refresh(), $by, $damage);
@@ -117,6 +119,17 @@ class LoanService
         }
 
         $loan->update(['status' => LoanStatus::Cancelled]);
-        $this->equipment->log($loan->equipment, $by, 'loan', 'Reservierung von '.$loan->user->name.' storniert');
+
+        /** @var Equipment $equipment */
+        $equipment = $loan->equipment;
+        $this->equipment->log($equipment, $by, 'loan', 'Reservierung von '.$this->borrowerName($loan).' storniert');
+    }
+
+    private function borrowerName(Loan $loan): string
+    {
+        /** @var User $borrower */
+        $borrower = $loan->user;
+
+        return $borrower->name;
     }
 }

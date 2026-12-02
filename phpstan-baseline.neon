@@ -313,12 +313,6 @@ parameters:
 			path: app/Models/User.php
 
 		-
-			message: '#^Property App\\Models\\User\:\:\$status \(string\) does not accept App\\Enums\\MemberStatus\:\:Active\|App\\Enums\\MemberStatus\:\:Inactive\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Models/User.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 1
@@ -703,24 +697,6 @@ parameters:
 			path: modules/Ausruestung/AusruestungServiceProvider.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: modules/Ausruestung/AusruestungServiceProvider.php
-
-		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Ausruestung/AusruestungServiceProvider.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\Ausruestung\\src\\Models\\Equipment\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: modules/Ausruestung/AusruestungServiceProvider.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
 			identifier: property.notFound
 			count: 1
@@ -777,18 +753,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
 			identifier: property.notFound
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/LoanResource.php
-
-		-
-			message: '#^Cannot call method color\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/LoanResource.php
-
-		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: modules/Ausruestung/src/Filament/Resources/LoanResource.php
 
@@ -991,18 +955,6 @@ parameters:
 			path: modules/Ausruestung/src/Services/EquipmentService.php
 
 		-
-			message: '#^Cannot call method isOpen\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Ausruestung/src/Services/EquipmentService.php
-
-		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Ausruestung/src/Services/EquipmentService.php
-
-		-
 			message: '#^Method Modules\\Ausruestung\\src\\Services\\EquipmentService\:\:log\(\) should return Modules\\Ausruestung\\src\\Models\\EquipmentEvent but returns Illuminate\\Database\\Eloquent\\Model\.$#'
 			identifier: return.type
 			count: 1
@@ -1057,12 +1009,6 @@ parameters:
 			path: modules/Ausruestung/src/Services/InventoryExport.php
 
 		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Ausruestung/src/Services/InventoryExport.php
-
-		-
 			message: '#^Parameter \#1 \$e of method Modules\\Ausruestung\\src\\Services\\InventoryExport\:\:row\(\) expects Modules\\Ausruestung\\src\\Models\\Equipment, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1093,12 +1039,6 @@ parameters:
 			path: modules/Ausruestung/src/Services/LoadPlanService.php
 
 		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Ausruestung/src/Services/LoadPlanService.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 2
@@ -1111,18 +1051,6 @@ parameters:
 			path: modules/Ausruestung/src/Services/LoadPlanService.php
 
 		-
-			message: '#^Anonymous function has an unused use \$by\.$#'
-			identifier: closure.unusedUse
-			count: 2
-			path: modules/Ausruestung/src/Services/LoanService.php
-
-		-
-			message: '#^Anonymous function has an unused use \$damage\.$#'
-			identifier: closure.unusedUse
-			count: 1
-			path: modules/Ausruestung/src/Services/LoanService.php
-
-		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Relations\\HasMany\:\:open\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -1133,12 +1061,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: modules/Ausruestung/src/Services/LoanService.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: modules/Ausruestung/src/Services/RecallService.php
 
 		-
 			message: '#^Parameter \#2 \$equipment of method Modules\\Ausruestung\\src\\Services\\RecallService\:\:resolve\(\) expects Modules\\Ausruestung\\src\\Models\\Equipment, Illuminate\\Database\\Eloquent\\Model given\.$#'
@@ -3061,18 +2983,6 @@ parameters:
 			path: modules/Kleiderkammer/src/Services/DataTransferService.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: modules/Kleiderkammer/src/Services/DataTransferService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,App\\Models\\User\>\:\:map\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: modules/Kleiderkammer/src/Services/DataTransferService.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\Kleiderkammer\\src\\Models\\ItemTreatment\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
@@ -3433,12 +3343,6 @@ parameters:
 			path: modules/Maengelmanagement/src/Filament/Resources/DefectResource/Pages/EditDefect.php
 
 		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: modules/Maengelmanagement/src/Livewire/DefectDetail.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$code\.$#'
 			identifier: property.notFound
 			count: 1
@@ -3475,12 +3379,6 @@ parameters:
 			path: modules/Maengelmanagement/src/Notifications/DefectDigestNotification.php
 
 		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Maengelmanagement/src/Notifications/DefectDigestNotification.php
-
-		-
 			message: '#^Cannot call method setTimezone\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -3489,12 +3387,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
-			count: 1
-			path: modules/Maengelmanagement/src/Notifications/DefectReportedNotification.php
-
-		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: modules/Maengelmanagement/src/Notifications/DefectReportedNotification.php
 
@@ -3519,18 +3411,6 @@ parameters:
 		-
 			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:label\(\)\.$#'
 			identifier: method.notFound
-			count: 1
-			path: modules/Maengelmanagement/src/Services/DefectService.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: modules/Maengelmanagement/src/Services/DefectService.php
-
-		-
-			message: '#^Cannot call method isOpen\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: modules/Maengelmanagement/src/Services/DefectService.php
 
@@ -3853,12 +3733,6 @@ parameters:
 			path: modules/Personalverwaltung/src/Services/PersonnelService.php
 
 		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
 			message: '#^Cannot call method lt\(\) on string\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -3928,12 +3802,6 @@ parameters:
 			message: '#^Parameter \#3 \$firstSince of closure expects Illuminate\\Support\\Carbon\|null, string\|null given\.$#'
 			identifier: argument.type
 			count: 2
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Using nullsafe method call on non\-nullable type string\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
 			path: modules/Personalverwaltung/src/Services/PersonnelService.php
 
 		-
