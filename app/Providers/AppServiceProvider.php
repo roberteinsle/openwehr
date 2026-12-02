@@ -75,6 +75,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // DIVERA alarm webhook: per address (a real alarm burst) and per sender IP (wrong keys tried out)
+        // CSP reports: a page can produce a burst of them, a script many more
+        RateLimiter::for('csp', fn (Request $request) => Limit::perMinute(30)->by('csp|'.$request->ip()));
+
         RateLimiter::for('alarm', fn (Request $request) => [Limit::perMinute(30)->by('alarm|'.$request->route('key')), Limit::perMinute(60)->by('alarm-ip|'.$request->ip())]);
 
         // The header search finds Ansprechpartner (core, everyone sees /ansprechpartner)

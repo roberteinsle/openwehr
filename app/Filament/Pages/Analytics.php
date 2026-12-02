@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Resources\LogResource;
 use App\Services\Analytics as AnalyticsService;
+use App\Services\CspReports;
 use App\Services\ServiceHealth;
 use App\Services\SystemStatus;
 use App\Support\Retention;
@@ -97,6 +98,8 @@ class Analytics extends Page
             'version' => $status->version(),
             'problems' => $status->problems(),
             'security' => $analytics->security(30),
+            'csp' => app(CspReports::class)->summary(30),
+            'cspEnforced' => CspReports::enforced(),
             'audit' => $analytics->latestAudit(5),
             'logsUrl' => LogResource::getUrl('index'),
             'logins' => $analytics->lastLogins(),
