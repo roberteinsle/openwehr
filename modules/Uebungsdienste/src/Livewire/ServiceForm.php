@@ -134,9 +134,9 @@ class ServiceForm extends Component
     {
         $this->authorize('plan-uebungsdienste');
         $user = auth()->user();
-        $this->validate(['uploads.*' => ['file', 'max:'.ServiceFile::MAX_KB, 'mimes:'.implode(',', FileResponse::allowedExtensions())]], [
+        $this->validate(['uploads.*' => ['file', 'max:'.ServiceFile::MAX_KB, 'extensions:'.implode(',', FileResponse::allowedExtensions())]], [
             'uploads.*.max' => 'Eine Datei ist zu groß (höchstens 10 MB).',
-            'uploads.*.mimes' => 'Bitte nur PDF, Bilder oder Office-Dateien anhängen.',
+            'uploads.*.extensions' => 'Bitte nur PDF, Bilder oder Office-Dateien anhängen.',
         ]);
 
         try {
