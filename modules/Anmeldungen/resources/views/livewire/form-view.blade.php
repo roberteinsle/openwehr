@@ -11,14 +11,11 @@
             <h1 class="text-xl font-bold text-gray-900">{{ $form->title }}</h1>
             <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ ['open' => 'bg-green-100 text-green-800', 'draft' => 'bg-gray-100 text-gray-700', 'closed' => 'bg-gray-200 text-gray-700'][$form->status] }}">{{ \Modules\Anmeldungen\src\Models\Form::STATUSES[$form->status] }}</span>
         </div>
-        <p class="text-sm text-gray-600">{{ collect([$form->dateLabel(), $form->location])->filter()->implode(' · ') }}</p>
+        @include('anmeldungen::partials.event-facts', ['form' => $form, 'helpers' => $helpers])
         @if($form->deadline)<p class="text-sm text-gray-600">Anmeldeschluss: {{ $form->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr</p>@endif
         @if($form->description)<div class="md text-sm text-gray-800">{!! \App\Support\Markdown::html($form->description) !!}</div>@endif
         @if($form->healthFields() !== [])
             <p class="text-xs text-gray-500">Gesundheitsangaben werden verschlüsselt gespeichert und {{ $form->purgeDate() ? 'am '.$form->purgeDate()->format('d.m.Y') : $form->purge_days.' Tage nach der Veranstaltung' }} gelöscht.@if($form->health_purged_at) Sie sind bereits gelöscht.@endif</p>
-        @endif
-        @if($helpers->isNotEmpty())
-            <p class="text-sm text-gray-700"><span class="font-medium">Betreuer:</span> {{ $helpers->pluck('name')->implode(', ') }}</p>
         @endif
     </div>
 

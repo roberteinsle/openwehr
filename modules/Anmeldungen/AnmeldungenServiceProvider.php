@@ -17,6 +17,7 @@ use Modules\Anmeldungen\src\Console\Commands\PurgeHealthData;
 use Modules\Anmeldungen\src\Livewire\FormEditor;
 use Modules\Anmeldungen\src\Livewire\FormList;
 use Modules\Anmeldungen\src\Livewire\FormView;
+use Modules\Anmeldungen\src\Livewire\ParentEvent;
 use Modules\Anmeldungen\src\Livewire\ParentForms;
 use Modules\Anmeldungen\src\Livewire\RegistrationForm;
 use Modules\Anmeldungen\src\Models\Form;
@@ -61,7 +62,7 @@ class AnmeldungenServiceProvider extends ServiceProvider
         Gate::policy(FormFile::class, FormFilePolicy::class);
 
         foreach (['form-list' => FormList::class, 'form-view' => FormView::class, 'form-editor' => FormEditor::class,
-            'registration-form' => RegistrationForm::class, 'parent-forms' => ParentForms::class] as $name => $class) {
+            'registration-form' => RegistrationForm::class, 'parent-forms' => ParentForms::class, 'parent-event' => ParentEvent::class] as $name => $class) {
             Livewire::component('anmeldungen.'.$name, $class);
         }
 
@@ -74,10 +75,26 @@ class AnmeldungenServiceProvider extends ServiceProvider
             route: 'anmeldungen.index',
         );
 
+        // Eltern-Bereich, first: the Veranstaltung the child is registered for, from card_days before the start until the end
+        app(ParentRegistry::class)->section('anmeldungen', 'Veranstaltung', 'anmeldungen.parent-event', order: 5,
+            visible: fn (User $child) => app(RegistrationService::class)->currentFor($child, asHelper: false)->isNotEmpty());
+
         // Eltern-Bereich: the child's open Anmeldungen, filled in and signed by the parent
         app(ParentRegistry::class)->section('anmeldungen', 'Anmeldungen', 'anmeldungen.parent-forms', order: 20,
             visible: fn (User $child) => app(RegistrationService::class)->openFor($child)->isNotEmpty()
                 || Registration::where('user_id', $child->id)->where('status', 'registered')->whereHas('form', fn ($q) => $q->where('status', '!=', 'draft'))->exists());
+
+        // Start page, on top: the Veranstaltung the Kamerad is registered for or looks after as Betreuer,
+        // from card_days before the start until the end; a tap opens all details (Betreuer: with the list)
+        app(DashboardRegistry::class)->register('anmeldungen', 'current', function (User $user) {
+            $forms = app(RegistrationService::class)->currentFor($user);
+            if ($forms->isEmpty()) {
+                return null;
+            }
+            $helping = $forms->filter(fn (Form $f) => $f->hasHelper($user))->pluck('id')->all();
+
+            return view('anmeldungen::cards.current', ['forms' => $forms, 'helping' => $helping])->render();
+        }, DashboardRegistry::TOP);
 
         // Start page: open Anmeldungen the Kamerad still has to fill in; organisers the numbers of the open ones
         app(DashboardRegistry::class)->register('anmeldungen', 'open', function (User $user) {

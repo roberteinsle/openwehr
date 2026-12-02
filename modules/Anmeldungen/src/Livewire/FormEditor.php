@@ -27,6 +27,13 @@ class FormEditor extends Component
 
     public string $endsOn = '';
 
+    public string $startTime = '';
+
+    public string $endTime = '';
+
+    /** Days before the start the Veranstaltung shows on the start page of participants and Betreuer */
+    public string $cardDays = '2';
+
     public string $deadline = '';
 
     /** @var list<string> */
@@ -69,6 +76,7 @@ class FormEditor extends Component
             $this->fill([
                 'title' => $form->title, 'description' => (string) $form->description, 'location' => (string) $form->location,
                 'startsOn' => (string) $form->starts_on?->toDateString(), 'endsOn' => (string) $form->ends_on?->toDateString(),
+                'startTime' => substr((string) $form->start_time, 0, 5), 'endTime' => substr((string) $form->end_time, 0, 5), 'cardDays' => (string) $form->card_days,
                 'deadline' => (string) $form->deadline?->copy()->setTimezone('Europe/Berlin')->format('Y-m-d\TH:i'),
                 'groupIds' => array_map('strval', $form->group_ids), 'functionIds' => array_map('strval', $form->function_ids ?? []),
                 'userIds' => array_map('strval', $form->user_ids ?? []), 'requireSignature' => $form->require_signature,
@@ -127,7 +135,8 @@ class FormEditor extends Component
         try {
             $form = $service->save([
                 'title' => $this->title, 'description' => $this->description, 'location' => $this->location,
-                'starts_on' => $this->startsOn, 'ends_on' => $this->endsOn, 'deadline' => $this->deadline, 'group_ids' => $this->groupIds,
+                'starts_on' => $this->startsOn, 'ends_on' => $this->endsOn, 'start_time' => $this->startTime, 'end_time' => $this->endTime,
+                'card_days' => $this->cardDays, 'deadline' => $this->deadline, 'group_ids' => $this->groupIds,
                 'function_ids' => $this->functionIds, 'user_ids' => $this->userIds, 'helper_ids' => $this->helperIds,
                 'fields' => $this->fields, 'consents' => $this->consents, 'require_signature' => $this->requireSignature,
                 'guardian_required' => $this->guardianRequired, 'member_signature' => $this->memberSignature,
