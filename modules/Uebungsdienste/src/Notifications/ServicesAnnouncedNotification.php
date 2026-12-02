@@ -56,7 +56,7 @@ class ServicesAnnouncedNotification extends Notification
     /** "Di, 14.10.2027, 19:00–21:00 Uhr, Gerätehaus Musterstadt" */
     public static function label(Service $service): string
     {
-        return implode(', ', array_filter([$service->dateLabel(), $service->timeLabel(), $service->place?->name ?? $service->location]));
+        return implode(', ', array_filter([$service->dateLabel(), $service->timeLabel(), $service->place->name ?? $service->location]));
     }
 
     /** @return array{0: string, 1: string} where the Kamerad sees the Dienste: the Kalender, the plan or the start page */
