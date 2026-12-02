@@ -18,6 +18,37 @@
     @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
     @error('plan')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
+    {{-- Planners: Dienste created without a notification, announced in one message now or at a chosen time --}}
+    @if($pending->isNotEmpty())
+        <section class="space-y-3 rounded-2xl border-2 border-sky-300 bg-sky-50 p-4" wire:key="announce">
+            <div>
+                <p class="text-sm font-semibold text-sky-900">{{ $pending->count() === 1 ? '1 Dienst ist noch nicht angekündigt' : $pending->count().' Dienste sind noch nicht angekündigt' }}</p>
+                <p class="text-sm text-sky-900">{{ $pending->map(fn ($s) => $s->dateLabel())->implode(', ') }}</p>
+                <p class="mt-1 text-xs text-sky-800">Im Kalender stehen sie schon, nur wurde noch niemand benachrichtigt. Jeder Kamerad bekommt eine Nachricht mit allen neuen Diensten seiner Zielgruppe.</p>
+            </div>
+            @if($planned)
+                <p class="flex flex-wrap items-center gap-2 text-sm text-sky-900">
+                    <span>Geplant: <strong>{{ $planned[0]->copy()->timezone('Europe/Berlin')->format('d.m.Y, H:i') }} Uhr</strong> ({{ $planned[1] ? 'Glocke, Push und E-Mail' : 'nur Glocke und Push' }})</span>
+                    <button type="button" wire:click="cancelAnnouncement" class="text-sky-900 underline">Planung aufheben</button>
+                </p>
+            @endif
+            <form wire:submit="announce" class="flex flex-wrap items-end gap-3 text-sm text-gray-800">
+                <fieldset class="space-y-1">
+                    <legend class="font-medium text-gray-700">Wie?</legend>
+                    <label class="flex items-center gap-2"><input type="radio" value="1" wire:model="announceMail" class="border-gray-300 text-fw-red focus:ring-fw-red"> Glocke, Push und E-Mail</label>
+                    <label class="flex items-center gap-2"><input type="radio" value="0" wire:model="announceMail" class="border-gray-300 text-fw-red focus:ring-fw-red"> Nur Glocke und Push</label>
+                </fieldset>
+                <fieldset class="space-y-1">
+                    <legend class="font-medium text-gray-700">Wann?</legend>
+                    <label class="flex items-center gap-2"><input type="radio" value="now" wire:model.live="announceWhen" class="border-gray-300 text-fw-red focus:ring-fw-red"> Jetzt</label>
+                    <label class="flex items-center gap-2"><input type="radio" value="later" wire:model.live="announceWhen" class="border-gray-300 text-fw-red focus:ring-fw-red"> Später:
+                        <input type="datetime-local" wire:model="announceAt" @disabled($announceWhen !== 'later') class="{{ $input }}"></label>
+                </fieldset>
+                <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 font-semibold text-white hover:bg-red-700">{{ $announceWhen === 'later' ? 'Ankündigung planen' : 'Neue Dienste ankündigen' }}</button>
+            </form>
+        </section>
+    @endif
+
     {{-- Swaps waiting for an answer: everyone sees them, the asked Kamerad answers, the requester can take it back --}}
     @if($swaps->isNotEmpty())
         <section class="space-y-2 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4">
@@ -72,7 +103,7 @@
                 <div wire:key="s-{{ $service->id }}" class="px-4 py-3 {{ $cols }} {{ $service->id === $next?->id ? 'bg-orange-50/60' : '' }} {{ $past ? 'opacity-60' : '' }}">
                     {{-- Date, time, place: one line on phones, own columns on wide screens --}}
                     <div class="flex items-start justify-between gap-2 md:block">
-                        <p class="font-semibold text-gray-900">{{ $service->dateLabel() }}<span class="font-normal text-gray-600 md:hidden">{{ $service->timeLabel() ? ' · '.$service->timeLabel() : '' }}{{ $service->location ? ' · '.$service->location : '' }}</span></p>
+                        <p class="font-semibold text-gray-900">@if(! $past && $service->isPending() && in_array($service->id, $editable, true))<span class="mr-1 inline-block rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">noch nicht angekündigt</span>@endif{{ $service->dateLabel() }}<span class="font-normal text-gray-600 md:hidden">{{ $service->timeLabel() ? ' · '.$service->timeLabel() : '' }}{{ $service->location ? ' · '.$service->location : '' }}</span></p>
                         @php($canEdit = in_array($service->id, $editable, true))
                         @if($canEdit)<a href="{{ route('uebungsdienste.edit', $service) }}" class="shrink-0 text-sm text-fw-navy underline md:mt-1 md:inline-block md:text-xs">Ändern</a>@endif
                         @php($extras = array_filter([$service->ownerGroup ? 'Abteilung: '.$service->ownerGroup->name : null, $service->organizer ? 'Ausführend: '.$service->organizer : null,

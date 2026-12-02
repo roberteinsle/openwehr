@@ -15,11 +15,13 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
+use Modules\Uebungsdienste\src\Console\Commands\SendAnnouncements;
 use Modules\Uebungsdienste\src\Console\Commands\SyncCalendar;
 use Modules\Uebungsdienste\src\Livewire\Planner;
 use Modules\Uebungsdienste\src\Livewire\Planners;
 use Modules\Uebungsdienste\src\Livewire\ServiceForm;
 use Modules\Uebungsdienste\src\Models\Service;
+use Modules\Uebungsdienste\src\Services\Announcements;
 use Modules\Uebungsdienste\src\Services\ServicePlan;
 use Modules\Uebungsdienste\src\Support\MonitorPanel;
 use Modules\Uebungsdienste\src\Support\SearchSource as UebungsdiensteSearchSource;
@@ -33,6 +35,7 @@ class UebungsdiensteServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(ServicePlan::class);
+        $this->app->singleton(Announcements::class);
     }
 
     public function boot(): void
@@ -47,13 +50,15 @@ class UebungsdiensteServiceProvider extends ServiceProvider
         }
         $this->loadMigrationsFrom($base.'/database/migrations');
 
-        $this->commands([SyncCalendar::class]);
+        $this->commands([SyncCalendar::class, SendAnnouncements::class]);
 
-        // Dienste not in the Kalender yet (e.g. the Kalender was switched on later)
+        // Dienste not in the Kalender yet (e.g. the Kalender was switched on later), planned announcements
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
             $output = is_writable('/proc/1/fd/2') ? '/proc/1/fd/2' : storage_path('logs/schedule.log');
 
             $schedule->command(SyncCalendar::class)->hourly()->withoutOverlapping()->appendOutputTo($output);
+            // Collected announcements planned for a time ("morgen 18 Uhr")
+            $schedule->command(SendAnnouncements::class)->everyMinute()->withoutOverlapping()->appendOutputTo($output);
         });
 
         app(MonitorRegistry::class)->register('uebungsdienste.abteilungen', 'uebungsdienste', 'Nächste Dienste je Abteilung',

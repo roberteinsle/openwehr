@@ -30,6 +30,9 @@ use Illuminate\Support\Carbon;
  * @property ?array $function_ids
  * @property ?array $user_ids Kameraden picked by name
  * @property ?array $dress_code_ids
+ * @property ?Carbon $announced_at null = "noch nicht angekündigt"
+ * @property ?Carbon $announce_at planned collected announcement
+ * @property bool $announce_mail the planned announcement also goes by mail
  * @property-read ?Group $ownerGroup
  */
 class Service extends Model
@@ -44,7 +47,7 @@ class Service extends Model
 
     protected function casts(): array
     {
-        return ['date' => 'date', 'calendar_synced_at' => 'datetime', 'rsvp' => 'boolean', 'rsvp_days' => 'integer', 'dress_code_ids' => 'array', 'group_ids' => 'array', 'function_ids' => 'array', 'user_ids' => 'array'];
+        return ['date' => 'date', 'calendar_synced_at' => 'datetime', 'announced_at' => 'datetime', 'announce_at' => 'datetime', 'announce_mail' => 'boolean', 'rsvp' => 'boolean', 'rsvp_days' => 'integer', 'dress_code_ids' => 'array', 'group_ids' => 'array', 'function_ids' => 'array', 'user_ids' => 'array'];
     }
 
     public function place(): BelongsTo
@@ -110,6 +113,12 @@ class Service extends Model
     public function responsible(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'ud_service_user', 'service_id', 'user_id')->orderBy('name');
+    }
+
+    /** A coming Dienst nobody was told about yet (Announcements) */
+    public function isPending(): bool
+    {
+        return $this->announced_at === null;
     }
 
     /** "Di, 14.10.2026" */

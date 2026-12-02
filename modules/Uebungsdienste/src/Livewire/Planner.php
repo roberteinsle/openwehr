@@ -5,12 +5,14 @@ namespace Modules\Uebungsdienste\src\Livewire;
 use App\Models\User;
 use App\Services\RsvpRegistry;
 use App\Services\VehicleBookingRegistry;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Uebungsdienste\src\Models\Service;
 use Modules\Uebungsdienste\src\Models\Swap;
+use Modules\Uebungsdienste\src\Services\Announcements;
 use Modules\Uebungsdienste\src\Services\ServicePlan;
 
 /**
@@ -34,6 +36,13 @@ class Planner extends Component
     public ?int $swapFrom = null;
 
     public string $swapWith = '';
+
+    /** "Neue Dienste ankündigen": also by mail (otherwise bell and push only), now or at a time (Berlin) */
+    public string $announceMail = '1';
+
+    public string $announceWhen = 'now';
+
+    public string $announceAt = '';
 
     public function mount(): void
     {
@@ -121,6 +130,34 @@ class Planner extends Component
         });
     }
 
+    /** Planners: one collected message about the Dienste nobody was told about yet, now or at the chosen time */
+    public function announce(Announcements $announcements): void
+    {
+        $this->attempt(function () use ($announcements) {
+            $user = auth()->user();
+            if ($this->announceWhen === 'later') {
+                $at = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $this->announceAt) ? (Carbon::createFromFormat('!Y-m-d\TH:i', $this->announceAt, 'Europe/Berlin') ?: null) : null;
+                if (! $at) {
+                    throw ValidationException::withMessages(['announce' => 'Bitte einen Zeitpunkt wählen.']);
+                }
+                $count = $announcements->schedule($user, $at, $this->announceMail === '1');
+                $this->flash = ($count === 1 ? '1 Dienst wird' : $count.' Dienste werden').' am '.$at->format('d.m.Y').' um '.$at->format('H:i').' Uhr angekündigt.';
+            } else {
+                $count = $announcements->announceNow($user, $this->announceMail === '1');
+                $this->flash = ($count === 1 ? '1 Dienst' : $count.' Dienste').' angekündigt – die Kameraden sind benachrichtigt.';
+            }
+            $this->reset('announceWhen', 'announceAt');
+        });
+    }
+
+    public function cancelAnnouncement(Announcements $announcements): void
+    {
+        $this->attempt(function () use ($announcements) {
+            $announcements->unschedule(auth()->user());
+            $this->flash = 'Geplante Ankündigung aufgehoben – die Dienste bleiben „noch nicht angekündigt“.';
+        });
+    }
+
     public function render(ServicePlan $plan)
     {
         $user = auth()->user();
@@ -134,6 +171,8 @@ class Planner extends Component
 
         $services = $this->showPast ? $all : $all->diff($past)->values();
         $rsvp = app(RsvpRegistry::class);
+        $announcements = app(Announcements::class);
+        $pending = $announcements->pendingFor($user);
 
         return view('uebungsdienste::livewire.planner', [
             'services' => $services,
@@ -158,6 +197,9 @@ class Planner extends Component
                 ->orderBy('date')->orderBy('starts_at')->get()->reject(fn (Service $s) => $s->responsible->contains('id', $user->id))
                 ->flatMap(fn (Service $s) => $s->responsible->mapWithKeys(fn (User $u) => [$s->id.':'.$u->id => $s->dateLabel().' – '.$u->name])) : collect(),
             'vehicleNames' => app(VehicleBookingRegistry::class)->vehicles(),
+            // Coming Dienste of the planner's Abteilungen nobody was told about yet, and a planned send
+            'pending' => $pending,
+            'planned' => $pending->isNotEmpty() ? $announcements->plannedFor($user) : null,
         ]);
     }
 
