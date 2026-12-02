@@ -11,6 +11,7 @@ use App\Services\ActivityRecorder;
 use App\Services\AlarmRegistry;
 use App\Services\AnnualReportRegistry;
 use App\Services\BadgeRegistry;
+use App\Services\CalendarRegistry;
 use App\Services\CredentialRegistry;
 use App\Services\DashboardRegistry;
 use App\Services\DriverRegistry;
@@ -70,6 +71,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(SearchRegistry::class);
         $this->app->singleton(AlarmRegistry::class);
         $this->app->singleton(RsvpRegistry::class);
+        $this->app->singleton(CalendarRegistry::class);
     }
 
     public function boot(): void

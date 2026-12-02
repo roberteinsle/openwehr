@@ -98,6 +98,8 @@ class RegistrationForm extends Component
     {
         $registration = $this->registration();
         abort_unless($registration !== null, 404);
+        // A child whose parents register it doesn't withdraw what they signed
+        abort_unless($this->childId !== null || $service->maySelfRegister($this->form(), $this->member()), 403);
         try {
             $service->cancel($registration, (string) app(ParentAccess::class)->name());
         } catch (ValidationException $e) {

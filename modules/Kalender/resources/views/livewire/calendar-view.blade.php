@@ -55,6 +55,9 @@
                             @foreach($day['birthdays'] as $name)
                                 <p class="truncate rounded bg-amber-50 px-1 text-[11px] leading-4 text-amber-900" title="Geburtstag: {{ $name }}"><span aria-hidden="true">🎂</span> {{ $name }}</p>
                             @endforeach
+                            @foreach($day['entries'] as $entry)
+                                <a href="{{ $entry['url'] }}" title="{{ $entry['title'] }} – {{ $entry['status'] }}" class="block truncate rounded border border-dashed border-gray-400 bg-white px-1 text-[11px] leading-4 {{ $entry['open'] ? 'text-fw-red' : 'text-gray-800' }}">{{ $entry['title'] }} <span class="opacity-75">· {{ $entry['status'] }}</span></a>
+                            @endforeach
                             @foreach($day['events']->take(3) as $event)
                                 <a href="{{ route('kalender.show', $event) }}" title="{{ $event->title }}{{ $event->audienceLabel() ? ' ('.$event->audienceLabel().')' : '' }} – {{ $event->timeLabel() }}"
                                    class="block truncate rounded border px-1 text-[11px] leading-4 {{ $event->isCancelled() ? 'line-through opacity-60' : '' }}" style="{{ $event->colorStyle() }}">
@@ -76,6 +79,13 @@
                             @foreach($day['birthdays'] as $name)
                                 <p class="rounded bg-amber-50 px-1.5 py-1 text-xs text-amber-900"><span aria-hidden="true">🎂</span> Geburtstag {{ $name }}</p>
                             @endforeach
+                            @foreach($day['entries'] as $entry)
+                                <a href="{{ $entry['url'] }}" class="block rounded border border-dashed border-gray-400 bg-white px-1.5 py-1 text-xs text-gray-800">
+                                    @if($entry['time'])<span class="block font-semibold">{{ $entry['time'] }}</span>@endif
+                                    <span class="block">{{ $entry['title'] }}</span>
+                                    <span class="block font-semibold {{ $entry['open'] ? 'text-fw-red' : 'opacity-75' }}">{{ $entry['status'] }}</span>
+                                </a>
+                            @endforeach
                             @forelse($day['events'] as $event)
                                 <a href="{{ route('kalender.show', $event) }}" class="block rounded border px-1.5 py-1 text-xs {{ $event->isCancelled() ? 'line-through opacity-60' : '' }}" style="{{ $event->colorStyle() }}">
                                     <span class="block font-semibold">{{ $event->all_day ? 'ganztägig' : $event->starts_at->copy()->setTimezone('Europe/Berlin')->format('H:i').'–'.$event->ends_at->copy()->setTimezone('Europe/Berlin')->format('H:i') }}</span>
@@ -84,14 +94,14 @@
                                     @if($event->location)<span class="block opacity-75">{{ $event->location }}</span>@endif
                                 </a>
                             @empty
-                                @if($day['birthdays'] === [])<p class="text-xs text-gray-300">–</p>@endif
+                                @if($day['birthdays'] === [] && $day['entries'] === [])<p class="text-xs text-gray-300">–</p>@endif
                             @endforelse
                         </div>
                     </div>
                 @endforeach
             </div>
         @else
-            @php($withEvents = collect($days)->filter(fn ($d) => $d['events']->isNotEmpty() || $d['birthdays'] !== []))
+            @php($withEvents = collect($days)->filter(fn ($d) => $d['events']->isNotEmpty() || $d['birthdays'] !== [] || $d['entries'] !== []))
             @if($withEvents->isEmpty())
                 <p class="text-sm text-gray-500">In diesem Monat gibt es keine Termine.</p>
             @else
@@ -102,6 +112,18 @@
                             <div class="flex-1 space-y-1">
                                 @foreach($day['birthdays'] as $name)
                                     <p class="px-2 py-1 text-sm text-amber-900"><span aria-hidden="true">🎂</span> Geburtstag <span class="font-medium">{{ $name }}</span></p>
+                                @endforeach
+                                @foreach($day['entries'] as $entry)
+                                    <a href="{{ $entry['url'] }}" class="flex items-start justify-between gap-3 rounded-lg px-2 py-1 hover:bg-gray-50">
+                                        <span class="min-w-0 text-sm">
+                                            <span class="text-gray-500">{{ $entry['time'] ?? 'ganztägig' }}</span>
+                                            <span class="font-medium text-gray-900">{{ $entry['title'] }}</span>
+                                        </span>
+                                        <span class="flex shrink-0 items-center gap-2">
+                                            <span class="text-xs {{ $entry['open'] ? 'font-semibold text-fw-red' : 'text-gray-500' }}">{{ $entry['status'] }}</span>
+                                            @if($entry['label'])<span class="rounded border border-dashed border-gray-400 px-1.5 py-0.5 text-xs text-gray-700">{{ $entry['label'] }}</span>@endif
+                                        </span>
+                                    </a>
                                 @endforeach
                                 @foreach($day['events'] as $event)
                                     @php($mine = $event->responses->first())

@@ -5,13 +5,13 @@
 
     @if($registration?->isActive() && ! $editing)
         <div class="rounded-xl bg-green-50 p-3 text-sm text-green-900">
-            <p><strong>{{ $member->name }} ist angemeldet</strong> – unterschrieben von {{ $registration->signer_name }} am {{ $registration->signed_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr.</p>
+            <p><strong>{{ ! $self && $registration->guardian_id ? 'Von deinen Eltern angemeldet' : $member->name.' ist angemeldet' }}</strong> – unterschrieben von {{ $registration->signer_name }} am {{ $registration->signed_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr.</p>
             <dl class="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
                 @foreach($form->fields as $f)
                     <div><dt class="text-xs text-green-800/70">{{ $f['label'] }}</dt><dd>{{ $registration->answerLabel($f) }}</dd></div>
                 @endforeach
             </dl>
-            @if($form->acceptsRegistrations())
+            @if($form->acceptsRegistrations() && $self)
                 <div class="mt-3 flex flex-wrap gap-3">
                     <button type="button" wire:click="$set('editing', true)" class="font-semibold text-fw-navy underline">Angaben ändern</button>
                     <button type="button" wire:click="withdraw" wire:confirm="{{ $member->name }} wirklich abmelden?" class="text-red-700 underline">Abmelden</button>
@@ -19,8 +19,8 @@
             @endif
         </div>
     @elseif(! $self)
-        <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Die Anmeldung machen deine Erziehungsberechtigten im Eltern-Bereich – sie haben dazu eine E-Mail bekommen.
-            @if($registration?->status === 'cancelled') Zurzeit bist du abgemeldet.@endif</p>
+        <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><strong>{{ $registration?->status === 'cancelled' ? 'Abgemeldet' : ($form->acceptsRegistrations() ? 'Noch nicht angemeldet' : 'Nicht angemeldet') }}.</strong>
+            @if($form->acceptsRegistrations())Die Anmeldung machen deine Erziehungsberechtigten im Eltern-Bereich – sie haben dazu eine E-Mail bekommen.@else Die Anmeldung ist geschlossen.@endif</p>
     @elseif(! $form->acceptsRegistrations())
         <p class="text-sm text-gray-500">{{ $registration?->status === 'cancelled' ? 'Abgemeldet. ' : '' }}Die Anmeldung ist geschlossen.</p>
     @elseif($form->isFull() && ! $registration?->isActive())

@@ -7,19 +7,20 @@
         @if($manager)<x-page-action :href="route('anmeldungen.create')">Neue Anmeldung</x-page-action>@endif
     </div>
 
+    @php($tones = ['green' => 'bg-green-100 text-green-800', 'amber' => 'bg-amber-100 text-amber-800', 'gray' => 'bg-gray-100 text-gray-700', 'navy' => 'bg-blue-100 text-fw-navy'])
     <section class="space-y-2">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500">Für dich offen</h2>
-        @forelse($open as $form)
-            @php($r = $mine->get($form->id))
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500">Für dich</h2>
+        @forelse($forms as $form)
+            @php($state = $states[$form->id])
             <a href="{{ route('anmeldungen.show', $form) }}" class="flex items-center justify-between gap-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm hover:bg-gray-50" wire:key="o-{{ $form->id }}">
                 <span class="min-w-0">
                     <span class="block font-semibold text-gray-900">{{ $form->title }}</span>
-                    <span class="block text-sm text-gray-500">{{ collect([$form->dateLabel(), $form->location, $form->deadline ? 'Anmeldeschluss '.$form->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y') : null])->filter()->implode(' · ') }}</span>
+                    <span class="block text-sm text-gray-500">{{ collect([$form->dateLabel(), $form->location, $form->acceptsRegistrations() && $form->deadline ? 'Anmeldeschluss '.$form->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y') : null])->filter()->implode(' · ') }}</span>
                 </span>
-                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $r?->isActive() ? 'bg-green-100 text-green-800' : 'bg-amber-100 text-amber-800' }}">{{ $r?->isActive() ? 'angemeldet' : 'offen' }}</span>
+                <span class="shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold {{ $tones[$state['tone']] }}">{{ $state['label'] }}</span>
             </a>
         @empty
-            <p class="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-500">Gerade ist keine Anmeldung für dich offen.</p>
+            <p class="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-500">Gerade gibt es keine Anmeldung für dich.</p>
         @endforelse
     </section>
 

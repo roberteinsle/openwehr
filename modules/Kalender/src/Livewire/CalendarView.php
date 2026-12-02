@@ -2,6 +2,7 @@
 
 namespace Modules\Kalender\src\Livewire;
 
+use App\Services\CalendarRegistry;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -105,6 +106,8 @@ class CalendarView extends Component
 
         // Birthdays only in "Alle Terminarten", they are no Termin of a type
         $birthdays = $this->type === '' ? Birthdays::between($from, $until) : collect();
+        // Entries of other modules with the Kamerad's state (Anmeldungen …), also only in "Alle Terminarten"
+        $entries = $this->type === '' ? app(CalendarRegistry::class)->byDay($user, $from, $until) : [];
 
         // Every day of the period with the events touching it (multi-day events appear on each day)
         $days = [];
@@ -117,6 +120,7 @@ class CalendarView extends Component
                 'isToday' => $dayStart->isSameDay(now('Europe/Berlin')),
                 'events' => $events->filter(fn (Event $e) => $e->starts_at->lt($dayEnd) && $e->ends_at->gt($dayStart))->values(),
                 'birthdays' => $birthdays->get($dayStart->toDateString(), []),
+                'entries' => $entries[$dayStart->toDateString()] ?? [],
             ];
         }
 

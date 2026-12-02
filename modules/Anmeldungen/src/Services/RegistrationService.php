@@ -274,11 +274,91 @@ class RegistrationService
             && (bool) ($member->getAttribute('guardians_exists') ?? $member->guardians()->exists());
     }
 
+    /**
+     * Who may open /anmeldungen and a form: Kameraden with module access, and children with Erziehungsberechtigten
+     * without it (a Jugendabteilung that excludes the module) – they see their Anmeldungen and the state, the
+     * parents register them. Each form still checks isFor()/its registration.
+     */
+    public function mayOpen(User $user): bool
+    {
+        if (! $user->is_active || ! app(ModuleRegistry::class)->isActive(self::MODULE)) {
+            return false;
+        }
+
+        return $user->canUseModule(self::MODULE) || $user->guardians()->exists();
+    }
+
     /** @return EloquentCollection<int, Form> open forms for this Kamerad, by deadline */
     public function openFor(User $member): EloquentCollection
     {
         return Form::where('status', 'open')->orderByRaw('deadline is null, deadline')->orderBy('starts_on')->get()
             ->filter(fn (Form $f) => $this->isFor($f, $member))->values();
+    }
+
+    /**
+     * The Anmeldungen a Kamerad sees on /anmeldungen: open ones meant for them, and every one they are (or were)
+     * registered for, until it is over. Children registered by their parents see theirs here too.
+     *
+     * @return EloquentCollection<int, Form> by start, forms without date last
+     */
+    public function formsFor(User $member): EloquentCollection
+    {
+        $today = now('Europe/Berlin')->toDateString();
+        $registered = Registration::where('user_id', $member->id)->pluck('form_id')->all();
+
+        return Form::where('status', '!=', 'draft')
+            ->where(fn ($q) => $q->whereRaw('coalesce(ends_on, starts_on) >= ?', [$today])->orWhere(fn ($q) => $q->whereNull('starts_on')->where('status', 'open')))
+            ->orderByRaw('starts_on is null, starts_on')->orderBy('id')->get()
+            ->filter(fn (Form $f) => in_array($f->id, $registered, true) || ($f->status === 'open' && $this->isFor($f, $member)))->values();
+    }
+
+    /**
+     * The Kamerad's state for a form, as the list and the Kalender show it: "Von deinen Eltern angemeldet"
+     * (or "Angemeldet" when they registered themselves), "Abgemeldet", "Noch nicht angemeldet" while it
+     * takes registrations, else "Nicht angemeldet"; Betreuer "Als Betreuer dabei".
+     *
+     * @return array{label: string, tone: string, open: bool} tone: green, amber, gray or navy; open = not registered yet and still possible
+     */
+    public function stateFor(Form $form, User $member, ?Registration $registration = null, ?bool $helper = null): array
+    {
+        $registration ??= Registration::where('form_id', $form->id)->where('user_id', $member->id)->first();
+        if ($helper ?? $form->hasHelper($member)) {
+            return ['label' => 'Als Betreuer dabei', 'tone' => 'navy', 'open' => false];
+        }
+        if ($registration?->isActive()) {
+            return ['label' => $registration->guardian_id ? 'Von deinen Eltern angemeldet' : 'Angemeldet', 'tone' => 'green', 'open' => false];
+        }
+        if ($registration?->status === 'cancelled') {
+            return ['label' => 'Abgemeldet', 'tone' => 'gray', 'open' => false];
+        }
+
+        return $form->acceptsRegistrations()
+            ? ['label' => 'Noch nicht angemeldet', 'tone' => 'amber', 'open' => true]
+            : ['label' => 'Nicht angemeldet', 'tone' => 'gray', 'open' => false];
+    }
+
+    /**
+     * The Anmeldungen in a Kamerad's Kalender (CalendarRegistry): forms with a date that are open for them,
+     * they are registered or withdrawn for, or they look after as Betreuer – each with the state.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function calendarEntries(User $member, Carbon $from, Carbon $until): array
+    {
+        $registrations = Registration::where('user_id', $member->id)->get()->keyBy('form_id');
+        $helping = Form::whereHas('helpers', fn ($q) => $q->whereKey($member->id))->pluck('id')->all();
+
+        return Form::where('status', '!=', 'draft')->whereNotNull('starts_on')
+            ->where('starts_on', '<', $until->toDateString())
+            ->whereRaw('coalesce(ends_on, starts_on) >= ?', [$from->toDateString()])
+            ->orderBy('starts_on')->get()
+            ->filter(fn (Form $f) => $registrations->has($f->id) || in_array($f->id, $helping, true) || ($f->status === 'open' && $this->isFor($f, $member)))
+            ->map(function (Form $f) use ($member, $registrations, $helping) {
+                $state = $this->stateFor($f, $member, $registrations->get($f->id), in_array($f->id, $helping, true));
+
+                return ['title' => $f->title, 'starts_on' => $f->starts_on, 'ends_on' => $f->ends_on, 'time' => $f->start_time ? substr($f->start_time, 0, 5) : null,
+                    'url' => route('anmeldungen.show', $f), 'status' => $state['label'], 'label' => 'Anmeldung', 'open' => $state['open']];
+            })->values()->all();
     }
 
     /** The Kamerad registers themselves – unless their Erziehungsberechtigten have to (guardian_required) */

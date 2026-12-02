@@ -28,6 +28,7 @@ use Modules\Anmeldungen\src\Notifications\FormOpenedNotification;
 use Modules\Anmeldungen\src\Notifications\GuardianFormNotification;
 use Modules\Anmeldungen\src\Notifications\ParticipantListNotification;
 use Modules\Anmeldungen\src\Services\RegistrationService;
+use Modules\Kalender\src\Livewire\CalendarView;
 
 beforeEach(function () {
     Module::where('key', 'anmeldungen')->update(['is_active' => true, 'auto_assign' => true]);
@@ -439,4 +440,68 @@ test('parents see the Veranstaltung of their registered child on top of the Elte
     Auth::guard('guardian')->login(Guardian::create(['user_id' => $lisa->id, 'name' => 'Lutz Löschzug', 'email' => 'lutz@example.com']));
     Livewire::test(ParentEvent::class, ['childId' => $this->paul->id])->assertNotFound();
     $this->get(route('parents.child', $lisa))->assertOk()->assertDontSee('data-current-event', false);
+});
+
+test('a child sees its Anmeldungen with the state – also without module access – and cannot withdraw what the parents signed', function () {
+    $this->jf->update(['excluded_modules' => ['anmeldungen']]);
+    Cache::flush();
+    $form = fahrt(['member_signature' => false]);
+    $this->service->open($form, $this->jugendwart);
+    $draft = fahrt(['title' => 'Zeltlager im Entwurf']);
+
+    $this->actingAs($this->paul)->get(route('anmeldungen.index'))->assertOk()
+        ->assertSee('Jahresabschlussfahrt')->assertSee('Noch nicht angemeldet')->assertDontSee('Zeltlager im Entwurf');
+    $this->actingAs($this->paul)->get(route('anmeldungen.show', $form))->assertOk()
+        ->assertSee('Noch nicht angemeldet')->assertSee('Die Anmeldung machen deine Erziehungsberechtigten');
+    $this->actingAs($this->paul)->get(route('anmeldungen.show', $draft))->assertNotFound();
+    // Organiser pages stay closed, and a Kamerad without access and without parents stays out
+    $this->actingAs($this->paul)->get(route('anmeldungen.create'))->assertForbidden();
+    $this->actingAs($this->lena)->get(route('anmeldungen.index'))->assertForbidden();
+
+    $registration = $this->service->register($form, $this->paul, answers($form), array_column($form->consents, 'key'), signaturePng(), guardian: $this->mum);
+    Livewire::actingAs($this->paul)->test(FormList::class)->assertSee('Von deinen Eltern angemeldet');
+    Livewire::actingAs($this->paul)->test(RegistrationForm::class, ['formId' => $form->id])
+        ->assertSee('Von deinen Eltern angemeldet')->assertDontSee('Abmelden')
+        ->call('withdraw')->assertForbidden();
+    expect($registration->fresh()->status)->toBe('registered');
+
+    $this->service->cancel($registration, 'Petra Pumpe');
+    Livewire::actingAs($this->paul)->test(FormList::class)->assertSee('Abgemeldet');
+
+    // After the end the Anmeldung leaves the list
+    $this->travelTo(Carbon::parse('2027-12-13 12:00', 'Europe/Berlin'));
+    Livewire::actingAs($this->paul)->test(FormList::class)->assertDontSee('Jahresabschlussfahrt');
+});
+
+test('the Anmeldung shows in the Kalender of the child and of the Kameraden of the audience with their state', function () {
+    Module::where('key', 'kalender')->update(['is_active' => true, 'auto_assign' => true]);
+    Cache::flush();
+    $form = fahrt(['member_signature' => false, 'start_time' => '17:00']);
+    fahrt(['title' => 'Zeltlager im Entwurf']);
+    $calendar = fn (User $user, string $type = '') => Livewire::actingAs($user)->test(CalendarView::class)
+        ->set('date', '2027-12-01')->set('view', 'liste')->set('type', $type);
+
+    // Not open yet: nobody sees it
+    $calendar($this->paul)->assertDontSee('Jahresabschlussfahrt');
+
+    $this->service->open($form, $this->jugendwart);
+    $calendar($this->paul)->assertSee('Jahresabschlussfahrt')->assertSee('Noch nicht angemeldet')->assertSee('17:00')
+        ->assertSee(route('anmeldungen.show', $form), false)->assertDontSee('Zeltlager im Entwurf');
+    $calendar($this->lena)->assertSee('Jahresabschlussfahrt')->assertSee('Noch nicht angemeldet');
+    $calendar($this->jugendwart)->assertSee('Jahresabschlussfahrt');
+    $calendar($this->other)->assertDontSee('Jahresabschlussfahrt');
+
+    $this->service->register($form, $this->paul, answers($form), array_column($form->consents, 'key'), signaturePng(), guardian: $this->mum);
+    $this->service->register($form, $this->lena, answers($form), array_column($form->consents, 'key'), signaturePng(), by: $this->lena);
+    $calendar($this->paul)->assertSee('Von deinen Eltern angemeldet');
+    $calendar($this->lena)->assertSee('Angemeldet')->assertDontSee('Von deinen Eltern angemeldet')->assertDontSee('Noch nicht angemeldet');
+    // A multi-day Anmeldung is on each of its days, in the month too
+    Livewire::actingAs($this->paul)->test(CalendarView::class)->set('date', '2027-12-01')->set('view', 'monat')
+        ->assertSeeInOrder(['Jahresabschlussfahrt', 'Jahresabschlussfahrt', 'Jahresabschlussfahrt']);
+
+    // A Terminart filter or a switched-off Anmeldungen module hides it
+    $calendar($this->paul, 'uebung')->assertDontSee('Jahresabschlussfahrt');
+    Module::where('key', 'anmeldungen')->update(['is_active' => false]);
+    Cache::flush();
+    $calendar($this->paul)->assertDontSee('Jahresabschlussfahrt');
 });

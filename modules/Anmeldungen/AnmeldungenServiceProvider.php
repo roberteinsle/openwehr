@@ -4,16 +4,19 @@ namespace Modules\Anmeldungen;
 
 use App\Models\User;
 use App\Services\AnnualReportRegistry;
+use App\Services\CalendarRegistry;
 use App\Services\DashboardRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\ParentRegistry;
 use App\Support\ModuleNav;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Anmeldungen\src\Console\Commands\PurgeHealthData;
+use Modules\Anmeldungen\src\Http\Middleware\EnsureParticipantAccess;
 use Modules\Anmeldungen\src\Livewire\FormEditor;
 use Modules\Anmeldungen\src\Livewire\FormList;
 use Modules\Anmeldungen\src\Livewire\FormView;
@@ -65,6 +68,13 @@ class AnmeldungenServiceProvider extends ServiceProvider
             'registration-form' => RegistrationForm::class, 'parent-forms' => ParentForms::class, 'parent-event' => ParentEvent::class] as $name => $class) {
             Livewire::component('anmeldungen.'.$name, $class);
         }
+
+        // Livewire updates of the list and form pages re-check the access of the route
+        Livewire::addPersistentMiddleware([EnsureParticipantAccess::class]);
+
+        // Kalender: the Anmeldungen with a date and the Kamerad's state; a tap opens the Anmeldung
+        app(CalendarRegistry::class)->register('anmeldungen.forms', 'anmeldungen',
+            fn (User $user, Carbon $from, Carbon $until) => app(RegistrationService::class)->calendarEntries($user, $from, $until));
 
         app(ModuleRegistry::class)->register(
             'anmeldungen',
