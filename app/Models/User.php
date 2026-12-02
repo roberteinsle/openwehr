@@ -20,6 +20,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Modules\Fahrzeugbuchung\src\Models\Booking;
 
+/**
+ * @property MemberStatus $status
+ * @property ?MemberGender $gender
+ */
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */

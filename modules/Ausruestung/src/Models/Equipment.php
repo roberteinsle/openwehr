@@ -11,6 +11,9 @@ use Illuminate\Support\Carbon;
 use Modules\Ausruestung\src\Enums\EquipmentStatus;
 use Modules\Ausruestung\src\Services\RecallService;
 
+/**
+ * @property EquipmentStatus $status
+ */
 class Equipment extends Model
 {
     protected $table = 'ar_equipment';

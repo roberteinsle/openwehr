@@ -7,6 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Ausruestung\src\Enums\DamageStatus;
 
+/**
+ * @property DamageStatus $status
+ */
 class Damage extends Model
 {
     protected $table = 'ar_damages';
