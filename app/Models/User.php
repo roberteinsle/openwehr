@@ -234,6 +234,14 @@ class User extends Authenticatable implements FilamentUser, HasAvatar
         return $ids !== [] && $this->functions()->whereIn('member_functions.id', $ids)->exists();
     }
 
+    /** Holds a Funktion named like MemberFunction::JUGENDWART_PATTERNS ("Jugendwart", "stv. Jugendwart" …) or one below it */
+    public function isJugendwart(): bool
+    {
+        $ids = MemberFunction::idsNamedLike(MemberFunction::JUGENDWART_PATTERNS);
+
+        return $ids !== [] && $this->functions()->whereIn('member_functions.id', $ids)->exists();
+    }
+
     /**
      * Abteilungen whose Übungsdienste this Kamerad joins as a guest, e.g. a Jugendlicher from 16 at the
      * Einsatzabteilung (App\Services\AgeTransitions). Not a membership: modules and lists keep groups().

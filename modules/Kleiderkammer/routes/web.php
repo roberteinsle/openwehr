@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use Modules\Kleiderkammer\src\Services\EquipmentMessageService;
 
 Route::prefix('kleiderkammer')->name('kleiderkammer.')
     ->middleware(['auth', 'active', 'module:kleiderkammer'])
@@ -16,4 +17,13 @@ Route::prefix('kleiderkammer')->name('kleiderkammer.')
 
             return view('kleiderkammer::pages.my-equipment', compact('items'));
         })->name('index');
+
+        // Wäsche-Aufforderung: Betreuer, Jugendwart and Kleiderwart ask members to wash their items at home
+        Route::get('/waesche', function (EquipmentMessageService $service) {
+            /** @var User $user */
+            $user = auth()->user();
+            abort_unless($service->mayOrderWashing($user), 403);
+
+            return view('kleiderkammer::pages.wash-orders');
+        })->name('wash-orders');
     });
