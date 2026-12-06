@@ -1088,6 +1088,8 @@ Wie openwehr gegen Lücken abgesichert wird und wie man eine meldet, steht in [S
 
 Ideen, Wünsche und Fehler sind willkommen – am besten als [Issue auf GitHub](https://github.com/roberteinsle/openwehr/issues/new/choose) (Vorlage „Idee“ oder „Fehler“), gern mit dem Ablauf, wie ihn eure Wehr heute erlebt. Neue Ideen tragen das Label `idee`; nach der Entscheidung `geplant`, `parkplatz` oder `wontfix` (bewusst nicht). Den Code schreibt und pflegt der Maintainer selbst; Pull Requests mit Code werden deshalb nicht übernommen, Beschreibungen, Beispiele und Erfahrungen aus der Praxis umso lieber.
 
+Fragen zur Einführung, zum Betrieb oder zu einzelnen Modulen gehören in die [Discussions auf GitHub](https://github.com/roberteinsle/openwehr/discussions) – dort helfen die Antworten auch anderen Wehren. Was nicht öffentlich sein soll, geht per E-Mail an [kontakt@openwehr.de](mailto:kontakt@openwehr.de).
+
 **Geplant** (Reihenfolge noch offen):
 
 - **Offline im Einsatz:** weitere Nachschlagedaten (z. B. Wasserkarte) ohne Netz lesbar wie heute schon die Objektpläne und die Gefahrstoffe; danach einzelne Eingaben, die ohne Netz gesammelt und später übertragen werden (z. B. Lagemeldungen). ([#14](https://github.com/roberteinsle/openwehr/issues/14))
