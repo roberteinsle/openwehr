@@ -61,11 +61,22 @@ class MemberFunction extends Model
     /** Funktionen whose holders look after their own Abteilungen, e.g. the Betreuer of the Jugendfeuerwehr */
     public const BETREUER_PATTERNS = ['betreuer'];
 
+    public const JUGENDWART_PATTERNS = ['jugendwart'];
+
     /** @return list<int> every function named like BETREUER_PATTERNS and all their sub-functions */
     public static function betreuerIds(): array
     {
-        $ids = self::where(function ($q) {
-            foreach (self::BETREUER_PATTERNS as $pattern) {
+        return self::idsNamedLike(self::BETREUER_PATTERNS);
+    }
+
+    /**
+     * @param  list<string>  $patterns  lower-case parts of the name
+     * @return list<int> every function whose name contains one of them, and all their sub-functions
+     */
+    public static function idsNamedLike(array $patterns): array
+    {
+        $ids = self::where(function ($q) use ($patterns) {
+            foreach ($patterns as $pattern) {
                 $q->orWhereRaw('lower(name) like ?', ['%'.$pattern.'%']);
             }
         })->pluck('id')->all();

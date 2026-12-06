@@ -6,6 +6,7 @@ use Filament\Actions;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use Modules\Kleiderkammer\src\Filament\Concerns\KleiderkammerArea;
@@ -41,9 +42,15 @@ class EquipmentMessageResource extends Resource
         return false;
     }
 
+    /** Only what members sent; the Wehr's own Wäsche-Aufforderungen are followed on /kleiderkammer/waesche */
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('kind', '!=', 'wash_order');
+    }
+
     public static function getNavigationBadge(): ?string
     {
-        $open = EquipmentMessage::whereNull('handled_at')->count();
+        $open = EquipmentMessage::where('kind', '!=', 'wash_order')->whereNull('handled_at')->count();
 
         return $open > 0 ? (string) $open : null;
     }
@@ -84,7 +91,7 @@ class EquipmentMessageResource extends Resource
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
-                Tables\Filters\SelectFilter::make('kind')->label('Art')->options(EquipmentMessage::KINDS),
+                Tables\Filters\SelectFilter::make('kind')->label('Art')->options(collect(EquipmentMessage::KINDS)->except('wash_order')->all()),
                 Tables\Filters\TernaryFilter::make('handled')
                     ->label('Status')
                     ->placeholder('Alle')

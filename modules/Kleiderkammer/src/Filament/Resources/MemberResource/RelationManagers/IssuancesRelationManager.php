@@ -39,7 +39,7 @@ class IssuancesRelationManager extends RelationManager
     /** Open messages from this member show up as a badge on the tab */
     public static function getBadge(Model $ownerRecord, string $pageClass): ?string
     {
-        $open = EquipmentMessage::where('user_id', $ownerRecord->getKey())->whereNull('handled_at')->count();
+        $open = EquipmentMessage::where('user_id', $ownerRecord->getKey())->where('kind', '!=', 'wash_order')->whereNull('handled_at')->count();
 
         return $open > 0 ? (string) $open : null;
     }

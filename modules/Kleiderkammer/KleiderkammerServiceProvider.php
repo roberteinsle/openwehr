@@ -17,6 +17,9 @@ use Modules\Kleiderkammer\src\Filament\Resources\MemberResource;
 use Modules\Kleiderkammer\src\Livewire\EquipmentMessageForm;
 use Modules\Kleiderkammer\src\Livewire\ParentEquipment;
 use Modules\Kleiderkammer\src\Livewire\WashingRequestForm;
+use Modules\Kleiderkammer\src\Livewire\WashOrderNotice;
+use Modules\Kleiderkammer\src\Livewire\WashOrders;
+use Modules\Kleiderkammer\src\Models\EquipmentMessage;
 use Modules\Kleiderkammer\src\Models\IssuedItem;
 use Modules\Kleiderkammer\src\Models\Item;
 use Modules\Kleiderkammer\src\Models\MemberSize;
@@ -62,10 +65,17 @@ class KleiderkammerServiceProvider extends ServiceProvider
 
         Livewire::component('kleiderkammer.equipment-message-form', EquipmentMessageForm::class);
         Livewire::component('kleiderkammer.parent-equipment', ParentEquipment::class);
+        Livewire::component('kleiderkammer.wash-order-notice', WashOrderNotice::class);
+        Livewire::component('kleiderkammer.wash-orders', WashOrders::class);
 
-        // Eltern-Bereich: the child's Ausrüstung, once something is issued to it
+        // Eltern-Bereich: the child's Ausrüstung, once something is issued to it; open Wäsche-Aufforderungen are its to-do
         app(ParentRegistry::class)->section('kleiderkammer', 'Ausrüstung', 'kleiderkammer.parent-equipment', order: 30,
-            visible: fn (User $child) => IssuedItem::where('user_id', $child->id)->whereNull('returned_at')->exists());
+            visible: fn (User $child) => IssuedItem::where('user_id', $child->id)->whereNull('returned_at')->exists(),
+            badge: function (User $child): ?string {
+                $open = EquipmentMessage::where('kind', 'wash_order')->where('user_id', $child->id)->whereNull('handled_at')->count();
+
+                return $open === 0 ? null : ($open === 1 ? '1 Teil waschen' : $open.' Teile waschen');
+            });
         Livewire::component('kleiderkammer.washing-request-form', WashingRequestForm::class);
 
         app(ModuleRegistry::class)->register(
@@ -115,7 +125,10 @@ class KleiderkammerServiceProvider extends ServiceProvider
 
         // The Modulleiste: tabs and Verwaltung, each only for who may use it
         app(ModuleRegistry::class)->navigation('kleiderkammer', fn (User $u) => [
-            'tabs' => [ModuleNav::tab('Meine Ausrüstung', 'kleiderkammer.index')],
+            'tabs' => [
+                ModuleNav::tab('Meine Ausrüstung', 'kleiderkammer.index'),
+                app(EquipmentMessageService::class)->mayOrderWashing($u) ? ModuleNav::tab('Wäsche-Aufforderung', 'kleiderkammer.wash-orders') : null,
+            ],
             'manage' => $u->canManageKleiderkammer() ? KleiderkammerDashboard::getUrl() : null,
         ]);
     }
