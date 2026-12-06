@@ -9,6 +9,7 @@ use App\Services\ModuleAccess;
 use App\Services\ModuleRegistry;
 use Database\Factories\UserFactory;
 use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
 use Filament\Panel;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -24,7 +25,7 @@ use Modules\Fahrzeugbuchung\src\Models\Booking;
  * @property MemberStatus $status
  * @property ?MemberGender $gender
  */
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, HasAvatar
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -272,6 +273,12 @@ class User extends Authenticatable implements FilamentUser
     public function avatar(): HasOne
     {
         return $this->hasOne(UserAvatar::class);
+    }
+
+    /** The own profile picture in the admin panel; without one Filament falls back to InitialsAvatarProvider */
+    public function getFilamentAvatarUrl(): ?string
+    {
+        return $this->avatarUrl();
     }
 
     /** Versioned URL so browsers can cache the image until it changes; null without avatar */
