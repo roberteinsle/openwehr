@@ -3,3 +3,9 @@ contact_links:
   - name: Sicherheitslücke melden
     url: https://github.com/roberteinsle/openwehr/blob/main/SECURITY.md
     about: Bitte vertraulich melden, nicht als öffentliches Issue.
+  - name: Frage stellen
+    url: https://github.com/roberteinsle/openwehr/discussions
+    about: Fragen zu Einführung, Betrieb und Modulen in den Discussions – die Antworten helfen auch anderen Wehren.
+  - name: E-Mail an openwehr
+    url: https://www.openwehr.de/#kontakt
+    about: Für alles, was nicht öffentlich sein soll – kontakt@openwehr.de.

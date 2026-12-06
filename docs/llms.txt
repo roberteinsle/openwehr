@@ -10,6 +10,7 @@
 - Versionen: https://github.com/roberteinsle/openwehr/releases
 - YouTube: https://www.youtube.com/@openwehr
 - Facebook: https://www.facebook.com/openwehr
+- Kontakt: kontakt@openwehr.de, Fragen in den GitHub Discussions: https://github.com/roberteinsle/openwehr/discussions
 
 ## Module
 
