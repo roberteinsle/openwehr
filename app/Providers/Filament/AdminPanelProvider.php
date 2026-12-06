@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\InitialsAvatarProvider;
 use App\Services\OrganizationSettings;
 use App\Support\BrandColor;
 use Filament\Http\Middleware\Authenticate;
@@ -38,6 +39,8 @@ class AdminPanelProvider extends PanelProvider
             ->authGuard('web')
             ->login(fn () => redirect()->route('auth.magic-link.form'))
             ->loginRouteSlug('anmelden')
+            // Initials rendered locally instead of Filament's default, which loads them from ui-avatars.com
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->colors([
                 'primary' => BrandColor::palette(),
             ])
