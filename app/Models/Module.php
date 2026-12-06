@@ -24,7 +24,11 @@ class Module extends Model
         ];
     }
 
-    /** Grants of this module (module_user rows) */
+    /**
+     * Grants of this module (module_user rows)
+     *
+     * @return HasMany<ModuleUser, $this>
+     */
     public function users(): HasMany
     {
         return $this->hasMany(ModuleUser::class, 'module', 'key');

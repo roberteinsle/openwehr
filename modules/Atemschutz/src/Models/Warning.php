@@ -20,6 +20,7 @@ class Warning extends Model
         return ['raised_at' => 'datetime', 'acknowledged_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function acknowledger(): BelongsTo
     {
         return $this->belongsTo(User::class, 'acknowledged_by');

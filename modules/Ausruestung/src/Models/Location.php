@@ -17,11 +17,13 @@ class Location extends Model
 
     protected $fillable = ['name', 'kind', 'description', 'sort_order'];
 
+    /** @return HasMany<Compartment, $this> */
     public function compartments(): HasMany
     {
         return $this->hasMany(Compartment::class, 'location_id')->orderBy('sort_order')->orderBy('name');
     }
 
+    /** @return HasMany<Equipment, $this> */
     public function equipment(): HasMany
     {
         return $this->hasMany(Equipment::class, 'location_id');

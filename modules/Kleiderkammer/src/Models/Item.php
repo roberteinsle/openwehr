@@ -68,17 +68,23 @@ class Item extends Model
         return $this->belongsTo(ItemGroup::class, 'group_id');
     }
 
+    /** @return HasMany<IssuedItem, $this> */
     public function issuedItems(): HasMany
     {
         return $this->hasMany(IssuedItem::class, 'item_id');
     }
 
-    /** The current open issuance record for this item, if any */
+    /**
+     * The current open issuance record for this item, if any
+     *
+     * @return HasMany<IssuedItem, $this>
+     */
     public function currentIssuance(): HasMany
     {
         return $this->issuedItems()->whereNull('returned_at');
     }
 
+    /** @return HasMany<ItemTreatment, $this> */
     public function treatments(): HasMany
     {
         return $this->hasMany(ItemTreatment::class, 'item_id');

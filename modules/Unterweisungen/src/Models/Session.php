@@ -18,16 +18,19 @@ class Session extends Model
         return ['held_on' => 'date'];
     }
 
+    /** @return BelongsTo<Topic, $this> */
     public function topic(): BelongsTo
     {
         return $this->belongsTo(Topic::class);
     }
 
+    /** @return HasMany<Attendance, $this> */
     public function attendances(): HasMany
     {
         return $this->hasMany(Attendance::class);
     }
 
+    /** @return HasMany<SessionFile, $this> */
     public function files(): HasMany
     {
         return $this->hasMany(SessionFile::class)->select(['id', 'session_id', 'filename', 'mime', 'size']);

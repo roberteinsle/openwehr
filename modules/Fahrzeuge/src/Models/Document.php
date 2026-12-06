@@ -26,11 +26,13 @@ class Document extends Model
         return ['valid_until' => 'date', 'internal' => 'boolean', 'size' => 'integer'];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');

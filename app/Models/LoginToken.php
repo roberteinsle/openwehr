@@ -37,12 +37,17 @@ class LoginToken extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Eltern-Login: the token of an Erziehungsberechtigte(r) instead of a Kamerad */
+    /**
+     * Eltern-Login: the token of an Erziehungsberechtigte(r) instead of a Kamerad
+     *
+     * @return BelongsTo<Guardian, $this>
+     */
     public function guardian(): BelongsTo
     {
         return $this->belongsTo(Guardian::class);

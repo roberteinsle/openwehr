@@ -22,6 +22,7 @@ class Wearer extends Model
         return ['is_agt' => 'boolean', 'is_active' => 'boolean', 'agt_qualified_on' => 'date', 'g263_examined_on' => 'date', 'g263_valid_until' => 'date', 'reminded' => 'array', 'is_csa' => 'boolean', 'csa_qualified_on' => 'date'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

@@ -13,6 +13,7 @@ class ModuleUser extends Model
 
     protected $fillable = ['user_id', 'module', 'role'];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

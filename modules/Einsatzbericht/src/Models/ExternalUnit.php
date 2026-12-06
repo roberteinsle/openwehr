@@ -23,16 +23,19 @@ class ExternalUnit extends Model
 
     protected $hidden = ['device_hash'];
 
+    /** @return BelongsTo<Report, $this> */
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class, 'report_id');
     }
 
+    /** @return HasMany<ExternalStatus, $this> */
     public function statuses(): HasMany
     {
         return $this->hasMany(ExternalStatus::class, 'unit_id')->orderByDesc('created_at')->orderByDesc('id');
     }
 
+    /** @return HasMany<SituationMessage, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(SituationMessage::class, 'external_unit_id');

@@ -44,11 +44,13 @@ class PlanObject extends Model
             'due_mailed_at' => 'datetime', 'is_active' => 'boolean'];
     }
 
+    /** @return HasMany<Document, $this> */
     public function documents(): HasMany
     {
         return $this->hasMany(Document::class, 'object_id')->orderBy('sort_order')->orderBy('id');
     }
 
+    /** @return HasMany<Review, $this> */
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class, 'object_id')->latest('reviewed_on')->latest('id');

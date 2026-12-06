@@ -23,16 +23,19 @@ class ReportVehicle extends Model
         return ['is_standby' => 'boolean', 'departed_at' => 'datetime', 'arrived_at' => 'datetime', 'left_at' => 'datetime', 'returned_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Report, $this> */
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class, 'report_id');
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return HasMany<CrewMember, $this> */
     public function crew(): HasMany
     {
         return $this->hasMany(CrewMember::class, 'report_vehicle_id');

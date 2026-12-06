@@ -52,30 +52,47 @@ class Announcement extends Model
         return $start.($this->visible_until ? ' – '.$show($this->visible_until, '23:59') : '');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /** Audience; empty means everyone */
+    /**
+     * Audience; empty means everyone
+     *
+     * @return BelongsToMany<Group, $this>
+     */
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class);
     }
 
-    /** Audience by Funktion (a Funktion includes its sub-functions) */
+    /**
+     * Audience by Funktion (a Funktion includes its sub-functions)
+     *
+     * @return BelongsToMany<MemberFunction, $this>
+     */
     public function functions(): BelongsToMany
     {
         return $this->belongsToMany(MemberFunction::class, 'announcement_function');
     }
 
-    /** Kameraden picked by name */
+    /**
+     * Kameraden picked by name
+     *
+     * @return BelongsToMany<User, $this>
+     */
     public function invitees(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'announcement_user');
     }
 
-    /** "Eltern der Abteilung": the Erziehungsberechtigten of the children in these Abteilungen (mail, Eltern-Bereich) */
+    /**
+     * "Eltern der Abteilung": the Erziehungsberechtigten of the children in these Abteilungen (mail, Eltern-Bereich)
+     *
+     * @return BelongsToMany<Group, $this>
+     */
     public function parentGroups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class, 'announcement_parent_group');
@@ -90,17 +107,23 @@ class Announcement extends Model
         return $names === [] ? null : implode(', ', $names);
     }
 
+    /** @return HasMany<AnnouncementFile, $this> */
     public function files(): HasMany
     {
         return $this->hasMany(AnnouncementFile::class)->select(['id', 'announcement_id', 'filename', 'mime', 'size']);
     }
 
-    /** Who opened it, and who confirmed it (Lesebestätigung) */
+    /**
+     * Who opened it, and who confirmed it (Lesebestätigung)
+     *
+     * @return BelongsToMany<User, $this>
+     */
     public function reads(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'announcement_reads')->withPivot(['read_at', 'acknowledged_at']);
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function dismissedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'announcement_dismissals');

@@ -26,6 +26,7 @@ class ParentResponse extends Model
 
     protected $fillable = ['event_id', 'parent_hash', 'guardian_id', 'name', 'status', 'comment'];
 
+    /** @return BelongsTo<Event, $this> */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class, 'event_id');

@@ -29,31 +29,37 @@ class Poll extends Model
         return ['deadline' => 'datetime', 'closed_at' => 'datetime', 'reminder_sent_at' => 'datetime'];
     }
 
+    /** @return HasMany<PollOption, $this> */
     public function options(): HasMany
     {
         return $this->hasMany(PollOption::class, 'poll_id')->orderBy('starts_at');
     }
 
+    /** @return BelongsToMany<Group, $this> */
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class, 'kal_poll_group', 'poll_id', 'group_id');
     }
 
+    /** @return BelongsToMany<MemberFunction, $this> */
     public function functions(): BelongsToMany
     {
         return $this->belongsToMany(MemberFunction::class, 'kal_poll_function', 'poll_id', 'function_id');
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function invitees(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'kal_poll_user', 'poll_id', 'user_id');
     }
 
+    /** @return BelongsTo<Event, $this> */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

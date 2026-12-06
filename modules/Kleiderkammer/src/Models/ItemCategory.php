@@ -14,6 +14,7 @@ class ItemCategory extends Model
         'sort_order',
     ];
 
+    /** @return HasMany<ItemType, $this> */
     public function itemTypes(): HasMany
     {
         return $this->hasMany(ItemType::class, 'category_id');

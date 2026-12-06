@@ -33,16 +33,19 @@ class Source extends Model
             'is_active' => 'boolean', 'due_mailed_at' => 'datetime'];
     }
 
+    /** @return HasMany<Inspection, $this> */
     public function inspections(): HasMany
     {
         return $this->hasMany(Inspection::class)->latest('inspected_on')->latest('id');
     }
 
+    /** @return HasMany<Defect, $this> */
     public function defects(): HasMany
     {
         return $this->hasMany(Defect::class)->latest('id');
     }
 
+    /** @return HasMany<StatusEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(StatusEvent::class)->latest('created_at');

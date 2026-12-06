@@ -18,6 +18,7 @@ class Deletion extends Model
         return ['completed_on' => 'date'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function deleter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'deleted_by');

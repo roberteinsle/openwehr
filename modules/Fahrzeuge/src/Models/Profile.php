@@ -41,11 +41,13 @@ class Profile extends Model
             'replacement_year' => 'integer', 'replacement_cost_cents' => 'integer'];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<Location, $this> */
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'location_id');

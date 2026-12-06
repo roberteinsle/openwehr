@@ -23,11 +23,13 @@ class Version extends Model
         return ['version' => 'integer', 'size' => 'integer', 'valid_from' => 'date'];
     }
 
+    /** @return BelongsTo<Document, $this> */
     public function document(): BelongsTo
     {
         return $this->belongsTo(Document::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function uploader(): BelongsTo
     {
         return $this->belongsTo(User::class, 'uploaded_by');

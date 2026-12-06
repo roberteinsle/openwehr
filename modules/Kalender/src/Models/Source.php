@@ -17,6 +17,7 @@ class Source extends Model
         return ['is_active' => 'boolean', 'last_synced_at' => 'datetime'];
     }
 
+    /** @return HasMany<Event, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(Event::class, 'source_id');

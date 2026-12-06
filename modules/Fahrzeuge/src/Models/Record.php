@@ -31,21 +31,25 @@ class Record extends Model
         return ['checklist' => 'array', 'signed_at' => 'datetime', 'done_on' => 'date', 'mileage_km' => 'integer', 'cost_cents' => 'integer'];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<Deadline, $this> */
     public function deadline(): BelongsTo
     {
         return $this->belongsTo(Deadline::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function creator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    /** @return HasMany<Attachment, $this> */
     public function attachments(): HasMany
     {
         return $this->hasMany(Attachment::class)->orderBy('id');

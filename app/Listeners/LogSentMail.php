@@ -14,6 +14,7 @@ use Modules\Fahrzeugbuchung\src\Notifications\BookingEndReminderNotification;
 use Modules\Kalender\src\Notifications\GuardianCopyNotification;
 use Modules\Kalender\src\Notifications\ParentEventNotification;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use Throwable;
 
 /** Writes every sent e-mail to the mail log; a failure here never breaks sending */
@@ -31,6 +32,9 @@ class LogSentMail
     {
         try {
             $message = $event->sent->getOriginalMessage();
+            if (! $message instanceof Email) {
+                return;
+            }
             $type = $event->data['__laravel_notification'] ?? ($event->data['__laravel_mailable'] ?? null);
             $resentOf = $message->getHeaders()->get(self::RESEND_HEADER)?->getBodyAsString();
             $redacted = in_array($type, self::SENSITIVE, true);

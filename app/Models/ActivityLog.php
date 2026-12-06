@@ -58,16 +58,19 @@ class ActivityLog extends Model
         return ['created_at' => 'datetime', 'changes' => 'array'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function impersonator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'impersonator_id');
     }
 
+    /** @return BelongsTo<MailLog, $this> */
     public function mailLog(): BelongsTo
     {
         return $this->belongsTo(MailLog::class);

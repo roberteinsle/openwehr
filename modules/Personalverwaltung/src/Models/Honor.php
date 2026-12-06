@@ -18,11 +18,13 @@ class Honor extends Model
         return ['awarded_on' => 'date'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<HonorType, $this> */
     public function type(): BelongsTo
     {
         return $this->belongsTo(HonorType::class, 'honor_type_id');

@@ -38,16 +38,19 @@ class CrewMember extends Model
         return ['breathing_apparatus' => 'boolean'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Report, $this> */
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class, 'report_id');
     }
 
+    /** @return BelongsTo<ReportVehicle, $this> */
     public function reportVehicle(): BelongsTo
     {
         return $this->belongsTo(ReportVehicle::class, 'report_vehicle_id');

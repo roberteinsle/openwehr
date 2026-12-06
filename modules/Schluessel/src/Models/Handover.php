@@ -19,21 +19,25 @@ class Handover extends Model
         return ['issued_at' => 'datetime', 'due_on' => 'date', 'returned_at' => 'datetime', 'reminded_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Key, $this> */
     public function key(): BelongsTo
     {
         return $this->belongsTo(Key::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function issuer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'issued_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'returned_to');

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Cache;
 
 class ModuleRegistry
 {
-    /** @var array<string, array{name: string, description: string, route: string, provider: ?string, roles: string[]}> */
+    /** @var array<string, array{name: string, description: string, route: string, provider: ?string, roles: string[], audience: ?Closure, audience_label: ?string, start_route: ?Closure}> */
     private array $definitions = [];
 
     /**

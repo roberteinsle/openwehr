@@ -97,9 +97,9 @@ class UserResource extends Resource
                 ->placeholder('TT.MM.JJJJ')
                 ->mask('99.99.9999')
                 ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->format('d.m.Y') : null)
-                ->dehydrateStateUsing(fn ($state) => static::isGermanDate($state) ? Carbon::createFromFormat('!d.m.Y', $state)->toDateString() : (filled($state) ? $state : null))
+                ->dehydrateStateUsing(fn ($state) => self::isGermanDate($state) ? Carbon::createFromFormat('!d.m.Y', $state)->toDateString() : (filled($state) ? $state : null))
                 ->rules(['nullable', 'date_format:d.m.Y', fn () => function ($attribute, $value, $fail) {
-                    $date = static::isGermanDate($value) ? Carbon::createFromFormat('!d.m.Y', $value) : null;
+                    $date = self::isGermanDate($value) ? Carbon::createFromFormat('!d.m.Y', $value) : null;
                     if ($date && ($date->isFuture() || $date->year < 1900)) {
                         $fail('Bitte gib ein gültiges Geburtsdatum an.');
                     }
@@ -130,7 +130,7 @@ class UserResource extends Resource
 
             Forms\Components\Select::make('status')
                 ->label('Status')
-                ->options(static::enumOptions(MemberStatus::class))
+                ->options(self::enumOptions(MemberStatus::class))
                 ->default(MemberStatus::Active->value)
                 ->required()
                 ->selectablePlaceholder(false)
@@ -147,7 +147,7 @@ class UserResource extends Resource
 
                     Forms\Components\Select::make('gender')
                         ->label('Geschlecht')
-                        ->options(static::enumOptions(MemberGender::class))
+                        ->options(self::enumOptions(MemberGender::class))
                         ->live()
                         ->afterStateUpdated(function (?string $state, ?string $old, Get $get, Set $set) {
                             // Keep the rank when the gender changes: the same step on the other list
@@ -400,7 +400,7 @@ class UserResource extends Resource
                 Tables\Filters\TernaryFilter::make('is_admin')->label('Administrator'),
                 Tables\Filters\SelectFilter::make('status')
                     ->label('Status')
-                    ->options(static::enumOptions(MemberStatus::class))
+                    ->options(self::enumOptions(MemberStatus::class))
                     ->searchable(),
                 // A function with sub-functions stands for all of them, e.g. "Vorstand" shows the whole Vorstand
                 Tables\Filters\SelectFilter::make('functions')
@@ -544,9 +544,9 @@ class UserResource extends Resource
             ->placeholder('TT.MM.JJJJ')
             ->mask('99.99.9999')
             ->formatStateUsing(fn ($state) => $state ? Carbon::parse($state)->format('d.m.Y') : null)
-            ->dehydrateStateUsing(fn ($state) => static::isGermanDate($state) ? Carbon::createFromFormat('!d.m.Y', $state)->toDateString() : (filled($state) ? $state : null))
+            ->dehydrateStateUsing(fn ($state) => self::isGermanDate($state) ? Carbon::createFromFormat('!d.m.Y', $state)->toDateString() : (filled($state) ? $state : null))
             ->rules(['nullable', 'date_format:d.m.Y', fn () => function ($attribute, $value, $fail) {
-                $date = static::isGermanDate($value) ? Carbon::createFromFormat('!d.m.Y', $value) : null;
+                $date = self::isGermanDate($value) ? Carbon::createFromFormat('!d.m.Y', $value) : null;
                 if ($date && ($date->isFuture() || $date->year < 1900)) {
                     $fail('Bitte gib ein gültiges Datum an.');
                 }

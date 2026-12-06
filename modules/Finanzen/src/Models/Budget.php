@@ -17,6 +17,7 @@ class Budget extends Model
         return ['year' => 'integer', 'amount_cents' => 'integer'];
     }
 
+    /** @return BelongsTo<CostCenter, $this> */
     public function costCenter(): BelongsTo
     {
         return $this->belongsTo(CostCenter::class);

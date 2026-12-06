@@ -201,7 +201,11 @@ class User extends Authenticatable implements FilamentUser
         return filled($this->email);
     }
 
-    /** Erziehungsberechtigte, e.g. of a member of the Jugendfeuerwehr */
+    /**
+     * Erziehungsberechtigte, e.g. of a member of the Jugendfeuerwehr
+     *
+     * @return HasMany<Guardian, $this>
+     */
     public function guardians(): HasMany
     {
         return $this->hasMany(Guardian::class)->orderBy('name');
@@ -248,17 +252,23 @@ class User extends Authenticatable implements FilamentUser
         return $birth ? Carbon::parse($birth, 'Europe/Berlin')->age : null;
     }
 
-    /** Functions (or sub-functions) this member holds, e.g. Jugendwart */
+    /**
+     * Functions (or sub-functions) this member holds, e.g. Jugendwart
+     *
+     * @return BelongsToMany<MemberFunction, $this>
+     */
     public function functions(): BelongsToMany
     {
         return $this->belongsToMany(MemberFunction::class, 'member_function_user');
     }
 
+    /** @return HasMany<Booking, $this> */
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
     }
 
+    /** @return HasOne<UserAvatar, $this> */
     public function avatar(): HasOne
     {
         return $this->hasOne(UserAvatar::class);
@@ -282,16 +292,19 @@ class User extends Authenticatable implements FilamentUser
         return mb_strtoupper($first.$last);
     }
 
+    /** @return HasMany<FeedbackThread, $this> */
     public function feedbackThreads(): HasMany
     {
         return $this->hasMany(FeedbackThread::class);
     }
 
+    /** @return HasMany<LoginToken, $this> */
     public function loginTokens(): HasMany
     {
         return $this->hasMany(LoginToken::class);
     }
 
+    /** @return HasMany<ModuleUser, $this> */
     public function moduleAccess(): HasMany
     {
         return $this->hasMany(ModuleUser::class);

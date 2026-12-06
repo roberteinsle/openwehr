@@ -20,11 +20,13 @@ class PollOption extends Model
         return ['starts_at' => 'datetime', 'ends_at' => 'datetime', 'all_day' => 'boolean'];
     }
 
+    /** @return BelongsTo<Poll, $this> */
     public function poll(): BelongsTo
     {
         return $this->belongsTo(Poll::class);
     }
 
+    /** @return HasMany<PollVote, $this> */
     public function votes(): HasMany
     {
         return $this->hasMany(PollVote::class, 'option_id');

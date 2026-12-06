@@ -51,16 +51,19 @@ class Exposure extends Model
             'activity' => 'encrypted:array', 'substances' => 'encrypted:array', 'notes' => 'encrypted', 'routes' => 'array', 'protection' => 'array'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Report, $this> */
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class);
     }
 
+    /** @return HasMany<ExposureEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(ExposureEvent::class)->orderBy('created_at');

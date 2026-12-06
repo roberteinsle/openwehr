@@ -32,21 +32,25 @@ class License extends Model
             'next_check_on' => 'date', 'reminded' => 'array'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function validator(): BelongsTo
     {
         return $this->belongsTo(User::class, 'validated_by');
     }
 
+    /** @return HasMany<Photo, $this> */
     public function photos(): HasMany
     {
         return $this->hasMany(Photo::class)->select(['id', 'license_id', 'side', 'mime']);
     }
 
+    /** @return HasMany<Check, $this> */
     public function checks(): HasMany
     {
         return $this->hasMany(Check::class)->latest('created_at');

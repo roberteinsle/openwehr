@@ -27,11 +27,13 @@ class EquipmentMessage extends Model
         return ['handled_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<IssuedItem, $this> */
     public function issuedItem(): BelongsTo
     {
         return $this->belongsTo(IssuedItem::class);

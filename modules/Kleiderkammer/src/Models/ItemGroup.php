@@ -17,26 +17,31 @@ class ItemGroup extends Model
         'sort_order',
     ];
 
+    /** @return BelongsTo<ItemType, $this> */
     public function itemType(): BelongsTo
     {
         return $this->belongsTo(ItemType::class, 'item_type_id');
     }
 
+    /** @return HasMany<Item, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(Item::class, 'group_id');
     }
 
+    /** @return HasMany<Stock, $this> */
     public function stock(): HasMany
     {
         return $this->hasMany(Stock::class, 'group_id');
     }
 
+    /** @return HasMany<IssuedItem, $this> */
     public function issuedItems(): HasMany
     {
         return $this->hasMany(IssuedItem::class, 'group_id');
     }
 
+    /** @return HasMany<Size, $this> */
     public function sizes(): HasMany
     {
         return $this->hasMany(Size::class, 'group_id');

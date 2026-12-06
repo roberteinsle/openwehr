@@ -28,17 +28,23 @@ class Template extends Model
             'interval_months' => 'integer', 'lead_days' => 'integer', 'estimated_minutes' => 'integer'];
     }
 
+    /** @return BelongsTo<Category, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id');
     }
 
+    /** @return BelongsTo<Provider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
     }
 
-    /** Devices picked one by one, besides those of the category */
+    /**
+     * Devices picked one by one, besides those of the category
+     *
+     * @return BelongsToMany<Equipment, $this>
+     */
     public function equipment(): BelongsToMany
     {
         return $this->belongsToMany(Equipment::class, 'wm_template_equipment', 'template_id', 'equipment_id');

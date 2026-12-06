@@ -36,11 +36,13 @@ class Topic extends Model
         return ['interval_months' => 'integer', 'for_all' => 'boolean', 'group_ids' => 'array', 'function_ids' => 'array', 'is_active' => 'boolean'];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return HasMany<Session, $this> */
     public function sessions(): HasMany
     {
         return $this->hasMany(Session::class)->orderByDesc('held_on');

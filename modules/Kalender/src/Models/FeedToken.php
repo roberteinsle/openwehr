@@ -14,6 +14,7 @@ class FeedToken extends Model
 
     protected $hidden = ['token_encrypted'];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

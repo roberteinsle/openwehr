@@ -31,26 +31,31 @@ class Entry extends Model
         return ['year' => 'integer', 'number' => 'integer', 'amount_cents' => 'integer', 'booked_on' => 'date', 'decided_at' => 'datetime', 'paid_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<CostCenter, $this> */
     public function costCenter(): BelongsTo
     {
         return $this->belongsTo(CostCenter::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function submitter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'submitted_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function decider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function payer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'paid_by');
     }
 
+    /** @return HasMany<Receipt, $this> */
     public function receipts(): HasMany
     {
         return $this->hasMany(Receipt::class)->orderBy('id');

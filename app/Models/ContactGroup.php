@@ -15,6 +15,7 @@ class ContactGroup extends Model
         return ['on_roster' => 'boolean'];
     }
 
+    /** @return HasMany<Contact, $this> */
     public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class);

@@ -24,6 +24,7 @@ class Course extends Model
         return ['titles' => 'array', 'listed' => 'boolean', 'is_standard' => 'boolean', 'last_seen_at' => 'datetime', 'repeat_months' => 'integer', 'suggested_at' => 'datetime', 'ignored_at' => 'datetime', 'removed_at' => 'datetime', 'gone_since' => 'datetime'];
     }
 
+    /** @return HasMany<Record, $this> */
     public function records(): HasMany
     {
         return $this->hasMany(Record::class, 'course_id');

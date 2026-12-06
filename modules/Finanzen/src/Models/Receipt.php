@@ -16,6 +16,7 @@ class Receipt extends Model
 
     protected $hidden = ['data'];
 
+    /** @return BelongsTo<Entry, $this> */
     public function entry(): BelongsTo
     {
         return $this->belongsTo(Entry::class);

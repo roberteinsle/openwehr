@@ -22,11 +22,13 @@ class Reading extends Model
         return ['pressure' => 'integer', 'recorded_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<TeamMember, $this> */
     public function member(): BelongsTo
     {
         return $this->belongsTo(TeamMember::class, 'team_member_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');

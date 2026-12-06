@@ -18,21 +18,25 @@ class MemberSize extends Model
         'size_id',
     ];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<ItemType, $this> */
     public function itemType(): BelongsTo
     {
         return $this->belongsTo(ItemType::class, 'item_type_id');
     }
 
+    /** @return BelongsTo<ItemGroup, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(ItemGroup::class, 'group_id');
     }
 
+    /** @return BelongsTo<Size, $this> */
     public function size(): BelongsTo
     {
         return $this->belongsTo(Size::class, 'size_id');

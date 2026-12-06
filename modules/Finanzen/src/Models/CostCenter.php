@@ -18,11 +18,13 @@ class CostCenter extends Model
         return ['is_active' => 'boolean', 'sort_order' => 'integer'];
     }
 
+    /** @return HasMany<Budget, $this> */
     public function budgets(): HasMany
     {
         return $this->hasMany(Budget::class);
     }
 
+    /** @return HasMany<Entry, $this> */
     public function entries(): HasMany
     {
         return $this->hasMany(Entry::class);

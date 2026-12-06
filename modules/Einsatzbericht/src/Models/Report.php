@@ -77,22 +77,29 @@ class Report extends Model
         ];
     }
 
+    /** @return HasMany<ReportVehicle, $this> */
     public function vehicles(): HasMany
     {
         return $this->hasMany(ReportVehicle::class, 'report_id')->orderBy('is_standby')->orderBy('sort_order')->orderBy('id');
     }
 
+    /** @return HasMany<CrewMember, $this> */
     public function crew(): HasMany
     {
         return $this->hasMany(CrewMember::class, 'report_id');
     }
 
-    /** The Einsatztagebuch: Lagemeldungen, important ones first, then newest first */
+    /**
+     * The Einsatztagebuch: Lagemeldungen, important ones first, then newest first
+     *
+     * @return HasMany<SituationMessage, $this>
+     */
     public function messages(): HasMany
     {
         return $this->hasMany(SituationMessage::class, 'report_id')->orderByDesc('important')->orderByDesc('created_at')->orderByDesc('id');
     }
 
+    /** @return HasMany<ReportMaterial, $this> */
     public function materials(): HasMany
     {
         return $this->hasMany(ReportMaterial::class, 'report_id')->orderBy('category')->orderBy('name');
@@ -104,27 +111,35 @@ class Report extends Model
         return $this->status === 'active' && $this->ended_at === null;
     }
 
+    /** @return HasMany<ExternalUnit, $this> */
     public function externalUnits(): HasMany
     {
         return $this->hasMany(ExternalUnit::class, 'report_id')->orderBy('created_at');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function commander(): BelongsTo
     {
         return $this->belongsTo(User::class, 'commander_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function closer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'closed_by');
     }
 
-    /** A Nebenbericht belongs to its Hauptbericht; only Hauptberichte count as Einsätze in the statistics */
+    /**
+     * A Nebenbericht belongs to its Hauptbericht; only Hauptberichte count as Einsätze in the statistics
+     *
+     * @return BelongsTo<self, $this>
+     */
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
     }
 
+    /** @return HasMany<self, $this> */
     public function sides(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id')->orderBy('number');
@@ -135,6 +150,7 @@ class Report extends Model
         return $this->parent_id !== null;
     }
 
+    /** @return BelongsTo<User, $this> */
     public function releaser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'released_by');

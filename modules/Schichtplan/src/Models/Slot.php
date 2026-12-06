@@ -24,6 +24,7 @@ class Slot extends Model
         return ['starts_at' => 'datetime', 'ends_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Plan, $this> */
     public function plan(): BelongsTo
     {
         return $this->belongsTo(Plan::class, 'plan_id');

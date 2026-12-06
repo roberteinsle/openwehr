@@ -18,11 +18,13 @@ class Stocktake extends Model
         return ['found' => 'array', 'missing' => 'array', 'moved' => 'array', 'unknown' => 'array', 'finished_at' => 'datetime', 'expected' => 'integer'];
     }
 
+    /** @return BelongsTo<Location, $this> */
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

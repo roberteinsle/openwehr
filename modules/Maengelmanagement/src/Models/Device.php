@@ -41,12 +41,17 @@ class Device extends Model
         return $query->where('is_active', true);
     }
 
-    /** Gets new defects of this object assigned right away */
+    /**
+     * Gets new defects of this object assigned right away
+     *
+     * @return BelongsTo<User, $this>
+     */
     public function responsible(): BelongsTo
     {
         return $this->belongsTo(User::class, 'responsible_id');
     }
 
+    /** @return HasMany<Defect, $this> */
     public function defects(): HasMany
     {
         return $this->hasMany(Defect::class);
