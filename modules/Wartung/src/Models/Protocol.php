@@ -35,36 +35,43 @@ class Protocol extends Model
             'labor_cost_cents' => 'integer', 'material_cost_cents' => 'integer', 'external_cost_cents' => 'integer'];
     }
 
+    /** @return BelongsTo<Template, $this> */
     public function template(): BelongsTo
     {
         return $this->belongsTo(Template::class);
     }
 
+    /** @return BelongsTo<Equipment, $this> */
     public function equipment(): BelongsTo
     {
         return $this->belongsTo(Equipment::class, 'equipment_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function inspector(): BelongsTo
     {
         return $this->belongsTo(User::class, 'inspector_user_id');
     }
 
+    /** @return BelongsTo<Provider, $this> */
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function voider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'voided_by');
     }
 
+    /** @return HasMany<Attachment, $this> */
     public function attachments(): HasMany
     {
         return $this->hasMany(Attachment::class)->orderBy('id');

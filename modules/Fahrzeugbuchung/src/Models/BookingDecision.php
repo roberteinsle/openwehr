@@ -43,18 +43,27 @@ class BookingDecision extends Model
         ];
     }
 
-    /** The conflict request (a booking with status pending until decided) */
+    /**
+     * The conflict request (a booking with status pending until decided)
+     *
+     * @return BelongsTo<Booking, $this>
+     */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
-    /** The booking this request would replace (change requests only) */
+    /**
+     * The booking this request would replace (change requests only)
+     *
+     * @return BelongsTo<Booking, $this>
+     */
     public function replacedBooking(): BelongsTo
     {
         return $this->belongsTo(Booking::class, 'replaces_booking_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function decider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'decided_by');

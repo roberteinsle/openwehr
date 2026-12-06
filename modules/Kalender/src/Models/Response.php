@@ -47,11 +47,13 @@ class Response extends Model
         return self::STATUSES[$status] ?? 'Keine Rückmeldung';
     }
 
+    /** @return BelongsTo<Event, $this> */
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class, 'event_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -62,6 +64,7 @@ class Response extends Model
         return self::STATUSES[$this->status] ?? 'Keine Rückmeldung';
     }
 
+    /** @return BelongsTo<User, $this> */
     public function setter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'set_by');

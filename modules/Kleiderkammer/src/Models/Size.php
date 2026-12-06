@@ -19,11 +19,13 @@ class Size extends Model
         'sort_order',
     ];
 
+    /** @return BelongsTo<ItemType, $this> */
     public function itemType(): BelongsTo
     {
         return $this->belongsTo(ItemType::class, 'item_type_id');
     }
 
+    /** @return BelongsTo<ItemGroup, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(ItemGroup::class, 'group_id');
@@ -35,11 +37,13 @@ class Size extends Model
         return $query->where(fn (Builder $q) => $q->whereNull('group_id')->when($groupId, fn (Builder $q) => $q->orWhere('group_id', $groupId)));
     }
 
+    /** @return HasMany<Item, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(Item::class, 'size_id');
     }
 
+    /** @return HasMany<Stock, $this> */
     public function stock(): HasMany
     {
         return $this->hasMany(Stock::class, 'size_id');

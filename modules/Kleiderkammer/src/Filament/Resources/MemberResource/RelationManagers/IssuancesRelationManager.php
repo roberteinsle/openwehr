@@ -156,7 +156,7 @@ class IssuancesRelationManager extends RelationManager
                     ->label('Teil')
                     ->searchable()
                     ->getSearchResultsUsing(fn (string $search) => static::searchAvailableItems($search))
-                    ->getOptionLabelUsing(fn ($value) => ($item = Item::find($value)) ? static::itemLabel($item) : null)
+                    ->getOptionLabelUsing(fn ($value) => ($item = Item::find($value)) ? self::itemLabel($item) : null)
                     ->required()
                     ->helperText('Code, Artikelname, Gruppe oder Größe eintippen (z. B. „Jacke L“) oder mit dem Handscanner scannen. Angeboten werden nur verfügbare Teile.'),
                 Forms\Components\Textarea::make('notes')->label('Notizen')->rows(2),
@@ -204,7 +204,7 @@ class IssuancesRelationManager extends RelationManager
                         ->forGroup($get('group_id'))
                         ->orderBy('sort_order')
                         ->get()
-                        ->mapWithKeys(fn (Size $size) => [$size->id => $size->name.' ('.static::stockOf($get('item_type_id'), $size->id, $get('group_id')).' auf Lager)'])
+                        ->mapWithKeys(fn (Size $size) => [$size->id => $size->name.' ('.self::stockOf($get('item_type_id'), $size->id, $get('group_id')).' auf Lager)'])
                         ->all())
                     ->helperText(fn (Get $get) => ($profile = $profileSize($get('item_type_id') ? (int) $get('item_type_id') : null))
                         ? 'Laut Profil: '.$profile->size->name.($profile->group ? ' ('.$profile->group->name.')' : '')
@@ -251,7 +251,7 @@ class IssuancesRelationManager extends RelationManager
             ->orderBy('code')
             ->limit(50)
             ->get()
-            ->mapWithKeys(fn (Item $item) => [$item->id => static::itemLabel($item)])
+            ->mapWithKeys(fn (Item $item) => [$item->id => self::itemLabel($item)])
             ->all();
     }
 

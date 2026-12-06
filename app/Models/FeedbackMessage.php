@@ -21,11 +21,13 @@ class FeedbackMessage extends Model
         ];
     }
 
+    /** @return BelongsTo<FeedbackThread, $this> */
     public function thread(): BelongsTo
     {
         return $this->belongsTo(FeedbackThread::class, 'feedback_thread_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -5,6 +5,8 @@ includes:
 
 parameters:
     level: 5
+    # Read the casts() method of the models; otherwise Larastan sees only its native return type and every cast is lost
+    parseModelCastsMethod: true
     paths:
         - app
         - modules

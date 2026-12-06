@@ -23,26 +23,31 @@ class Key extends Model
 
     protected $attributes = ['kind' => 'schluessel', 'status' => 'available'];
 
+    /** @return BelongsTo<Place, $this> */
     public function place(): BelongsTo
     {
         return $this->belongsTo(Place::class);
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<PlanObject, $this> */
     public function object(): BelongsTo
     {
         return $this->belongsTo(PlanObject::class, 'object_id');
     }
 
+    /** @return HasMany<Handover, $this> */
     public function handovers(): HasMany
     {
         return $this->hasMany(Handover::class)->latest('issued_at')->latest('id');
     }
 
+    /** @return HasOne<Handover, $this> */
     public function current(): HasOne
     {
         return $this->hasOne(Handover::class)->whereNull('returned_at')->latestOfMany('issued_at');

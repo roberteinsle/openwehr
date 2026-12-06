@@ -27,17 +27,23 @@ class BookingComment extends Model
         ];
     }
 
+    /** @return BelongsTo<Booking, $this> */
     public function booking(): BelongsTo
     {
         return $this->belongsTo(Booking::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Earlier versions, oldest first */
+    /**
+     * Earlier versions, oldest first
+     *
+     * @return HasMany<BookingCommentRevision, $this>
+     */
     public function revisions(): HasMany
     {
         return $this->hasMany(BookingCommentRevision::class)->orderBy('created_at')->orderBy('id');

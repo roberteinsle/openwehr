@@ -36,17 +36,23 @@ class Record extends Model
         return ['starts_on' => 'date', 'completed_on' => 'date', 'confirmed_at' => 'datetime', 'start_reminded_at' => 'datetime', 'cancelled_at' => 'datetime', 'entered_manually' => 'boolean', 'refresh_reminded_on' => 'date', 'waitlisted_at' => 'datetime', 'cancel_seen_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Course, $this> */
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class, 'course_id');
     }
 
-    /** The confirmed days, in order */
+    /**
+     * The confirmed days, in order
+     *
+     * @return HasMany<Session, $this>
+     */
     public function sessions(): HasMany
     {
         return $this->hasMany(Session::class, 'record_id')->orderBy('date')->orderBy('starts_at');

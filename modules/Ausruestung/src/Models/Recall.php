@@ -24,6 +24,7 @@ class Recall extends Model
         ];
     }
 
+    /** @return BelongsToMany<Equipment, $this> */
     public function equipment(): BelongsToMany
     {
         return $this->belongsToMany(Equipment::class, 'ar_recall_equipment', 'recall_id', 'equipment_id')

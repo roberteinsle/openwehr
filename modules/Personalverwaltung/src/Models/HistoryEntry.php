@@ -27,11 +27,13 @@ class HistoryEntry extends Model
         return ['since' => 'date', 'until' => 'date', 'ref_id' => 'integer'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<HistoryFile, $this> */
     public function files(): HasMany
     {
         return $this->hasMany(HistoryFile::class, 'entry_id')->select(['id', 'entry_id', 'filename', 'mime', 'size', 'created_at']);

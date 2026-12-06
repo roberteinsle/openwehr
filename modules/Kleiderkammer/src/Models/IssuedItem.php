@@ -37,11 +37,13 @@ class IssuedItem extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Item, $this> */
     public function item(): BelongsTo
     {
         return $this->belongsTo(Item::class, 'item_id');
@@ -71,6 +73,7 @@ class IssuedItem extends Model
         return $this->belongsTo(ItemGroup::class, 'group_id');
     }
 
+    /** @return HasMany<EquipmentMessage, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(EquipmentMessage::class);

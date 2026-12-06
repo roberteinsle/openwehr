@@ -39,11 +39,13 @@ class MailLog extends Model
         return ['sent_at' => 'datetime', 'redacted' => 'boolean'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function resender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resent_by');

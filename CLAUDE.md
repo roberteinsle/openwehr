@@ -28,6 +28,7 @@ composer test                  # config:clear + artisan test
 ./vendor/bin/pest --filter="admins are asked when there is no decider"    # single test by name
 ./vendor/bin/pint              # code style (Laravel Pint; CI runs pint --test)
 ./vendor/bin/phpstan analyse --memory-limit=2G   # Larastan level 5, enforced in CI; old findings in phpstan-baseline.neon (never add new code to it)
+                               # relations declare `@return HasMany<Model, $this>` etc.; parseModelCastsMethod is on, so casts() types count
 composer audit && npm audit --omit=dev           # known vulnerabilities, enforced in CI
 npm run build                  # production assets
 scripts/check-bundle.sh        # after npm run build: no secrets in public/build (needs gitleaks), enforced in CI

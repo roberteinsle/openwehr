@@ -18,6 +18,7 @@ class HistoryFile extends Model
 
     protected $hidden = ['data'];
 
+    /** @return BelongsTo<HistoryEntry, $this> */
     public function entry(): BelongsTo
     {
         return $this->belongsTo(HistoryEntry::class, 'entry_id');

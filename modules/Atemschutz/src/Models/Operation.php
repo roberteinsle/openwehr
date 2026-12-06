@@ -23,16 +23,19 @@ class Operation extends Model
         return ['started_at' => 'datetime', 'ended_at' => 'datetime'];
     }
 
+    /** @return HasMany<Team, $this> */
     public function teams(): HasMany
     {
         return $this->hasMany(Team::class)->orderBy('id');
     }
 
+    /** @return BelongsTo<Report, $this> */
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function starter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'started_by');

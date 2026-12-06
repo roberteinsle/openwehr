@@ -78,10 +78,10 @@ class EquipmentResource extends Resource
                     Forms\Components\DatePicker::make('purchased_at')->label('Kaufdatum')->native(false)->displayFormat('d.m.Y'),
                     Forms\Components\TextInput::make('purchase_price')->label('Kaufpreis')->numeric()->minValue(0)->suffix('€'),
                     Forms\Components\TextInput::make('lifetime_years')->label('Lebensdauer (Jahre)')->numeric()->minValue(1)->maxValue(100)
-                        ->placeholder(fn (Get $get) => static::categoryValue($get('category_id'), 'lifetime_years') ?? 'unbegrenzt')
-                        ->helperText(fn (Get $get) => 'Leer = Vorgabe der Kategorie'.(($basis = static::categoryValue($get('category_id'), 'lifetime_basis')) ? ' ('.$basis.')' : '').'.'),
+                        ->placeholder(fn (Get $get) => self::categoryValue($get('category_id'), 'lifetime_years') ?? 'unbegrenzt')
+                        ->helperText(fn (Get $get) => 'Leer = Vorgabe der Kategorie'.(($basis = self::categoryValue($get('category_id'), 'lifetime_basis')) ? ' ('.$basis.')' : '').'.'),
                     Forms\Components\TextInput::make('inspection_interval_months')->label('Prüfintervall (Monate)')->numeric()->minValue(1)->maxValue(240)
-                        ->placeholder(fn (Get $get) => static::categoryValue($get('category_id'), 'inspection_interval_months') ?? 'keine Prüfung')
+                        ->placeholder(fn (Get $get) => self::categoryValue($get('category_id'), 'inspection_interval_months') ?? 'keine Prüfung')
                         ->helperText('Leer = Vorgabe der Kategorie.'),
                     Forms\Components\DatePicker::make('next_inspection_at')->label('Nächste Prüfung')->native(false)->displayFormat('d.m.Y')
                         ->helperText('Wird beim Eintragen einer Prüfung neu berechnet.'),

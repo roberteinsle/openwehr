@@ -19,6 +19,7 @@ class Amendment extends Model
         return ['text' => 'encrypted'];
     }
 
+    /** @return BelongsTo<Entry, $this> */
     public function entry(): BelongsTo
     {
         return $this->belongsTo(Entry::class);

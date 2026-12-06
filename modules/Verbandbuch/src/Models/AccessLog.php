@@ -20,6 +20,7 @@ class AccessLog extends Model
 
     protected $fillable = ['entry_id', 'user_id', 'action'];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

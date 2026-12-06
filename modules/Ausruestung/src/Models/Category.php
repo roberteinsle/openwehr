@@ -16,6 +16,7 @@ class Category extends Model
         return ['lifetime_years' => 'integer', 'inspection_interval_months' => 'integer', 'sort_order' => 'integer'];
     }
 
+    /** @return HasMany<Equipment, $this> */
     public function equipment(): HasMany
     {
         return $this->hasMany(Equipment::class, 'category_id');

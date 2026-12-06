@@ -14,11 +14,13 @@ class PollVote extends Model
 
     protected $fillable = ['option_id', 'user_id', 'answer'];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<PollOption, $this> */
     public function option(): BelongsTo
     {
         return $this->belongsTo(PollOption::class, 'option_id');

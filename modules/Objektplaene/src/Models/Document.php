@@ -20,17 +20,23 @@ class Document extends Model
 
     protected $fillable = ['object_id', 'kind', 'title', 'sort_order'];
 
+    /** @return BelongsTo<PlanObject, $this> */
     public function object(): BelongsTo
     {
         return $this->belongsTo(PlanObject::class, 'object_id');
     }
 
-    /** Without the file contents: the list doesn't need megabytes of base64 */
+    /**
+     * Without the file contents: the list doesn't need megabytes of base64
+     *
+     * @return HasMany<Version, $this>
+     */
     public function versions(): HasMany
     {
         return $this->hasMany(Version::class)->select(Version::META)->orderByDesc('version');
     }
 
+    /** @return HasOne<Version, $this> */
     public function current(): HasOne
     {
         return $this->hasOne(Version::class)->select(Version::META)->ofMany('version', 'max');

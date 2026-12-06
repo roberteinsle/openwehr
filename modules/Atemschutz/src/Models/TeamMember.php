@@ -18,16 +18,19 @@ class TeamMember extends Model
         return ['is_leader' => 'boolean', 'start_pressure' => 'integer', 'end_pressure' => 'integer'];
     }
 
+    /** @return BelongsTo<Team, $this> */
     public function team(): BelongsTo
     {
         return $this->belongsTo(Team::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<Reading, $this> */
     public function readings(): HasMany
     {
         return $this->hasMany(Reading::class)->orderBy('recorded_at')->orderBy('id');

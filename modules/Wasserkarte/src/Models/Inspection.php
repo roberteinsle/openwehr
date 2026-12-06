@@ -20,6 +20,7 @@ class Inspection extends Model
         return ['inspected_on' => 'date', 'flow_lpm' => 'integer', 'static_pressure_bar' => 'float', 'flow_pressure_bar' => 'float'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

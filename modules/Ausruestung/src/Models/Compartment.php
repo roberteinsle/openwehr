@@ -13,16 +13,19 @@ class Compartment extends Model
 
     protected $fillable = ['location_id', 'name', 'sort_order'];
 
+    /** @return BelongsTo<Location, $this> */
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'location_id');
     }
 
+    /** @return HasMany<LoadPlanItem, $this> */
     public function loadPlanItems(): HasMany
     {
         return $this->hasMany(LoadPlanItem::class, 'compartment_id');
     }
 
+    /** @return HasMany<Equipment, $this> */
     public function equipment(): HasMany
     {
         return $this->hasMany(Equipment::class, 'compartment_id');

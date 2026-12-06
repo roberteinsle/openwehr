@@ -17,6 +17,7 @@ class StatusEvent extends Model
 
     protected $fillable = ['vehicle_id', 'status', 'note', 'user_id'];
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

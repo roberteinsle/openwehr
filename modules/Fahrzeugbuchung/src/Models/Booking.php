@@ -68,28 +68,39 @@ class Booking extends Model
         });
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<Group, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);
     }
 
-    /** The decision this booking requested (only for conflict requests) */
+    /**
+     * The decision this booking requested (only for conflict requests)
+     *
+     * @return HasOne<BookingDecision, $this>
+     */
     public function decision(): HasOne
     {
         return $this->hasOne(BookingDecision::class);
     }
 
-    /** Messages between the members about this booking, oldest first */
+    /**
+     * Messages between the members about this booking, oldest first
+     *
+     * @return HasMany<BookingComment, $this>
+     */
     public function comments(): HasMany
     {
         return $this->hasMany(BookingComment::class)->orderBy('created_at')->orderBy('id');

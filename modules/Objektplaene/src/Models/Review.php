@@ -20,6 +20,7 @@ class Review extends Model
         return ['reviewed_on' => 'date'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

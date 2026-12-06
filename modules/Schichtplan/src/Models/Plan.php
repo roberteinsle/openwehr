@@ -68,6 +68,7 @@ class Plan extends Model
         return $this->hasMany(Participant::class, 'plan_id');
     }
 
+    /** @return BelongsToMany<User, $this> */
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'sp_participants', 'plan_id', 'user_id');
@@ -79,6 +80,7 @@ class Plan extends Model
         return $this->hasMany(Assignment::class, 'plan_id');
     }
 
+    /** @return BelongsTo<Group, $this> */
     public function group(): BelongsTo
     {
         return $this->belongsTo(Group::class);

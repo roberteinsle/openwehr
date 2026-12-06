@@ -20,6 +20,7 @@ class Revision extends Model
         return ['before' => 'array', 'after' => 'array'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

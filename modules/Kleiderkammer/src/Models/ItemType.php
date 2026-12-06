@@ -118,16 +118,19 @@ class ItemType extends Model
         return $this->hasMany(ItemGroup::class, 'item_type_id')->orderBy('sort_order');
     }
 
+    /** @return HasMany<Item, $this> */
     public function items(): HasMany
     {
         return $this->hasMany(Item::class, 'item_type_id');
     }
 
+    /** @return HasMany<Stock, $this> */
     public function stock(): HasMany
     {
         return $this->hasMany(Stock::class, 'item_type_id');
     }
 
+    /** @return HasMany<IssuedItem, $this> */
     public function issuedItems(): HasMany
     {
         return $this->hasMany(IssuedItem::class, 'item_type_id');

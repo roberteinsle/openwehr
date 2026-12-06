@@ -32,11 +32,13 @@ class FeedbackThread extends Model
         ];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<FeedbackMessage, $this> */
     public function messages(): HasMany
     {
         return $this->hasMany(FeedbackMessage::class)->oldest();

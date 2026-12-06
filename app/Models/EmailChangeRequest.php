@@ -20,6 +20,7 @@ class EmailChangeRequest extends Model
         return ['expires_at' => 'datetime', 'created_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

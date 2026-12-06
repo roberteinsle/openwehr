@@ -13,6 +13,7 @@ class DefectPhoto extends Model
 
     protected $hidden = ['data'];
 
+    /** @return BelongsTo<Defect, $this> */
     public function defect(): BelongsTo
     {
         return $this->belongsTo(Defect::class, 'defect_id');

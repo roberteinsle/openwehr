@@ -38,33 +38,45 @@ class Defect extends Model
         ];
     }
 
+    /** @return BelongsTo<Device, $this> */
     public function device(): BelongsTo
     {
         return $this->belongsTo(Device::class);
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
-    /** A Gerät of the Ausrüstungsverwaltung (only while that module is used) */
+    /**
+     * A Gerät of the Ausrüstungsverwaltung (only while that module is used)
+     *
+     * @return BelongsTo<Equipment, $this>
+     */
     public function equipment(): BelongsTo
     {
         return $this->belongsTo(Equipment::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reporter_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function assignee(): BelongsTo
     {
         return $this->belongsTo(User::class, 'assigned_to');
     }
 
-    /** The photos of the report itself; those of comments hang on their event */
+    /**
+     * The photos of the report itself; those of comments hang on their event
+     *
+     * @return HasMany<DefectPhoto, $this>
+     */
     public function photos(): HasMany
     {
         return $this->hasMany(DefectPhoto::class, 'defect_id')->whereNull('event_id');
@@ -77,6 +89,7 @@ class Defect extends Model
             && $this->resolved_at !== null && $this->resolved_at->gt(now()->subDays(self::REOPEN_DAYS));
     }
 
+    /** @return HasMany<DefectEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(DefectEvent::class, 'defect_id');

@@ -20,11 +20,13 @@ class Attendance extends Model
         return ['signed_at' => 'datetime', 'reminded_on' => 'date'];
     }
 
+    /** @return BelongsTo<Session, $this> */
     public function session(): BelongsTo
     {
         return $this->belongsTo(Session::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

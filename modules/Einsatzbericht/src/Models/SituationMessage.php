@@ -21,17 +21,23 @@ class SituationMessage extends Model
         return ['important' => 'boolean'];
     }
 
+    /** @return BelongsTo<Report, $this> */
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class, 'report_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    /** Sent by an external Wehr through the QR code */
+    /**
+     * Sent by an external Wehr through the QR code
+     *
+     * @return BelongsTo<ExternalUnit, $this>
+     */
     public function externalUnit(): BelongsTo
     {
         return $this->belongsTo(ExternalUnit::class, 'external_unit_id');
@@ -43,6 +49,7 @@ class SituationMessage extends Model
         return $this->externalUnit ? 'Extern: '.$this->externalUnit->label() : ($this->user?->name ?? 'unbekannt');
     }
 
+    /** @return HasMany<SituationPhoto, $this> */
     public function photos(): HasMany
     {
         return $this->hasMany(SituationPhoto::class, 'message_id');

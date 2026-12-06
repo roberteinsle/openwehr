@@ -100,41 +100,49 @@ class Equipment extends Model
         return sprintf('AR-%04d', $highest + 1);
     }
 
+    /** @return BelongsTo<Category, $this> */
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id');
     }
 
+    /** @return BelongsTo<Location, $this> */
     public function location(): BelongsTo
     {
         return $this->belongsTo(Location::class, 'location_id');
     }
 
+    /** @return BelongsTo<Compartment, $this> */
     public function compartment(): BelongsTo
     {
         return $this->belongsTo(Compartment::class, 'compartment_id');
     }
 
+    /** @return HasMany<Inspection, $this> */
     public function inspections(): HasMany
     {
         return $this->hasMany(Inspection::class, 'equipment_id')->latest('inspected_at')->latest('id');
     }
 
+    /** @return HasMany<Loan, $this> */
     public function loans(): HasMany
     {
         return $this->hasMany(Loan::class, 'equipment_id');
     }
 
+    /** @return HasMany<Damage, $this> */
     public function damages(): HasMany
     {
         return $this->hasMany(Damage::class, 'equipment_id');
     }
 
+    /** @return HasMany<EquipmentEvent, $this> */
     public function events(): HasMany
     {
         return $this->hasMany(EquipmentEvent::class, 'equipment_id')->latest('occurred_at')->latest('id');
     }
 
+    /** @return BelongsToMany<Recall, $this> */
     public function recalls(): BelongsToMany
     {
         return $this->belongsToMany(Recall::class, 'ar_recall_equipment', 'equipment_id', 'recall_id')

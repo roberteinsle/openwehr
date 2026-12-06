@@ -23,6 +23,7 @@ class Signature extends Model
         return ['signed_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Entry, $this> */
     public function entry(): BelongsTo
     {
         return $this->belongsTo(Entry::class);

@@ -23,6 +23,7 @@ class Training extends Model
         return ['done_on' => 'date', 'minutes' => 'integer', 'csa' => 'boolean'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

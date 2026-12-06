@@ -50,41 +50,49 @@ class Entry extends Model
         return static::where('hold', false)->whereRaw('retain_until < CURRENT_DATE');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function injuredUser(): BelongsTo
     {
         return $this->belongsTo(User::class, 'injured_user_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function firstAider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'first_aider_user_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function recorder(): BelongsTo
     {
         return $this->belongsTo(User::class, 'recorded_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function reporter(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reported_by');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function voider(): BelongsTo
     {
         return $this->belongsTo(User::class, 'voided_by');
     }
 
+    /** @return HasMany<Signature, $this> */
     public function signatures(): HasMany
     {
         return $this->hasMany(Signature::class)->orderBy('id');
     }
 
+    /** @return HasMany<Amendment, $this> */
     public function amendments(): HasMany
     {
         return $this->hasMany(Amendment::class)->orderBy('id');
     }
 
+    /** @return HasMany<AccessLog, $this> */
     public function accessLogs(): HasMany
     {
         return $this->hasMany(AccessLog::class)->orderByDesc('id');

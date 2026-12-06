@@ -24,11 +24,13 @@ class Fueling extends Model
         return ['fueled_at' => 'datetime', 'km' => 'integer', 'liters' => 'float', 'cost_cents' => 'integer', 'full_tank' => 'boolean'];
     }
 
+    /** @return BelongsTo<Vehicle, $this> */
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

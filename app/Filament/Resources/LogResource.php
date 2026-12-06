@@ -122,7 +122,7 @@ class LogResource extends Resource
                     ->modalDescription(fn (ActivityLog $record) => $record->created_at->setTimezone('Europe/Berlin')->format('d.m.Y H:i:s').' Uhr · '
                         .($record->user?->name ?? 'System').($record->impersonator ? ' (über Admin '.$record->impersonator->name.')' : '')
                         .($record->subject_type && $record->event !== 'mail' ? ' · '.ActivityLog::typeLabel($record->subject_type).' #'.$record->subject_id : ''))
-                    ->modalContent(fn (ActivityLog $record) => new HtmlString($record->event === 'mail' ? static::mailHtml($record->mailLog) : static::changesHtml($record)))
+                    ->modalContent(fn (ActivityLog $record) => new HtmlString($record->event === 'mail' ? self::mailHtml($record->mailLog) : self::changesHtml($record)))
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Schließen')
                     ->modalWidth('4xl'),

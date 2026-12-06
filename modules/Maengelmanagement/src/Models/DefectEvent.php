@@ -32,16 +32,19 @@ class DefectEvent extends Model
 
     protected $fillable = ['defect_id', 'user_id', 'type', 'from_value', 'to_value', 'body'];
 
+    /** @return BelongsTo<Defect, $this> */
     public function defect(): BelongsTo
     {
         return $this->belongsTo(Defect::class, 'defect_id');
     }
 
+    /** @return HasMany<DefectPhoto, $this> */
     public function photos(): HasMany
     {
         return $this->hasMany(DefectPhoto::class, 'event_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);

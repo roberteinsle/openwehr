@@ -26,21 +26,25 @@ class Team extends Model
             'started_at' => 'datetime', 'target_reached_at' => 'datetime', 'withdrawn_at' => 'datetime', 'ended_at' => 'datetime', 'csa' => 'boolean'];
     }
 
+    /** @return BelongsTo<Operation, $this> */
     public function operation(): BelongsTo
     {
         return $this->belongsTo(Operation::class);
     }
 
+    /** @return HasMany<TeamMember, $this> */
     public function members(): HasMany
     {
         return $this->hasMany(TeamMember::class)->orderByDesc('is_leader')->orderBy('id');
     }
 
+    /** @return HasMany<Reading, $this> */
     public function readings(): HasMany
     {
         return $this->hasMany(Reading::class)->orderBy('recorded_at')->orderBy('id');
     }
 
+    /** @return HasMany<Warning, $this> */
     public function warnings(): HasMany
     {
         return $this->hasMany(Warning::class)->orderBy('raised_at');

@@ -18,6 +18,7 @@ class ExternalStatus extends Model
         return ['created_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<ExternalUnit, $this> */
     public function unit(): BelongsTo
     {
         return $this->belongsTo(ExternalUnit::class, 'unit_id');

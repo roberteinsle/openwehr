@@ -20,6 +20,7 @@ class Check extends Model
         return ['snapshot' => 'array', 'created_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<User, $this> */
     public function checker(): BelongsTo
     {
         return $this->belongsTo(User::class, 'checked_by');

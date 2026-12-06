@@ -17,6 +17,7 @@ class Session extends Model
         return ['date' => 'date'];
     }
 
+    /** @return BelongsTo<Record, $this> */
     public function record(): BelongsTo
     {
         return $this->belongsTo(Record::class, 'record_id');

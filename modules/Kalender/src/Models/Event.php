@@ -68,6 +68,7 @@ class Event extends Model
         return $this->belongsTo(User::class, 'attendance_closed_by');
     }
 
+    /** @return BelongsToMany<Group, $this> */
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class, 'kal_event_group', 'event_id', 'group_id');
@@ -79,12 +80,17 @@ class Event extends Model
         return $this->belongsTo(Place::class);
     }
 
+    /** @return BelongsToMany<MemberFunction, $this> */
     public function functions(): BelongsToMany
     {
         return $this->belongsToMany(MemberFunction::class, 'kal_event_function', 'event_id', 'function_id');
     }
 
-    /** "Eltern der Abteilung": the parents (guardians) of the children in these Abteilungen, answering for themselves */
+    /**
+     * "Eltern der Abteilung": the parents (guardians) of the children in these Abteilungen, answering for themselves
+     *
+     * @return BelongsToMany<Group, $this>
+     */
     public function parentGroups(): BelongsToMany
     {
         return $this->belongsToMany(Group::class, 'kal_event_parent_group', 'event_id', 'group_id');
@@ -96,7 +102,11 @@ class Event extends Model
         return $this->hasMany(ParentResponse::class, 'event_id');
     }
 
-    /** Kameraden invited individually */
+    /**
+     * Kameraden invited individually
+     *
+     * @return BelongsToMany<User, $this>
+     */
     public function invitees(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'kal_event_user', 'event_id', 'user_id');
@@ -108,11 +118,13 @@ class Event extends Model
         return $this->hasMany(Response::class, 'event_id');
     }
 
+    /** @return BelongsTo<Source, $this> */
     public function source(): BelongsTo
     {
         return $this->belongsTo(Source::class, 'source_id');
     }
 
+    /** @return BelongsTo<User, $this> */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');

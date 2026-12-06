@@ -30,6 +30,7 @@ class DiveraRequest extends Model
         return ['received_at' => 'datetime'];
     }
 
+    /** @return BelongsTo<Report, $this> */
     public function report(): BelongsTo
     {
         return $this->belongsTo(Report::class, 'report_id');

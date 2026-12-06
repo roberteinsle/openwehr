@@ -13,6 +13,7 @@ class SituationPhoto extends Model
 
     protected $hidden = ['data'];
 
+    /** @return BelongsTo<SituationMessage, $this> */
     public function message(): BelongsTo
     {
         return $this->belongsTo(SituationMessage::class, 'message_id');
