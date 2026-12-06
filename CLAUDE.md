@@ -32,7 +32,7 @@ composer audit && npm audit --omit=dev           # known vulnerabilities, enforc
 npm run build                  # production assets
 scripts/check-bundle.sh        # after npm run build: no secrets in public/build (needs gitleaks), enforced in CI
 docker compose up --build      # full stack on :8080, mails go to storage/logs/laravel.log
-python3 scripts/build-wiki.py <dir> <version>   # GitHub wiki pages from HANDBUCH.md; copy into a clone of openwehr.wiki.git and push
+python3 scripts/build-wiki.py <dir> <version>   # GitHub wiki pages from HANDBUCH.md (local preview; .github/workflows/wiki.yml publishes them on every push to main that changes HANDBUCH.md, the script or the version)
 ```
 
 `phpunit.xml` expects `pgsql` at `127.0.0.1:5432` with db `openwehr_test`, user `openwehr`, password `secret`. Feature tests use `RefreshDatabase` (see `tests/Pest.php`). CI runs `pest --parallel` against Postgres 18.

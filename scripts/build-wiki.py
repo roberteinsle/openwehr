@@ -2,7 +2,8 @@
 """Builds the GitHub wiki pages from HANDBUCH.md (the full documentation; README.md is the short overview).
 
 Usage: python3 scripts/build-wiki.py <output-dir> <version>
-Then copy the pages into a clone of https://github.com/roberteinsle/openwehr.wiki.git and push.
+The workflow .github/workflows/wiki.yml runs this on every push to main that changes
+HANDBUCH.md, this script or the version, and pushes the pages to openwehr.wiki.git.
 The Handbuch stays the source; the wiki is a snapshot per version.
 """
 import os
