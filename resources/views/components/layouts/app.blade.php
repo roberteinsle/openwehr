@@ -28,7 +28,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-between h-11 sm:h-14">
                     <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                        <img src="{{ $orgLogoUrl ?? asset('images/openwehr-logo.svg') }}" alt="{{ $orgName ?? 'openwehr' }}" class="h-6 sm:h-8 w-auto brightness-0 invert">
+                        <x-org-logo :alt="$orgName ?? 'openwehr'" class="h-6 sm:h-8 w-auto max-w-32" />
                         <span class="font-semibold text-sm">{{ $orgName ?? 'openwehr' }}</span>
                     </a>
                     @auth
