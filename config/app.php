@@ -28,7 +28,7 @@ return [
     // Content-Security-Policy: report-only (violations under Admin → Analyse) unless the operator enforces it
     'csp_enforce' => (bool) env('CSP_ENFORCE', false),
 
-    'version' => 'V.0.9.10.1',
+    'version' => 'V.0.9.10.2',
 
     /*
     |--------------------------------------------------------------------------
