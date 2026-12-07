@@ -45,7 +45,7 @@
         </dl>
         {{-- Band at the bottom: logo of the Wehr and what it is --}}
         <div class="absolute inset-x-0 bottom-0 flex h-[29.8%] items-center justify-between bg-gradient-to-r from-fw-navy to-[#2b3d6e] px-[5%] text-white">
-            <img src="{{ $org->logoUrl() ?? asset('images/openwehr-logo.svg') }}" alt="" class="h-[55%] w-auto max-w-[35%] object-contain brightness-0 invert">
+            <x-org-logo class="h-[55%] w-auto max-w-[35%]" />
             <div class="text-right leading-none">
                 <p class="{{ ($id['youth'] ?? false) ? 'text-[5cqw]' : 'text-[6.4cqw]' }} font-bold tracking-wide">{{ ($id['youth'] ?? false) ? 'JUGENDFEUERWEHR' : 'FEUERWEHR' }}</p>
                 <p class="mt-[0.8cqw] text-[4.6cqw] tracking-wide">DIENSTAUSWEIS</p>

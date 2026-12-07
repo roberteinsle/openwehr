@@ -137,7 +137,6 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['components.layouts.app', 'filament.*'], function ($view) {
             $org = app(OrganizationSettings::class);
             $view->with('orgName', $org->shortName());
-            $view->with('orgLogoUrl', $org->logoUrl() ?? asset('images/openwehr-logo.svg'));
         });
     }
 }

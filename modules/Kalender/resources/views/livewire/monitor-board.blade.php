@@ -15,7 +15,7 @@
         </div>
         <div class="lg:col-span-2 rounded-2xl bg-white/5 border border-white/10 px-6 py-4 flex items-center gap-5">
             @inject('org', \App\Services\OrganizationSettings::class)
-            <img src="{{ $org->logoUrl() ?? asset('images/openwehr-logo.svg') }}" alt="" class="h-16 w-auto brightness-0 invert">
+            <x-org-logo class="h-16 w-auto" />
             <div class="flex-1">
                 <p class="text-3xl font-bold">Termine</p>
                 <p class="text-white/60">{{ $org->name() }} · die nächsten {{ \Modules\Kalender\src\Livewire\MonitorBoard::DAYS }} Tage</p>

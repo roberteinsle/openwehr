@@ -41,3 +41,27 @@ test('other files and too large images are refused', function () {
     uploadLogo(UploadedFile::fake()->image('riesig.png')->size(3000))->assertHasErrors('logo');
     expect(app(OrganizationSettings::class)->logoUrl())->toBeNull();
 });
+
+/** The <img> tag pointing at the given source in the HTML, or null */
+function logoTag(string $html, string $src): ?string
+{
+    preg_match('/<img src="'.preg_quote(e($src), '/').'"[^>]*>/', $html, $match);
+
+    return $match[0] ?? null;
+}
+
+test('the header shows an uploaded logo in its own colours (#86)', function () {
+    uploadLogo(UploadedFile::fake()->image('wappen.png', 100, 100));
+    $logo = app(OrganizationSettings::class)->logoUrl();
+
+    $html = $this->actingAs(User::factory()->create())->get('/')->assertOk()->getContent();
+
+    $tag = logoTag($html, $logo);
+    expect($tag)->not->toBeNull()->not->toContain('invert')->not->toContain('brightness-0');
+});
+
+test('without an uploaded logo the header turns the openwehr logo white', function () {
+    $html = $this->actingAs(User::factory()->create())->get('/')->assertOk()->getContent();
+
+    expect(logoTag($html, asset('images/openwehr-logo.svg')))->toContain('brightness-0')->toContain('invert');
+});

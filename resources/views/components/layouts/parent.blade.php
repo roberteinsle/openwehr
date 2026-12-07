@@ -23,7 +23,7 @@
         <header class="bg-fw-navy text-white shadow-sm">
             <div class="max-w-3xl mx-auto px-4 flex items-center justify-between h-12 sm:h-14">
                 <a href="{{ route('parents.index') }}" class="flex items-center gap-2.5 min-w-0">
-                    <img src="{{ $org->logoUrl() ?? asset('images/openwehr-logo.svg') }}" alt="{{ $org->shortName() }}" class="h-6 sm:h-8 w-auto brightness-0 invert">
+                    <x-org-logo :alt="$org->shortName()" class="h-6 sm:h-8 w-auto max-w-32" />
                     <span class="font-semibold text-sm truncate">{{ $org->shortName() }} · Eltern</span>
                 </a>
                 <form method="POST" action="{{ route('parents.logout') }}">
