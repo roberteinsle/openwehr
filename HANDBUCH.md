@@ -1052,6 +1052,19 @@ Alle Einstellungen laufen über Umgebungsvariablen (in Coolify unter **Environme
 
 Alle Mails werden sofort verschickt, ein Queue-Worker ist nicht nötig. Der Laravel-Scheduler läuft im Docker-Image als eigener Dienst neben nginx und PHP-FPM mit, ein separater Container oder Cronjob ist nicht nötig. Er verschickt jede Minute fällige Erinnerungsmails und räumt täglich abgelaufene Login-Tokens auf.
 
+### Begriffe (z. B. Österreich)
+
+Unter Admin → Einstellungen → **Begriffe** legt die Wehr fest, wie die Module bei ihr heißen. Die Vorlage **Österreich** füllt die Felder mit den dort üblichen Namen:
+
+| Standard | Österreich |
+|---|---|
+| Kleiderkammer | Bekleidung |
+| Übungsdienstplaner | Übungsplaner |
+| Fahrzeugverwaltung & Flotte | Fuhrpark |
+| Abteilung / Abteilungen | Sachgebiet / Sachgebiete |
+
+Danach lässt sich jeder Name einzeln ändern, z. B. „Expositionen (Gefahrstoffe)“ oder „Verbandbuch & Vorfälle“; erst **Speichern** übernimmt die Änderung. Ein leeres Feld bedeutet wieder den Standardnamen. Die Modulnamen gelten auf der Startseite, im 3×3-Menü, in der Modulleiste, in der Suche, in der Modulverwaltung und als Gruppe im Admin-Menü. „Abteilung“ ändert sich vorerst nur im Admin-Bereich (Menü Kameraden → Abteilungen und dessen Formulare); Texte innerhalb der Module und Mails nennen weiter die Standardbegriffe. Adressen (URLs) bleiben unverändert.
+
 ### E-Mail-Versand
 
 openwehr hat keine Anmeldung mit Passwort. Wer sich anmeldet, bekommt einen Link und einen 6-stelligen Code per Mail; ohne Mailversand kommt also niemand hinein. Ein eigener Mailserver ist dafür **nicht** nötig: openwehr verschickt über SMTP, und dafür reicht ein ganz normales Postfach, mit dem man sich auch in Thunderbird oder Outlook anmelden würde – beim Webhoster oder Domain-Anbieter der Wehr, oder bei einem Mail-Anbieter wie GMX, web.de, Yahoo oder Gmail. Die Zugangsdaten (Server, Port, Benutzer, Passwort) nennt der Anbieter in seiner Hilfe unter „SMTP“ oder „Postausgangsserver“.

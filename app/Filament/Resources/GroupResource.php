@@ -6,6 +6,7 @@ use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\GroupResource\Pages;
 use App\Models\Group;
 use App\Services\ModuleRegistry;
+use App\Support\Terms;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -36,6 +37,22 @@ class GroupResource extends Resource
     protected static ?string $pluralModelLabel = 'Abteilungen';
 
     protected static ?int $navigationSort = 2;
+
+    // The word as this Wehr uses it (Begriffe, e.g. "Sachgebiet" in Austria)
+    public static function getNavigationLabel(): string
+    {
+        return Terms::word('abteilungen');
+    }
+
+    public static function getModelLabel(): string
+    {
+        return Terms::word('abteilung');
+    }
+
+    public static function getPluralModelLabel(): string
+    {
+        return Terms::word('abteilungen');
+    }
 
     public static function form(Schema $schema): Schema
     {

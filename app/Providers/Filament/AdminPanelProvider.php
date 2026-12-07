@@ -5,11 +5,13 @@ namespace App\Providers\Filament;
 use App\Filament\InitialsAvatarProvider;
 use App\Services\OrganizationSettings;
 use App\Support\BrandColor;
+use App\Support\Terms;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\MenuItem;
+use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -74,7 +76,9 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             // One panel for everyone who manages something: admins see all of it, module managers
             // (Kleiderwart, Wehrführung, Personalverwalter …) only their module's group (App\Filament\ModuleArea).
-            ->navigationGroups(['Fahrzeugbuchung', 'Kleiderkammer', 'Ausrüstung', 'Mängelmanagement', 'Einsatzbericht', 'Personalverwaltung'])
+            // Keyed by the group name the pages use; the label is the module name this Wehr chose (Begriffe)
+            ->navigationGroups(collect(['Fahrzeugbuchung' => 'fahrzeugbuchung', 'Kleiderkammer' => 'kleiderkammer', 'Ausrüstung' => 'ausruestung', 'Mängelmanagement' => 'maengelmanagement', 'Einsatzbericht' => 'einsatzbericht', 'Personalverwaltung' => 'personalverwaltung'])
+                ->map(fn (string $key, string $group) => NavigationGroup::make()->label(fn () => Terms::module($key, $group)))->all())
             ->plugins([
                 FahrzeugbuchungPlugin::make(),
                 KleiderkammerPlugin::make(),
