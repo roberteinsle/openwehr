@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Module;
 use App\Models\User;
 use App\Support\ModuleNav;
+use App\Support\Terms;
 use Closure;
 use Illuminate\Support\Facades\Cache;
 
@@ -74,7 +75,7 @@ class ModuleRegistry
         $tabs = array_values(array_filter($nav['tabs'] ?? []));
         $def = $this->definitions[$key];
 
-        return ['key' => $key, 'name' => $def['name'], 'url' => $tabs ? route($tabs[0]['route'], $tabs[0]['params']) : (str_starts_with($def['route'], '/') ? url($def['route']) : route($def['route'])),
+        return ['key' => $key, 'name' => Terms::module($key, $def['name']), 'url' => $tabs ? route($tabs[0]['route'], $tabs[0]['params']) : (str_starts_with($def['route'], '/') ? url($def['route']) : route($def['route'])),
             'tabs' => ModuleNav::markActive($tabs, $routeName), 'manage' => $nav['manage'] ?? null];
     }
 
@@ -91,16 +92,31 @@ class ModuleRegistry
         return ($this->definitions[$key]['audience'] ?? null) !== null;
     }
 
-    /** All registered module definitions, keyed by module key. */
+    /** All registered module definitions, keyed by module key; 'name' as this Wehr calls the module (Terms). */
     public function all(): array
     {
-        return $this->definitions;
+        return array_map(fn (string $key) => $this->named($key), array_combine(array_keys($this->definitions), array_keys($this->definitions)));
     }
 
     /** Definition for one module, or null if not registered. */
     public function get(string $key): ?array
     {
-        return $this->definitions[$key] ?? null;
+        return isset($this->definitions[$key]) ? $this->named($key) : null;
+    }
+
+    /** The module names from the code, for the Begriffe page (key => name) */
+    public function defaultNames(): array
+    {
+        return array_map(fn (array $def) => $def['name'], $this->definitions);
+    }
+
+    private function named(string $key): array
+    {
+        $def = $this->definitions[$key];
+        $def['default_name'] = $def['name'];
+        $def['name'] = Terms::module($key, $def['name']);
+
+        return $def;
     }
 
     public function has(string $key): bool
