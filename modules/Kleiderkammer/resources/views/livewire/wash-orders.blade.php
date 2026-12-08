@@ -6,7 +6,7 @@
     <form wire:submit="send" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
         @if($groups->count() > 1)
             <div>
-                <label for="wash-group" class="block text-sm font-medium text-gray-700">Abteilung</label>
+                <label for="wash-group" class="block text-sm font-medium text-gray-700">@term('abteilung')</label>
                 <select id="wash-group" wire:model.live="groupId" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm sm:w-auto">
                     <option value="">Alle</option>
                     @foreach($groups as $group)

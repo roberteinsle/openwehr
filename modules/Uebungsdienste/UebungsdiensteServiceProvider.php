@@ -10,6 +10,7 @@ use App\Services\MonitorRegistry;
 use App\Services\RsvpRegistry;
 use App\Services\SearchRegistry;
 use App\Support\ModuleNav;
+use App\Support\Terms;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -61,9 +62,9 @@ class UebungsdiensteServiceProvider extends ServiceProvider
             $schedule->command(SendAnnouncements::class)->everyMinute()->withoutOverlapping()->appendOutputTo($output);
         });
 
-        app(MonitorRegistry::class)->register('uebungsdienste.abteilungen', 'uebungsdienste', 'Nächste Dienste je Abteilung',
+        app(MonitorRegistry::class)->register('uebungsdienste.abteilungen', 'uebungsdienste', 'Nächste Dienste je '.Terms::word('abteilung'),
             fn (array $options) => MonitorPanel::render($options),
-            'Die kommenden Übungsdienste mit Thema, nebeneinander je Abteilung.', 10, covers: ['uebungsdienste']);
+            'Die kommenden Übungsdienste mit Thema, nebeneinander je '.Terms::word('abteilung').'.', 10, covers: ['uebungsdienste']);
 
         Livewire::component('uebungsdienste.planner', Planner::class);
         Livewire::component('uebungsdienste.service-form', ServiceForm::class);
@@ -76,7 +77,7 @@ class UebungsdiensteServiceProvider extends ServiceProvider
         app(ModuleRegistry::class)->register(
             'uebungsdienste',
             'Übungsdienstplaner',
-            'Wer welchen Übungsdienst mit welchem Thema übernimmt – für Vorstand und Übungsdienstplaner der Abteilungen, mit Tausch und Fahrzeugbuchung',
+            'Wer welchen Übungsdienst mit welchem Thema übernimmt – für Vorstand und Übungsdienstplaner der '.Terms::word('abteilungen').', mit Tausch und Fahrzeugbuchung',
             roles: [ServicePlan::ROLE],
             provider: self::class,
             route: 'uebungsdienste.index',
@@ -112,7 +113,7 @@ class UebungsdiensteServiceProvider extends ServiceProvider
             'tabs' => [
                 ModuleNav::tab('Übungsdienste', 'uebungsdienste.index', ['uebungsdienste.edit', 'uebungsdienste.create']),
                 $u->can('plan-uebungsdienste') ? ModuleNav::tab('Orte & Kleidung', 'uebungsdienste.places') : null,
-                $u->is_admin ? ModuleNav::tab('Planer & Abteilungen', 'uebungsdienste.planners') : null,
+                $u->is_admin ? ModuleNav::tab('Planer & '.Terms::word('abteilungen'), 'uebungsdienste.planners') : null,
             ],
         ]);
     }

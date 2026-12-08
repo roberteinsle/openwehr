@@ -2,6 +2,7 @@
 
 namespace Modules\Fahrzeugbuchung\src\Filament\Resources;
 
+use App\Support\Terms;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -48,7 +49,7 @@ class BookingResource extends Resource
                 ->required(),
 
             Forms\Components\Select::make('group_id')
-                ->label('Für Abteilung')
+                ->label('Für '.Terms::word('abteilung'))
                 ->relationship('group', 'name')
                 ->nullable(),
 

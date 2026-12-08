@@ -2,14 +2,20 @@
 
 use App\Filament\Pages\TermsPage;
 use App\Filament\Resources\GroupResource;
+use App\Models\Group;
 use App\Models\Module;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\ModuleRegistry;
+use App\Services\SetupChecklist;
 use App\Support\Terms;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
 use Modules\Kleiderkammer\src\Filament\Pages\KleiderkammerDashboard;
+use Modules\Personalverwaltung\src\Models\ChangeRequest;
+use Modules\Personalverwaltung\src\Models\HistoryEntry;
 
 beforeEach(function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
@@ -85,4 +91,30 @@ test('names are limited in length and unknown keys are dropped', function () {
         ->and(mb_strlen($stored['modules']['kleiderkammer']))->toBe(Terms::MAX_LENGTH)
         ->and($stored['modules'])->not->toHaveKey('unknown')
         ->and($stored['words'])->toBe(['abteilung' => 'Sachgebiet']);
+});
+
+test('the word for Abteilung reaches the app, the modules and their messages', function () {
+    Terms::save('at', [], [], ['abteilung' => 'Sachgebiet', 'abteilungen' => 'Sachgebiete']);
+    $member = User::factory()->create();
+    $member->groups()->attach(Group::factory()->create(['name' => 'Aktive']));
+
+    // Profil of the Kamerad and the Kalender's Dienstplan (module page)
+    $this->actingAs($member)->get('/personalakte')->assertOk()->assertSee('Sachgebiete')->assertDontSee('>Abteilungen<', false);
+    Module::where('key', 'kalender')->update(['is_active' => true]);
+    Cache::forget('modules_active_keys');
+    $this->actingAs($this->admin)->get(route('kalender.roster'))->assertOk()->assertSee('Alle Sachgebiete')->assertDontSee('Alle Abteilungen');
+
+    // Lists and labels in modules, admin pages and checks
+    expect(HistoryEntry::headings()['group'])->toBe('Sachgebiete')
+        ->and(HistoryEntry::kinds()['group'])->toBe('Sachgebiet')
+        ->and(array_keys(HistoryEntry::headings()))->toBe(array_keys(HistoryEntry::HEADINGS))
+        ->and(ChangeRequest::topics()['laufbahn'])->toBe('Dienstgrad, Sachgebiet, Funktion')
+        ->and(collect(app(SetupChecklist::class)->steps())->firstWhere('key', 'groups')['label'])->toBe('Sachgebiete anlegen');
+    $this->get('/admin/kameraden/neu')->assertOk()->assertSee('Sachgebiete');
+});
+
+test('the Blade directive escapes the stored word', function () {
+    Terms::save('de', [], [], ['abteilung' => '<b>Zug</b>']);
+
+    expect(Blade::render("@term('abteilung')"))->toBe('&lt;b&gt;Zug&lt;/b&gt;');
 });

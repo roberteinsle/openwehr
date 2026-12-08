@@ -1,6 +1,6 @@
 {{-- The Diensthistorie grouped by kind; $edit: the Personalverwaltung corrects it and attaches Nachweise; $fileRoute: download route --}}
 @php($edit = $edit ?? false)
-@foreach(\Modules\Personalverwaltung\src\Models\HistoryEntry::HEADINGS as $kind => $heading)
+@foreach(\Modules\Personalverwaltung\src\Models\HistoryEntry::headings() as $kind => $heading)
     @if(isset($history[$kind]))
         <div>
             <p class="text-xs font-semibold uppercase tracking-wide text-gray-500">{{ $heading }}</p>

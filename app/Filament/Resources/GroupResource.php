@@ -68,7 +68,7 @@ class GroupResource extends Resource
                 ->default(0),
 
             Section::make('Farbe')
-                ->description('So erkennt man die Abteilung in Listen (z. B. Kameraden) auf einen Blick. Vorschlag: Einsatzabteilung Rot mit Dunkelblau, Jugendfeuerwehr Orange und Blau.')
+                ->description('So erkennt man sie in Listen (z. B. Kameraden) auf einen Blick. Vorschlag: Einsatzabteilung Rot mit Dunkelblau, Jugendfeuerwehr Orange und Blau.')
                 ->schema([
                     Forms\Components\ColorPicker::make('color')->label('Farbe')->hex()
                         ->regex('/^#[0-9A-Fa-f]{6}$/')->placeholder(Group::DEFAULT_COLOR),
@@ -79,12 +79,12 @@ class GroupResource extends Resource
                 ->columnSpanFull(),
 
             Section::make('Jugendabteilung')
-                ->description('Für die Jugendfeuerwehr (10 bis 18 Jahre): Module, die für Kinder keinen Sinn machen, werden ihnen nicht automatisch freigeschaltet. Ab einem Alter dürfen sie bei den Übungsdiensten einer anderen Abteilung mitmachen; mit dem Übertrittsalter erscheinen sie unter Kameraden → Altersübergänge.')
+                ->description('Für die Jugendfeuerwehr (10 bis 18 Jahre): Module, die für Kinder keinen Sinn machen, werden ihnen nicht automatisch freigeschaltet. Ab einem Alter dürfen sie als Gäste bei anderen Übungsdiensten mitmachen; mit dem Übertrittsalter erscheinen sie unter Kameraden → Altersübergänge.')
                 ->schema([
                     Forms\Components\Toggle::make('is_youth')->label('Jugendabteilung')->live()->columnSpanFull(),
                     Forms\Components\CheckboxList::make('excluded_modules')
                         ->label('Nicht automatisch freischalten')
-                        ->helperText('Gilt für Kameraden, die nur in Abteilungen mit diesem Haken sind. Einzeln freischalten geht weiter (Kamerad bearbeiten → Modul-Zugriff).')
+                        ->helperText('Gilt für Kameraden, deren '.Terms::word('abteilungen').' alle diesen Haken haben. Einzeln freischalten geht weiter (Kamerad bearbeiten → Modul-Zugriff).')
                         ->options(fn () => collect(app(ModuleRegistry::class)->all())->map(fn ($d) => $d['name'])->sort()->all())
                         ->columns(['default' => 1, 'md' => 3])
                         ->columnSpanFull(),

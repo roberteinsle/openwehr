@@ -10,6 +10,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Services\VehicleBookingRegistry;
 use App\Support\FileResponse;
+use App\Support\Terms;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -682,7 +683,7 @@ class ServicePlan
     {
         if (! array_key_exists($groupId ?? '', self::ownerOptions($user))) {
             throw ValidationException::withMessages(['date' => self::canPlan($user)
-                ? 'Für diese Abteilung planst du keine Übungsdienste.' : 'Übungsdienste anlegen, ändern und löschen nur Admins und Übungsdienstplaner.']);
+                ? 'Für diese Auswahl ('.Terms::word('abteilung').') planst du keine Übungsdienste.' : 'Übungsdienste anlegen, ändern und löschen nur Admins und Übungsdienstplaner.']);
         }
     }
 
@@ -690,7 +691,7 @@ class ServicePlan
     {
         if (! self::mayEdit($user, $service)) {
             throw ValidationException::withMessages(['date' => self::canPlan($user)
-                ? 'Diesen Dienst plant eine andere Abteilung.' : 'Übungsdienste ändern nur Admins und Übungsdienstplaner – tauschen kannst du über „Tauschen“.']);
+                ? 'Diesen Dienst plant jemand anderes (andere '.Terms::word('abteilung').' oder ganze Wehr).' : 'Übungsdienste ändern nur Admins und Übungsdienstplaner – tauschen kannst du über „Tauschen“.']);
         }
     }
 }

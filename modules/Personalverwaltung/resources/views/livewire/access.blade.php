@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <div>
         <h1 class="text-xl font-bold text-gray-900">Zugriff</h1>
-        <p class="text-sm text-gray-500">Welche Abteilungen ein Personalverwalter sieht – z. B. der Jugendwart nur die Jugendfeuerwehr. Ohne Haken sieht er alle. Admins sehen immer alle. Die Rolle „Personalverwalter“ vergibst du unter Admin → Module.</p>
+        <p class="text-sm text-gray-500">Welche @term('abteilungen') ein Personalverwalter sieht – z. B. der Jugendwart nur die Jugendfeuerwehr. Ohne Haken sieht er alle. Admins sehen immer alle. Die Rolle „Personalverwalter“ vergibst du unter Admin → Module.</p>
     </div>
     @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
     @error('scope')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror

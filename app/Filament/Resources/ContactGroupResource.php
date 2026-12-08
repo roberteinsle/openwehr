@@ -54,7 +54,7 @@ class ContactGroupResource extends Resource
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
             ->reorderRecordsTriggerAction(fn (Actions\Action $action, bool $isReordering) => $action->button()->label($isReordering ? 'Fertig' : 'Reihenfolge ändern'))
-            ->actions([Actions\EditAction::make(), Actions\DeleteAction::make()->modalDescription('Die Ansprechpartner der Gruppe bleiben erhalten und stehen danach wieder bei ihrer Abteilung.')]);
+            ->actions([Actions\EditAction::make(), Actions\DeleteAction::make()->modalDescription('Die Ansprechpartner der Gruppe bleiben erhalten und stehen danach wieder dort, wo sie vorher standen.')]);
     }
 
     public static function getPages(): array

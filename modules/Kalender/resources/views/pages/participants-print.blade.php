@@ -26,7 +26,7 @@
     <h1>{{ $event->typeLabel() }}: {{ $event->title }}</h1>
     <p class="meta">{{ $org->name() }} · {{ $event->timeLabel() }}{{ $event->location ? ' · '.$event->location : '' }} · {{ $summary['yes']->count() }} Zusagen, {{ $summary['maybe']->count() }} vielleicht, {{ $summary['no']->count() }} Absagen, {{ $summary['open']->count() }} offen</p>
     <table>
-        <tr><th>Name</th><th>Abteilungen</th><th>Rückmeldung</th><th>Kommentar</th><th>Unterschrift / anwesend</th></tr>
+        <tr><th>Name</th><th>@term('abteilungen')</th><th>Rückmeldung</th><th>Kommentar</th><th>Unterschrift / anwesend</th></tr>
         @foreach($people as $row)
             <tr><td>{{ $row['user']->name }}</td><td>{{ $row['groups'] }}</td><td>{{ $row['status'] }}@if($row['guardian'])<br><small>Eltern: {{ $row['guardian'] }}@if($row['own']) · Kind: {{ $row['own'] }}@endif</small>@endif @if($row['mismatch'])<br><strong>passt nicht zusammen</strong>@endif</td><td>{{ $row['comment'] }}</td><td class="sign">{{ $row['attended'] }}</td></tr>
         @endforeach

@@ -9,6 +9,7 @@ use App\Services\MonitorRegistry;
 use App\Services\ParentRegistry;
 use App\Services\SearchRegistry;
 use App\Support\ModuleNav;
+use App\Support\Terms;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -53,7 +54,7 @@ class MitteilungenServiceProvider extends ServiceProvider
 
         app(MonitorRegistry::class)->register('mitteilungen.aktuell', 'mitteilungen', 'Mitteilungen',
             fn (array $options) => MonitorPanel::render($options),
-            'Aktuelle Mitteilungen, bei denen „Auch auf dem Wachen-Monitor zeigen“ angehakt ist: erst die an alle, dann je Abteilung, wichtige zuerst. Nie Mitteilungen an Funktionen.', 40);
+            'Aktuelle Mitteilungen, bei denen „Auch auf dem Wachen-Monitor zeigen“ angehakt ist: erst die an alle, dann je '.Terms::word('abteilung').', wichtige zuerst. Nie Mitteilungen an Funktionen.', 40);
 
         app(ModuleRegistry::class)->register(
             'mitteilungen',

@@ -85,12 +85,12 @@
             <select id="kal-invitees" multiple size="5" wire:model="inviteeIds" class="{{ $input }}">
                 @foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
             </select>
-            <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd. Ohne Abteilungen, Funktionen und Einladungen gilt der Termin für alle.</p>
+            <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd. Ohne @term('abteilungen'), Funktionen und Einladungen gilt der Termin für alle.</p>
         </div>
 
         @if($parentGroups->isNotEmpty())
             <div>
-                <p class="text-sm font-medium text-gray-700 mb-1">Eltern der Abteilung (zusätzlich, z. B. Elternabend)</p>
+                <p class="text-sm font-medium text-gray-700 mb-1">Eltern je @term('abteilung') (zusätzlich, z. B. Elternabend)</p>
                 <div class="flex flex-wrap gap-3">
                     @foreach($parentGroups as $id => $name)
                         <label class="inline-flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" value="{{ $id }}" wire:model="parentGroupIds" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Eltern {{ $name }}</label>

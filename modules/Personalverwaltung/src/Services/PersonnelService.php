@@ -11,6 +11,7 @@ use App\Services\ModuleRegistry;
 use App\Services\OrganizationSettings;
 use App\Support\Csv;
 use App\Support\FireRanks;
+use App\Support\Terms;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
@@ -180,7 +181,7 @@ class PersonnelService
                 }
                 $this->memberData($by, $data, $existing);
                 $action = $existing ? (self::mayView($by, $existing) ? 'update' : 'error') : 'new';
-                $label = ['new' => 'wird angelegt', 'update' => 'wird ergänzt', 'error' => 'gehört nicht zu deinen Abteilungen'][$action];
+                $label = ['new' => 'wird angelegt', 'update' => 'wird ergänzt', 'error' => 'liegt außerhalb deiner '.Terms::word('abteilungen')][$action];
             } catch (ValidationException $e) {
                 [$action, $label] = ['error', collect($e->errors())->flatten()->first()];
             }
@@ -231,12 +232,12 @@ class PersonnelService
         $groupIds = collect($data['group_ids'] ?? [])->map(fn ($id) => (int) $id);
         foreach ($data['group_names'] ?? [] as $groupName) {
             $group = Group::whereRaw('lower(name) = ?', [mb_strtolower($groupName)])->first()
-                ?? throw ValidationException::withMessages(['member_groups' => 'Die Abteilung „'.$groupName.'“ gibt es nicht.']);
+                ?? throw ValidationException::withMessages(['member_groups' => Terms::word('abteilung').' „'.$groupName.'“ gibt es nicht.']);
             $groupIds->push($group->id);
         }
         $scope = self::scopeOf($by);
         if ($scope !== [] && ($groupIds->isEmpty() || $groupIds->diff($scope)->isNotEmpty())) {
-            throw ValidationException::withMessages(['member_groups' => 'Bitte eine deiner Abteilungen wählen.']);
+            throw ValidationException::withMessages(['member_groups' => 'Bitte aus deiner Zuständigkeit wählen ('.Terms::word('abteilungen').').']);
         }
         $date = fn ($v) => filled($v) ? rescue(fn () => Carbon::parse($v)->toDateString(), null, false) : null;
         $fields = self::activeFields();
@@ -419,7 +420,7 @@ class PersonnelService
         $fields = self::activeFields();
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\xEF\xBB\xBF");
-        Csv::put($out, ['Name', 'E-Mail', 'Abteilungen', ...(in_array('address', $fields, true) ? ['Straße', 'PLZ', 'Ort'] : []),
+        Csv::put($out, ['Name', 'E-Mail', Terms::word('abteilungen'), ...(in_array('address', $fields, true) ? ['Straße', 'PLZ', 'Ort'] : []),
             ...(in_array('birth_date', $fields, true) ? ['Geburtsdatum'] : []), ...(in_array('phone', $fields, true) ? ['Mobilnummer'] : [])], ';');
         foreach (self::visibleMembers($manager)->where('status', 'active')->with('groups')->orderBy('name')->get() as $m) {
             Csv::put($out, [$m->name, $m->email, $m->groups->pluck('name')->implode(', '),
@@ -784,7 +785,7 @@ class PersonnelService
     {
         $this->assertManager($by);
         if ($groupId !== null && ! Group::whereKey($groupId)->exists()) {
-            throw ValidationException::withMessages(['rules' => 'Diese Abteilung gibt es nicht.']);
+            throw ValidationException::withMessages(['rules' => 'Diese Auswahl gibt es nicht.']);
         }
         if (! in_array($rule, ['full', 'age', 'none'], true) || $age < 6 || $age > 27) {
             throw ValidationException::withMessages(['rules' => 'Bitte eine Regel und ein Alter zwischen 6 und 27 wählen.']);
@@ -872,7 +873,7 @@ class PersonnelService
     {
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\xEF\xBB\xBF");
-        Csv::put($out, ['Name', 'Abteilungen', 'Dienste', 'Anwesend', 'Dienstbeteiligung %'], ';');
+        Csv::put($out, ['Name', Terms::word('abteilungen'), 'Dienste', 'Anwesend', 'Dienstbeteiligung %'], ';');
         foreach (self::visibleMembers($manager)->where('status', 'active')->with('groups')->orderBy('name')->get() as $member) {
             $a = $this->attendance($member, $year, $types);
             Csv::put($out, [$member->name, $member->groups->pluck('name')->implode(', '), $a['total'], $a['attended'], $a['percent'] ?? ''], ';');
@@ -924,7 +925,7 @@ class PersonnelService
         }
         $label = trim((string) ($data['label'] ?? ''));
         if ($label === '' || mb_strlen($label) > 200) {
-            throw ValidationException::withMessages(['history_label' => 'Bitte angeben, z. B. den Dienstgrad oder die Abteilung.']);
+            throw ValidationException::withMessages(['history_label' => 'Bitte angeben, z. B. Dienstgrad oder '.Terms::word('abteilung').'.']);
         }
         $since = $this->date($data['since'] ?? null, 'history_since');
         $until = $this->date($data['until'] ?? null, 'history_until');

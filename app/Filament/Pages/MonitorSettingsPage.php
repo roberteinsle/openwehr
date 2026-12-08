@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\MonitorRegistry;
 use App\Support\DisplayToken;
 use App\Support\MonitorSettings;
+use App\Support\Terms;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -108,14 +109,14 @@ class MonitorSettingsPage extends Page implements HasForms
                     ])
                     ->columnSpanFull(),
 
-                Section::make('Abteilungen')
-                    ->description('Für die Übersichten je Abteilung (z. B. Aktive, Jugendfeuerwehr und Musikzug nebeneinander).')
+                Section::make(Terms::word('abteilungen'))
+                    ->description('Für die Übersichten je '.Terms::word('abteilung').' (z. B. Aktive, Jugendfeuerwehr und Musikzug nebeneinander).')
                     ->schema([
                         Forms\Components\Select::make('group_ids')
-                            ->label('Abteilungen in den Übersichten')
+                            ->label(Terms::word('abteilungen').' in den Übersichten')
                             ->multiple()
                             ->options(fn () => Group::orderBy('sort_order')->orderBy('name')->pluck('name', 'id'))
-                            ->helperText('Leer: alle Abteilungen, die etwas geplant haben. Nebeneinander passen bis zu drei (bei einem Feld vier, bei drei Spalten zwei).'),
+                            ->helperText('Leer: alle '.Terms::word('abteilungen').', die etwas geplant haben. Nebeneinander passen bis zu drei (bei einem Feld vier, bei drei Spalten zwei).'),
                     ])
                     ->columnSpanFull(),
             ])

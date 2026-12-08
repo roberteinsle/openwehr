@@ -5,7 +5,7 @@
             <p class="text-sm text-gray-500">Wer welchen Lehrgang absolviert hat – aus der App, nachgetragen oder importiert. Gelb: Auffrischung in den nächsten 60 Tagen, rot: Auffrischung überfällig.</p>
         </div>
         <div class="flex items-center gap-2 print:hidden">
-            <select wire:model.live="groupId" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm" aria-label="Abteilung"><option value="">Alle Abteilungen</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
+            <select wire:model.live="groupId" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm" aria-label="@term('abteilung')"><option value="">Alle @term('abteilungen')</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
             <a href="{{ route('lehrgaenge.qualifications.csv', ['abteilung' => $groupId]) }}" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">CSV</a>
             <button type="button" onclick="window.print()" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Drucken</button>
         </div>

@@ -3,6 +3,7 @@
 namespace App\Filament\Concerns;
 
 use App\Services\MemberStructureTransfer;
+use App\Support\Terms;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Toggle;
@@ -16,7 +17,7 @@ trait TransfersMemberStructure
     /** @param  'groups'|'functions'  $kind */
     protected function transferActions(string $kind): array
     {
-        $label = $kind === 'groups' ? 'Abteilungen' : 'Funktionen';
+        $label = $kind === 'groups' ? Terms::word('abteilungen') : 'Funktionen';
 
         return [
             Action::make('export')

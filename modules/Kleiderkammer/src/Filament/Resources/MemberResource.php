@@ -4,6 +4,7 @@ namespace Modules\Kleiderkammer\src\Filament\Resources;
 
 use App\Enums\MemberStatus;
 use App\Models\User;
+use App\Support\Terms;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Infolists\Components\ImageEntry;
@@ -50,14 +51,14 @@ class MemberResource extends Resource
     {
         return $schema->components([
             Section::make('Kamerad')
-                ->description('Abteilungen, Funktionen, Dienstgrad und Status pflegen Admins in der Kameradenverwaltung.')
+                ->description(Terms::word('abteilungen').', Funktionen, Dienstgrad und Status pflegen Admins in der Kameradenverwaltung.')
                 ->schema([
                     // The photo from the personal profile, when there is one
                     ImageEntry::make('avatar')->hiddenLabel()->circular()->imageSize(72)
                         ->state(fn (User $record) => $record->avatarUrl())
                         ->visible(fn (User $record) => $record->avatarUrl() !== null),
                     TextEntry::make('name')->label('Name'),
-                    TextEntry::make('groups_list')->label('Abteilungen')->state(fn (User $record) => $record->groups->pluck('name')->implode(', '))->placeholder('–'),
+                    TextEntry::make('groups_list')->label(Terms::word('abteilungen'))->state(fn (User $record) => $record->groups->pluck('name')->implode(', '))->placeholder('–'),
                     TextEntry::make('functions_list')->label('Funktionen')->state(fn (User $record) => $record->functions->map->fullLabel()->implode(', '))->placeholder('–'),
                     TextEntry::make('rank')->label('Dienstgrad')->placeholder('–'),
                     TextEntry::make('status')
@@ -115,7 +116,7 @@ class MemberResource extends Resource
             ->defaultSort('name')
             ->filters([
                 Tables\Filters\SelectFilter::make('groups')
-                    ->label('Abteilung')
+                    ->label(Terms::word('abteilung'))
                     ->relationship('groups', 'name', fn ($query) => $query->orderBy('sort_order')->orderBy('name'))
                     ->multiple()
                     ->preload(),

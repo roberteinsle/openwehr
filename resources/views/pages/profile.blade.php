@@ -24,7 +24,7 @@
 
             @if(auth()->user()->groups->isNotEmpty())
             <div>
-                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">Abteilungen</p>
+                <p class="text-xs font-medium text-gray-500 uppercase tracking-wide">@term('abteilungen')</p>
                 <div class="mt-1 flex flex-wrap gap-1.5">
                     @foreach(auth()->user()->groups as $group)
                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">

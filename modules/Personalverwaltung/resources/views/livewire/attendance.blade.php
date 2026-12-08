@@ -17,7 +17,7 @@
     </div>
     <div class="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm">
         <table class="min-w-full text-sm">
-            <thead><tr class="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500"><th class="px-4 py-2">Name</th><th class="px-4 py-2">Abteilungen</th><th class="px-4 py-2 text-right">Anwesend</th><th class="px-4 py-2 w-1/3">Beteiligung</th></tr></thead>
+            <thead><tr class="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500"><th class="px-4 py-2">Name</th><th class="px-4 py-2">@term('abteilungen')</th><th class="px-4 py-2 text-right">Anwesend</th><th class="px-4 py-2 w-1/3">Beteiligung</th></tr></thead>
             <tbody class="divide-y divide-gray-100">
                 @foreach($rows as $r)
                     <tr wire:key="a-{{ $r['user']->id }}">

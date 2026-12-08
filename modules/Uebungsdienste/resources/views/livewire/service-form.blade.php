@@ -19,7 +19,7 @@
         @if(count($owners) > 1)
             <label class="block text-sm font-medium text-gray-700">Du planst für
                 <select wire:model.live="ownerGroupId" class="{{ $input }}">@foreach($owners as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-                <span class="mt-1 block text-xs font-normal text-gray-500">Dienste einer Abteilung sehen im Plan nur ihre Mitglieder und ihre Planer; „Für wen?“ unten folgt der Auswahl und lässt sich anpassen.</span>
+                <span class="mt-1 block text-xs font-normal text-gray-500">Dienste für @term('abteilungen') sehen im Plan nur deren Mitglieder und ihre Planer; „Für wen?“ unten folgt der Auswahl und lässt sich anpassen.</span>
             </label>
         @elseif(count($owners) === 1)
             <p class="text-sm text-gray-700">Du planst für <strong>{{ reset($owners) }}</strong>.</p>

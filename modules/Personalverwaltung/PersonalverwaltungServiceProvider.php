@@ -11,6 +11,7 @@ use App\Services\HoursRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\PersonnelFileRegistry;
 use App\Support\ModuleNav;
+use App\Support\Terms;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -98,7 +99,7 @@ class PersonalverwaltungServiceProvider extends ServiceProvider
         app(ModuleRegistry::class)->register(
             'personalverwaltung',
             'Personalverwaltung',
-            'Persönliche Daten, Laufbahn mit Dienstgraden, Abteilungen und Funktionen, Ehrungen, Dienstausweis und Dienstbeteiligung je Kamerad',
+            'Persönliche Daten, Laufbahn mit Dienstgraden, '.Terms::word('abteilungen').' und Funktionen, Ehrungen, Dienstausweis und Dienstbeteiligung je Kamerad',
             roles: ['personalverwalter', 'personaleinsicht'],
             provider: self::class,
             route: 'personalverwaltung.own',

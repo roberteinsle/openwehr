@@ -26,9 +26,9 @@
 
     @if($matrix)
         <section class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-            <h2 class="text-sm font-semibold text-gray-900">Klassen je Abteilung <span class="font-normal text-gray-500">(gültig und geprüft)</span></h2>
+            <h2 class="text-sm font-semibold text-gray-900">Klassen je @term('abteilung') <span class="font-normal text-gray-500">(gültig und geprüft)</span></h2>
             <div class="overflow-x-auto"><table class="mt-2 min-w-full text-sm">
-                <thead class="text-left text-xs text-gray-500"><tr><th class="p-1">Abteilung</th>@foreach($classes as $c)<th class="p-1 text-right">{{ $L::FIRE[$c] ?? $c }}</th>@endforeach</tr></thead>
+                <thead class="text-left text-xs text-gray-500"><tr><th class="p-1">@term('abteilung')</th>@foreach($classes as $c)<th class="p-1 text-right">{{ $L::FIRE[$c] ?? $c }}</th>@endforeach</tr></thead>
                 <tbody class="divide-y divide-gray-100">@foreach($matrix as $group => $row)<tr><td class="p-1">{{ $group }}</td>@foreach($classes as $c)<td class="p-1 text-right">{{ $row[$c] ?? '–' }}</td>@endforeach</tr>@endforeach</tbody>
             </table></div>
         </section>

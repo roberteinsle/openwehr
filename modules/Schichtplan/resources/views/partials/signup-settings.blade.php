@@ -20,7 +20,7 @@
         <p class="text-xs text-gray-500">Beim Veröffentlichen bekommt die Zielgruppe eine Einladung zum Eintragen. Am Vortag erinnert die App jeden an seine Schichten. „Plan füllen“ kann übrige Lücken danach noch automatisch verteilen.</p>
     @endif
     <div class="space-y-1">
-        <p class="text-sm text-gray-700">Zielgruppe <span class="text-xs text-gray-500">(leer = alle mit Zugang zum Schichtplan; sonst wer in einer der Abteilungen ist oder eine der Funktionen hat)</span></p>
+        <p class="text-sm text-gray-700">Zielgruppe <span class="text-xs text-gray-500">(leer = alle mit Zugang zum Schichtplan; sonst wer zu einer der @term('abteilungen') gehört oder eine der Funktionen hat)</span></p>
         <div class="flex flex-wrap gap-x-4 gap-y-1">
             @foreach($audienceGroupOptions as $id => $name)
                 <label class="inline-flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" wire:model="audienceGroups" value="{{ $id }}" class="rounded"> {{ $name }}</label>

@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\MagicLinkService;
 use App\Support\Audience as CoreAudience;
 use App\Support\Csv;
+use App\Support\Terms;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Carbon;
@@ -435,7 +436,7 @@ class EventService
     {
         $out = fopen('php://temp', 'r+');
         fwrite($out, "\xEF\xBB\xBF");
-        Csv::put($out, ['Name', 'Abteilungen', 'Rückmeldung', 'Kommentar', 'Eigene Rückmeldung', 'Rückmeldung Erziehungsberechtigte', 'Passt nicht zusammen', 'Anwesend'], ';');
+        Csv::put($out, ['Name', Terms::word('abteilungen'), 'Rückmeldung', 'Kommentar', 'Eigene Rückmeldung', 'Rückmeldung Erziehungsberechtigte', 'Passt nicht zusammen', 'Anwesend'], ';');
         foreach ($this->participantRows($event) as $row) {
             Csv::put($out, [$row['user']->name, $row['groups'], $row['status'], $row['comment'], $row['own'], $row['guardian'], $row['mismatch'] ? 'ja' : '', $row['attended']], ';');
         }

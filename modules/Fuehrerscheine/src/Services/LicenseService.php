@@ -5,6 +5,7 @@ namespace Modules\Fuehrerscheine\src\Services;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\ModuleRegistry;
+use App\Support\Terms;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -213,7 +214,7 @@ class LicenseService
             if (! $license->user?->is_active || $license->documentExpired()) {
                 continue;
             }
-            foreach ($license->user->groups->pluck('name')->whenEmpty(fn ($c) => $c->push('ohne Abteilung')) as $group) {
+            foreach ($license->user->groups->pluck('name')->whenEmpty(fn ($c) => $c->push('ohne '.Terms::word('abteilung'))) as $group) {
                 foreach ($license->validClasses() as $class) {
                     $matrix[$group][$class] = ($matrix[$group][$class] ?? 0) + 1;
                 }

@@ -114,8 +114,8 @@
             <h2 class="text-sm font-semibold text-gray-900">Teilnehmer ({{ $participants->count() }})</h2>
 
             <div class="flex flex-wrap items-center gap-2">
-                <select wire:model="addGroupId" class="{{ $input }}"><option value="">Abteilung …</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-                <button type="button" wire:click="addGroup" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Ganze Abteilung hinzufügen</button>
+                <select wire:model="addGroupId" class="{{ $input }}"><option value="">@term('abteilung') …</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
+                <button type="button" wire:click="addGroup" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Alle aus @term('abteilung') hinzufügen</button>
             </div>
             @if($candidates->isNotEmpty())
                 <div class="flex flex-wrap items-start gap-2">

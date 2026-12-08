@@ -7,6 +7,7 @@ use App\Filament\Resources\ContactResource\Pages;
 use App\Models\Contact;
 use App\Models\ContactGroup;
 use App\Models\Group;
+use App\Support\Terms;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Resources\Resource;
@@ -42,19 +43,19 @@ class ContactResource extends Resource
             Forms\Components\TextInput::make('name')->label('Name')->required()->maxLength(150),
             Forms\Components\TextInput::make('phone')->label('Telefon')->tel()->maxLength(50),
             Forms\Components\TextInput::make('email')->label('E-Mail')->email()->maxLength(255),
-            Forms\Components\Select::make('group_id')->label('Abteilung (optional)')->options(fn () => Group::orderBy('sort_order')->orderBy('name')->pluck('name', 'id'))
+            Forms\Components\Select::make('group_id')->label(Terms::word('abteilung').' (optional)')->options(fn () => Group::orderBy('sort_order')->orderBy('name')->pluck('name', 'id'))
                 ->helperText('Zum Gruppieren, z. B. „Jugendfeuerwehr“. Sichtbar sind alle Ansprechpartner für alle.'),
             Forms\Components\Select::make('contact_group_id')->label('Gruppe (optional)')
                 ->options(fn () => ContactGroup::orderBy('sort_order')->orderBy('name')->pluck('name', 'id'))
                 ->createOptionForm(ContactGroupResource::fields())
                 ->createOptionUsing(fn (array $data) => ContactGroup::create($data + ['sort_order' => (int) ContactGroup::max('sort_order') + 1])->getKey())
-                ->helperText('Eigene Gruppe statt der Abteilung, z. B. „Extern“ für Leitstelle, Gemeinde, Kreisbrandmeister. Gruppen stehen nach den Ansprechpartnern der Wehr.'),
+                ->helperText('Eigene Gruppe statt '.Terms::word('abteilung').', z. B. „Extern“ für Leitstelle, Gemeinde, Verband. Gruppen stehen nach den Ansprechpartnern der Wehr.'),
             Forms\Components\TextInput::make('note')->label('Hinweis')->placeholder('z. B. erreichbar abends')->maxLength(300),
             Forms\Components\Select::make('visible_group_ids')->label('Sichtbar für')->multiple()
                 ->options(fn () => Group::orderBy('sort_order')->orderBy('name')->pluck('name', 'id'))
                 ->placeholder('Alle Kameraden')
                 ->rules(['nullable', 'array'])->nestedRecursiveRules(['integer', 'exists:groups,id'])
-                ->helperText('Leer: alle. Sonst nur Kameraden dieser Abteilungen – und die Eltern ihrer Kinder (z. B. Jugendwart nur für die Jugendfeuerwehr).')
+                ->helperText('Leer: alle. Sonst nur Kameraden dieser '.Terms::word('abteilungen').' – und die Eltern ihrer Kinder (z. B. Jugendwart nur für die Jugendfeuerwehr).')
                 ->columnSpanFull(),
         ])->columns(2);
     }
@@ -66,7 +67,7 @@ class ContactResource extends Resource
                 Tables\Columns\TextColumn::make('role')->label('Aufgabe')->searchable(),
                 Tables\Columns\TextColumn::make('name')->label('Name')->searchable(),
                 Tables\Columns\TextColumn::make('phone')->label('Telefon'),
-                Tables\Columns\TextColumn::make('group.name')->label('Abteilung'),
+                Tables\Columns\TextColumn::make('group.name')->label(Terms::word('abteilung')),
                 Tables\Columns\TextColumn::make('contactGroup.name')->label('Gruppe'),
                 Tables\Columns\TextColumn::make('visible_group_ids')->label('Sichtbar für')
                     ->formatStateUsing(fn ($state, Contact $record) => $record->visible_group_ids ? Group::whereIn('id', $record->visible_group_ids)->orderBy('sort_order')->pluck('name')->implode(', ') : 'Alle')
