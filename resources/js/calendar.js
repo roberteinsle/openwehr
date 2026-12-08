@@ -112,7 +112,7 @@ function initCalendar() {
         } : {},
         events: buildEventsUrl([]),
 
-        // Month view on mobile: show colored dots, no text
+        // Month view on mobile: colored dots, no text (bookings over several days become thin bars via CSS)
         eventContent: function(arg) {
             const props = arg.event.extendedProps;
 
