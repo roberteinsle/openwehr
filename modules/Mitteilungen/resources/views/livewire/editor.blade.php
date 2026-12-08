@@ -89,7 +89,7 @@
         </div>
         @if($parentGroups->isNotEmpty())
             <div>
-                <p class="text-sm text-gray-700 mb-1">Eltern der Abteilung (zusätzlich, z. B. Elternbrief)</p>
+                <p class="text-sm text-gray-700 mb-1">Eltern je @term('abteilung') (zusätzlich, z. B. Elternbrief)</p>
                 <div class="flex flex-wrap gap-3">
                     @foreach($parentGroups as $id => $name)
                         <label class="inline-flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" value="{{ $id }}" wire:model="parentGroupIds" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Eltern {{ $name }}</label>
@@ -107,7 +107,7 @@
         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="needsAck" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Lesebestätigung: jeder Empfänger bestätigt „gelesen“ – du siehst, wer noch fehlt, und kannst erinnern</label>
         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="important" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Wichtig (rot, oben, nicht ausblendbar)</label>
         <div>
-            <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="onMonitor" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Auch auf dem Wachen-Monitor zeigen (an alle oder an Abteilungen – dort unter der Abteilung; nicht bei Funktionen, Einzelnen oder Eltern)</label>
+            <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="onMonitor" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Auch auf dem Wachen-Monitor zeigen (an alle oder an @term('abteilungen') – dort unter deren Namen; nicht bei Funktionen, Einzelnen oder Eltern)</label>
             @error('onMonitor')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
         <fieldset>

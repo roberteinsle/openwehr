@@ -41,7 +41,7 @@
     <form class="bar" method="get" action="{{ route('kalender.roster') }}">
         <label>Jahr<select name="jahr">@foreach($years as $y)<option value="{{ $y }}" @selected($y === $year)>{{ $y }}</option>@endforeach</select></label>
         <label>Zeitraum<select name="zeitraum">@foreach(\Modules\Kalender\src\Support\Roster::PERIODS as $key => $label)<option value="{{ $key }}" @selected($key === $period)>{{ $label }}</option>@endforeach</select></label>
-        <label>Für<select name="abteilung"><option value="">Alle Abteilungen</option>@foreach($groups as $id => $name)<option value="{{ $id }}" @selected($id === $groupId)>{{ $name }}</option>@endforeach</select></label>
+        <label>Für<select name="abteilung"><option value="">Alle @term('abteilungen')</option>@foreach($groups as $id => $name)<option value="{{ $id }}" @selected($id === $groupId)>{{ $name }}</option>@endforeach</select></label>
         <label>Überschrift<input type="text" name="titel" value="{{ $heading }}" maxlength="120" size="34"></label>
         <label>Unterzeile<input type="text" name="unterzeile" value="{{ $subheading }}" maxlength="120" size="22"></label>
         <div class="types"><span>Arten:</span>@foreach($types as $key => $label)<label><input type="checkbox" name="arten[]" value="{{ $key }}" @checked(in_array($key, $selectedTypes, true))> {{ $label }}</label>@endforeach</div>

@@ -8,6 +8,7 @@ use App\Models\Module;
 use App\Models\User;
 use App\Services\ModuleAccess;
 use App\Services\ModuleRegistry;
+use App\Support\Terms;
 use Filament\Actions\Action;
 use Filament\Actions\BulkAction;
 use Filament\Forms\Components\Checkbox;
@@ -107,7 +108,7 @@ class ModuleMembers extends Page implements HasTable
                 ->toggleable(isToggledHiddenByDefault: true),
 
             TextColumn::make('groups.name')
-                ->label('Abteilungen')
+                ->label(Terms::word('abteilungen'))
                 ->badge()
                 ->separator(', ')
                 ->placeholder('–'),
@@ -176,7 +177,7 @@ class ModuleMembers extends Page implements HasTable
                         ? $query->whereExists(fn ($q) => $access($q)->where('module_user.role', $data['value']))
                         : $query) : null,
                 SelectFilter::make('groups')
-                    ->label('Abteilung')
+                    ->label(Terms::word('abteilung'))
                     ->relationship('groups', 'name', fn ($query) => $query->orderBy('sort_order'))
                     ->multiple()
                     ->preload(),

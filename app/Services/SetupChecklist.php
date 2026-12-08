@@ -17,6 +17,7 @@ use App\Models\Module;
 use App\Models\ModuleUser;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Terms;
 
 /**
  * The first steps of a new installation (HANDBUCH Installation §7) as a list that ticks itself:
@@ -40,7 +41,7 @@ class SetupChecklist
                 $org->logoUpdatedAt() !== null, OrganizationSettingsPage::getUrl()),
             $this->step('mail', 'Mailversand eingerichtet', 'Erledigt, sobald die erste Mail wirklich verschickt wurde (nicht nur ins Log, MAIL_MAILER).',
                 ! in_array($mailer, ['log', 'array'], true) && MailLog::query()->exists(), Analytics::getUrl()),
-            $this->step('groups', 'Abteilungen anlegen', 'Mindestens eine Abteilung, z. B. „Einsatzabteilung“.',
+            $this->step('groups', Terms::word('abteilungen').' anlegen', 'Z. B. „Einsatzabteilung“ und „Jugendfeuerwehr“.',
                 Group::query()->exists(), GroupResource::getUrl('index')),
             $this->step('functions', 'Funktionen anlegen', 'Mindestens eine Funktion, z. B. „Wehrführer“ oder „Vorstand“.',
                 MemberFunction::query()->exists(), MemberFunctionResource::getUrl('index')),

@@ -199,7 +199,7 @@
                 {{-- Abteilung --}}
                 @if($groups->isNotEmpty())
                 <div>
-                    <label for="group_id" class="block text-sm font-medium text-gray-700 mb-1">Abteilung (optional)</label>
+                    <label for="group_id" class="block text-sm font-medium text-gray-700 mb-1">@term('abteilung') (optional)</label>
                     <select
                         id="group_id"
                         wire:model="groupId"

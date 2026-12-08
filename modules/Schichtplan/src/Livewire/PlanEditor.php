@@ -219,7 +219,7 @@ class PlanEditor extends Component
         if ($this->addGroupId) {
             $added = $plans->addGroup($this->plan, Group::findOrFail($this->addGroupId));
             $this->fillFromPlan();
-            $this->flash = $added.' Teilnehmer aus der Abteilung hinzugefügt.';
+            $this->flash = $added.' Teilnehmer hinzugefügt.';
         }
     }
 

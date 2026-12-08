@@ -39,6 +39,7 @@ use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
@@ -77,6 +78,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // @term('abteilung'): a core word as this Wehr calls it (App\Support\Terms, admin page Begriffe)
+        Blade::directive('term', fn (string $expression) => "<?php echo e(\\App\\Support\\Terms::word({$expression})); ?>");
+
         // Public demo instance: no mail, no push, no outgoing requests, small uploads (App\Support\Demo)
         if (Demo::enabled()) {
             Demo::apply();

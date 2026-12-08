@@ -12,6 +12,7 @@ use App\Services\ParentRegistry;
 use App\Services\RsvpRegistry;
 use App\Services\SearchRegistry;
 use App\Support\ModuleNav;
+use App\Support\Terms;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
@@ -93,15 +94,15 @@ class KalenderServiceProvider extends ServiceProvider
         Livewire::component('kalender.monitor-board', MonitorBoard::class);
 
         $monitor = app(MonitorRegistry::class);
-        $monitor->register('kalender.abteilungen', 'kalender', 'Termine je Abteilung',
+        $monitor->register('kalender.abteilungen', 'kalender', 'Termine je '.Terms::word('abteilung'),
             fn (array $options) => KalenderMonitorPanel::groups($options),
-            'Die nächsten Termine nebeneinander je Abteilung, z. B. Aktive, Jugendfeuerwehr und Musikzug.', 20);
+            'Die nächsten Termine nebeneinander je '.Terms::word('abteilung').', z. B. Aktive, Jugendfeuerwehr und Musikzug.', 20);
         $monitor->register('kalender.tage', 'kalender', 'Kalender',
             fn (array $options) => KalenderMonitorPanel::days($options),
             'Die nächsten 14 Tage Zeile für Zeile mit ihren Terminen, Wochenenden dunkler, darunter die nächsten Termine mit Uhrzeit.', 15);
         $monitor->register('kalender.termine', 'kalender', 'Nächste Termine',
             fn (array $options) => KalenderMonitorPanel::upcoming($options),
-            'Die nächsten Termine aller Abteilungen als Liste.', 25);
+            'Die nächsten Termine aller '.Terms::word('abteilungen').' als Liste.', 25);
         Livewire::component('kalender.event-form', EventForm::class);
         Livewire::component('kalender.event-detail', EventDetail::class);
         Livewire::component('kalender.sources', Sources::class);

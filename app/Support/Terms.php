@@ -9,6 +9,7 @@ use Throwable;
  * Names a Wehr can change without a code variant (one code base, a setting): module names and a few core words.
  * The defaults are the German names in the code; a preset ("Österreich") only fills the admin form, what is
  * stored are the values that differ from the defaults (setting "terms", JSON). URLs, tables and code stay German.
+ * In Blade a word is `@term('abteilung')`.
  */
 final class Terms
 {

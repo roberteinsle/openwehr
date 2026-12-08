@@ -2,6 +2,7 @@
 
 namespace Modules\Kleiderkammer\src\Filament\Pages;
 
+use App\Support\Terms;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -63,7 +64,7 @@ class DataTransferPage extends Page implements HasForms
                     ->hiddenLabel()
                     ->options(DataTransferService::PARTS)
                     ->descriptions([
-                        'issuances' => 'Nimmt automatisch die Mitglieder mit (Name, E-Mail, Abteilung …).',
+                        'issuances' => 'Nimmt automatisch die Mitglieder mit (Name, E-Mail, '.Terms::word('abteilung').' …).',
                         'members' => 'Persönliche Daten – für reine Katalog- und Bestandsübernahmen nicht nötig.',
                     ])
                     ->columns(['default' => 1, 'md' => 2])

@@ -22,7 +22,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <span class="text-sm text-gray-700">Kameraden <span class="text-gray-500">({{ count($bulkMembers) }} gewählt)</span></span>
                             <span class="flex items-center gap-2">
-                                <select wire:model.live="bulkGroup" class="rounded-lg border border-gray-300 px-2 py-1 text-sm" aria-label="Abteilung"><option value="">Alle Abteilungen</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
+                                <select wire:model.live="bulkGroup" class="rounded-lg border border-gray-300 px-2 py-1 text-sm" aria-label="@term('abteilung')"><option value="">Alle @term('abteilungen')</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
                                 <button type="button" wire:click="selectAll" class="text-sm text-fw-navy underline">Alle ohne den Lehrgang wählen</button>
                                 <button type="button" wire:click="$set('bulkMembers', [])" class="text-sm text-gray-500 underline">Keine</button>
                             </span>

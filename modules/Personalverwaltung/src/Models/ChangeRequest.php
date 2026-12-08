@@ -3,6 +3,7 @@
 namespace Modules\Personalverwaltung\src\Models;
 
 use App\Models\User;
+use App\Support\Terms;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -15,6 +16,12 @@ class ChangeRequest extends Model
     ];
 
     public const STATUSES = ['open' => 'Offen', 'done' => 'Erledigt', 'declined' => 'Nicht übernommen'];
+
+    /** TOPICS with the Wehr's word for Abteilung (Begriffe) */
+    public static function topics(): array
+    {
+        return array_replace(self::TOPICS, ['laufbahn' => 'Dienstgrad, '.Terms::word('abteilung').', Funktion']);
+    }
 
     protected $table = 'pm_change_requests';
 
@@ -39,7 +46,7 @@ class ChangeRequest extends Model
 
     public function topicLabel(): string
     {
-        return self::TOPICS[$this->topic] ?? $this->topic;
+        return self::topics()[$this->topic] ?? $this->topic;
     }
 
     public function statusLabel(): string

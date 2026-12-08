@@ -20,6 +20,7 @@ use App\Services\ModuleAccess;
 use App\Services\ModuleRegistry;
 use App\Support\FireRanks;
 use App\Support\MemberFields;
+use App\Support\Terms;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -139,7 +140,7 @@ class UserResource extends Resource
             Section::make('Mitgliedsdaten')
                 ->schema([
                     Forms\Components\CheckboxList::make('groups')
-                        ->label('Abteilungen')
+                        ->label(Terms::word('abteilungen'))
                         ->relationship('groups', 'name', fn ($query) => $query->orderBy('sort_order')->orderBy('name'))
                         ->helperText('Wo das Mitglied Mitglied ist, z. B. Einsatzabteilung oder Jugendfeuerwehr.')
                         ->columns(['default' => 1, 'md' => 3])
@@ -251,7 +252,7 @@ class UserResource extends Resource
                             ->label($def['name'])
                             ->helperText($def['description'])
                             ->live()
-                            ->hint(fn (?User $record) => $record && ModuleAccess::excludedByGroups($record, $key) ? 'Für die Abteilung nicht vorgesehen' : null)
+                            ->hint(fn (?User $record) => $record && ModuleAccess::excludedByGroups($record, $key) ? 'Für seine '.Terms::word('abteilungen').' nicht vorgesehen' : null)
                             ->afterStateHydrated(function (Forms\Components\Toggle $component, ?User $record) use ($key) {
                                 // What the Kamerad really has: a grant, or "automatisch freischalten" (not taken away)
                                 if ($record) {
@@ -325,7 +326,7 @@ class UserResource extends Resource
 
                 // In the colour of each Abteilung, so the Abteilung of a row shows at a glance
                 Tables\Columns\TextColumn::make('groups.name')
-                    ->label('Abteilungen')
+                    ->label(Terms::word('abteilungen'))
                     ->badge()
                     ->color(fn (string $state) => Color::hex(static::groupColors()[$state] ?? Group::DEFAULT_COLOR))
                     ->separator(', ')
@@ -371,7 +372,7 @@ class UserResource extends Resource
             ->defaultSort('last_login_at', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('groups')
-                    ->label('Abteilung')
+                    ->label(Terms::word('abteilung'))
                     ->relationship('groups', 'name', fn ($query) => $query->orderBy('sort_order'))
                     ->multiple()
                     ->searchable()
@@ -599,7 +600,7 @@ class UserResource extends Resource
                     }),
                 Forms\Components\Placeholder::make('stays')
                     ->label('Bleibt nicht')
-                    ->content('Zugänge, Abteilungen, Funktionen, Lehrgänge, Atemschutz-Daten, eigene Rückmeldungen, Schichten und das Profilbild werden mit dem Kameraden gelöscht. Im Verbandbuch und in den Logs wird nicht übertragen: dort bleibt der Name stehen, nur die Verknüpfung entfällt.'),
+                    ->content('Zugänge, '.Terms::word('abteilungen').', Funktionen, Lehrgänge, Atemschutz-Daten, eigene Rückmeldungen, Schichten und das Profilbild werden mit dem Kameraden gelöscht. Im Verbandbuch und in den Logs wird nicht übertragen: dort bleibt der Name stehen, nur die Verknüpfung entfällt.'),
                 Forms\Components\Select::make('to')
                     ->label('Übertragen auf')
                     ->helperText('Tipp: einen Kameraden wie „Ehemalige Mitglieder“ (Status ausgetreten) anlegen und dorthin übertragen, damit nichts bei einem aktiven Kameraden landet.')

@@ -14,7 +14,7 @@
     </style>
 
     <div class="pv-stack">
-        <p class="pv-hint">Welche persönlichen Daten die Personalverwaltung führt. Sichtbar sind sie nur für Personalverwalter (im Rahmen ihrer Abteilungen) und für den Kameraden selbst – nicht für andere Kameraden und nicht im Admin-Bereich.</p>
+        <p class="pv-hint">Welche persönlichen Daten die Personalverwaltung führt. Sichtbar sind sie nur für Personalverwalter (im Rahmen ihrer @term('abteilungen')) und für den Kameraden selbst – nicht für andere Kameraden und nicht im Admin-Bereich.</p>
         @if($flash)<p class="pv-ok">{{ $flash }}</p>@endif
         @error('settings')<p class="pv-error">{{ $message }}</p>@enderror
 
@@ -50,7 +50,7 @@
             <form wire:submit="saveRules" class="pv-stack">
                 @error('rules')<p class="pv-error">{{ $message }}</p>@enderror
                 <div class="pv-grid">
-                    <label><span class="pv-label">Abteilung Jugendfeuerwehr</span>
+                    <label><span class="pv-label">@term('abteilung') Jugendfeuerwehr</span>
                         <x-filament::input.wrapper><x-filament::input.select wire:model="youthGroupId"><option value="">– keine –</option>@foreach($groups as $g)<option value="{{ $g->id }}">{{ $g->name }}</option>@endforeach</x-filament::input.select></x-filament::input.wrapper></label>
                     <label><span class="pv-label">Zeit in der Jugendfeuerwehr</span>
                         <x-filament::input.wrapper><x-filament::input.select wire:model="youthRule"><option value="full">zählt voll</option><option value="age">zählt ab einem Alter</option><option value="none">zählt nicht</option></x-filament::input.select></x-filament::input.wrapper></label>

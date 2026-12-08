@@ -26,7 +26,7 @@
     </form>
     <section class="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <p class="text-sm font-semibold text-gray-900">Viele auf einmal (CSV)</p>
-        <p class="text-xs text-gray-500">Z. B. die bisherige Excel-Liste: Kopfzeile mit <b>Name</b> (oder Vorname/Nachname) und <b>E-Mail</b>, optional Abteilung(en) (mit Komma), Dienstgrad, Eintritt, Geschlecht – und Geburtsdatum, Mobil, Straße, PLZ, Ort, soweit diese Felder eingeschaltet sind. Neue werden angelegt, bekannte (gleiche E-Mail) ergänzt; vorher siehst du, was passiert.</p>
+        <p class="text-xs text-gray-500">Z. B. die bisherige Excel-Liste: Kopfzeile mit <b>Name</b> (oder Vorname/Nachname) und <b>E-Mail</b>, optional @term('abteilung') (mehrere mit Komma), Dienstgrad, Eintritt, Geschlecht – und Geburtsdatum, Mobil, Straße, PLZ, Ort, soweit diese Felder eingeschaltet sind. Neue werden angelegt, bekannte (gleiche E-Mail) ergänzt; vorher siehst du, was passiert.</p>
         <input type="file" wire:model="file" accept=".csv,text/csv,text/plain" class="text-sm">
         @error('import')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         @if($rows->isNotEmpty())

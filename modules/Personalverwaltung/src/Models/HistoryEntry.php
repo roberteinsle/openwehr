@@ -3,6 +3,7 @@
 namespace Modules\Personalverwaltung\src\Models;
 
 use App\Models\User;
+use App\Support\Terms;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -17,6 +18,18 @@ class HistoryEntry extends Model
 
     /** Headings in the history */
     public const HEADINGS = ['event' => 'Ereignisse', 'rank' => 'Dienstgrade', 'group' => 'Abteilungen', 'function' => 'Funktionen', 'status' => 'Status', 'service' => 'Dienstzeiten in anderen Wehren'];
+
+    /** KINDS with the Wehr's word for Abteilung (Begriffe) */
+    public static function kinds(): array
+    {
+        return array_replace(self::KINDS, ['group' => Terms::word('abteilung')]);
+    }
+
+    /** HEADINGS with the Wehr's word for Abteilungen (Begriffe) */
+    public static function headings(): array
+    {
+        return array_replace(self::HEADINGS, ['group' => Terms::word('abteilungen')]);
+    }
 
     protected $table = 'pm_history';
 

@@ -27,11 +27,11 @@
         </div>
         <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
             <div><dt class="text-xs uppercase tracking-wide text-gray-500">Eintritt</dt><dd>{{ $member->joined_at?->format('d.m.Y') ?? '–' }}</dd></div>
-            <div><dt class="text-xs uppercase tracking-wide text-gray-500">Abteilungen</dt><dd>{{ $member->groups->pluck('name')->implode(', ') ?: '–' }}</dd></div>
+            <div><dt class="text-xs uppercase tracking-wide text-gray-500">@term('abteilungen')</dt><dd>{{ $member->groups->pluck('name')->implode(', ') ?: '–' }}</dd></div>
             <div><dt class="text-xs uppercase tracking-wide text-gray-500">Funktionen</dt><dd>{{ $member->functions->map->fullLabel()->implode(', ') ?: '–' }}</dd></div>
         </dl>
         @include('personalverwaltung::partials.service-time', ['member' => $member])
-        <p class="text-xs text-gray-500">Dienstgrad, Abteilungen, Funktionen und Status ändern Admins unter Admin → Kameraden, Beförderungen und Funktionen auch Personalverwalter über die Sammelverarbeitung in der Liste; jede Änderung landet hier von selbst in der Diensthistorie.</p>
+        <p class="text-xs text-gray-500">Dienstgrad, @term('abteilungen'), Funktionen und Status ändern Admins unter Admin → Kameraden, Beförderungen und Funktionen auch Personalverwalter über die Sammelverarbeitung in der Liste; jede Änderung landet hier von selbst in der Diensthistorie.</p>
     </section>
 
     @if($inviteQr)
@@ -64,7 +64,7 @@
             <p class="text-sm font-medium text-gray-700">Nachtragen (z. B. aus der Papierakte)</p>
             <p class="text-xs text-gray-500">Frühere Stationen mit „seit“ und „bis“. Ein <b>Ereignis</b> (Verpflichtung, Ernennung, Versetzung, Übertritt …) hat nur ein Datum („seit“). Eine <b>Dienstzeit in anderer Wehr</b> (z. B. „FF Nachbarstadt“) zählt zur anrechenbaren Dienstzeit.</p>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-5">
-                <select wire:model="stage.kind" class="{{ $input }}">@foreach(\Modules\Personalverwaltung\src\Models\HistoryEntry::KINDS as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>
+                <select wire:model="stage.kind" class="{{ $input }}">@foreach(\Modules\Personalverwaltung\src\Models\HistoryEntry::kinds() as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>
                 <input type="text" wire:model="stage.label" maxlength="200" placeholder="z. B. Oberfeuerwehrmann, Verpflichtung" class="{{ $input }} sm:col-span-2">
                 <input type="date" wire:model="stage.since" title="seit" class="{{ $input }}">
                 <input type="date" wire:model="stage.until" title="bis" class="{{ $input }}">

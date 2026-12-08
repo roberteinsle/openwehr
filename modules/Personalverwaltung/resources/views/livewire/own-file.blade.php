@@ -36,7 +36,7 @@
         @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
         <form wire:submit="requestChange" class="space-y-2">
             <select wire:model="topic" class="w-full rounded-lg border-gray-300 text-sm" aria-label="Worum geht es?">
-                @foreach(\Modules\Personalverwaltung\src\Models\ChangeRequest::TOPICS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
+                @foreach(\Modules\Personalverwaltung\src\Models\ChangeRequest::topics() as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
             </select>
             <textarea wire:model="requestText" rows="3" maxlength="2000" placeholder="z. B. „Beförderung zum Oberfeuerwehrmann war am 12.03.2027“" class="w-full rounded-lg border-gray-300 text-sm"></textarea>
             @foreach(['request_topic', 'request_message'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach

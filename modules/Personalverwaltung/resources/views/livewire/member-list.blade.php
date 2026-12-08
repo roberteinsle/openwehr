@@ -2,14 +2,14 @@
 <div class="space-y-4">
     <div>
         <h1 class="text-xl font-bold text-gray-900">Personalverwaltung</h1>
-        <p class="text-sm text-gray-500">Laufbahn, Ehrungen, Dienstausweis und Dienstbeteiligung je Kamerad.@if($scoped) Du siehst die Kameraden deiner Abteilungen.@endif</p>
+        <p class="text-sm text-gray-500">Laufbahn, Ehrungen, Dienstausweis und Dienstbeteiligung je Kamerad.@if($scoped) Du siehst die Kameraden deiner @term('abteilungen').@endif</p>
         @if($canEdit && \Modules\Personalverwaltung\src\Services\PersonnelService::activeFields())
             <a href="{{ route('personalverwaltung.addresses') }}" class="mt-1 inline-block text-sm text-fw-navy underline">Adressliste (CSV)</a>
         @endif
     </div>
     <div class="flex flex-wrap items-center gap-2">
         <input type="search" wire:model.live.debounce.300ms="search" placeholder="Name oder E-Mail" class="min-w-0 flex-1 {{ $input }}">
-        <select wire:model.live="groupId" class="{{ $input }}"><option value="">Alle Abteilungen</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
+        <select wire:model.live="groupId" class="{{ $input }}"><option value="">Alle @term('abteilungen')</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
         <select wire:model.live="status" class="{{ $input }}"><option value="active">Aktiv</option><option value="inactive">Inaktiv</option><option value="left">Ausgetreten</option><option value="">Alle</option></select>
     </div>
 
@@ -42,7 +42,7 @@
     <div class="overflow-x-auto rounded-2xl border border-gray-100 bg-white shadow-sm">
         <table class="min-w-full text-sm">
             <thead><tr class="border-b border-gray-100 text-left text-xs uppercase tracking-wide text-gray-500">
-                <th class="px-2 py-2"></th><th class="px-4 py-2">Name</th><th class="px-4 py-2">Abteilungen</th><th class="px-4 py-2">Dienstgrad</th><th class="px-4 py-2">Funktionen · Qualifikationen</th><th class="px-4 py-2 text-right">Dienstjahre</th>
+                <th class="px-2 py-2"></th><th class="px-4 py-2">Name</th><th class="px-4 py-2">@term('abteilungen')</th><th class="px-4 py-2">Dienstgrad</th><th class="px-4 py-2">Funktionen · Qualifikationen</th><th class="px-4 py-2 text-right">Dienstjahre</th>
                 @if($withAttendance)<th class="px-4 py-2 text-right">Beteiligung {{ $year }}</th>@endif
                 <th class="px-4 py-2"></th>
             </tr></thead>

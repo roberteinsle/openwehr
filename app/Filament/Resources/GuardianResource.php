@@ -6,6 +6,7 @@ use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\GuardianResource\Pages;
 use App\Models\Group;
 use App\Models\Guardian;
+use App\Support\Terms;
 use Filament\Actions;
 use Filament\Resources\Resource;
 use Filament\Support\Colors\Color;
@@ -46,7 +47,7 @@ class GuardianResource extends Resource
                 Tables\Columns\TextColumn::make('name')->label('Name')->searchable()->sortable(),
                 Tables\Columns\TextColumn::make('user.name')->label('Kind')->searchable()->sortable()
                     ->url(fn (Guardian $record) => UserResource::getUrl('edit', ['record' => $record->user_id])),
-                Tables\Columns\TextColumn::make('user.groups.name')->label('Abteilung')->badge()->separator(', ')
+                Tables\Columns\TextColumn::make('user.groups.name')->label(Terms::word('abteilung'))->badge()->separator(', ')
                     ->color(fn (string $state) => Color::hex(UserResource::groupColors()[$state] ?? Group::DEFAULT_COLOR)),
                 Tables\Columns\TextColumn::make('email')->label('E-Mail')->searchable()->copyable(),
                 Tables\Columns\TextColumn::make('phone')->label('Telefon')->placeholder('–')->searchable()
@@ -65,7 +66,7 @@ class GuardianResource extends Resource
                         false: fn (Builder $q) => $q->whereDoesntHave('user.groups', fn ($g) => $g->where('is_youth', true)),
                     ),
                 Tables\Filters\SelectFilter::make('group')
-                    ->label('Abteilung des Kindes')
+                    ->label(Terms::word('abteilung').' des Kindes')
                     ->options(fn () => Group::orderBy('sort_order')->pluck('name', 'id'))
                     ->multiple()->searchable()
                     ->query(fn (Builder $q, array $data) => filled($data['values'] ?? null)

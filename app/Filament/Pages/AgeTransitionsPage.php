@@ -6,6 +6,7 @@ use App\Filament\Resources\UserResource;
 use App\Models\Group;
 use App\Models\User;
 use App\Services\AgeTransitions;
+use App\Support\Terms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Validation\ValidationException;
@@ -51,7 +52,7 @@ class AgeTransitionsPage extends Page
 
     public function getSubheading(): ?string
     {
-        return 'Was in der Jugendabteilung eingestellt ist (Kameraden → Abteilungen → Jugendabteilung): ab welchem Alter Jugendliche bei den Übungsdiensten einer anderen Abteilung mitmachen und wann sie übertreten. Nichts passiert von selbst – du bestätigst jeden Schritt.';
+        return 'Was in der Jugendabteilung eingestellt ist (Kameraden → '.Terms::word('abteilungen').' → Jugendabteilung): ab welchem Alter Jugendliche als Gäste bei anderen Übungsdiensten mitmachen und wann sie übertreten. Nichts passiert von selbst – du bestätigst jeden Schritt.';
     }
 
     private function run(callable $step, string $done): void

@@ -8,7 +8,7 @@
     @if($a['attendance'] !== null)<div class="ar-tile"><span>Ø Dienstbeteiligung</span><strong>{{ round($a['attendance']) }} %</strong></div>@endif
 </div>
 @if($a['byGroup']->isNotEmpty())
-    <h3>Aktive nach Abteilung</h3>
+    <h3>Aktive nach @term('abteilung')</h3>
     <table><tbody>@foreach($a['byGroup'] as $label => $count)<tr><td>{{ $label }}</td><td class="n">{{ $count }}</td></tr>@endforeach</tbody></table>
 @endif
 @if($a['joined']->isNotEmpty())

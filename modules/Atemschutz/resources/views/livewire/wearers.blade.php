@@ -21,8 +21,8 @@
             <option value="csa">Nur CSA-Träger ({{ $counts['csa_ready'] }} CSA-bereit)</option>
         </select>
         @if($groups->isNotEmpty())
-            <select wire:model.live="group" class="{{ $select }}" aria-label="Abteilung">
-                <option value="">Alle Abteilungen</option>
+            <select wire:model.live="group" class="{{ $select }}" aria-label="@term('abteilung')">
+                <option value="">Alle @term('abteilungen')</option>
                 @foreach($groups as $g)<option value="{{ $g->id }}">{{ $g->name }}</option>@endforeach
             </select>
         @endif

@@ -6,7 +6,7 @@
             <p class="text-sm text-gray-500">Grün gültig, gelb läuft in 30 Tagen ab, rot abgelaufen oder fehlt – farbig nur, wo die Unterweisung verpflichtend ist.</p>
         </div>
         <div class="flex items-center gap-2 print:hidden">
-            <select wire:model.live="groupId" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm" aria-label="Abteilung"><option value="">Alle Abteilungen</option>@foreach($groups as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select>
+            <select wire:model.live="groupId" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm" aria-label="@term('abteilung')"><option value="">Alle @term('abteilungen')</option>@foreach($groups as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select>
             <x-page-action :href="route('unterweisungen.new')">Durchführen</x-page-action>
             <button type="button" onclick="window.print()" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Drucken</button>
         </div>

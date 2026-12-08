@@ -2,7 +2,7 @@
 <div class="mx-auto max-w-4xl space-y-4">
     <div class="print:hidden">
         <h1 class="text-xl font-bold text-gray-900">Auswertungen</h1>
-        <p class="text-sm text-gray-500">Für Kommune, Kreis- oder Landesverband – direkt aus der Diensthistorie, im Rahmen deiner Abteilungen. Drucken oder als CSV für Excel.</p>
+        <p class="text-sm text-gray-500">Für Gemeinde und Verbände – direkt aus der Diensthistorie, im Rahmen deiner @term('abteilungen'). Drucken oder als CSV für Excel.</p>
     </div>
     <div class="flex flex-wrap items-center gap-2 print:hidden">
         <select wire:model.live="kind" class="{{ $input }}" aria-label="Auswertung">@foreach(\Modules\Personalverwaltung\src\Services\PersonnelService::REPORTS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select>

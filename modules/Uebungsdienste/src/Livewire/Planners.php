@@ -4,6 +4,7 @@ namespace Modules\Uebungsdienste\src\Livewire;
 
 use App\Models\Group;
 use App\Models\User;
+use App\Support\Terms;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Modules\Uebungsdienste\src\Services\ServicePlan;
@@ -55,7 +56,7 @@ class Planners extends Component
     public function updatedBetreuerPlan(): void
     {
         app(ServicePlan::class)->setBetreuerMayPlan(auth()->user(), $this->betreuerPlan);
-        $this->flash = $this->betreuerPlan ? 'Betreuer planen jetzt die Dienste ihrer Abteilungen.' : 'Betreuer sehen die Dienste ihrer Abteilungen nur noch.';
+        $this->flash = $this->betreuerPlan ? 'Betreuer planen jetzt die Dienste ihrer '.Terms::word('abteilungen').'.' : 'Betreuer sehen die Dienste ihrer '.Terms::word('abteilungen').' nur noch.';
     }
 
     public function render()

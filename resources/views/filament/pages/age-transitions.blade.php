@@ -8,7 +8,7 @@
         .at-name a:hover { text-decoration: underline; }
     </style>
 
-    <x-filament::section icon="heroicon-o-user-plus" heading="Bei den Übungsdiensten mitmachen" description="Alt genug, um bei den Übungsdiensten der anderen Abteilung mitzumachen. Als Gast bekommen sie deren Übungen in den Kalender und sehen sie im Übungsdienstplan; alles andere bleibt wie in der Jugendabteilung.">
+    <x-filament::section icon="heroicon-o-user-plus" heading="Bei den Übungsdiensten mitmachen" description="Alt genug, um als Gast bei den Übungsdiensten der nächsten Stufe (z. B. der Aktiven) mitzumachen. Als Gast bekommen sie deren Übungen in den Kalender und sehen sie im Übungsdienstplan; alles andere bleibt wie in der Jugendabteilung.">
         @if($guestCandidates->isEmpty())
             <p class="at-muted">Gerade niemand.</p>
         @else
@@ -23,7 +23,7 @@
         @endif
     </x-filament::section>
 
-    <x-filament::section icon="heroicon-o-arrow-right-circle" heading="Übertritt" description="Das Übertrittsalter ist erreicht: Mit dem Übertritt verlässt der Kamerad die Jugendabteilung und wird Mitglied der anderen Abteilung – mit deren Modulen.">
+    <x-filament::section icon="heroicon-o-arrow-right-circle" heading="Übertritt" description="Das Übertrittsalter ist erreicht: Mit dem Übertritt verlässt der Kamerad die Jugendabteilung und wechselt in die nächste Stufe (z. B. zu den Aktiven) – mit deren Modulen.">
         @if($transferCandidates->isEmpty())
             <p class="at-muted">Gerade niemand.</p>
         @else
@@ -40,7 +40,7 @@
 
     <x-filament::section icon="heroicon-o-users" heading="Üben mit (Gäste)" collapsible>
         @if($guests->isEmpty())
-            <p class="at-muted">Niemand übt als Gast bei einer anderen Abteilung mit.</p>
+            <p class="at-muted">Niemand übt gerade als Gast bei anderen Übungsdiensten mit.</p>
         @else
             <table class="at-list">
                 @foreach($guests as $g)

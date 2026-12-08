@@ -41,7 +41,7 @@
         </div>
         @error('shiftMinutes')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label class="block text-sm font-medium text-gray-700">Abteilung (optional)
+            <label class="block text-sm font-medium text-gray-700">@term('abteilung') (optional)
                 <select wire:model="groupId" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
                     <option value="">–</option>
                     @foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach

@@ -106,7 +106,7 @@
                         <p class="font-semibold text-gray-900">@if(! $past && $service->isPending() && in_array($service->id, $editable, true))<span class="mr-1 inline-block rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">noch nicht angekündigt</span>@endif{{ $service->dateLabel() }}<span class="font-normal text-gray-600 md:hidden">{{ $service->timeLabel() ? ' · '.$service->timeLabel() : '' }}{{ $service->location ? ' · '.$service->location : '' }}</span></p>
                         @php($canEdit = in_array($service->id, $editable, true))
                         @if($canEdit)<a href="{{ route('uebungsdienste.edit', $service) }}" class="shrink-0 text-sm text-fw-navy underline md:mt-1 md:inline-block md:text-xs">Ändern</a>@endif
-                        @php($extras = array_filter([$service->ownerGroup ? 'Abteilung: '.$service->ownerGroup->name : null, $service->organizer ? 'Ausführend: '.$service->organizer : null,
+                        @php($extras = array_filter([$service->ownerGroup ? \App\Support\Terms::word('abteilung').': '.$service->ownerGroup->name : null, $service->organizer ? 'Ausführend: '.$service->organizer : null,
                             \App\Models\DressCode::names($service->dress_code_ids) ? 'Kleidung: '.implode(', ', \App\Models\DressCode::names($service->dress_code_ids)) : null, $service->audienceLabel() ? 'Für: '.$service->audienceLabel() : null,
                             $service->vehicles->isNotEmpty() ? 'Fahrzeuge: '.$service->vehicles->map(fn ($v) => ($vehicleNames[$v->vehicle_id] ?? 'Fahrzeug').($v->booking_id ? '' : ' (nicht gebucht)'))->implode(', ') : null]))
                         @if($extras)<p class="text-xs text-gray-500">{{ implode(' · ', $extras) }}</p>@endif
