@@ -172,15 +172,26 @@
     margin: 2px;
 }
 
-/* Month view mobile: show events as colored dots */
+/* Month view mobile: single-day bookings as coloured dots side by side, bookings over several
+   days as a thin bar across every day they cover (FullCalendar renders those as block events) */
 @media (max-width: 430px) {
-    .fc-daygrid-event-harness {
+    .fc-daygrid-event-harness:has(> .fc-daygrid-dot-event) {
         display: inline-block;
     }
-    .fc-daygrid-event {
+    .fc-daygrid-dot-event {
         background: transparent !important;
         border: none !important;
         padding: 0 !important;
+    }
+    .fc .fc-daygrid-block-event {
+        height: 6px;
+        margin-top: 3px;
+        margin-bottom: 3px;
+        padding: 0;
+        border-width: 0;
+    }
+    .fc .fc-daygrid-block-event .fc-event-dot {
+        display: none;
     }
 }
 

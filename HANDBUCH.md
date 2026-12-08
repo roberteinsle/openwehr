@@ -99,7 +99,7 @@ Entscheider und Administratoren werden im Admin-Bereich pro Benutzer per Häkche
 - **Filter:** Über die Fahrzeug-Chips oben lassen sich Fahrzeuge ein- und ausblenden.
 - **Liste:** Fahrzeug, Zweck und Name stehen mit Icons nebeneinander. Bereits beendete Buchungen sind grau.
 - **Woche:** Fahrzeug, Zweck und Name stehen untereinander, auf dem Handy nur das Fahrzeug. Die Ansicht beginnt um 6 Uhr.
-- **Monat:** Auf dem Handy erscheinen die Buchungen als farbige Punkte. Ein Tipp auf den Tag öffnet die Tagesliste.
+- **Monat:** Auf dem Handy erscheinen Buchungen an einem Tag als farbige Punkte, Buchungen über mehrere Tage als schmaler farbiger Balken über alle belegten Tage. Ein Tipp auf den Tag öffnet die Tagesliste.
 - **Offene Konfliktanfragen** sind gestreift und mit „Angefragt“ markiert.
 - **Zeitzone:** Alle Zeiten werden in Europe/Berlin angezeigt, inklusive Sommer- und Winterzeit.
 
