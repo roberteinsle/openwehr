@@ -118,3 +118,11 @@ it('resets a demo database and seeds an empty one with --if-empty only', functio
     $this->artisan('demo:reset')->assertSuccessful();
     expect($calls)->toBe(2);
 });
+
+it('links the operator imprint in the demo banner when one is set', function () {
+    config(['demo.enabled' => true]);
+    $this->get('/anmelden')->assertDontSee('Impressum &amp; Datenschutz', false);
+
+    config(['demo.legal_url' => 'https://www.ff-musterstadt.de/impressum']);
+    $this->get('/anmelden')->assertSee('href="https://www.ff-musterstadt.de/impressum"', false);
+});

@@ -8,12 +8,15 @@
 [![Wiki](https://img.shields.io/badge/Doku-Wiki-1b2645)](https://github.com/roberteinsle/openwehr/wiki)
 [![Release](https://img.shields.io/github/v/release/roberteinsle/openwehr?label=Version)](https://github.com/roberteinsle/openwehr/releases)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
+[![Demo](https://img.shields.io/badge/Demo-ausprobieren-f59e0b)](https://demo.openwehr.de)
 
 </div>
 
 ---
 
 openwehr bringt die Abläufe einer Freiwilligen Feuerwehr aufs Handy: Fahrzeuge buchen, Termine und Rückmeldungen, Einsatzberichte, Atemschutzüberwachung, Kleiderkammer, Mitteilungen und vieles mehr – in einer App, auf dem eigenen Server, ohne Lizenzkosten. Die Anmeldung läuft ohne Passwort über einen Link per E-Mail, Oberfläche und E-Mails sind deutsch.
+
+**Ausprobieren ohne Installation:** In der [Demo](https://demo.openwehr.de) meldest du dich per Knopf als Wehrführung (Admin), Kamerad, Gerätewart, Jugendwartin oder Elternteil an und siehst openwehr mit den erfundenen Daten der FF Musterstadt. Alle Module sind eingeschaltet, Mails und Push gehen nicht raus, und jede Nacht wird alles zurückgesetzt. Bitte dort keine echten Daten eingeben.
 
 ## Installation & Schnellstart
 
@@ -28,7 +31,7 @@ Die **[Schritt-für-Schritt-Anleitung im Wiki](https://github.com/roberteinsle/o
 
 Updates sind ein neuer Image-Tag in Coolify; die Datenbank wird beim Start automatisch angepasst. Vorher immer eine Sicherung machen.
 
-Zum Ausprobieren ohne echte Daten gibt es einen **Demo-Modus** (`DEMO_MODE=true`) mit der erfundenen FF Musterstadt, Anmeldung per Knopf je Rolle und nächtlichem Zurücksetzen – siehe [Demo-Instanz](https://github.com/roberteinsle/openwehr/wiki/Installation#11-demo-instanz-optional).
+Eine eigene Demo-Instanz wie [demo.openwehr.de](https://demo.openwehr.de) entsteht mit `DEMO_MODE=true` – siehe [Demo-Instanz](https://github.com/roberteinsle/openwehr/wiki/Installation#11-demo-instanz-optional).
 
 ## So funktioniert's
 

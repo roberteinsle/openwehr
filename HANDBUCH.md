@@ -2,6 +2,8 @@
 
 openwehr ist eine Web-App für Freiwillige Feuerwehren: ein gemeinsamer Kern (Anmeldung, Kameraden, Startseite, Benachrichtigungen, Admin-Bereich) und Module, die jede Wehr einzeln einschaltet. Die Bedienung ist für das Handy gemacht, die Anmeldung läuft ohne Passwort über einen Link per E-Mail. Oberfläche und E-Mails sind deutsch.
 
+**Demo:** Unter [demo.openwehr.de](https://demo.openwehr.de) lässt sich openwehr ohne Installation und ohne E-Mail-Adresse ausprobieren. Auf der Anmeldeseite wählt man eine Rolle (Wehrführung mit Admin-Bereich, Kamerad, Gerätewart, Jugendwartin, Elternteil) und sieht die erfundene FF Musterstadt mit allen Modulen. Mails und Push gehen dort nicht raus, und jede Nacht wird alles auf die Beispieldaten zurückgesetzt. Was Besucher eintragen, sehen alle anderen Besucher bis dahin, deshalb bitte keine echten Daten eingeben. Wie man eine eigene Demo aufsetzt, steht unter [Demo-Instanz](#11-demo-instanz-optional).
+
 ## Module im Überblick
 
 | Modul | Wofür | Rollen im Modul |
@@ -1036,7 +1038,7 @@ Neuere Coolify-Versionen bieten bei der Datenbank auch einen Bereich zum Hochlad
 
 ### 11. Demo-Instanz (optional)
 
-Eine Demo-Instanz zeigt openwehr Interessierten, ohne dass sie etwas installieren oder eine E-Mail-Adresse angeben müssen. Sie ist eine **zweite, eigene App mit eigener, leerer Datenbank** – niemals die Instanz einer echten Wehr.
+Die öffentliche Demo des Projekts läuft unter [demo.openwehr.de](https://demo.openwehr.de). Eine Demo-Instanz zeigt openwehr Interessierten, ohne dass sie etwas installieren oder eine E-Mail-Adresse angeben müssen. Sie ist eine **zweite, eigene App mit eigener, leerer Datenbank** – niemals die Instanz einer echten Wehr.
 
 **Was `DEMO_MODE=true` macht:**
 
@@ -1056,9 +1058,12 @@ Eine Demo-Instanz zeigt openwehr Interessierten, ohne dass sie etwas installiere
    DEMO_MODE=true
    DEMO_RESET_AT=03:30
    MAIL_MAILER=array
+   DEMO_LEGAL_URL=https://www.ff-musterstadt.de/impressum
    ```
+   `DEMO_LEGAL_URL` verlinkt im Demo-Hinweis Impressum und Datenschutz des Betreibers – bei einer öffentlich erreichbaren Demo in Deutschland Pflicht.
 4. **Deploy.** Beim ersten Start legt die App die Tabellen an und füllt sie (`demo:reset --if-empty`). Danach `/anmelden` öffnen und ein Demo-Konto wählen.
 5. Sofort neu aufsetzen (z. B. nach Unfug von Besuchern): in Coolify bei der App → **Terminal** `php artisan demo:reset`.
+6. **Updates:** bei einer neuen Version den **Tag** der Demo-App auf das neue Release setzen (z. B. `v0.9.11`), **Save**, **Redeploy**. Ein Backup ist nicht nötig. Damit neue Beispieldaten sofort erscheinen und nicht erst in der Nacht, danach `php artisan demo:reset` im Terminal ausführen.
 
 Cloudflare Access gehört hier **nicht** davor – die Demo soll ja jeder ansehen können. Suchmaschinen sperrt openwehr wie immer aus (`noindex`). Alles, was Besucher eintragen, ist für alle anderen Besucher bis zum nächsten Zurücksetzen sichtbar.
 
