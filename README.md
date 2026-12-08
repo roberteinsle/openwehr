@@ -1,5 +1,5 @@
 <div align="center">
-<img src="docs/logo.svg" width="120" alt="openwehr"/>
+<img src=".github/logo.svg" width="120" alt="openwehr"/>
 
 # openwehr
 ### Die Web-App für die Freiwillige Feuerwehr

@@ -3,7 +3,7 @@ name: Build & Deploy
 on:
   push:
     branches: [main]
-    # The project page in docs/ (GitHub Pages) needs no tests and no new image
+    # docs/ only holds the copy of the shared standards: no tests, no new image
     paths-ignore:
       - 'docs/**'
   # Pull requests (Dependabot, larger changes) run tests and security checks, but build nothing
