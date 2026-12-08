@@ -16,7 +16,21 @@
 
 openwehr bringt die Abläufe einer Freiwilligen Feuerwehr aufs Handy: Fahrzeuge buchen, Termine und Rückmeldungen, Einsatzberichte, Atemschutzüberwachung, Kleiderkammer, Mitteilungen und vieles mehr – in einer App, auf dem eigenen Server, ohne Lizenzkosten. Die Anmeldung läuft ohne Passwort über einen Link per E-Mail, Oberfläche und E-Mails sind deutsch.
 
-**Ausprobieren ohne Installation:** In der [Demo](https://demo.openwehr.de) meldest du dich per Knopf als Wehrführung (Admin), Kamerad, Gerätewart, Jugendwartin oder Elternteil an und siehst openwehr mit den erfundenen Daten der FF Musterstadt. Alle Module sind eingeschaltet, Mails und Push gehen nicht raus, und jede Nacht wird alles zurückgesetzt. Bitte dort keine echten Daten eingeben.
+# Demo ausprobieren
+
+### 👉 **[demo.openwehr.de](https://demo.openwehr.de)** – ohne Installation, ohne E-Mail-Adresse
+
+Auf der Anmeldeseite wählst du eine Rolle und siehst openwehr mit den erfundenen Daten der **FF Musterstadt**:
+
+| Rolle | Wer | Was du siehst |
+|---|---|---|
+| Wehrführung (Admin) | Hanna Hydrant | alles, auch den Admin-Bereich |
+| Kamerad | Bernd Blaulicht | die App aus Sicht der Einsatzabteilung |
+| Gerätewart | Klaus Kupplung | Fahrzeuge, Geräte, Kleiderkammer, Mängel, Schlüssel |
+| Jugendwartin | Jana Strahlrohr | Jugendfeuerwehr, Übungsdienste, Anmeldungen |
+| Elternteil | Petra Pumpe | den Eltern-Bereich für zwei Kinder der Jugendfeuerwehr |
+
+Alle Module sind eingeschaltet. Probier ruhig alles aus: Fahrzeug buchen, auf Termine antworten, einen Mangel melden. E-Mails und Push gehen nicht raus, und **jede Nacht wird alles zurückgesetzt**. Was du einträgst, sehen andere Besucher bis dahin – bitte keine echten Daten eingeben.
 
 ## Installation & Schnellstart
 
