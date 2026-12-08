@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\PushSubscription;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Demo;
 use GuzzleHttp\Client;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
@@ -75,7 +76,8 @@ class PushService
     public function toUser(User $user, string $title, string $body, ?string $url = null): int
     {
         $subscriptions = PushSubscription::where('user_id', $user->id)->get();
-        if ($subscriptions->isEmpty()) {
+        // The demo instance sends nothing (App\Support\Demo)
+        if ($subscriptions->isEmpty() || Demo::enabled()) {
             return 0;
         }
 

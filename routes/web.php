@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\ScanController;
@@ -46,6 +47,10 @@ Route::name('auth.')->group(function () {
         Route::get('/anmelden/{token}', [MagicLinkController::class, 'showConfirm'])->where('token', MagicLinkService::TOKEN_PATTERN)->name('magic-link.confirm');
         Route::post('/anmelden/{token}', [MagicLinkController::class, 'consumeToken'])->where('token', MagicLinkService::TOKEN_PATTERN)->name('magic-link.consume');
     });
+
+    // Demo instance only (DEMO_MODE): sign in as a sample account by button, otherwise a 404
+    Route::post('/demo/anmelden/{account}', DemoLoginController::class)->middleware('throttle:30,1')
+        ->where('account', '[a-z]{1,20}')->name('demo.login');
 
     // Double opt-in for a Kamerad's new e-mail address; the same two steps, so mail scanners cannot confirm it
     Route::middleware('throttle:10,1')->group(function () {
