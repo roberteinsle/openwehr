@@ -29,6 +29,7 @@ use App\Services\SearchRegistry;
 use App\Services\SystemStatus;
 use App\Services\VehicleBlockRegistry;
 use App\Services\VehicleBookingRegistry;
+use App\Support\Demo;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -76,6 +77,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Public demo instance: no mail, no push, no outgoing requests, small uploads (App\Support\Demo)
+        if (Demo::enabled()) {
+            Demo::apply();
+        }
+
         // DIVERA alarm webhook: per address (a real alarm burst) and per sender IP (wrong keys tried out)
         // CSP reports: a page can produce a burst of them, a script many more
         RateLimiter::for('csp', fn (Request $request) => Limit::perMinute(30)->by('csp|'.$request->ip()));

@@ -28,3 +28,8 @@ Schedule::command('model:prune', ['--model' => [LoginToken::class, EmailChangeRe
 // Admin "Analyse": the app is up this minute; daily certificate, backup and job check with a mail to the admins
 Schedule::command('app:heartbeat')->everyMinute()->appendOutputTo($output);
 Schedule::command('app:health-check')->dailyAt('07:15')->timezone('Europe/Berlin')->appendOutputTo($output);
+
+// Demo instance only: back to the sample Wehr FF Musterstadt every night (App\Support\Demo, HANDBUCH "Demo-Instanz")
+if (config('demo.enabled')) {
+    Schedule::command('demo:reset')->dailyAt((string) config('demo.reset_at'))->timezone('Europe/Berlin')->withoutOverlapping()->appendOutputTo($output);
+}

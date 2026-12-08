@@ -20,6 +20,7 @@
 </head>
 <body class="h-full">
     <div class="min-h-full flex flex-col">
+        @include('partials.demo-banner')
         <header class="bg-fw-navy text-white shadow-sm">
             <div class="max-w-3xl mx-auto px-4 flex items-center justify-between h-12 sm:h-14">
                 <a href="{{ route('parents.index') }}" class="flex items-center gap-2.5 min-w-0">

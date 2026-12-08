@@ -56,6 +56,8 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-arrow-left')
                     ->sort(-100),
             ])
+            // Demo instance: the same note as in the app
+            ->renderHook(PanelsRenderHook::BODY_START, fn () => view('partials.demo-banner'))
             // Under the name in the user menu: the e-mail address
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, fn () => view('filament.user-menu-email'))
             // The red Scan button for Kleiderwarte on the phone, on the pages of the Kleiderkammer

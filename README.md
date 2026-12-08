@@ -28,6 +28,8 @@ Die **[Schritt-für-Schritt-Anleitung im Wiki](https://github.com/roberteinsle/o
 
 Updates sind ein neuer Image-Tag in Coolify; die Datenbank wird beim Start automatisch angepasst. Vorher immer eine Sicherung machen.
 
+Zum Ausprobieren ohne echte Daten gibt es einen **Demo-Modus** (`DEMO_MODE=true`) mit der erfundenen FF Musterstadt, Anmeldung per Knopf je Rolle und nächtlichem Zurücksetzen – siehe [Demo-Instanz](https://github.com/roberteinsle/openwehr/wiki/Installation#11-demo-instanz-optional).
+
 ## So funktioniert's
 
 openwehr besteht aus einem **Kern** und **Modulen**. Der Kern bringt Anmeldung, Kameraden mit Abteilungen und Funktionen, die Startseite, Benachrichtigungen (Glocke, Push aufs Handy, E-Mail) und den Admin-Bereich. Jedes Modul ist nach der Installation ausgeschaltet; die Wehr schaltet ein, was sie braucht, und gibt es allen oder einzelnen Kameraden frei. Rollen wie Kleiderwart oder Atemschutzwart werden je Modul vergeben – ohne dass jemand Admin sein muss.

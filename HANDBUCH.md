@@ -1034,6 +1034,36 @@ Neuere Coolify-Versionen bieten bei der Datenbank auch einen Bereich zum Hochlad
    - [ ] **Verschlüsselte Daten:** Ist unter Admin → Einstellungen → Dienste ein Schlüssel hinterlegt, klappt „Google Maps testen“ bzw. „OpenRouter testen“; wer das Verbandbuch nutzt, öffnet einen Eintrag. Unter Admin → Analyse steht kein neuer Fehler `DecryptException`. Klappt das nicht, stimmt der `APP_KEY` nicht.
 6. **Aufräumen:** Probe-App und Probe-Datenbank in Coolify löschen (bei der Ressource → **Delete**, Volumes mit löschen), die Backup-Datei auf dem eigenen Rechner und unter `/root/` auf dem Server ebenfalls. Datum der Probe notieren.
 
+### 11. Demo-Instanz (optional)
+
+Eine Demo-Instanz zeigt openwehr Interessierten, ohne dass sie etwas installieren oder eine E-Mail-Adresse angeben müssen. Sie ist eine **zweite, eigene App mit eigener, leerer Datenbank** – niemals die Instanz einer echten Wehr.
+
+**Was `DEMO_MODE=true` macht:**
+
+- **Beispieldaten:** Beim ersten Start füllt die App die leere Datenbank mit der erfundenen **FF Musterstadt** (Kameraden wie Hanna Hydrant und Bernd Blaulicht, Einsatzabteilung, Jugendfeuerwehr mit Eltern, Ehrenabteilung, Funktionen, vier Fahrzeuge, Termine und Übungsdienste ab heute, Buchungen, Mitteilungen, Mängel, Einsatzberichte, Lehrgänge, Kleiderkammer, Geräte, Wasserkarte, Schlüssel, Finanzen, Fahrtenbuch). Alle Module sind eingeschaltet.
+- **Anmeldung per Knopf:** Statt des Mail-Formulars zeigt `/anmelden` fünf Demo-Konten: Wehrführung (Admin), Kamerad, Gerätewart, Jugendwartin und Elternteil. Ein Klick meldet an.
+- **Nichts geht nach draußen:** Mails landen nur im Speicher (der Mailer ist fest `array`, auch wenn `MAIL_MAILER` etwas anderes sagt), Web-Push wird nicht verschickt, und jede ausgehende Verbindung (Google Maps, OpenRouter, Nominatim, Kalender-Abos, fox112-Import, DIVERA-Geocoding) bekommt sofort eine Fehlermeldung, ohne den Server zu verlassen.
+- **Kleine Uploads:** Dateien bis `DEMO_UPLOAD_KB` (Standard 1024 KB), damit die Demo kein Ablageplatz wird.
+- **Hinweis auf jeder Seite:** Ein gelber Balken sagt, dass es eine Demo mit erfundenen Daten ist, die jede Nacht zurückgesetzt wird.
+- **Nächtliches Zurücksetzen:** Um `DEMO_RESET_AT` (Standard `03:30`, deutsche Zeit) leert `php artisan demo:reset` die Datenbank und legt die Beispieldaten neu an. Alle Besucher werden dabei abgemeldet. Der Befehl verweigert die Arbeit ohne `DEMO_MODE` und bei jeder Datenbank, die nicht vom Demo-Seeder gefüllt wurde – eine echte Wehr, die `DEMO_MODE` versehentlich einschaltet, behält ihre Daten.
+
+**Einrichten in Coolify** (wie Schritt 5 und 6, nur mit diesen Unterschieden):
+
+1. Eine **neue PostgreSQL-Datenbank** nur für die Demo anlegen (ohne Backup-Zeitplan, die Daten sind ja erfunden).
+2. Eine **zweite App** aus demselben Image anlegen, mit **festem Tag** einer Version (nicht `latest`) und eigener Adresse, z. B. `https://demo.ff-musterstadt.de`.
+3. Umgebungsvariablen wie in Schritt 6, aber mit `DB_HOST` der Demo-Datenbank, einem **eigenen `APP_KEY`**, leerem `ADMIN_EMAILS`, leerem `DISPLAY_TOKEN` und:
+   ```env
+   DEMO_MODE=true
+   DEMO_RESET_AT=03:30
+   MAIL_MAILER=array
+   ```
+4. **Deploy.** Beim ersten Start legt die App die Tabellen an und füllt sie (`demo:reset --if-empty`). Danach `/anmelden` öffnen und ein Demo-Konto wählen.
+5. Sofort neu aufsetzen (z. B. nach Unfug von Besuchern): in Coolify bei der App → **Terminal** `php artisan demo:reset`.
+
+Cloudflare Access gehört hier **nicht** davor – die Demo soll ja jeder ansehen können. Suchmaschinen sperrt openwehr wie immer aus (`noindex`). Alles, was Besucher eintragen, ist für alle anderen Besucher bis zum nächsten Zurücksetzen sichtbar.
+
+Auf dem eigenen Rechner gibt es dieselben Beispieldaten mit `php artisan migrate:fresh` und `php artisan db:seed --class="Database\Seeders\Demo\DemoSeeder"`; mit `DEMO_MODE=true` in der `.env` dazu die Anmeldung per Knopf.
+
 ## Konfiguration
 
 Alle Einstellungen laufen über Umgebungsvariablen (in Coolify unter **Environment Variables**). Die wichtigsten:
