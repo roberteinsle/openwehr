@@ -8,6 +8,7 @@ use App\Services\DeviceSessions;
 use App\Services\MemberDataExport;
 use App\Services\ParentAccess;
 use App\Services\ParentOnlyAccount;
+use App\Services\PasskeyService;
 use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
@@ -49,6 +50,24 @@ class EditUser extends EditRecord
                     $ended = app(DeviceSessions::class)->endAll($record, $by);
                     Notification::make()->title('Sitzungen beendet')
                         ->body($record->name.' ist auf allen Geräten abgemeldet ('.$ended.' '.($ended === 1 ? 'Sitzung' : 'Sitzungen').').')
+                        ->success()->send();
+                }),
+            // Lost phone or left the Wehr: the Kamerad's passkeys stop working; link and code still sign in
+            Actions\Action::make('remove_passkeys')
+                ->label('Passkeys entfernen')
+                ->icon('heroicon-o-key')
+                ->color('gray')
+                ->visible(fn (User $record) => $record->passkeys()->exists())
+                ->requiresConfirmation()
+                ->modalHeading('Alle Passkeys entfernen?')
+                ->modalDescription(fn (User $record) => 'Die Passkeys von '.$record->name.' funktionieren danach nicht mehr. Anmelden geht weiter per Login-Link oder Code, neue Passkeys richtet '.$record->name.' in der Personalakte ein.')
+                ->modalSubmitActionLabel('Passkeys entfernen')
+                ->action(function (User $record) {
+                    $by = auth()->user();
+                    abort_unless($by instanceof User && $by->is_admin, 403);
+                    $removed = app(PasskeyService::class)->removeAll($record, $by);
+                    Notification::make()->title('Passkeys entfernt')
+                        ->body($removed.' '.($removed === 1 ? 'Passkey' : 'Passkeys').' von '.$record->name.' entfernt.')
                         ->success()->send();
                 }),
             // Datenauskunft (Art. 15 DSGVO): everything stored about the Kamerad as ZIP of CSV files
