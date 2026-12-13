@@ -47,7 +47,7 @@ class SetupChecklist
                 MemberFunction::query()->exists(), MemberFunctionResource::getUrl('index')),
             // Some modules are on from the start, so "one active module" says nothing: done once an admin
             // switched a module on or off, or gave a Kamerad access
-            $this->step('modules', 'Module auswählen', 'Die gewünschten Module einschalten (Fahrzeugbuchung und Mitteilungen sind von Anfang an an) und freigeben; erledigt, sobald dort etwas umgestellt wurde.',
+            $this->step('modules', 'Module auswählen', 'Die gewünschten Module einschalten – einzeln oder mit „Vorlage nach Wehrgröße“ – und freigeben (Fahrzeugbuchung und Mitteilungen sind von Anfang an an); erledigt, sobald dort etwas umgestellt wurde.',
                 ActivityLog::query()->where('subject_type', Module::class)->where('event', 'updated')->whereNotNull('user_id')->exists()
                     || ModuleUser::query()->exists(), ManageModules::getUrl()),
             $this->step('invite', 'Kameraden einladen', 'Erledigt, sobald sich der erste Kamerad ohne Admin-Recht angemeldet hat.',

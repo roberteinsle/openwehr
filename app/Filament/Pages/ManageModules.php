@@ -3,7 +3,12 @@
 namespace App\Filament\Pages;
 
 use App\Models\Module;
+use App\Models\User;
 use App\Services\ModuleRegistry;
+use App\Support\ModulePresets;
+use Filament\Actions\Action;
+use Filament\Forms;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
@@ -41,6 +46,44 @@ class ManageModules extends Page implements HasTable
         foreach (array_keys(app(ModuleRegistry::class)->all()) as $key) {
             Module::firstOrCreate(['key' => $key], ['is_active' => false, 'auto_assign' => false]);
         }
+    }
+
+    /** "Vorlage nach Wehrgröße": switches a preset's modules on in one step (App\Support\ModulePresets) */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('preset')
+                ->label('Vorlage nach Wehrgröße')
+                ->icon('heroicon-o-squares-plus')
+                ->modalHeading('Module nach Wehrgröße einschalten')
+                ->modalDescription('Schaltet die Module der Vorlage ein und gibt sie allen Kameraden frei („automatisch freischalten“). Eingeschaltete Module bleiben, wie sie sind; ausgeschaltet und gelöscht wird nichts. Danach lässt sich jedes Modul wie gewohnt umschalten.')
+                ->modalSubmitActionLabel('Einschalten')
+                ->schema([
+                    Forms\Components\Radio::make('preset')
+                        ->label('Vorlage')
+                        ->options(ModulePresets::options())
+                        ->descriptions(collect(ModulePresets::all())->map(fn (array $preset) => $preset['description'])->all())
+                        ->required()
+                        ->live(),
+                    Forms\Components\Placeholder::make('changes')
+                        ->label('Wird eingeschaltet')
+                        ->visible(fn ($get) => filled($get('preset')))
+                        ->content(fn ($get) => ($missing = ModulePresets::missing((string) $get('preset')))
+                            ? implode(', ', ModulePresets::names($missing))
+                            : 'Nichts – alle Module dieser Vorlage sind schon eingeschaltet.'),
+                ])
+                ->action(function (array $data) {
+                    abort_unless(auth()->user() instanceof User && auth()->user()->is_admin, 403);
+                    $preset = (string) $data['preset'];
+                    abort_unless(isset(ModulePresets::all()[$preset]), 422);
+                    $on = ModulePresets::apply($preset);
+
+                    $on
+                        ? Notification::make()->title(count($on) === 1 ? '1 Modul eingeschaltet' : count($on).' Module eingeschaltet')
+                            ->body(implode(', ', ModulePresets::names($on)))->success()->send()
+                        : Notification::make()->title('Alle Module dieser Vorlage waren schon eingeschaltet.')->info()->send();
+                }),
+        ];
     }
 
     public function table(Table $table): Table
