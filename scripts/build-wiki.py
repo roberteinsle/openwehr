@@ -115,6 +115,8 @@ open(f'{out}/Home.md', 'w', encoding='utf-8').write(f"""**openwehr** – {intro_
 
 Dieses Wiki beschreibt, was openwehr kann und wie es eingerichtet wird – für Wehrführung, Admins, Rollenträger und Mitglieder. Stand: **{version}**. Die Grundlage ist das [Handbuch]({REPO}/blob/main/HANDBUCH.md) im Repository; bei Abweichungen gilt es.
 
+**Fragen, Ideen und Austausch:** im [Forum auf openwehr.de](https://www.openwehr.de/forum) – Antworten helfen auch anderen Wehren. Bestätigte Fehler bitte als [Issue]({REPO}/issues/new/choose).
+
 ## Einstieg
 - [[Installation]] – Server, Coolify, Datenbank, erste Schritte, Updates und Sicherungen
 - [[Konfiguration]] – Umgebungsvariablen
@@ -128,13 +130,13 @@ Dieses Wiki beschreibt, was openwehr kann und wie es eingerichtet wird – für 
 
 Weitere Infos: [[Über openwehr|Über-openwehr]] (Technik, Lizenz, Ideen) · [Releases]({REPO}/releases) · [www.openwehr.de](https://www.openwehr.de)
 """)
-side = ['**[[Startseite|Home]]**', '', '**Einstieg**', '- [[Installation]]', '- [[Konfiguration]]',
+side = ['**[[Startseite|Home]]**', '', '💬 **[Forum](https://www.openwehr.de/forum)** – Fragen & Ideen', '', '**Einstieg**', '- [[Installation]]', '- [[Konfiguration]]',
         '- [[Startseite und Navigation|Startseite-und-Navigation]]', '- [[Anmeldung und Profil|Anmeldung-und-Profil]]',
         '- [[Admin-Bereich]]', '- [[Sicherheit]]', '', '**Module**', '- [[Fahrzeugbuchung]]'] \
     + [f'- [[{pages[p][0]}|{p}]]' for p in modules] + ['', '- [[Über openwehr|Über-openwehr]]']
 open(f'{out}/_Sidebar.md', 'w', encoding='utf-8').write('\n'.join(side) + '\n')
 open(f'{out}/_Footer.md', 'w', encoding='utf-8').write(
     f'openwehr {version} · freie Software unter der [AGPL-3.0]({REPO}/blob/main/LICENSE) · '
-    f'[www.openwehr.de](https://www.openwehr.de) · Fehler oder Wünsche: [Issues]({REPO}/issues)\n')
+    f'[www.openwehr.de](https://www.openwehr.de) · Fragen und Ideen: [Forum](https://www.openwehr.de/forum) · Fehler: [Issues]({REPO}/issues)\n')
 unresolved = set(re.findall(r'\]\((#[^)]+)\)', ''.join(open(f'{out}/{f}', encoding='utf-8').read() for f in os.listdir(out))))
 print(f'{len(pages) + 1} pages written to {out}' + (f'; unresolved anchors: {unresolved}' if unresolved else ''))

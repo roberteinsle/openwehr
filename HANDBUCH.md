@@ -1138,9 +1138,9 @@ Wie openwehr gegen Lücken abgesichert wird und wie man eine meldet, steht in [S
 
 ## Ideen und Weiterentwicklung
 
-Ideen, Wünsche und Fehler sind willkommen – am besten als [Issue auf GitHub](https://github.com/roberteinsle/openwehr/issues/new/choose) (Vorlage „Idee“ oder „Fehler“), gern mit dem Ablauf, wie ihn eure Wehr heute erlebt. Neue Ideen tragen das Label `idee`; nach der Entscheidung `geplant`, `parkplatz` oder `wontfix` (bewusst nicht). Den Code schreibt und pflegt der Maintainer selbst; Pull Requests mit Code werden deshalb nicht übernommen, Beschreibungen, Beispiele und Erfahrungen aus der Praxis umso lieber.
+Ideen und Wünsche sind willkommen – am besten im [Forum](https://www.openwehr.de/forum), Fehler als [Issue auf GitHub](https://github.com/roberteinsle/openwehr/issues/new/choose) (Vorlage „Fehler“, für ausgearbeitete Ideen „Idee“), gern mit dem Ablauf, wie ihn eure Wehr heute erlebt. Neue Ideen tragen das Label `idee`; nach der Entscheidung `geplant`, `parkplatz` oder `wontfix` (bewusst nicht). Den Code schreibt und pflegt der Maintainer selbst; Pull Requests mit Code werden deshalb nicht übernommen, Beschreibungen, Beispiele und Erfahrungen aus der Praxis umso lieber.
 
-Fragen zur Einführung, zum Betrieb oder zu einzelnen Modulen gehören in die [Discussions auf GitHub](https://github.com/roberteinsle/openwehr/discussions) – dort helfen die Antworten auch anderen Wehren. Was nicht öffentlich sein soll, geht per E-Mail an [kontakt@openwehr.de](mailto:kontakt@openwehr.de).
+Fragen zur Einführung, zum Betrieb oder zu einzelnen Modulen, Erfahrungen aus der eigenen Wehr und neue Ideen gehören ins [Forum auf openwehr.de](https://www.openwehr.de/forum) – dort helfen die Antworten auch anderen Wehren, und gute Ideen werden von dort als Issue übernommen. GitHub-Issues sind für bestätigte Fehler und beschlossene Vorhaben da. Was nicht öffentlich sein soll, geht per E-Mail an [kontakt@openwehr.de](mailto:kontakt@openwehr.de).
 
 **Geplant** (Reihenfolge noch offen):
 
