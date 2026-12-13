@@ -376,7 +376,7 @@
     @if(! $report->isSide() && ($sides->isNotEmpty() || $canEdit))
         <section class="{{ $card }}">
             <h2 class="text-sm font-semibold text-gray-900">Nebenberichte</h2>
-            <p class="text-xs text-gray-500">Für große Einsätze: je Zug, Abteilung oder Abschnitt ein eigener Bericht mit eigener Besatzung. Er übernimmt die Kopfdaten; gezählt wird der Einsatz einmal, Stunden und Atemschutz aller Berichte zählen mit.</p>
+            <p class="text-xs text-gray-500">Für große Einsätze: je Zug oder Abschnitt ein eigener Bericht mit eigener Besatzung. Er übernimmt die Kopfdaten; gezählt wird der Einsatz einmal, Stunden und Atemschutz aller Berichte zählen mit.</p>
             @foreach($sides as $side)
                 @php($s = \Modules\Einsatzbericht\src\Services\ReportService::reportStrength($side))
                 <p class="text-sm"><a href="{{ route('einsatzbericht.show', $side) }}" class="underline">{{ $side->number }}</a>{{ $side->side_label ? ' · '.$side->side_label : '' }}
