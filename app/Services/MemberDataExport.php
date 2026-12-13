@@ -38,7 +38,7 @@ class MemberDataExport
     public const SECRET = '/password|token|secret|_hash$|^hash$|_key$|^endpoint$|^remember/i';
 
     /** Columns left out entirely: the session id (it would be a login), payloads, texts mostly about others */
-    public const OMIT = ['activity_logs.changes', 'mail_logs.html', 'sessions.id', 'sessions.payload'];
+    public const OMIT = ['activity_logs.changes', 'mail_logs.html', 'sessions.id', 'sessions.payload', 'passkeys.credential'];
 
     /** Left out per link: the Kamerad only re-sent the mail, its content was for someone else */
     public const OMIT_FOR = ['mail_logs.resent_by' => ['to', 'subject', 'text']];

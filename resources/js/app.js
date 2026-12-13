@@ -6,3 +6,4 @@ import './atemschutz-board';
 import './water-map';
 import './object-plans';
 import './push';
+import './passkeys';

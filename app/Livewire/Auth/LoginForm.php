@@ -4,6 +4,7 @@ namespace App\Livewire\Auth;
 
 use App\Models\Guardian;
 use App\Services\MagicLinkService;
+use App\Services\PasskeyService;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
@@ -56,6 +57,37 @@ class LoginForm extends Component
         } else {
             $this->redirectIntended(route('home'));
         }
+    }
+
+    /**
+     * "Mit Passkey anmelden", step 1: the challenge for the browser (resources/js/passkeys.js).
+     * Null when refused (rate limit); the message is in the error bag.
+     */
+    public function passkeyOptions(PasskeyService $passkeys): ?array
+    {
+        $this->resetErrorBag('passkey');
+        try {
+            return $passkeys->loginOptions(request());
+        } catch (ValidationException $e) {
+            $this->addError('passkey', $e->errors()['passkey'][0] ?? 'Passkeys sind gerade nicht möglich.');
+
+            return null;
+        }
+    }
+
+    /** Step 2: the browser's signed answer; signs in like the magic link */
+    public function passkeyLogin(PasskeyService $passkeys, mixed $credential = null): void
+    {
+        try {
+            $passkeys->login(is_array($credential) ? $credential : [], request());
+        } catch (ValidationException $e) {
+            $this->addError('passkey', $e->errors()['passkey'][0] ?? 'Die Anmeldung mit dem Passkey hat nicht geklappt.');
+
+            return;
+        }
+
+        session()->regenerate();
+        $this->redirectIntended(route('home'));
     }
 
     /** Back to the address field, e.g. after a typo */

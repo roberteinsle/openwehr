@@ -15,7 +15,7 @@
 
 ---
 
-openwehr bringt die Abläufe einer Freiwilligen Feuerwehr aufs Handy: Fahrzeuge buchen, Termine und Rückmeldungen, Einsatzberichte, Atemschutzüberwachung, Kleiderkammer, Mitteilungen und vieles mehr – in einer App, auf dem eigenen Server, ohne Lizenzkosten. Die Anmeldung läuft ohne Passwort über einen Link per E-Mail, Oberfläche und E-Mails sind deutsch.
+openwehr bringt die Abläufe einer Freiwilligen Feuerwehr aufs Handy: Fahrzeuge buchen, Termine und Rückmeldungen, Einsatzberichte, Atemschutzüberwachung, Kleiderkammer, Mitteilungen und vieles mehr – in einer App, auf dem eigenen Server, ohne Lizenzkosten. Die Anmeldung läuft ohne Passwort über einen Link per E-Mail oder einen Passkey (Fingerabdruck, Gesicht), Oberfläche und E-Mails sind deutsch.
 
 # Demo ausprobieren
 

@@ -46,6 +46,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Passkeys;
 use Livewire\Livewire;
 use Throwable;
 
@@ -74,6 +75,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AlarmRegistry::class);
         $this->app->singleton(RsvpRegistry::class);
         $this->app->singleton(CalendarRegistry::class);
+
+        // Passkeys: no package routes (English, JSON); App\Services\PasskeyService works through Livewire
+        Passkeys::ignoreRoutes();
     }
 
     public function boot(): void
