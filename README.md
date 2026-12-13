@@ -9,6 +9,7 @@
 [![Release](https://img.shields.io/github/v/release/roberteinsle/openwehr?label=Version)](https://github.com/roberteinsle/openwehr/releases)
 [![Lizenz](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 [![Demo](https://img.shields.io/badge/Demo-ausprobieren-f59e0b)](https://demo.openwehr.de)
+[![Forum](https://img.shields.io/badge/Forum-Fragen%20%26%20Austausch-2e7d32)](https://www.openwehr.de/forum)
 
 </div>
 
@@ -31,6 +32,17 @@ Auf der Anmeldeseite wählst du eine Rolle und siehst openwehr mit den erfundene
 | Elternteil | Petra Pumpe | den Eltern-Bereich für zwei Kinder der Jugendfeuerwehr |
 
 Alle Module sind eingeschaltet. Probier ruhig alles aus: Fahrzeug buchen, auf Termine antworten, einen Mangel melden. E-Mails und Push gehen nicht raus, und **jede Nacht wird alles zurückgesetzt**. Was du einträgst, sehen andere Besucher bis dahin – bitte keine echten Daten eingeben.
+
+## Fragen & Austausch
+
+### 💬 **[Forum auf openwehr.de](https://www.openwehr.de/forum)**
+
+Fragen zur Einführung, zum Betrieb oder zu einzelnen Modulen, Erfahrungen aus der eigenen Wehr und neue Ideen gehören ins Forum – dort helfen die Antworten auch anderen Wehren. Anmelden geht ohne Passwort per Link an die E-Mail-Adresse.
+
+- **Frage oder Idee?** → [Forum](https://www.openwehr.de/forum)
+- **Bestätigter Fehler?** → [Issue auf GitHub](https://github.com/roberteinsle/openwehr/issues/new/choose)
+- **Sicherheitslücke?** → vertraulich nach [SECURITY.md](SECURITY.md)
+- **Nicht öffentlich?** → [kontakt@openwehr.de](mailto:kontakt@openwehr.de)
 
 ## Installation & Schnellstart
 
@@ -95,13 +107,14 @@ Jede Änderung am Code läuft durch alle Tests, statische Analyse und Prüfungen
 
 ## Mitmachen
 
-Ideen, Wünsche und Fehler sind willkommen – am besten als [Issue](https://github.com/roberteinsle/openwehr/issues/new/choose) mit dem Ablauf, wie er in der Wehr heute läuft.
+Ideen und Wünsche sind willkommen – am besten im [Forum](https://www.openwehr.de/forum) mit dem Ablauf, wie er in der Wehr heute läuft. Gute Ideen werden von dort als Issue übernommen. Fehler gehören direkt in ein [Issue](https://github.com/roberteinsle/openwehr/issues/new/choose).
 
 **Für Entwickler:** PHP 8.5, Laravel 13, Livewire 4, Filament 5, Tailwind 4, PostgreSQL 18, Tests mit Pest. Das Repository öffnet sich fertig eingerichtet im Dev-Container bzw. in GitHub Codespaces (mit Beispieldaten, Anmeldung als `admin@example.com`, der Login-Link steht in `storage/logs/laravel.log`); `composer test` startet die Tests. Hinweise zur Architektur stehen in [CLAUDE.md](CLAUDE.md), die vollständige Beschreibung aller Funktionen im [Handbuch](HANDBUCH.md), aus dem das Wiki erzeugt wird.
 
 ## Links
 
 - **Website:** [www.openwehr.de](https://www.openwehr.de)
+- **Forum:** [Fragen, Ideen und Austausch](https://www.openwehr.de/forum)
 - **Wiki:** [Dokumentation und Installationsanleitung](https://github.com/roberteinsle/openwehr/wiki)
 - **Versionen:** [Releases](https://github.com/roberteinsle/openwehr/releases)
 - **YouTube:** [@openwehr](https://www.youtube.com/@openwehr)
