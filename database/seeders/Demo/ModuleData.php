@@ -3,6 +3,12 @@
 namespace Database\Seeders\Demo;
 
 use Illuminate\Support\Carbon;
+use Modules\Atemschutz\src\Models\Operation;
+use Modules\Atemschutz\src\Models\Reading;
+use Modules\Atemschutz\src\Models\Team;
+use Modules\Atemschutz\src\Models\Training;
+use Modules\Atemschutz\src\Models\Warning;
+use Modules\Atemschutz\src\Models\Wearer;
 use Modules\Ausruestung\src\Models\Category as EquipmentCategory;
 use Modules\Ausruestung\src\Models\Equipment;
 use Modules\Einsatzbericht\src\Models\CrewMember;
@@ -51,6 +57,7 @@ class ModuleData
         $this->announcements();
         $this->defects();
         $this->reports();
+        $this->breathingApparatus();
         $this->courses();
         $this->clothing();
         $this->equipment();
@@ -257,6 +264,94 @@ class ModuleData
                 }
             }
         }
+    }
+
+    /**
+     * Atemschutz pool and two finished Überwachungen (dates only, no medical findings, like the module itself).
+     * No running Überwachung: its clock would run all day and raise warnings for every visitor.
+     */
+    private function breathingApparatus(): void
+    {
+        $today = now('Europe/Berlin')->startOfDay();
+        $date = fn (int $days) => $today->copy()->addDays($days)->toDateString();
+
+        // key => [G26.3 valid until (days from today), Unterweisung (days ago), Belastungsübung (days ago), CSA-Träger, RFID chip]
+        $pool = [
+            'hanna' => [700, 60, 90, false, '04A1B2C3D4'],
+            'bernd' => [500, 60, 120, false, '04A1B2C3D5'],
+            'jana' => [400, 60, 150, false, '04A1B2C3D6'],
+            'max' => [900, 60, 30, true, '04A1B2C3D7'],
+            'frieda' => [800, 60, 45, true, '04A1B2C3D8'],
+            'greta' => [20, 60, 200, false, null],   // G26.3 runs out soon (yellow)
+            'jonas' => [600, 60, 340, false, null],  // Belastungsübung due in under 30 days (yellow)
+            'ralf' => [300, 420, 100, false, null],  // Unterweisung older than 12 months (red)
+        ];
+        foreach ($pool as $key => [$g263, $instruction, $exercise, $csa, $chip]) {
+            Wearer::create(['user_id' => $this->u($key), 'is_agt' => true, 'agt_qualified_on' => $date(-365 * 5), 'g263_examined_on' => $date($g263 - 365 * 3),
+                'g263_valid_until' => $date($g263), 'rfid_uid' => $chip, 'is_active' => true, 'is_csa' => $csa, 'csa_qualified_on' => $csa ? $date(-365 * 2) : null]);
+            Training::create(['user_id' => $this->u($key), 'kind' => 'unterweisung', 'done_on' => $date(-$instruction), 'created_by' => $this->u('max')]);
+            Training::create(['user_id' => $this->u($key), 'kind' => 'belastungsuebung', 'done_on' => $date(-$exercise), 'minutes' => 25, 'created_by' => $this->u('max')]);
+            if ($csa) {
+                Training::create(['user_id' => $this->u($key), 'kind' => 'csa_uebung', 'done_on' => $date(-80), 'minutes' => 30, 'csa' => true, 'created_by' => $this->u('max')]);
+            }
+        }
+
+        // The Einsatz of the Schuppenbrand (first report) with its Angriffstrupp, and an Übung two weeks ago
+        $report = Report::where('category', 'brand_mittel')->first();
+        $fire = $report?->arrived_at?->copy()->addMinutes(3) ?? now()->subDays(40);
+        $this->monitoring('Schuppenbrand Gartenweg', 'einsatz', $report?->id, $fire, [
+            ['Angriffstrupp', 'Brandbekämpfung Schuppen, C-Rohr', [['bernd', 300], ['frieda', 290]], [0 => 'start', 9 => 'check', 14 => 'target', 19 => 'check', 27 => 'end'], 'check_1'],
+        ]);
+        $this->monitoring('Übung Brandübungscontainer', 'uebung', null, now('Europe/Berlin')->subDays(14)->setTime(19, 40), [
+            ['Angriffstrupp 1', 'Menschenrettung 1. OG', [['jana', 300], ['jonas', 300]], [0 => 'start', 10 => 'check', 13 => 'target', 20 => 'check', 26 => 'end'], null],
+            ['Angriffstrupp 2', 'Brandbekämpfung Erdgeschoss', [['max', 290], ['greta', 280]], [0 => 'start', 11 => 'check', 16 => 'target', 22 => 'end'], 'check_2'],
+        ]);
+    }
+
+    /**
+     * A finished Überwachung. Teams: [name, task, [[user, start bar] …], [minute => reading kind], acknowledged warning or null];
+     * the pressure falls about 7 bar a minute (40 l/min from 6.8 l).
+     *
+     * @param  list<array{0: string, 1: string, 2: list<array{0: string, 1: int}>, 3: array<int, string>, 4: ?string}>  $teams
+     */
+    private function monitoring(string $title, string $kind, ?int $reportId, Carbon $start, array $teams): void
+    {
+        $by = $this->u('max');
+        $end = $start->copy();
+        $operation = Operation::create(['title' => $title, 'kind' => $kind, 'report_id' => $reportId, 'started_at' => $start, 'started_by' => $by]);
+
+        foreach ($teams as $n => [$name, $task, $members, $readings, $warning]) {
+            $started = $start->copy()->addMinutes(4 + 3 * $n);
+            $minutes = array_keys($readings);
+            $team = Team::create(['operation_id' => $operation->id, 'name' => $name, 'task' => $task, 'status' => 'done', 'cylinder_liters' => 6.8,
+                'consumption_lpm' => 40, 'reserve_bar' => 55, 'started_at' => $started]);
+            $rows = [];
+            foreach ($members as $i => [$user, $bar]) {
+                $rows[] = $team->members()->create(['user_id' => $this->u($user), 'name' => $this->demo->users[$user]->name,
+                    'is_leader' => $i === 0, 'start_pressure' => $bar, 'end_pressure' => $bar - 7 * max($minutes) - 5 * $i]);
+            }
+            $target = null;
+            foreach ($readings as $minute => $reading) {
+                foreach ($rows as $i => $member) {
+                    Reading::create(['team_id' => $team->id, 'team_member_id' => $member->id, 'pressure' => $member->start_pressure - 7 * $minute - ($minute > 0 ? 5 * $i : 0),
+                        'kind' => $reading, 'recorded_at' => $started->copy()->addMinutes($minute), 'recorded_by' => $by]);
+                }
+                if ($reading === 'target') {
+                    $target = [$started->copy()->addMinutes($minute), min(array_map(fn ($m, $i) => $m->start_pressure - 7 * $minute - 5 * $i, $rows, array_keys($rows)))];
+                }
+            }
+            $done = $started->copy()->addMinutes(max($minutes));
+            $team->update(['target_reached_at' => $target[0] ?? null, 'target_pressure' => $target[1] ?? null,
+                'withdrawn_at' => $done->copy()->subMinutes(6), 'ended_at' => $done]);
+            if ($warning !== null) {
+                $at = $started->copy()->addMinutes($warning === 'check_1' ? 8 : 15);
+                Warning::create(['team_id' => $team->id, 'kind' => $warning, 'message' => 'Druckkontrolle nach '.substr($warning, -1).'/3 der Zeit fällig',
+                    'raised_at' => $at, 'acknowledged_at' => $at->copy()->addMinute(), 'acknowledged_by' => $by]);
+            }
+            $end = $end->max($done);
+        }
+
+        $operation->update(['ended_at' => $end->copy()->addMinutes(2), 'ended_by' => $by]);
     }
 
     private function courses(): void

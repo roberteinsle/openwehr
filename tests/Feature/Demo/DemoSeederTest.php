@@ -6,6 +6,9 @@ use App\Models\User;
 use App\Services\ModuleRegistry;
 use App\Support\Demo;
 use Database\Seeders\Demo\DemoSeeder;
+use Modules\Atemschutz\src\Models\Operation;
+use Modules\Atemschutz\src\Models\Wearer;
+use Modules\Atemschutz\src\Services\ReadinessService;
 use Modules\Einsatzbericht\src\Models\Report;
 use Modules\Fahrzeugbuchung\src\Models\Booking;
 use Modules\Kalender\src\Models\Event;
@@ -26,6 +29,15 @@ it('seeds the sample Wehr with every demo account and all modules on', function 
         ->and(Service::whereNotNull('event_id')->count())->toBe(Service::count())
         ->and(Event::where('starts_at', '>', now())->count())->toBeGreaterThan(5)
         ->and(Report::count())->toBeGreaterThan(0);
+
+    // Atemschutz: a pool with ready and not ready Geräteträger, only finished Überwachungen
+    $states = app(ReadinessService::class)->forWearers(Wearer::all());
+    expect(Wearer::count())->toBeGreaterThan(5)
+        ->and(collect($states)->where('ready', true)->count())->toBeGreaterThan(3)
+        ->and(collect($states)->where('ready', false)->count())->toBeGreaterThan(0)
+        ->and(Operation::count())->toBe(2)
+        ->and(Operation::whereNull('ended_at')->exists())->toBeFalse()
+        ->and(Operation::whereNotNull('report_id')->count())->toBe(1);
 
     // Only invented addresses
     expect(User::whereNotNull('email')->where('email', 'not like', '%@example.com')->exists())->toBeFalse()
