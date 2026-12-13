@@ -52,7 +52,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <label class="block text-sm text-gray-700">Schichtlänge (Minuten)<input type="number" min="15" max="720" step="15" wire:model="shiftMinutes" class="mt-1 w-full {{ $input }}"></label>
                 <label class="block text-sm text-gray-700">Höchstens am Stück<input type="number" min="1" max="24" wire:model="maxConsecutive" class="mt-1 w-full {{ $input }}"></label>
-                <label class="block text-sm text-gray-700">Abteilung
+                <label class="block text-sm text-gray-700">@term('abteilung')
                     <select wire:model="groupId" class="mt-1 w-full {{ $input }}"><option value="">–</option>@foreach($groups as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
                 </label>
             </div>

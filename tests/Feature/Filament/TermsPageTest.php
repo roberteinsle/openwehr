@@ -16,6 +16,8 @@ use Livewire\Livewire;
 use Modules\Kleiderkammer\src\Filament\Pages\KleiderkammerDashboard;
 use Modules\Personalverwaltung\src\Models\ChangeRequest;
 use Modules\Personalverwaltung\src\Models\HistoryEntry;
+use Modules\Schichtplan\src\Livewire\PlanEditor;
+use Modules\Schichtplan\src\Services\PlanService;
 
 beforeEach(function () {
     Filament::setCurrentPanel(Filament::getPanel('admin'));
@@ -111,6 +113,19 @@ test('the word for Abteilung reaches the app, the modules and their messages', f
         ->and(ChangeRequest::topics()['laufbahn'])->toBe('Dienstgrad, Sachgebiet, Funktion')
         ->and(collect(app(SetupChecklist::class)->steps())->firstWhere('key', 'groups')['label'])->toBe('Sachgebiete anlegen');
     $this->get('/admin/kameraden/neu')->assertOk()->assertSee('Sachgebiete');
+});
+
+test('the Schichtplan editor labels its filter with the Wehr\'s word', function () {
+    Terms::save('at', [], [], ['abteilung' => 'Sachgebiet', 'abteilungen' => 'Sachgebiete']);
+    Module::where('key', 'schichtplan')->update(['is_active' => true]);
+    Cache::forget('modules_active_keys');
+    $planer = User::factory()->create();
+    $planer->moduleAccess()->create(['module' => 'schichtplan', 'role' => 'schichtplaner']);
+    $start = now()->addMonth()->setTime(14, 0);
+    $plan = app(PlanService::class)->create(['title' => 'Sommerfest', 'location' => 'Festplatz', 'starts_at' => $start, 'ends_at' => $start->copy()->addHours(2), 'shift_minutes' => 60], $planer);
+
+    Livewire::actingAs($planer)->test(PlanEditor::class, ['plan' => $plan])
+        ->assertSeeHtml('text-gray-700">Sachgebiet')->assertDontSeeHtml('text-gray-700">Abteilung');
 });
 
 test('the Blade directive escapes the stored word', function () {

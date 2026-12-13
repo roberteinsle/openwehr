@@ -1102,6 +1102,8 @@ Danach lässt sich jeder Name einzeln ändern, z. B. „Expositionen (Gefahrstof
 
 **Reservisten (Österreich):** Wer in Niederösterreich mit 65 in den Reservestand wechselt, gehört bei openwehr einfach in eine eigene Abteilung (bzw. ein eigenes Sachgebiet) mit dem Namen „Reservisten“ – wie die Reserve- oder Ehrenabteilung in Deutschland. Die Namen der Abteilungen legt jede Wehr selbst an (Kameraden → Abteilungen), deshalb braucht es dafür keinen eigenen Begriff. Den Wechsel mit 65 trägt der Admin von Hand ein (Kamerad bearbeiten → Abteilungen); openwehr verschiebt niemanden automatisch.
 
+**Uniformen (Österreich):** Die drei Kategorien Ausgangsuniform, Dienstuniform und Einsatzuniform braucht es nicht als Begriff: Sie sind Einträge der gemeinsamen Liste **Kleidung**, die jede Wehr selbst pflegt (z. B. im Kalender unter Orte & Kleidung). Einmal angelegt, stehen sie bei jedem Termin und Übungsdienst zur Auswahl.
+
 ### E-Mail-Versand
 
 openwehr hat keine Anmeldung mit Passwort. Wer sich anmeldet, bekommt einen Link und einen 6-stelligen Code per Mail; ohne Mailversand kommt also niemand hinein. Ein eigener Mailserver ist dafür **nicht** nötig: openwehr verschickt über SMTP, und dafür reicht ein ganz normales Postfach, mit dem man sich auch in Thunderbird oder Outlook anmelden würde – beim Webhoster oder Domain-Anbieter der Wehr, oder bei einem Mail-Anbieter wie GMX, web.de, Yahoo oder Gmail. Die Zugangsdaten (Server, Port, Benutzer, Passwort) nennt der Anbieter in seiner Hilfe unter „SMTP“ oder „Postausgangsserver“.
