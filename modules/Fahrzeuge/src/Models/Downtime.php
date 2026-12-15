@@ -7,7 +7,6 @@ use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Carbon;
 use Modules\Fahrzeugbuchung\src\Models\Vehicle;
 
 /** Werkstatt or another time the vehicle can't be used; blocks bookings in the Fahrzeugbuchung */
@@ -47,7 +46,7 @@ class Downtime extends Model
 
     public function periodLabel(): string
     {
-        $f = fn (Carbon $t) => $t->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i');
+        $f = fn (CarbonInterface $t) => $t->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i');
 
         return $f($this->starts_at).' – '.($this->ends_at ? $f($this->ends_at) : 'bis auf Weiteres');
     }
