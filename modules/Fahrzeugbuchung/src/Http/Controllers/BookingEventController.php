@@ -67,7 +67,7 @@ class BookingEventController extends Controller
                 'color' => '#9ca3af',
                 'classNames' => ['fc-event-blocked'],
                 'extendedProps' => [
-                    'blocked' => true, 'vehicleId' => $block['vehicle_id'], 'vehicleName' => $vehicles->get($block['vehicle_id'])?->name ?? '',
+                    'blocked' => true, 'vehicleId' => $block['vehicle_id'], 'vehicleName' => $vehicles->get($block['vehicle_id'])->name ?? '',
                     'vehicleShort' => $vehicles->get($block['vehicle_id'])?->displayName() ?? '', 'vehicleType' => $vehicles->get($block['vehicle_id'])?->type,
                     'purpose' => 'Nicht verfügbar: '.$block['reason'], 'userName' => 'Fahrzeugverwaltung',
                 ],
