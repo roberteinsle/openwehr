@@ -28,7 +28,7 @@ class Birthdays
 
                 return ['user' => $user, 'date' => $next, 'age' => $next->year - $user->birth_date->year, 'days' => (int) $today->diffInDays($next)];
             })
-            ->sortBy([['days', 'asc'], [fn ($a, $b) => strcmp($a['user']->name, $b['user']->name)]])
+            ->sortBy([['days', 'asc'], fn ($a, $b) => strcmp($a['user']->name, $b['user']->name)])
             ->take($limit)
             ->values();
     }

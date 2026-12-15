@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\ImageResizer;
 use App\Services\ModuleRegistry;
 use App\Support\Csv;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\UploadedFile;
@@ -447,7 +448,7 @@ class LogbookService
     }
 
     /** @return array{ended_at: Carbon, end_km: int, destination: string} */
-    private function validateEnd(array $data, Carbon $startedAt, int $startKm): array
+    private function validateEnd(array $data, CarbonInterface $startedAt, int $startKm): array
     {
         $errors = [];
         $ended = $this->time($data['ended_at'] ?? null) ?? now()->startOfMinute();

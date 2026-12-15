@@ -61,14 +61,14 @@ class BookingEventController extends Controller
         $blocks = app(VehicleBlockRegistry::class)->between($start, $end, empty($vehicleIds) ? null : array_map('intval', (array) $vehicleIds))
             ->map(fn (array $block, int $i) => [
                 'id' => 'block-'.$block['vehicle_id'].'-'.$i,
-                'title' => ($vehicles[$block['vehicle_id']]?->displayName() ?? 'Fahrzeug').' – nicht verfügbar: '.$block['reason'],
+                'title' => ($vehicles->get($block['vehicle_id'])?->displayName() ?? 'Fahrzeug').' – nicht verfügbar: '.$block['reason'],
                 'start' => $block['starts_at']->toIso8601String(),
                 'end' => ($block['ends_at'] ?? $end)->toIso8601String(),
                 'color' => '#9ca3af',
                 'classNames' => ['fc-event-blocked'],
                 'extendedProps' => [
-                    'blocked' => true, 'vehicleId' => $block['vehicle_id'], 'vehicleName' => $vehicles[$block['vehicle_id']]?->name ?? '',
-                    'vehicleShort' => $vehicles[$block['vehicle_id']]?->displayName() ?? '', 'vehicleType' => $vehicles[$block['vehicle_id']]?->type,
+                    'blocked' => true, 'vehicleId' => $block['vehicle_id'], 'vehicleName' => $vehicles->get($block['vehicle_id'])?->name ?? '',
+                    'vehicleShort' => $vehicles->get($block['vehicle_id'])?->displayName() ?? '', 'vehicleType' => $vehicles->get($block['vehicle_id'])?->type,
                     'purpose' => 'Nicht verfügbar: '.$block['reason'], 'userName' => 'Fahrzeugverwaltung',
                 ],
             ]);

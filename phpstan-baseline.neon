@@ -415,12 +415,6 @@ parameters:
 			path: modules/Ausruestung/src/Services/InventoryExport.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Modules\\Ausruestung\\src\\Models\\Compartment\>\:\:map\(\) expects callable\(Modules\\Ausruestung\\src\\Models\\Compartment, int\)\: array\{compartment\: Modules\\Ausruestung\\src\\Models\\Compartment, rows\: Illuminate\\Support\\Collection\<int, array\{category\: string, target\: int, present\: int, usable\: int, missing\: int, surplus\: int, problems\: Illuminate\\Support\\Collection\<int, string\>\}\>, unplanned\: Illuminate\\Support\\Collection\<int, mixed\>\}, Closure\(Modules\\Ausruestung\\src\\Models\\Compartment\)\: array\{compartment\: Modules\\Ausruestung\\src\\Models\\Compartment, rows\: Illuminate\\Support\\Collection\<int, array\{category\: string, target\: int, present\: int, usable\: int, missing\: int, surplus\: int, problems\: Illuminate\\Support\\Collection\<int, mixed\>\}\>, unplanned\: Illuminate\\Support\\Collection\<int, mixed\>\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Ausruestung/src/Services/LoadPlanService.php
-
-		-
 			message: '#^Parameter \#3 \$rows of method App\\Services\\HoursRegistry\:\:register\(\) expects callable\(list\<int\>, Illuminate\\Support\\Carbon, Illuminate\\Support\\Carbon\)\: iterable\<array\{user_id\: int, date\: Illuminate\\Support\\Carbon, title\: string, minutes\: int\}\>, Closure\(array, Illuminate\\Support\\Carbon, Illuminate\\Support\\Carbon\)\: Illuminate\\Database\\Eloquent\\Collection\<int, array\{user_id\: int, date\: Carbon\\Carbon\|null, title\: string, minutes\: int\}\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -505,12 +499,6 @@ parameters:
 			path: modules/Fahrtenbuch/src/Services/LogbookService.php
 
 		-
-			message: '#^Parameter \#2 \$startedAt of method Modules\\Fahrtenbuch\\src\\Services\\LogbookService\:\:validateEnd\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Fahrtenbuch/src/Services/LogbookService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -569,12 +557,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: modules/Fahrzeugbuchung/src/Filament/Resources/VehicleResource/Pages/EditVehicle.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: modules/Fahrzeugbuchung/src/Http/Controllers/BookingEventController.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -659,18 +641,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: modules/Fahrzeuge/src/Livewire/VehicleForm.php
-
-		-
-			message: '#^Parameter \#1 \$t of closure expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Fahrzeuge/src/Models/Downtime.php
-
-		-
-			message: '#^Parameter \#1 \$t of closure expects Illuminate\\Support\\Carbon, Carbon\\Carbon\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Fahrzeuge/src/Models/Downtime.php
 
 		-
 			message: '#^Method Modules\\Fahrzeuge\\src\\Services\\FleetService\:\:einsatzHistory\(\) should return Illuminate\\Support\\Collection\<int, object\{report_id\: int, number\: string, keyword\: string\|null, alarmed_at\: string, category\: string\|null, crew\: int\}\> but returns Illuminate\\Support\\Collection\<int, stdClass\>\.$#'

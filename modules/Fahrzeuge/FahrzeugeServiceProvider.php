@@ -109,8 +109,8 @@ class FahrzeugeServiceProvider extends ServiceProvider
             $profiles = Profile::whereIn('vehicle_id', $vehicles->pluck('id'))->get()->keyBy('vehicle_id');
             $tones = ['green' => 'green', 'amber' => 'amber', 'red' => 'red', 'blue' => 'blue', 'gray' => 'gray'];
 
-            return $vehicles->map(fn (Vehicle $v) => ['title' => $v->name, 'code' => collect([$profiles[$v->id]?->call_sign, $profiles[$v->id]?->license_plate])->filter()->implode(' · ') ?: null,
-                'place' => $profiles[$v->id]?->categoryLabel(), 'state' => $states[$v->id]['label'], 'tone' => $tones[$states[$v->id]['tone']] ?? 'gray',
+            return $vehicles->map(fn (Vehicle $v) => ['title' => $v->name, 'code' => collect([$profiles->get($v->id)?->call_sign, $profiles->get($v->id)?->license_plate])->filter()->implode(' · ') ?: null,
+                'place' => $profiles->get($v->id)?->categoryLabel(), 'state' => $states[$v->id]['label'], 'tone' => $tones[$states[$v->id]['tone']] ?? 'gray',
                 'url' => route('fahrzeuge.show', $v)]);
         }, function (User $user, int $from, int $to) {
             if (! FleetService::canManage($user)) {
