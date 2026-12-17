@@ -5,7 +5,8 @@
 @php
     $launcherModules = app(\App\Services\ModuleOverview::class)->for(auth()->user());
 @endphp
-{{-- On the phone the button sits in the tab bar at the bottom (x-bottom-nav, event "toggle-launcher") and the menu opens above it --}}
+{{-- On the phone the button sits in the tab bar at the bottom (x-bottom-nav, event "toggle-launcher") and the menu opens above it;
+     it never grows past the screen and scrolls on its own (many modules), without scrolling the page behind it --}}
 {{-- "filter" narrows the module list (many Wehren switch on a lot of modules); on larger screens the field gets the focus when the menu opens --}}
 <div class="relative" x-data="{ open: false, filter: '',
         fold(t) { return t.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u') },
@@ -24,7 +25,7 @@
     </button>
 
     <div x-show="open" x-cloak x-transition.opacity
-         class="fixed inset-x-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:mt-2 sm:w-72 sm:max-w-[calc(100vw-2rem)]">
+         class="fixed inset-x-2 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 max-h-[calc(100dvh-5.5rem-env(safe-area-inset-bottom)-env(safe-area-inset-top))] overflow-y-auto overscroll-contain rounded-2xl border border-gray-100 bg-white text-gray-900 shadow-xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:mt-2 sm:max-h-[calc(100dvh-5rem)] sm:w-72 sm:max-w-[calc(100vw-2rem)]">
         <a href="{{ route('home') }}" class="flex items-center gap-3 px-4 py-3 text-sm font-medium hover:bg-gray-50 {{ request()->routeIs('home') ? 'bg-gray-50' : '' }}">
             <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-fw-navy/10">
                 <svg class="h-4 w-4 text-fw-navy" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10h5v-6h4v6h5V10"/></svg>
