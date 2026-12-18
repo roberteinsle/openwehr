@@ -8,10 +8,12 @@ use App\Services\DashboardRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\MonitorRegistry;
 use App\Services\RsvpRegistry;
+use App\Services\ScheduleImportRegistry;
 use App\Services\SearchRegistry;
 use App\Support\ModuleNav;
 use App\Support\Terms;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +26,7 @@ use Modules\Uebungsdienste\src\Livewire\ServiceForm;
 use Modules\Uebungsdienste\src\Models\Service;
 use Modules\Uebungsdienste\src\Services\Announcements;
 use Modules\Uebungsdienste\src\Services\ServicePlan;
+use Modules\Uebungsdienste\src\Support\ImportTarget;
 use Modules\Uebungsdienste\src\Support\MonitorPanel;
 use Modules\Uebungsdienste\src\Support\SearchSource as UebungsdiensteSearchSource;
 
@@ -61,6 +64,14 @@ class UebungsdiensteServiceProvider extends ServiceProvider
             // Collected announcements planned for a time ("morgen 18 Uhr")
             $schedule->command(SendAnnouncements::class)->everyMinute()->withoutOverlapping()->appendOutputTo($output);
         });
+
+        // Dienstplan import in the Kalender: rows like "Übungsdienst" become Dienste here, not yet announced
+        app(ScheduleImportRegistry::class)->register('uebungsdienste', 'uebungsdienste', 'Übungsdienstplaner',
+            fn (User $user) => ImportTarget::available($user),
+            fn (Carbon $day, ?string $time) => ImportTarget::exists($day, $time),
+            fn (User $by, array $row) => ImportTarget::create($by, $row),
+            fn (User $by, int $id) => ImportTarget::remove($by, $id),
+            fn (User $user) => $user->canUseModule('uebungsdienste') ? route('uebungsdienste.index') : null);
 
         app(MonitorRegistry::class)->register('uebungsdienste.abteilungen', 'uebungsdienste', 'Nächste Dienste je '.Terms::word('abteilung'),
             fn (array $options) => MonitorPanel::render($options),

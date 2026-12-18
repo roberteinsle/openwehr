@@ -33,6 +33,8 @@ use Modules\Kalender\src\Livewire\ParentEvents;
 use Modules\Kalender\src\Livewire\PollForm;
 use Modules\Kalender\src\Livewire\PollList;
 use Modules\Kalender\src\Livewire\PollView;
+use Modules\Kalender\src\Livewire\ScheduleImportReview;
+use Modules\Kalender\src\Livewire\ScheduleImports;
 use Modules\Kalender\src\Livewire\Sources;
 use Modules\Kalender\src\Models\Event;
 use Modules\Kalender\src\Models\Poll;
@@ -107,6 +109,8 @@ class KalenderServiceProvider extends ServiceProvider
         Livewire::component('kalender.event-form', EventForm::class);
         Livewire::component('kalender.event-detail', EventDetail::class);
         Livewire::component('kalender.sources', Sources::class);
+        Livewire::component('kalender.schedule-imports', ScheduleImports::class);
+        Livewire::component('kalender.schedule-import-review', ScheduleImportReview::class);
         Livewire::component('kalender.poll-list', PollList::class);
         Livewire::component('kalender.poll-form', PollForm::class);
         Livewire::component('kalender.poll-view', PollView::class);
@@ -202,6 +206,7 @@ class KalenderServiceProvider extends ServiceProvider
                 ModuleNav::tab('Dienstplan', 'kalender.roster'),
                 $u->canManageKalender() ? ModuleNav::tab('Orte & Kleidung', 'kalender.places') : null,
                 $u->canManageKalender() ? ModuleNav::tab('Externe Kalender', 'kalender.sources') : null,
+                $u->canManageKalender() ? ModuleNav::tab('Dienstplan-Import', 'kalender.import', ['kalender.import.*']) : null,
                 $u->is_admin ? ModuleNav::tab('Terminarten', 'kalender.types') : null,
                 $u->is_admin ? ModuleNav::tab('Anwesenheit', 'kalender.attendance') : null,
             ],

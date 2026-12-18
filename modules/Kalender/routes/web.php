@@ -14,6 +14,7 @@ use Modules\Kalender\src\Http\Controllers\PublicCalendarController;
 use Modules\Kalender\src\Models\Event;
 use Modules\Kalender\src\Models\EventType;
 use Modules\Kalender\src\Models\Poll;
+use Modules\Kalender\src\Models\ScheduleImport;
 use Modules\Kalender\src\Services\EventService;
 use Modules\Kalender\src\Support\Roster;
 
@@ -154,6 +155,12 @@ Route::prefix('kalender')->name('kalender.')
         // Orte & Kleidung: the lists all modules share, kept here by the Terminverwalter
         Route::get('/orte-kleidung', fn () => view('kalender::pages.places'))
             ->middleware('can:manage,'.Event::class)->name('places');
+
+        // Dienstplan import: upload, check, then take over without telling anyone (ScheduleImportService)
+        Route::get('/import', fn () => view('kalender::pages.import'))
+            ->middleware('can:manage,'.Event::class)->name('import');
+        Route::get('/import/{import}', fn (ScheduleImport $import) => view('kalender::pages.import-review', compact('import')))
+            ->whereNumber('import')->middleware('can:manage,'.Event::class)->name('import.show');
 
         Route::get('/externe-kalender', fn () => view('kalender::pages.sources'))
             ->middleware('can:manage,'.Event::class)->name('sources');
