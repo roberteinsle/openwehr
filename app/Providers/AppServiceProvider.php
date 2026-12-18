@@ -26,6 +26,7 @@ use App\Services\PersonnelFileRegistry;
 use App\Services\PushService;
 use App\Services\RsvpRegistry;
 use App\Services\ScanRegistry;
+use App\Services\ScheduleImportRegistry;
 use App\Services\SearchRegistry;
 use App\Services\SystemStatus;
 use App\Services\VehicleBlockRegistry;
@@ -77,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(RsvpRegistry::class);
         $this->app->singleton(CalendarRegistry::class);
         $this->app->singleton(OccasionRegistry::class);
+        $this->app->singleton(ScheduleImportRegistry::class);
 
         // Passkeys: no package routes (English, JSON); App\Services\PasskeyService works through Livewire
         Passkeys::ignoreRoutes();
