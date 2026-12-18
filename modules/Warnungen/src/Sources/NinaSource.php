@@ -42,7 +42,8 @@ class NinaSource
                 'external_id' => $id,
                 'provider' => is_string($data['provider'] ?? null) ? mb_strtoupper(mb_substr($data['provider'], 0, 30)) : null,
                 'level' => Warning::SEVERITIES[$data['severity'] ?? ''] ?? 1,
-                'title' => Client::text($data['headline'] ?? $item['i18nTitle']['de'] ?? 'Warnung', 300),
+                // The dashboard's headline is cut ("…"), the German title is whole
+                'title' => Client::text($item['i18nTitle']['de'] ?? $data['headline'] ?? 'Warnung', 300),
                 'description' => null,
                 'instruction' => null,
                 'area' => null,
@@ -67,6 +68,7 @@ class NinaSource
         try {
             $response = Http::timeout(15)->acceptJson()->withUserAgent(Client::USER_AGENT)->get(self::BASE.'/warnings/'.rawurlencode($id).'.json');
             $infos = $response->successful() ? ($response->json('info') ?? []) : [];
+            $sent = $response->successful() ? $response->json('sent') : null;
         } catch (Throwable) {
             return [];
         }
@@ -81,11 +83,10 @@ class NinaSource
         $areas = collect(is_array($info['area'] ?? null) ? $info['area'] : [])->pluck('areaDesc')->filter(fn ($a) => is_string($a))->unique()->implode(', ');
 
         return array_filter([
-            'title' => isset($info['headline']) ? Client::text($info['headline'], 300) : null,
             'description' => isset($info['description']) ? Client::text($info['description'], 5000) : null,
             'instruction' => isset($info['instruction']) ? Client::text($info['instruction'], 3000) : null,
             'area' => $areas !== '' ? mb_substr($areas, 0, 500) : null,
-            'starts_at' => is_string($info['onset'] ?? null) ? $info['onset'] : (is_string($info['effective'] ?? null) ? $info['effective'] : null),
+            'starts_at' => collect([$info['onset'] ?? null, $info['effective'] ?? null, $sent])->first(fn ($t) => is_string($t)),
             'expires_at' => is_string($info['expires'] ?? null) ? $info['expires'] : null,
             'level' => isset($info['severity']) ? (Warning::SEVERITIES[$info['severity']] ?? null) : null,
         ], fn ($v) => $v !== null && $v !== '');

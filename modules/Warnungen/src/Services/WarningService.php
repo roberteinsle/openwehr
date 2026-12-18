@@ -221,7 +221,7 @@ class WarningService
     private function filterNina(array $warnings, array $s): array
     {
         return array_values(array_filter($warnings, function (array $w) use ($s) {
-            $isDwd = $w['provider'] === 'DWD' || str_starts_with((string) $w['external_id'], 'dwd.');
+            $isDwd = $w['provider'] === 'DWD' || str_starts_with((string) $w['external_id'], 'dwd');
             if ($isDwd) {
                 return ! ($s['dwd'] && $s['dwd_warncell'] !== '') && $w['level'] >= $s['dwd_min_level'];
             }
