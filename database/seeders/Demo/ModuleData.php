@@ -36,6 +36,8 @@ use Modules\Mitteilungen\src\Models\Announcement;
 use Modules\Schluessel\src\Models\Key;
 use Modules\Uebungsdienste\src\Models\Service;
 use Modules\Uebungsdienste\src\Services\CalendarLink;
+use Modules\Warnungen\src\Models\Warning as OfficialWarning;
+use Modules\Warnungen\src\Services\WarningService;
 use Modules\Wasserkarte\src\Models\Source;
 
 /**
@@ -67,6 +69,7 @@ class ModuleData
         $this->finance();
         $this->trips();
         $this->tasks();
+        $this->warnings();
     }
 
     private function u(string $key): int
@@ -472,6 +475,22 @@ class ModuleData
 
         // Half done: Max has bought the water, Bernd's part is still open
         Task::where('title', 'Getränke für den Elternabend besorgen')->first()?->assignees()->updateExistingPivot($this->u('max'), ['done_at' => now()->subDay(), 'done_note' => 'Wasser und Saft stehen im Schulungsraum.']);
+    }
+
+    /** Warnungen: one Unwetter in force (the start page tile), one over; the scan never runs in the demo */
+    private function warnings(): void
+    {
+        WarningService::saveSettings(['nina' => true, 'nina_ars' => '012340000000', 'dwd' => true, 'dwd_warncell' => '812345678']);
+
+        OfficialWarning::create(['source' => 'dwd', 'external_id' => 'demo.dwd.1', 'provider' => 'DWD', 'level' => 3,
+            'title' => 'Amtliche UNWETTERWARNUNG vor SCHWEREM GEWITTER mit HEFTIGEM STARKREGEN',
+            'description' => 'Es treten Gewitter mit heftigem Starkregen um 30 l/m² pro Stunde, Sturmböen bis 85 km/h und kleinkörnigem Hagel auf.',
+            'instruction' => 'Schließen Sie Fenster und Türen, sichern Sie Gegenstände im Freien. Halten Sie Abstand von Bäumen und Gebäuden. Meiden Sie Keller und Unterführungen.',
+            'area' => 'Gemeinde Musterstadt', 'starts_at' => now()->subHour(), 'expires_at' => now()->addHours(6), 'notified_level' => 3]);
+        OfficialWarning::create(['source' => 'nina', 'external_id' => 'demo.mow.1', 'provider' => 'MOWAS', 'level' => 2,
+            'title' => 'Rauchentwicklung im Gewerbegebiet Musterstadt',
+            'description' => 'Wegen eines Brandes kommt es zu starker Rauchentwicklung.', 'instruction' => 'Fenster und Türen geschlossen halten.',
+            'area' => 'Landkreis Musterkreis', 'starts_at' => now()->subDays(4), 'ended_at' => now()->subDays(4)->addHours(3), 'notified_level' => 2]);
     }
 
     private function keys(): void

@@ -78,6 +78,7 @@ openwehr besteht aus einem **Kern** und **Modulen**. Der Kern bringt Anmeldung, 
 | [Mitteilungen](https://github.com/roberteinsle/openwehr/wiki/Mitteilungen) | Nachrichten der Wehrführung mit Anhängen und Lesebestätigung |
 | [Anmeldungen & Einverständnisse](https://github.com/roberteinsle/openwehr/wiki/Anmeldungen-und-Einverständnisse) | Anmeldungen für Fahrten und Zeltlager mit eigenen Feldern und Unterschrift, bei Kindern durch die Eltern; Stand für Kinder und im Kalender |
 | [Aufgaben](https://github.com/roberteinsle/openwehr/wiki/Aufgaben) | Aufgaben mit Zuständigen und Frist verteilen, z. B. fürs Zeltlager, mit Erinnerung und „Erledigt“-Meldung |
+| [Warnungen](https://github.com/roberteinsle/openwehr/wiki/Warnungen) | Amtliche Warnungen für euer Gebiet (NINA, DWD-Unwetter ab Stufe 3, Radioaktivitäts-Messwert) auf der Startseite, am Wachen-Monitor und als Push |
 | [Einsatzbericht](https://github.com/roberteinsle/openwehr/wiki/Einsatzbericht) | Einsätze erfassen und freigeben, Besatzung, DIVERA-Anbindung, Lagemeldungen, Jahresbericht |
 | [Atemschutzüberwachung](https://github.com/roberteinsle/openwehr/wiki/Atemschutzüberwachung) | Trupps mit Uhr, Drücken und Warnungen, Geräteträger mit G26.3 und Übungen |
 | [Gefahrstoffe](https://github.com/roberteinsle/openwehr/wiki/Gefahrstoffe) | Warntafel und Gefahrenmatrix nachschlagen, auch ohne Netz |
