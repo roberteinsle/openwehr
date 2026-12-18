@@ -27,22 +27,23 @@
 
         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model.live="allDay" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Ganztägig</label>
 
+        {{-- Own keys, so switching Ganztägig replaces the inputs: a morphed input keeps the wire:model of the other pair --}}
         @if($allDay)
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div wire:key="event-days" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label class="block text-sm font-medium text-gray-700">Von Tag
-                    <input type="date" wire:model.live="startDate" class="mt-1 {{ $input }}">
+                    <input type="date" wire:key="event-start-date" wire:model.live="startDate" class="mt-1 {{ $input }}">
                 </label>
                 <label class="block text-sm font-medium text-gray-700">Bis Tag (einschließlich)
-                    <input type="date" wire:model="endDate" min="{{ $startDate }}" class="mt-1 {{ $input }}">
+                    <input type="date" wire:key="event-end-date" wire:model="endDate" min="{{ $startDate }}" class="mt-1 {{ $input }}">
                 </label>
             </div>
         @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div wire:key="event-times" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label class="block text-sm font-medium text-gray-700">Beginn
-                    <input type="datetime-local" wire:model.live.debounce.500ms="startsAt" class="mt-1 {{ $input }}">
+                    <input type="datetime-local" wire:key="event-starts-at" wire:model.live.debounce.500ms="startsAt" class="mt-1 {{ $input }}">
                 </label>
                 <label class="block text-sm font-medium text-gray-700">Ende
-                    <input type="datetime-local" wire:model="endsAt" min="{{ $startsAt }}" class="mt-1 {{ $input }}">
+                    <input type="datetime-local" wire:key="event-ends-at" wire:model="endsAt" min="{{ $startsAt }}" class="mt-1 {{ $input }}">
                 </label>
             </div>
             <p class="text-xs text-gray-500">Ein neuer Termin dauert 60 Minuten; wird der Beginn verschoben, wandert das Ende mit.</p>

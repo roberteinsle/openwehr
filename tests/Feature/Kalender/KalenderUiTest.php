@@ -229,3 +229,22 @@ test('the Frist is preset one day before the start, moves with it until set by h
         ->set('rsvpUntil', '')->call('save')->assertHasNoErrors();
     expect($event->fresh()->rsvp_deadline)->toBeNull();
 });
+
+test('an all-day Termin gets times after Ganztägig is switched off', function () {
+    $day = Carbon::createFromFormat('!Y-m-d', '2027-07-15', 'Europe/Berlin');
+    $event = app(EventService::class)->create([
+        'title' => 'Sommerfest', 'type' => 'veranstaltung', 'starts_at' => $day, 'ends_at' => $day->copy()->addDay(), 'all_day' => true,
+    ], [], $this->manager)->first();
+
+    Livewire::actingAs($this->manager)->test(EventForm::class, ['event' => $event])
+        ->assertSeeHtml('wire:key="event-start-date"')->assertDontSeeHtml('wire:key="event-starts-at"')
+        ->set('allDay', false)
+        ->assertSeeHtml('wire:key="event-starts-at"')->assertSeeHtml('wire:key="event-ends-at"')->assertDontSeeHtml('wire:key="event-start-date"')
+        ->set('startsAt', '2027-07-15T18:30')->set('endsAt', '2027-07-15T23:30')
+        ->call('save')->assertHasNoErrors();
+
+    $event->refresh();
+    expect($event->all_day)->toBeFalse()
+        ->and($event->starts_at->setTimezone('Europe/Berlin')->format('d.m.Y H:i'))->toBe('15.07.2027 18:30')
+        ->and($event->ends_at->setTimezone('Europe/Berlin')->format('d.m.Y H:i'))->toBe('15.07.2027 23:30');
+});
