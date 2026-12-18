@@ -23,7 +23,7 @@ class ScheduleImports extends Component
         abort_unless($user instanceof User && ScheduleImportService::mayImport($user), 403);
     }
 
-    public function upload(ScheduleImportService $imports): void
+    public function importPlan(ScheduleImportService $imports): void
     {
         $this->resetErrorBag();
         $this->validate(['file' => ['required', 'file', 'max:2048']],

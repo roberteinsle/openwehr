@@ -297,7 +297,7 @@ test('the pages: upload, check with "Wird zu", apply, undo', function () {
     Carbon::setTestNow();
     $form->set('file', UploadedFile::fake()->createWithContent('dienstplan-2027.xlsx', (string) file_get_contents(dienstplanXlsx())));
     Carbon::setTestNow($now);
-    $form->call('upload')->assertHasNoErrors()
+    $form->call('importPlan')->assertHasNoErrors()
         ->assertRedirect(route('kalender.import.show', ScheduleImport::sole()));
     $import = ScheduleImport::sole();
     $party = $import->rows()->where('title', 'Kameradschaftsabend')->sole();
