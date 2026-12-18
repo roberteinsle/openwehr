@@ -84,7 +84,7 @@ for s in secs:
     for l in s['lines']:
         if l.startswith('### '):
             anchor[slug(l[4:])] = p + '#' + slug(l[4:])
-    if t not in ('Startseite und Navigation', 'Installation', 'Konfiguration', 'Sicherheit'):
+    if t not in ('Erste Schritte auf dem Handy', 'Startseite und Navigation', 'Installation', 'Konfiguration', 'Sicherheit'):
         modules.append(p)
 extra = []
 for t in about:
@@ -120,6 +120,7 @@ Dieses Wiki beschreibt, was openwehr kann und wie es eingerichtet wird – für 
 ## Einstieg
 - [[Installation]] – Server, Coolify, Datenbank, erste Schritte, Updates und Sicherungen
 - [[Konfiguration]] – Umgebungsvariablen
+- [[Erste Schritte auf dem Handy|Erste-Schritte-auf-dem-Handy]] – für Kameraden: App aufs Handy, anmelden, Passkey, Push
 - [[Startseite und Navigation|Startseite-und-Navigation]] – Startseite, Suche, Glocke, Modulleiste, Personalakte
 - [[Anmeldung und Profil|Anmeldung-und-Profil]] – Login ohne Passwort, Profil, Feedback
 - [[Admin-Bereich]] – Kameraden, Abteilungen, Funktionen, Module, Wachen-Monitor, E-Mail-Texte, Logs
@@ -131,6 +132,7 @@ Dieses Wiki beschreibt, was openwehr kann und wie es eingerichtet wird – für 
 Weitere Infos: [[Über openwehr|Über-openwehr]] (Technik, Lizenz, Ideen) · [Releases]({REPO}/releases) · [www.openwehr.de](https://www.openwehr.de)
 """)
 side = ['**[[Startseite|Home]]**', '', '💬 **[Forum](https://www.openwehr.de/forum)** – Fragen & Ideen', '', '**Einstieg**', '- [[Installation]]', '- [[Konfiguration]]',
+        '- [[Erste Schritte auf dem Handy|Erste-Schritte-auf-dem-Handy]]',
         '- [[Startseite und Navigation|Startseite-und-Navigation]]', '- [[Anmeldung und Profil|Anmeldung-und-Profil]]',
         '- [[Admin-Bereich]]', '- [[Sicherheit]]', '', '**Module**', '- [[Fahrzeugbuchung]]'] \
     + [f'- [[{pages[p][0]}|{p}]]' for p in modules] + ['', '- [[Über openwehr|Über-openwehr]]']
