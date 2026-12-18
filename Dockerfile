@@ -45,10 +45,11 @@ COPY --chmod=755 docker/entrypoint.d/ /etc/entrypoint.d/
 RUN docker-php-serversideup-s6-init
 
 # Laravel scheduler as an extra s6 service, so no separate scheduler container is needed.
-# s6-overlay 3.x: register service via user-bundles.d (user/contents.d in s6-rc.d is read-only at runtime).
+# s6-overlay 3.2.3.2+: services start when they are listed in the "user" bundle under user-bundles.d
+# (the same place docker-php-serversideup-s6-init registers the entrypoint scripts). A file directly in
+# user-bundles.d registers nothing, so the scheduler was defined but never started.
 COPY --chmod=755 docker/s6-rc.d/ /etc/s6-overlay/s6-rc.d/
-RUN mkdir -p /etc/s6-overlay/user-bundles.d && \
-    touch /etc/s6-overlay/user-bundles.d/laravel-scheduler
+RUN touch /etc/s6-overlay/user-bundles.d/user/contents.d/laravel-scheduler
 
 # Ensure writable directories are owned by web user
 RUN chown -R www-data:www-data storage bootstrap/cache

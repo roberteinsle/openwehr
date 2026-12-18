@@ -86,6 +86,14 @@ test('uptime comes from the heartbeat; scheduled commands, backups and the daily
         ->call('confirmBackup')->assertSee('von Hand bestätigt von Anna Admin');
 });
 
+test('a scheduler that never reported is a problem on the page, not "Alles in Ordnung"', function () {
+    expect(app(SystemStatus::class)->problems())->toContain('Der Scheduler hat sich noch nie gemeldet – Erinnerungen, Aufräumen und die tägliche Prüfung laufen nicht.');
+    Livewire::actingAs($this->admin)->test(Analytics::class)->assertSee('Der Scheduler hat sich noch nie gemeldet')->assertDontSee('Alles in Ordnung');
+
+    app(SystemStatus::class)->heartbeat();
+    expect(app(SystemStatus::class)->problems())->toBe([]);
+});
+
 test('failed and throttled logins and rights changes are logged; usage per module, not per person', function () {
     expect(fn () => app(MagicLinkService::class)->consumeToken(str_repeat('a', 64), Request::create('/')))->toThrow(ValidationException::class);
     expect(ActivityLog::where('event', 'login_failed')->count())->toBe(1);

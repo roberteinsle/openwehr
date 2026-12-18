@@ -244,6 +244,9 @@ class SystemStatus
         $lastBeat = DB::table('heartbeats')->max('minute');
         if ($lastBeat && Carbon::parse($lastBeat)->lt(now()->subMinutes(10))) {
             $problems[] = 'Der Scheduler lief seit '.Carbon::parse($lastBeat)->setTimezone('Europe/Berlin')->format('d.m. H:i').' nicht mehr.';
+        } elseif (! $lastBeat) {
+            // Never a heartbeat: the scheduler doesn't run at all (the daily mail can't tell, it needs the scheduler itself)
+            $problems[] = 'Der Scheduler hat sich noch nie gemeldet – Erinnerungen, Aufräumen und die tägliche Prüfung laufen nicht.';
         }
 
         return $problems;
