@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property string $external_id
  * @property ?string $provider
  * @property int $level
+ * @property ?string $hidden_reason
  * @property string $title
  * @property ?string $description
  * @property ?string $instruction
@@ -46,10 +47,17 @@ class Warning extends Model
     /** How the DWD calls them */
     public const DWD_LEVELS = [1 => 'Wetterwarnung', 2 => 'Markante Wetterwarnung', 3 => 'Unwetterwarnung', 4 => 'Extreme Unwetterwarnung'];
 
+    /** Why a message is not shown to the Kameraden (the admin sees all of them) */
+    public const HIDDEN_REASONS = [
+        'level' => 'unter der gewählten Stufe',
+        'advance' => 'Vorabinformation',
+        'duplicate' => 'kommt schon direkt vom DWD',
+    ];
+
     /** NINA's providers, readable */
     public const PROVIDERS = ['MOWAS' => 'MoWaS', 'KATWARN' => 'KATWARN', 'BIWAPP' => 'BIWAPP', 'DWD' => 'DWD', 'LHP' => 'Hochwasser', 'POLICE' => 'Polizei'];
 
-    protected $fillable = ['source', 'external_id', 'provider', 'level', 'title', 'description', 'instruction', 'area', 'starts_at', 'expires_at', 'ended_at'];
+    protected $fillable = ['source', 'external_id', 'provider', 'level', 'hidden_reason', 'title', 'description', 'instruction', 'area', 'starts_at', 'expires_at', 'ended_at'];
 
     protected function casts(): array
     {
@@ -66,6 +74,22 @@ class Warning extends Model
     public function scopeCurrent(Builder $query): void
     {
         $query->whereNull('ended_at')->where(fn ($q) => $q->whereNull('expires_at')->orWhere('expires_at', '>', now()));
+    }
+
+    /** What the Kameraden see: at or above the chosen levels, no advance information, nothing twice */
+    public function scopeShown(Builder $query): void
+    {
+        $query->whereNull('hidden_reason');
+    }
+
+    public function isShown(): bool
+    {
+        return $this->hidden_reason === null;
+    }
+
+    public function hiddenLabel(): ?string
+    {
+        return $this->hidden_reason === null ? null : (self::HIDDEN_REASONS[$this->hidden_reason] ?? $this->hidden_reason);
     }
 
     public function isCurrent(): bool

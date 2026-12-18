@@ -30,8 +30,8 @@ class WarningService
 
     public const STATUS = 'warnungen.status';
 
-    /** The DWD counts from Stufe 3 (Unwetter); the Wehr may raise it to 4 */
-    public const DWD_LEVELS = [3, 4];
+    /** The DWD level from which the Kameraden see a warning: by default 3 (Unwetter), the admin chooses */
+    public const DWD_LEVELS = [1, 2, 3, 4];
 
     /** Who gets bell and push */
     public const PUSH_MODES = ['all' => 'Alle Kameraden mit Zugang zum Modul', 'functions' => 'Nur die gewählten Funktionen', 'none' => 'Niemand (nur Startseite und Monitor)'];
@@ -196,8 +196,8 @@ class WarningService
         foreach (self::enabledSources() as $source) {
             try {
                 $result[$source] = match ($source) {
-                    'nina' => $this->syncList('nina', $this->filterNina($this->nina->fetch($s['nina_ars']), $s)),
-                    'dwd' => $this->syncList('dwd', array_values(array_filter($this->dwd->fetch($s['dwd_warncell']), fn ($w) => $w['level'] >= $s['dwd_min_level']))),
+                    'nina' => $this->syncList('nina', $this->classify('nina', $this->nina->fetch($s['nina_ars']), $s)),
+                    'dwd' => $this->syncList('dwd', $this->classify('dwd', $this->dwd->fetch($s['dwd_warncell']), $s)),
                     'odl' => $this->syncOdl($this->odl->fetch($s['odl_kenn']), (float) $s['odl_threshold']),
                 };
                 self::setStatus($source, ['ok_at' => now()->toIso8601String(), 'failing_since' => null, 'alerted_at' => null]);
@@ -211,23 +211,27 @@ class WarningService
     }
 
     /**
-     * NINA's list without what is below the minimum level; the DWD part of it only from the DWD level
-     * on, and not at all while the DWD is asked directly (it would come twice)
+     * Every message is kept; hidden_reason says why the Kameraden don't see one: below the chosen level
+     * (the DWD level for weather warnings, also those coming through NINA), DWD advance information, or
+     * NINA's copy of a DWD warning while the DWD is asked directly (it would come twice).
      *
      * @param  list<array<string, mixed>>  $warnings
      * @param  array<string, mixed>  $s
      * @return list<array<string, mixed>>
      */
-    private function filterNina(array $warnings, array $s): array
+    private function classify(string $source, array $warnings, array $s): array
     {
-        return array_values(array_filter($warnings, function (array $w) use ($s) {
-            $isDwd = $w['provider'] === 'DWD' || str_starts_with((string) $w['external_id'], 'dwd');
-            if ($isDwd) {
-                return ! ($s['dwd'] && $s['dwd_warncell'] !== '') && $w['level'] >= $s['dwd_min_level'];
-            }
+        return array_map(function (array $w) use ($source, $s) {
+            $isDwd = $source === 'dwd' || $w['provider'] === 'DWD' || str_starts_with((string) $w['external_id'], 'dwd');
+            $w['hidden_reason'] = match (true) {
+                $source === 'nina' && $isDwd && $s['dwd'] && $s['dwd_warncell'] !== '' => 'duplicate',
+                (bool) ($w['advance'] ?? false) => 'advance',
+                $w['level'] < ($isDwd ? $s['dwd_min_level'] : $s['nina_min_level']) => 'level',
+                default => null,
+            };
 
-            return $w['level'] >= $s['nina_min_level'];
-        }));
+            return $w;
+        }, $warnings);
     }
 
     /**
@@ -255,6 +259,7 @@ class WarningService
             $values = [
                 'provider' => $item['provider'],
                 'level' => max(1, min(4, (int) $item['level'])),
+                'hidden_reason' => $item['hidden_reason'] ?? null,
                 'title' => (string) $item['title'],
                 'description' => $item['description'],
                 'instruction' => $item['instruction'],
@@ -271,7 +276,7 @@ class WarningService
                 $warning = $existing;
             }
 
-            if ($warning->isCurrent()) {
+            if ($warning->isCurrent() && $warning->isShown()) {
                 $this->tell($warning);
             }
         }
@@ -349,7 +354,7 @@ class WarningService
      */
     public function tell(Warning $warning): void
     {
-        if ($warning->notified_level !== null && $warning->level <= $warning->notified_level) {
+        if (! $warning->isShown() || $warning->notified_level !== null && $warning->level <= $warning->notified_level) {
             return;
         }
 
@@ -427,19 +432,32 @@ class WarningService
 
     // ─── reading ─────────────────────────────────────────────────────────────
 
-    /** @return Collection<int, Warning> the current warnings, the highest level first */
+    /** @return Collection<int, Warning> the current warnings the Kameraden see, the highest level first */
     public static function current(): Collection
     {
-        return Warning::current()->orderByDesc('level')->orderByDesc('starts_at')->orderByDesc('id')->get();
+        return Warning::current()->shown()->orderByDesc('level')->orderByDesc('starts_at')->orderByDesc('id')->get();
     }
 
-    /** @return Collection<int, Warning> warnings of the last 30 days that are over */
+    /** @return Collection<int, Warning> warnings of the last 30 days that are over (shown ones) */
     public static function recent(): Collection
     {
-        return Warning::query()
+        return Warning::query()->shown()
             ->where(fn ($q) => $q->whereNotNull('ended_at')->orWhere('expires_at', '<=', now()))
             ->where('created_at', '>=', now()->subDays(30))
             ->latest('id')->limit(50)->get();
+    }
+
+    /**
+     * Admin only: every message the sources sent within the last days (also below the levels and
+     * advance information), the newest first, with why the Kameraden don't see it
+     *
+     * @return Collection<int, Warning>
+     */
+    public static function log(int $days = 7, int $limit = 200): Collection
+    {
+        return Warning::query()
+            ->where(fn ($q) => $q->where('updated_at', '>=', now()->subDays($days))->orWhere(fn ($c) => $c->current()))
+            ->orderByDesc('created_at')->orderByDesc('id')->limit($limit)->get();
     }
 
     public static function moduleActive(): bool

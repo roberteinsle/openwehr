@@ -9,14 +9,14 @@ use RuntimeException;
 /**
  * The DWD's weather warnings for one Warnzelle, from its open GeoServer (maps.dwd.de). Warnzellen of a
  * Gemeinde start with 8 (or 7 for parts), those of a Landkreis with 1. Only warnings that are in force
- * or about to start count ("Immediate"); advance information is left out.
+ * or about to start ("Immediate") are shown to the Kameraden; advance information is kept for the admin only.
  */
 class DwdSource
 {
     public const URL = 'https://maps.dwd.de/geoserver/dwd/ows';
 
     /**
-     * @return list<array{external_id: string, provider: ?string, level: int, title: string, description: ?string, instruction: ?string, area: ?string, starts_at: ?string, expires_at: ?string, cancel: bool}>
+     * @return list<array{external_id: string, provider: ?string, level: int, title: string, description: ?string, instruction: ?string, area: ?string, starts_at: ?string, expires_at: ?string, cancel: bool, advance: bool}>
      */
     public function fetch(string $warncell): array
     {
@@ -41,7 +41,7 @@ class DwdSource
         foreach ($features as $feature) {
             $p = is_array($feature['properties'] ?? null) ? $feature['properties'] : [];
             $id = (string) ($p['IDENTIFIER'] ?? '');
-            if ($id === '' || mb_strlen($id) > 200 || ($p['URGENCY'] ?? 'Immediate') !== 'Immediate') {
+            if ($id === '' || mb_strlen($id) > 200) {
                 continue;
             }
 
@@ -56,6 +56,7 @@ class DwdSource
                 'starts_at' => is_string($p['ONSET'] ?? null) ? $p['ONSET'] : null,
                 'expires_at' => is_string($p['EXPIRES'] ?? null) ? $p['EXPIRES'] : null,
                 'cancel' => ($p['MSGTYPE'] ?? '') === 'Cancel',
+                'advance' => ($p['URGENCY'] ?? 'Immediate') !== 'Immediate',
             ];
         }
 

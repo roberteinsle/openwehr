@@ -11,6 +11,19 @@
         .wn-select { width: 100%; border-radius: .5rem; border: 1px solid rgb(209 213 219); padding: .4rem .6rem; font-size: .875rem; background: transparent; }
         .wn-list > li { padding: .5rem 0; border-top: 1px solid rgb(243 244 246); font-size: .875rem; }
         .wn-funcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .1rem .75rem; }
+        .wn-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+        .wn-table th { text-align: left; font-weight: 600; padding: .4rem .5rem; border-bottom: 1px solid rgb(229 231 235); white-space: nowrap; }
+        .wn-table td { padding: .4rem .5rem; border-top: 1px solid rgb(243 244 246); vertical-align: top; }
+        .wn-table td.wn-nowrap { white-space: nowrap; }
+        .wn-scroll { overflow-x: auto; }
+        .wn-badge { display: inline-block; border-radius: 9999px; padding: .05rem .5rem; font-size: .75rem; font-weight: 500; white-space: nowrap; }
+        .wn-shown { background: rgb(220 252 231); color: rgb(22 101 52); }
+        .wn-hidden { background: rgb(243 244 246); color: rgb(75 85 99); }
+        .wn-muted { color: rgb(107 114 128); }
+        .dark .wn-table th { border-color: rgb(255 255 255 / .1); }
+        .dark .wn-table td { border-color: rgb(255 255 255 / .06); }
+        .dark .wn-shown { background: rgb(20 83 45 / .5); color: rgb(187 247 208); }
+        .dark .wn-hidden { background: rgb(255 255 255 / .08); color: rgb(209 213 219); }
         .dark .wn-ok { background: rgb(20 83 45 / .4); color: rgb(187 247 208); }
         .dark .wn-list > li { border-color: rgb(255 255 255 / .08); }
     </style>
@@ -40,7 +53,7 @@
         </x-filament::section>
 
         {{-- DWD --}}
-        <x-filament::section heading="Deutscher Wetterdienst (Unwetter)" description="Wetterwarnungen direkt vom DWD für eure Gemeinde – genauer als der Landkreis. Nur Unwetter: ab Stufe 3.">
+        <x-filament::section heading="Deutscher Wetterdienst (Unwetter)" description="Wetterwarnungen direkt vom DWD für eure Gemeinde – genauer als der Landkreis. Die Kameraden sehen sie ab der gewählten Stufe, üblich ist Stufe 3 (Unwetter).">
             <div class="wn-stack">
                 <label class="wn-check" style="font-weight: 500"><x-filament::input.checkbox wire:model="form.dwd" /> DWD direkt abfragen</label>
                 <div class="wn-grid">
@@ -50,12 +63,13 @@
                     </label>
                     <label><span class="wn-label">Ab Stufe</span>
                         <select wire:model="form.dwd_min_level" class="wn-select">
-                            <option value="3">3 – Unwetterwarnung</option>
-                            <option value="4">4 – Extreme Unwetterwarnung</option>
+                            @foreach(\Modules\Warnungen\src\Models\Warning::DWD_LEVELS as $level => $label)
+                                <option value="{{ $level }}">{{ $level }} – {{ $label }}{{ $level === 3 ? ' (Standard)' : '' }}</option>
+                            @endforeach
                         </select>
                     </label>
                 </div>
-                <p class="wn-hint">Die Warnzellen-ID (9 Ziffern) steht in der Liste „cap_warncellids“ auf dwd.de unter Open Data: Gemeinden beginnen mit 8, Landkreise mit 1. Vorabinformationen des DWD kommen nicht, nur Warnungen, die gelten oder gleich beginnen.</p>
+                <p class="wn-hint">Die Warnzellen-ID (9 Ziffern) steht in der Liste „cap_warncellids“ auf dwd.de unter Open Data: Gemeinden beginnen mit 8, Landkreise mit 1. Vorabinformationen des DWD und Warnungen unter der gewählten Stufe sehen nur Admins unten unter „Alle Meldungen“.</p>
             </div>
         </x-filament::section>
 
@@ -139,5 +153,41 @@
             @endforeach
             <p class="wn-hint">Aktuell {{ $current->count() === 1 ? 'gilt 1 Warnung' : 'gelten '.$current->count().' Warnungen' }}. <a href="{{ route('warnungen.index') }}" style="text-decoration: underline">Zur Seite „Warnungen“</a></p>
         </div>
+    </x-filament::section>
+
+    {{-- Every message, also those the Kameraden don't see --}}
+    <x-filament::section heading="Alle Meldungen" description="Alles, was die Quellen in den letzten 7 Tagen gemeldet haben, auch unter den gewählten Stufen. Nur Admins sehen diese Liste; die Kameraden sehen nur die Meldungen mit „sichtbar“.">
+        @if($log->isEmpty())
+            <p class="wn-hint">Noch keine Meldungen. {{ $enabled === [] ? 'Schaltet oben eine Quelle ein.' : 'Mit „Jetzt abfragen“ holt ihr den aktuellen Stand.' }}</p>
+        @else
+            <div class="wn-scroll">
+                <table class="wn-table">
+                    <thead>
+                        <tr><th>Eingegangen</th><th>Gültig</th><th>Quelle</th><th>Stufe</th><th>Meldung</th><th>Kameraden</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach($log as $warning)
+                            <tr>
+                                <td class="wn-nowrap">{{ $warning->created_at->timezone('Europe/Berlin')->format('d.m.Y H:i') }}</td>
+                                <td class="wn-nowrap">
+                                    {{ $warning->starts_at?->timezone('Europe/Berlin')->format('d.m. H:i') ?? '–' }} – {{ $warning->expires_at?->timezone('Europe/Berlin')->format('d.m. H:i') ?? 'offen' }}
+                                    @if(! $warning->isCurrent())<br><span class="wn-muted">beendet{{ $warning->ended_at ? ' '.$warning->ended_at->timezone('Europe/Berlin')->format('d.m. H:i') : '' }}</span>@endif
+                                </td>
+                                <td class="wn-nowrap">{{ $warning->sourceLabel() }}</td>
+                                <td class="wn-nowrap">{{ $warning->level }} – {{ $warning->levelLabel() }}</td>
+                                <td>{{ $warning->title }}@if($warning->area)<br><span class="wn-muted">{{ \Illuminate\Support\Str::limit($warning->area, 120) }}</span>@endif</td>
+                                <td class="wn-nowrap">
+                                    @if($warning->isShown())
+                                        <span class="wn-badge wn-shown">sichtbar</span>
+                                    @else
+                                        <span class="wn-badge wn-hidden">ausgeblendet</span><br><span class="wn-muted">{{ $warning->hiddenLabel() }}</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
     </x-filament::section>
 </x-filament-panels::page>

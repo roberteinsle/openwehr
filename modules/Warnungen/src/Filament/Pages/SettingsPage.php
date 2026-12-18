@@ -63,7 +63,7 @@ class SettingsPage extends Page implements ModuleArea
             'form.odl_kenn' => ['nullable', 'string', 'max:20'],
             'form.odl_threshold' => ['nullable', 'string', 'max:10'],
             'form.nina_min_level' => ['required', 'integer', 'in:1,2,3,4'],
-            'form.dwd_min_level' => ['required', 'integer', 'in:3,4'],
+            'form.dwd_min_level' => ['required', 'integer', 'in:1,2,3,4'],
             'form.push' => ['required', 'string', 'in:'.implode(',', array_keys(WarningService::PUSH_MODES))],
             'form.function_ids' => ['array'],
             'form.function_ids.*' => ['integer', 'exists:member_functions,id'],
@@ -100,6 +100,7 @@ class SettingsPage extends Page implements ModuleArea
             'enabled' => WarningService::enabledSources(),
             'sources' => Warning::SOURCES,
             'current' => WarningService::current(),
+            'log' => WarningService::log(),
             'recipients' => app(WarningService::class)->recipients()->count(),
         ];
     }
