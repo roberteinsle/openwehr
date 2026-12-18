@@ -110,7 +110,7 @@ class EventService
             $event->parentGroups()->sync($parentGroupIds);
 
             if ($following && $event->series_id) {
-                $shared = collect($data)->only(['title', 'type', 'location', 'place_id', 'dress_code_ids', 'description', 'rsvp', 'min_participants', 'is_public'])->all();
+                $shared = collect($data)->only(['title', 'type', 'location', 'place_id', 'dress_code_ids', 'description', 'rsvp', 'min_participants', 'is_public', 'qualifications'])->all();
                 Event::where('series_id', $event->series_id)->where('starts_at', '>', $event->starts_at)->get()
                     ->each(function (Event $later) use ($shared, $groupIds, $userIds, $functionIds, $parentGroupIds) {
                         $later->update($shared);
@@ -253,12 +253,13 @@ class EventService
 
     /**
      * Active Kameraden with access to the module: the members of the event's Abteilungen, those
-     * with one of its Funktionen and the individually invited ones; everyone if none is set.
+     * with one of its Funktionen and the individually invited ones; everyone if none is set. With Qualifikationen
+     * only their holders today (the invited ones always).
      */
     public function audience(Event $event): EloquentCollection
     {
         return Audience::users($event->groups()->pluck('groups.id'), $event->functions()->pluck('member_functions.id'), $event->invitees()->pluck('users.id'), $event->type,
-            parentsSet: $event->parentGroups()->exists());
+            parentsSet: $event->parentGroups()->exists(), qualifications: $event->qualifications);
     }
 
     /**

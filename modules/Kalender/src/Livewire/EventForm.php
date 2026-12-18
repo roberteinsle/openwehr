@@ -7,6 +7,7 @@ use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Models\Place;
 use App\Models\User;
+use App\Support\Audience;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -73,6 +74,9 @@ class EventForm extends Component
     /** @var array<int, string> "Eltern der Abteilung": Abteilungen whose parents the Termin is for */
     public array $parentGroupIds = [];
 
+    /** @var list<string> "nur mit Qualifikation": codes of the BadgeRegistry (App\Support\Audience) */
+    public array $qualifications = [];
+
     public string $templateId = '';
 
     public string $templateName = '';
@@ -124,6 +128,7 @@ class EventForm extends Component
             $this->inviteeIds = $event->invitees->pluck('id')->map(fn ($id) => (string) $id)->all();
             $this->functionIds = $event->functions->pluck('id')->map(fn ($id) => (string) $id)->all();
             $this->parentGroupIds = $event->parentGroups->pluck('id')->map(fn ($id) => (string) $id)->all();
+            $this->qualifications = Audience::qualifications($event->qualifications);
             $this->minParticipants = (string) ($event->min_participants ?? '');
             $this->isPublic = $event->is_public;
             $this->rsvp = $event->rsvp;
@@ -229,6 +234,7 @@ class EventForm extends Component
             'minParticipants' => (string) ($d['min_participants'] ?? ''), 'isPublic' => (bool) ($d['is_public'] ?? false),
             'groupIds' => array_map('strval', $d['group_ids'] ?? []), 'functionIds' => array_map('strval', $d['function_ids'] ?? []),
             'parentGroupIds' => array_map('strval', (array) data_get($d, 'parent_group_ids', [])),
+            'qualifications' => Audience::qualifications((array) data_get($d, 'qualifications', [])),
             'placeId' => isset($d['place_id']) && Place::whereKey($d['place_id'])->exists() ? (string) $d['place_id'] : '',
             'dressCodeIds' => array_map('strval', $d['dress_code_ids'] ?? []),
         ]);
@@ -270,6 +276,7 @@ class EventForm extends Component
             'min_participants' => filled($this->minParticipants) ? (int) $this->minParticipants : null, 'is_public' => $this->isPublic,
             'group_ids' => array_map('intval', $this->groupIds), 'function_ids' => array_map('intval', $this->functionIds),
             'parent_group_ids' => array_map('intval', $this->parentGroupIds),
+            'qualifications' => Audience::qualifications($this->qualifications),
             'place_id' => filled($this->placeId) ? (int) $this->placeId : null, 'dress_code_ids' => array_map('intval', $this->dressCodeIds),
         ]]);
         $this->flash = 'Vorlage „'.trim($this->templateName).'“ gespeichert.';
@@ -305,6 +312,8 @@ class EventForm extends Component
             'inviteeIds.*' => ['exists:users,id'],
             'functionIds.*' => ['exists:member_functions,id'],
             'parentGroupIds.*' => ['exists:groups,id'],
+            'qualifications' => ['array', 'max:'.Audience::QUALIFICATIONS_LIMIT],
+            'qualifications.*' => ['string', 'max:'.Audience::QUALIFICATION_MAX],
             'placeId' => ['nullable', 'exists:places,id'],
             'dressCodeIds.*' => ['exists:dress_codes,id'],
             'minParticipants' => ['nullable', 'integer', 'min:1', 'max:999'],
@@ -338,6 +347,7 @@ class EventForm extends Component
             'min_participants' => filled($this->minParticipants) ? (int) $this->minParticipants : null,
             'is_public' => $this->isPublic,
             'rsvp_deadline' => $this->rsvp ? $this->local($this->rsvpUntil) : null,
+            'qualifications' => Audience::qualifications($this->qualifications) ?: null,
         ];
         $groups = array_map('intval', $this->groupIds);
         $invitees = array_map('intval', $this->inviteeIds);

@@ -148,9 +148,9 @@ class Announcements
         $people = [];
         $audiences = [];
         foreach ($services as $service) {
-            $key = (string) json_encode([$service->group_ids, $service->function_ids, $service->user_ids]);
+            $key = (string) json_encode([$service->group_ids, $service->function_ids, $service->user_ids, $service->qualifications]);
             $audiences[$key] ??= Audience::users(null, collect($service->group_ids ?? []), collect($service->function_ids ?? []),
-                collect($service->user_ids ?? []), guests: true);
+                collect($service->user_ids ?? []), guests: true, qualifications: $service->qualifications);
             foreach ($audiences[$key] as $user) {
                 $people[$user->id] ??= ['user' => $user, 'services' => collect()];
                 $people[$user->id]['services']->push($service);

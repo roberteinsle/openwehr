@@ -5,6 +5,7 @@ namespace Modules\Anmeldungen\src\Livewire;
 use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Models\User;
+use App\Support\Audience;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
@@ -45,6 +46,9 @@ class FormEditor extends Component
     /** @var list<string> Kameraden picked by name */
     public array $userIds = [];
 
+    /** @var list<string> "nur mit Qualifikation": codes of the BadgeRegistry (App\Support\Audience) */
+    public array $qualifications = [];
+
     /** @var list<string> Betreuer of the Veranstaltung */
     public array $helperIds = [];
 
@@ -79,7 +83,7 @@ class FormEditor extends Component
                 'startTime' => substr((string) $form->start_time, 0, 5), 'endTime' => substr((string) $form->end_time, 0, 5), 'cardDays' => (string) $form->card_days,
                 'deadline' => (string) $form->deadline?->copy()->setTimezone('Europe/Berlin')->format('Y-m-d\TH:i'),
                 'groupIds' => array_map('strval', $form->group_ids), 'functionIds' => array_map('strval', $form->function_ids ?? []),
-                'userIds' => array_map('strval', $form->user_ids ?? []), 'requireSignature' => $form->require_signature,
+                'userIds' => array_map('strval', $form->user_ids ?? []), 'qualifications' => Audience::qualifications($form->qualifications), 'requireSignature' => $form->require_signature,
                 'guardianRequired' => $form->guardian_required, 'memberSignature' => $form->member_signature,
                 'maxParticipants' => (string) ($form->max_participants ?? ''), 'purgeDays' => (string) $form->purge_days,
             ]);
@@ -137,7 +141,7 @@ class FormEditor extends Component
                 'title' => $this->title, 'description' => $this->description, 'location' => $this->location,
                 'starts_on' => $this->startsOn, 'ends_on' => $this->endsOn, 'start_time' => $this->startTime, 'end_time' => $this->endTime,
                 'card_days' => $this->cardDays, 'deadline' => $this->deadline, 'group_ids' => $this->groupIds,
-                'function_ids' => $this->functionIds, 'user_ids' => $this->userIds, 'helper_ids' => $this->helperIds,
+                'function_ids' => $this->functionIds, 'user_ids' => $this->userIds, 'qualifications' => $this->qualifications, 'helper_ids' => $this->helperIds,
                 'fields' => $this->fields, 'consents' => $this->consents, 'require_signature' => $this->requireSignature,
                 'guardian_required' => $this->guardianRequired, 'member_signature' => $this->memberSignature,
                 'max_participants' => $this->maxParticipants, 'purge_days' => $this->purgeDays,

@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Models\Place;
 use App\Models\User;
+use App\Support\Audience as CoreAudience;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,7 +34,7 @@ class Event extends Model
     protected $fillable = [
         'title', 'type', 'starts_at', 'ends_at', 'all_day', 'location', 'partners', 'description', 'rsvp', 'rsvp_deadline',
         'min_participants', 'is_public', 'reminder_sent_at', 'series_id', 'source_id', 'external_uid', 'cancelled_at', 'created_by',
-        'place_id', 'dress_code_ids', 'managed_by', 'organizer', 'attendance_closed_at', 'attendance_closed_by', 'attendance_changed_at', 'attendance_reminded_at',
+        'place_id', 'dress_code_ids', 'managed_by', 'organizer', 'attendance_closed_at', 'attendance_closed_by', 'attendance_changed_at', 'attendance_reminded_at', 'qualifications',
     ];
 
     /** Modules that keep events in sync, and where to change them */
@@ -43,6 +44,7 @@ class Event extends Model
     {
         return [
             'dress_code_ids' => 'array',
+            'qualifications' => 'array',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'rsvp_deadline' => 'datetime',
@@ -177,6 +179,9 @@ class Event extends Model
         $names = [...$this->groups->pluck('name')->all(), ...$this->functions->pluck('name')->all()];
         if ($this->parentGroups->isNotEmpty()) {
             $names[] = 'Eltern: '.$this->parentGroups->pluck('name')->implode(', ');
+        }
+        if ($only = CoreAudience::qualificationLabel($this->qualifications)) {
+            $names[] = $only;
         }
 
         return $names === [] ? null : implode(', ', $names);

@@ -5,6 +5,7 @@ namespace Modules\Mitteilungen\src\Livewire;
 use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Models\User;
+use App\Support\Audience;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -49,6 +50,9 @@ class Editor extends Component
     /** @var array<int, string> "Eltern der Abteilung": Abteilungen whose parents get it */
     public array $parentGroupIds = [];
 
+    /** @var list<string> "nur mit Qualifikation": codes of the BadgeRegistry (App\Support\Audience) */
+    public array $qualifications = [];
+
     /** Lesebestätigung: every Kamerad confirms having read it */
     public bool $needsAck = false;
 
@@ -92,6 +96,7 @@ class Editor extends Component
         $this->functionIds = $announcement->functions()->pluck('member_functions.id')->map(fn ($id) => (string) $id)->all();
         $this->inviteeIds = $announcement->invitees()->pluck('users.id')->map(fn ($id) => (string) $id)->all();
         $this->parentGroupIds = $announcement->parentGroups()->pluck('groups.id')->map(fn ($id) => (string) $id)->all();
+        $this->qualifications = Audience::qualifications($announcement->qualifications);
         $this->needsAck = (bool) $announcement->needs_ack;
         $this->onMonitor = (bool) $announcement->on_monitor;
         $this->notify = 'none';
@@ -111,6 +116,8 @@ class Editor extends Component
             'functionIds.*' => ['exists:member_functions,id'],
             'inviteeIds.*' => ['exists:users,id'],
             'parentGroupIds.*' => ['exists:groups,id'],
+            'qualifications' => ['array', 'max:'.Audience::QUALIFICATIONS_LIMIT],
+            'qualifications.*' => ['string', 'max:'.Audience::QUALIFICATION_MAX],
             'uploads.*' => ['file', 'max:'.AnnouncementFile::MAX_KB],
         ], [
             'uploads.*.max' => 'Eine Datei ist zu groß (höchstens 10 MB).',
@@ -135,8 +142,8 @@ class Editor extends Component
         $from = $from?->utc();
         $until = $until?->utc();
 
-        if ($this->onMonitor && ($this->functionIds !== [] || $this->inviteeIds !== [] || $this->parentGroupIds !== [])) {
-            $this->addError('onMonitor', 'Mitteilungen an Funktionen, einzelne Kameraden oder Eltern kommen nicht auf den Wachen-Monitor – der Bildschirm hängt offen in der Wache.');
+        if ($this->onMonitor && ($this->functionIds !== [] || $this->inviteeIds !== [] || $this->parentGroupIds !== [] || $this->qualifications !== [])) {
+            $this->addError('onMonitor', 'Mitteilungen an Funktionen, Qualifikationen, einzelne Kameraden oder Eltern kommen nicht auf den Wachen-Monitor – der Bildschirm hängt offen in der Wache.');
 
             return;
         }
@@ -150,7 +157,8 @@ class Editor extends Component
         try {
             $announcement = $announcements->save(
                 $this->editingId ? Announcement::findOrFail($this->editingId) : null,
-                ['title' => trim($this->title), 'body' => trim($this->body) ?: null, 'important' => $this->important, 'needs_ack' => $this->needsAck, 'on_monitor' => $this->onMonitor, 'visible_from' => $from, 'visible_until' => $until],
+                ['title' => trim($this->title), 'body' => trim($this->body) ?: null, 'important' => $this->important, 'needs_ack' => $this->needsAck, 'on_monitor' => $this->onMonitor, 'visible_from' => $from, 'visible_until' => $until,
+                    'qualifications' => Audience::qualifications($this->qualifications)],
                 array_map('intval', $this->groupIds),
                 auth()->user(),
                 $this->notify === 'mail',
