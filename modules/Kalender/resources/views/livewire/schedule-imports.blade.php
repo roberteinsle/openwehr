@@ -5,7 +5,7 @@
         <p class="text-sm text-gray-500">Den Jahresdienstplan aus Excel (.xlsx) oder als CSV hochladen, statt jeden Termin abzutippen. Erst wird nur ein Entwurf angelegt: du prüfst jede Zeile, legst fest, was ein Übungsdienst und was ein Kalender-Termin wird, und übernimmst dann. Beim Übernehmen bekommt niemand eine Mail oder Push-Nachricht.</p>
     </div>
 
-    <form wire:submit="upload" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
+    <form wire:submit="importPlan" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
         <label class="block text-sm text-gray-700">Datei
             <input type="file" wire:model="file" accept=".xlsx,.csv" class="mt-1 block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-semibold">
         </label>
