@@ -8,7 +8,9 @@ use App\Models\MemberFunction;
 use App\Models\Place;
 use App\Models\Setting;
 use App\Models\User;
+use App\Services\BadgeRegistry;
 use App\Services\VehicleBookingRegistry;
+use App\Support\Audience;
 use App\Support\FileResponse;
 use App\Support\Terms;
 use Illuminate\Database\Eloquent\Builder;
@@ -255,20 +257,33 @@ class ServicePlan
             ->whereDate('date', '>=', self::today())->orderBy('date')->orderBy('starts_at')->first();
     }
 
-    /** The next Übungsdienst for a Kamerad: one without target group, or of their Abteilung or Funktion (with sub-functions), or picked by name */
+    /**
+     * The next Übungsdienst for a Kamerad: one without target group, or of their Abteilung or Funktion (with sub-functions), or picked by name;
+     * one asking for Qualifikationen only when they hold one of them today (picked by name always)
+     */
     public function nextFor(User $user): ?Service
     {
         $groups = $user->groups()->pluck('groups.id')->all();
         $functions = $user->functions()->pluck('member_functions.id')->all();
+        $codes = null;
 
         return Service::whereDate('date', '>=', self::today())->orderBy('date')->orderBy('starts_at')->get()
-            ->first(function (Service $s) use ($user, $groups, $functions) {
+            ->first(function (Service $s) use ($user, $groups, $functions, &$codes) {
                 $wantGroups = array_map('intval', $s->group_ids ?? []);
                 $wantFunctions = MemberFunction::idsWithChildren(array_map('intval', $s->function_ids ?? []));
                 $wantUsers = array_map('intval', $s->user_ids ?? []);
+                $wantCodes = Audience::qualifications($s->qualifications);
+                if (in_array($user->id, $wantUsers, true)) {
+                    return true;
+                }
+                $inTarget = ($wantGroups === [] && $wantFunctions === [] && ($wantUsers === [] || $wantCodes !== []))
+                    || array_intersect($groups, $wantGroups) || array_intersect($functions, $wantFunctions);
+                if (! $inTarget || $wantCodes === []) {
+                    return (bool) $inTarget;
+                }
+                $codes ??= app(BadgeRegistry::class)->of($user);
 
-                return ($wantGroups === [] && $wantFunctions === [] && $wantUsers === []) || array_intersect($groups, $wantGroups)
-                    || array_intersect($functions, $wantFunctions) || in_array($user->id, $wantUsers, true);
+                return array_intersect($codes, $wantCodes) !== [];
             });
     }
 
@@ -333,7 +348,7 @@ class ServicePlan
         $this->assertMayEdit($by, $service);
         // Callers that don't know the details keep them
         $details ??= ['ends_at' => $service->ends_at, 'place_id' => $service->place_id, 'dress_code_ids' => $service->dress_code_ids ?? [],
-            'group_ids' => $service->group_ids ?? [], 'function_ids' => $service->function_ids ?? [], 'user_ids' => $service->user_ids ?? [],
+            'group_ids' => $service->group_ids ?? [], 'function_ids' => $service->function_ids ?? [], 'user_ids' => $service->user_ids ?? [], 'qualifications' => $service->qualifications ?? [],
             'owner_group_id' => $service->owner_group_id, 'organizer' => $service->organizer, 'rsvp' => $service->rsvp, 'rsvp_days' => $service->rsvp_days, 'hints' => $service->hints, 'vehicle_ids' => $service->vehicles()->pluck('vehicle_id')->all()];
         $data = $this->schedule($date, $time, $location, $details);
         $this->assertMayPlanFor($by, $data['owner_group_id']);
@@ -659,6 +674,7 @@ class ServicePlan
             'group_ids' => $groupIds ?: null,
             'function_ids' => $functionIds ?: null,
             'user_ids' => $userIds ?: null,
+            'qualifications' => Audience::qualifications(is_array($details['qualifications'] ?? null) ? $details['qualifications'] : []) ?: null,
         ];
     }
 

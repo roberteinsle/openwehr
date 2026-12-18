@@ -88,6 +88,8 @@
             <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd. Ohne @term('abteilungen'), Funktionen und Einladungen gilt der Termin für alle.</p>
         </div>
 
+        @include('partials.qualification-fields', ['model' => 'qualifications', 'selected' => $qualifications])
+
         @if($parentGroups->isNotEmpty())
             <div>
                 <p class="text-sm font-medium text-gray-700 mb-1">Eltern je @term('abteilung') (zusätzlich, z. B. Elternabend)</p>

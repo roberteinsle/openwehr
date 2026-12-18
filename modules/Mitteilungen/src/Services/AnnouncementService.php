@@ -19,7 +19,7 @@ use Throwable;
 class AnnouncementService
 {
     /**
-     * @param  array{title: string, body?: ?string, important: bool, needs_ack?: bool, visible_from?: mixed, visible_until?: mixed}  $data
+     * @param  array{title: string, body?: ?string, important: bool, needs_ack?: bool, visible_from?: mixed, visible_until?: mixed, on_monitor?: bool, archived_at?: mixed, qualifications?: ?list<string>}  $data
      * @param  int[]  $groupIds  audience by Abteilung; with $functionIds empty = everyone
      * @param  int[]  $functionIds  audience by Funktion
      * @param  list<UploadedFile>  $files  attachments to add
@@ -37,8 +37,11 @@ class AnnouncementService
         $announcement = DB::transaction(function () use ($announcement, $data, $groupIds, $functionIds, $userIds, $parentGroupIds, $by, $files) {
             $announcement ??= new Announcement(['created_by' => $by->id]);
             // The Wachen-Monitor hangs openly in the station: Mitteilungen for everyone or for Abteilungen
-            // (shown under their name) go there, never ones for Funktionen, single Kameraden or parents
-            if ($functionIds !== [] || $userIds !== [] || $parentGroupIds !== []) {
+            // (shown under their name) go there, never ones for Funktionen, Qualifikationen, single Kameraden or parents
+            if (array_key_exists('qualifications', $data)) {
+                $data['qualifications'] = Audience::qualifications($data['qualifications']) ?: null;
+            }
+            if ($functionIds !== [] || $userIds !== [] || $parentGroupIds !== [] || Audience::qualifications($data['qualifications'] ?? null) !== []) {
                 $data['on_monitor'] = false;
             }
             $announcement->fill($data)->save();
@@ -98,7 +101,7 @@ class AnnouncementService
     public function recipients(Announcement $announcement): EloquentCollection
     {
         return Audience::users('mitteilungen', $announcement->groups()->pluck('groups.id'), $announcement->functions()->pluck('member_functions.id'),
-            $announcement->invitees()->pluck('users.id'), parentsSet: $announcement->parentGroups()->exists());
+            $announcement->invitees()->pluck('users.id'), parentsSet: $announcement->parentGroups()->exists(), qualifications: $announcement->qualifications);
     }
 
     /**

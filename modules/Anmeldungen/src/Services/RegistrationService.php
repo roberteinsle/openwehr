@@ -167,6 +167,7 @@ class RegistrationService
             'group_ids' => Group::whereIn('id', array_map('intval', $data['group_ids'] ?? []))->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
             'function_ids' => MemberFunction::whereIn('id', array_map('intval', $data['function_ids'] ?? []))->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
             'user_ids' => User::whereIn('id', array_map('intval', $data['user_ids'] ?? []))->pluck('id')->map(fn ($id) => (int) $id)->values()->all(),
+            'qualifications' => Audience::qualifications(is_array($data['qualifications'] ?? null) ? $data['qualifications'] : []) ?: null,
             'require_signature' => (bool) ($data['require_signature'] ?? true),
             'guardian_required' => (bool) ($data['guardian_required'] ?? true),
             'member_signature' => (bool) ($data['member_signature'] ?? false),
@@ -194,7 +195,7 @@ class RegistrationService
     {
         $this->assertManager($by);
 
-        $copy = Form::create($form->only(['description', 'location', 'fields', 'consents', 'group_ids', 'function_ids', 'user_ids', 'require_signature', 'guardian_required', 'member_signature', 'max_participants', 'purge_days', 'card_days', 'start_time', 'end_time'])
+        $copy = Form::create($form->only(['description', 'location', 'fields', 'consents', 'group_ids', 'function_ids', 'user_ids', 'qualifications', 'require_signature', 'guardian_required', 'member_signature', 'max_participants', 'purge_days', 'card_days', 'start_time', 'end_time'])
             + ['title' => mb_substr($form->title.' (Kopie)', 0, 150), 'status' => 'draft', 'created_by' => $by->id]);
         $copy->helpers()->sync($form->helpers()->pluck('users.id')->all());
 
@@ -241,12 +242,12 @@ class RegistrationService
 
     /**
      * @return EloquentCollection<int, User> active Kameraden the form is meant for (App\Support\Audience: its Abteilungen,
-     *                                       Funktionen and Kameraden by name, everyone if none) who can register or be registered (reaches()).
+     *                                       Funktionen and Kameraden by name, everyone if none; with Qualifikationen only their holders) who can register or be registered (reaches()).
      *                                       The Betreuer are left out: they go along, they aren't asked to register.
      */
     public function audience(Form $form): EloquentCollection
     {
-        $users = Audience::users(null, collect($form->group_ids), collect($form->function_ids ?? []), collect($form->user_ids ?? []));
+        $users = Audience::users(null, collect($form->group_ids), collect($form->function_ids ?? []), collect($form->user_ids ?? []), qualifications: $form->qualifications);
         $users->loadExists('guardians');
         $helpers = $form->helpers()->pluck('users.id')->all();
 
@@ -256,7 +257,7 @@ class RegistrationService
     public function isFor(Form $form, User $member): bool
     {
         return $member->is_active && $this->reaches($form, $member)
-            && Audience::includes($member, collect($form->group_ids), collect($form->function_ids ?? []), collect($form->user_ids ?? []));
+            && Audience::includes($member, collect($form->group_ids), collect($form->function_ids ?? []), collect($form->user_ids ?? []), $form->qualifications);
     }
 
     /**

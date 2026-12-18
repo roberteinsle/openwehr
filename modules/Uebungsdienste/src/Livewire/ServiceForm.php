@@ -8,6 +8,7 @@ use App\Models\MemberFunction;
 use App\Models\Place;
 use App\Models\User;
 use App\Services\VehicleBookingRegistry;
+use App\Support\Audience;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -48,6 +49,9 @@ class ServiceForm extends Component
 
     /** @var list<string> Kameraden picked by name (e.g. a Wettkampfgruppe) */
     public array $userIds = [];
+
+    /** @var list<string> "nur mit Qualifikation": codes of the BadgeRegistry (App\Support\Audience) */
+    public array $qualifications = [];
 
     public bool $series = false;
 
@@ -95,6 +99,7 @@ class ServiceForm extends Component
             $this->groupIds = array_map('strval', $service->group_ids ?? []);
             $this->functionIds = array_map('strval', $service->function_ids ?? []);
             $this->userIds = array_map('strval', $service->user_ids ?? []);
+            $this->qualifications = Audience::qualifications($service->qualifications);
             $this->hints = (string) $service->hints;
         } else {
             // A new Dienst: the first Abteilung the planner may plan for, its target group, the first saved place
@@ -123,7 +128,7 @@ class ServiceForm extends Component
     private function details(): array
     {
         return ['ends_at' => $this->endTime, 'place_id' => $this->placeId ?: null, 'dress_code_ids' => $this->dressCodeIds,
-            'group_ids' => $this->groupIds, 'function_ids' => $this->functionIds, 'user_ids' => $this->userIds, 'owner_group_id' => $this->ownerGroupId !== '' ? (int) $this->ownerGroupId : null,
+            'group_ids' => $this->groupIds, 'function_ids' => $this->functionIds, 'user_ids' => $this->userIds, 'qualifications' => $this->qualifications, 'owner_group_id' => $this->ownerGroupId !== '' ? (int) $this->ownerGroupId : null,
             'organizer' => $this->organizer, 'vehicle_ids' => $this->vehicleIds,
             'rsvp' => $this->rsvp, 'rsvp_days' => $this->rsvpDays, 'notify' => $this->notify,
             'hints' => $this->hints, 'files' => $this->series && ! $this->service ? [] : array_values($this->uploads)];
@@ -134,7 +139,8 @@ class ServiceForm extends Component
         $this->authorize('plan-uebungsdienste');
         $user = auth()->user();
         // The type is checked by extension in ServicePlan (FileResponse::allowedExtensions()), as FileResponse serves it
-        $this->validate(['uploads.*' => ['file', 'max:'.ServiceFile::MAX_KB]], ['uploads.*.max' => 'Eine Datei ist zu groß (höchstens 10 MB).']);
+        $this->validate(['uploads.*' => ['file', 'max:'.ServiceFile::MAX_KB], 'qualifications' => ['array', 'max:'.Audience::QUALIFICATIONS_LIMIT],
+            'qualifications.*' => ['string', 'max:'.Audience::QUALIFICATION_MAX]], ['uploads.*.max' => 'Eine Datei ist zu groß (höchstens 10 MB).']);
 
         try {
             if ($this->service) {

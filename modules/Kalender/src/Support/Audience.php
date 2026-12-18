@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 /**
  * Who an event or a Terminabfrage is for, resolved by the core App\Support\Audience for the Kalender:
  * members of its Abteilungen, Kameraden with one of its Funktionen and the ones invited by name; everyone with
- * access to the Kalender when none is set. Events can also be for the parents of Abteilungen (parentGroups),
+ * access to the Kalender when none is set; Termine can ask for a Qualifikation (only its holders, App\Support\Audience). Events can also be for the parents of Abteilungen (parentGroups),
  * who are guardians and resolved by EventService::parentAudience().
  */
 class Audience
@@ -20,16 +20,19 @@ class Audience
     public const GUEST_TYPES = ['uebung'];
 
     /** The Kameraden with access to the Kalender; with an event type of GUEST_TYPES also the guests of its Abteilungen */
-    public static function users(Collection $groupIds, Collection $functionIds, Collection $userIds, ?string $type = null, bool $parentsSet = false): EloquentCollection
+    public static function users(Collection $groupIds, Collection $functionIds, Collection $userIds, ?string $type = null, bool $parentsSet = false, ?array $qualifications = null): EloquentCollection
     {
         $guests = $type !== null && in_array($type, self::GUEST_TYPES, true);
 
-        return CoreAudience::users('kalender', $groupIds, $functionIds, $userIds, $guests, $parentsSet);
+        return CoreAudience::users('kalender', $groupIds, $functionIds, $userIds, $guests, $parentsSet, $qualifications);
     }
 
-    /** Restricts a query of events or polls to those meant for the Kamerad; $events: Übungen of guest Abteilungen too, and not the ones only for parents */
+    /**
+     * Restricts a query of events or polls to those meant for the Kamerad; $events: Übungen of guest Abteilungen too,
+     * not the ones only for parents, and only with a Qualifikation they need (kal_events.qualifications)
+     */
     public static function scope(Builder $query, User $user, bool $events = false): Builder
     {
-        return CoreAudience::scope($query, $user, $events ? self::GUEST_TYPES : [], parents: $events);
+        return CoreAudience::scope($query, $user, $events ? self::GUEST_TYPES : [], parents: $events, qualifications: $events);
     }
 }

@@ -43,6 +43,8 @@ class CalendarLink
             // Rückmeldung in the Termin; the Frist is the end of the day $rsvp_days before the Dienst
             'rsvp' => (bool) $service->rsvp,
             'rsvp_deadline' => $service->rsvp && $service->rsvp_days !== null ? $day->copy()->subDays($service->rsvp_days)->endOfDay()->utc() : null,
+            // "nur mit Qualifikation": the Kalender checks it each time, so an expired one drops out of the Termin
+            'qualifications' => $service->qualifications ?: null,
         ];
         $groups = array_map('intval', $service->group_ids ?? []);
         $functions = array_map('intval', $service->function_ids ?? []);

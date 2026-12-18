@@ -71,6 +71,7 @@
                 </select>
                 <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd.</p>
             </details>
+            @include('partials.qualification-fields', ['model' => 'qualifications', 'selected' => $qualifications])
         </div>
 
         <label class="block text-sm font-medium text-gray-700">Ausführend <span class="font-normal text-gray-500">(optional, z. B. Vorstand, Wehrführung, Jugendwart – steht im Dienstplan)</span>

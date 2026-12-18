@@ -30,11 +30,11 @@ use Illuminate\Support\Carbon;
  */
 class Announcement extends Model
 {
-    protected $fillable = ['title', 'body', 'important', 'needs_ack', 'visible_from', 'visible_until', 'created_by', 'archived_at', 'on_monitor'];
+    protected $fillable = ['title', 'body', 'important', 'needs_ack', 'visible_from', 'visible_until', 'created_by', 'archived_at', 'on_monitor', 'qualifications'];
 
     protected function casts(): array
     {
-        return ['important' => 'boolean', 'needs_ack' => 'boolean', 'on_monitor' => 'boolean', 'visible_from' => 'datetime', 'visible_until' => 'datetime', 'archived_at' => 'datetime'];
+        return ['important' => 'boolean', 'needs_ack' => 'boolean', 'on_monitor' => 'boolean', 'visible_from' => 'datetime', 'visible_until' => 'datetime', 'archived_at' => 'datetime', 'qualifications' => 'array'];
     }
 
     /** "29.10.2026 19:30 – 31.10.2026" in Berlin time; a time only where one was set (not 0:00 at the start, 23:59 at the end) */
@@ -103,6 +103,9 @@ class Announcement extends Model
     {
         $names = [...$this->groups->pluck('name')->all(), ...$this->functions->pluck('name')->all(), ...$this->invitees->pluck('name')->all(),
             ...$this->parentGroups->pluck('name')->map(fn ($name) => 'Eltern '.$name)->all()];
+        if ($only = Audience::qualificationLabel($this->qualifications)) {
+            $names[] = $only;
+        }
 
         return $names === [] ? null : implode(', ', $names);
     }
@@ -147,10 +150,10 @@ class Announcement extends Model
         return $this->archived_at !== null || (bool) $this->visible_until?->isPast();
     }
 
-    /** Meant for this Kamerad (App\Support\Audience): no audience set, member of an Abteilung, holding a Funktion or picked by name */
+    /** Meant for this Kamerad (App\Support\Audience): no audience set, member of an Abteilung, holding a Funktion or picked by name; with Qualifikationen only their holders */
     public function scopeFor(Builder $query, User $user): Builder
     {
-        return Audience::scope($query, $user, parents: true);
+        return Audience::scope($query, $user, parents: true, qualifications: true);
     }
 
     /** For the parents of the child's Abteilungen (Eltern-Bereich) */
