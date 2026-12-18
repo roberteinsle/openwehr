@@ -29,6 +29,7 @@ use Modules\Kleiderkammer\KleiderkammerPlugin;
 use Modules\Kleiderkammer\src\Filament\Pages\ScanPage;
 use Modules\Maengelmanagement\MaengelmanagementPlugin;
 use Modules\Personalverwaltung\PersonalverwaltungPlugin;
+use Modules\Warnungen\WarnungenPlugin;
 
 class AdminPanelProvider extends PanelProvider
 {
@@ -79,7 +80,7 @@ class AdminPanelProvider extends PanelProvider
             // One panel for everyone who manages something: admins see all of it, module managers
             // (Kleiderwart, Wehrführung, Personalverwalter …) only their module's group (App\Filament\ModuleArea).
             // Keyed by the group name the pages use; the label is the module name this Wehr chose (Begriffe)
-            ->navigationGroups(collect(['Fahrzeugbuchung' => 'fahrzeugbuchung', 'Kleiderkammer' => 'kleiderkammer', 'Ausrüstung' => 'ausruestung', 'Mängelmanagement' => 'maengelmanagement', 'Einsatzbericht' => 'einsatzbericht', 'Personalverwaltung' => 'personalverwaltung'])
+            ->navigationGroups(collect(['Fahrzeugbuchung' => 'fahrzeugbuchung', 'Kleiderkammer' => 'kleiderkammer', 'Ausrüstung' => 'ausruestung', 'Mängelmanagement' => 'maengelmanagement', 'Einsatzbericht' => 'einsatzbericht', 'Personalverwaltung' => 'personalverwaltung', 'Warnungen' => 'warnungen'])
                 ->map(fn (string $key, string $group) => NavigationGroup::make()->label(fn () => Terms::module($key, $group)))->all())
             ->plugins([
                 FahrzeugbuchungPlugin::make(),
@@ -88,6 +89,7 @@ class AdminPanelProvider extends PanelProvider
                 MaengelmanagementPlugin::make(),
                 EinsatzberichtPlugin::make(),
                 PersonalverwaltungPlugin::make(),
+                WarnungenPlugin::make(),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([])

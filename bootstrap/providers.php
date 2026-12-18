@@ -26,6 +26,7 @@ use Modules\Schluessel\SchluesselServiceProvider;
 use Modules\Uebungsdienste\UebungsdiensteServiceProvider;
 use Modules\Unterweisungen\UnterweisungenServiceProvider;
 use Modules\Verbandbuch\VerbandbuchServiceProvider;
+use Modules\Warnungen\WarnungenServiceProvider;
 use Modules\Wartung\WartungServiceProvider;
 use Modules\Wasserkarte\WasserkarteServiceProvider;
 
@@ -58,4 +59,5 @@ return [
     GefahrstoffeServiceProvider::class,
     AnmeldungenServiceProvider::class,
     AufgabenServiceProvider::class,
+    WarnungenServiceProvider::class,
 ];
