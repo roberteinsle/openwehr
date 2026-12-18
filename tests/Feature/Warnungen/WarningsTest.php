@@ -69,7 +69,7 @@ function warnSettings(array $values): void
     WarningService::saveSettings($values);
 }
 
-test('NINA: warnings of the Landkreis from the minimum level are stored and told to everyone, once', function () {
+test('NINA: warnings of the Landkreis from the minimum level are shown and told to everyone, once', function () {
     warnSettings(['nina' => true, 'nina_ars' => '01234', 'nina_min_level' => 2]);
     expect(WarningService::settings()['nina_ars'])->toBe('012340000000');
 
@@ -84,7 +84,10 @@ test('NINA: warnings of the Landkreis from the minimum level are stored and told
 
     $this->service->scan();
 
-    $warning = Warning::sole();
+    // Both are stored, the Kameraden see only the one from the minimum level on
+    expect(Warning::count())->toBe(2)->and(Warning::where('external_id', 'mow.DE-XX-002')->value('hidden_reason'))->toBe('level');
+    $warning = Warning::shown()->sole();
+    expect(WarningService::current()->pluck('id')->all())->toBe([$warning->id]);
     expect($warning->title)->toBe('Großbrand in Musterstadt')->and($warning->level)->toBe(3)->and($warning->levelLabel())->toBe('Gefahr')
         ->and($warning->description)->toBe("Starke Rauchentwicklung.\nFenster und Türen geschlossen halten.")
         ->and($warning->instruction)->toBe('Meiden Sie das Gebiet.')->and($warning->area)->toBe('Musterstadt')
@@ -97,7 +100,7 @@ test('NINA: warnings of the Landkreis from the minimum level are stored and told
     Notification::fake();
     $this->service->scan();
     Notification::assertNothingSent();
-    expect(Warning::count())->toBe(1);
+    expect(Warning::count())->toBe(2);
 });
 
 test('a warning that rises is told again, one that disappears or is cancelled ends', function () {
@@ -123,7 +126,7 @@ test('a warning that rises is told again, one that disappears or is cancelled en
     expect(Warning::sole()->ended_at)->not->toBeNull()->and(WarningService::current())->toBeEmpty();
 });
 
-test('the DWD counts only from Stufe 3 – directly and inside NINA – and NINA leaves it out while the DWD is asked', function () {
+test('the DWD is shown only from Stufe 3 – directly and inside NINA – and NINA leaves it out while the DWD is asked', function () {
     warnSettings(['nina' => true, 'nina_ars' => '012340000000', 'nina_min_level' => 1]);
     Http::fake([
         '*/dashboard/*' => Http::response([
@@ -139,13 +142,16 @@ test('the DWD counts only from Stufe 3 – directly and inside NINA – and NINA
     ]);
 
     $this->service->scan();
-    expect(Warning::pluck('external_id')->all())->toBe(['dwdmap.2'])->and(Warning::sole()->levelLabel())->toBe('Unwetterwarnung');
+    expect(Warning::shown()->pluck('external_id')->all())->toBe(['dwdmap.2'])->and(Warning::shown()->sole()->levelLabel())->toBe('Unwetterwarnung')
+        ->and(Warning::where('external_id', 'dwdmap.1')->value('hidden_reason'))->toBe('level');
 
     warnSettings(['dwd' => true, 'dwd_warncell' => '812345678']);
     $this->service->scan();
 
-    expect(Warning::current()->pluck('external_id')->all())->toBe(['dwd.2'])
-        ->and(Warning::where('external_id', 'dwdmap.2')->value('ended_at'))->not->toBeNull();
+    expect(WarningService::current()->pluck('external_id')->all())->toBe(['dwd.2'])
+        ->and(Warning::where('external_id', 'dwdmap.2')->value('hidden_reason'))->toBe('duplicate')
+        ->and(Warning::where('external_id', 'dwd.1')->value('hidden_reason'))->toBe('level')
+        ->and(Warning::where('external_id', 'dwd.3')->value('hidden_reason'))->toBe('advance');
     Http::assertSent(fn ($request) => str_contains($request->url(), 'maps.dwd.de') && str_contains(urldecode($request->url()), "WARNCELLID='812345678'")
         && str_contains($request->url(), 'Warnungen_Gemeinden'));
     // The same Unwetter again under the DWD's own id is not told a second time
@@ -259,4 +265,31 @@ test('the scan command does nothing without an enabled source or in the demo', f
     config(['demo.enabled' => true]);
     $this->artisan('warnungen:scan')->assertSuccessful();
     Http::assertNothingSent();
+});
+
+test('the admin sees every message with its time, the Kameraden only those from the chosen levels', function () {
+    warnSettings(['dwd' => true, 'dwd_warncell' => '812345678']);
+    Http::fake(['maps.dwd.de/*' => Http::response(['features' => [
+        dwdFeature('dwd.1', 'Minor', 'Amtliche WARNUNG vor FROST'),
+        dwdFeature('dwd.2', 'Extreme', 'Vorabinformation UNWETTER', 'Future'),
+    ]])]);
+    $this->service->scan();
+
+    Notification::assertNothingSent();
+    expect(WarningService::current())->toBeEmpty()->and(WarningService::log())->toHaveCount(2);
+    Livewire::actingAs($this->hanna)->test(Home::class)->assertDontSee('FROST');
+    $this->actingAs($this->hanna)->get(route('warnungen.index'))->assertOk()->assertDontSee('FROST');
+    $html = (string) app(MonitorRegistry::class)->render('warnungen.aktuell', ['size' => 'half', 'group_ids' => [], 'covered' => []]);
+    expect($html)->not->toContain('FROST');
+
+    $this->actingAs($this->admin)->get('/admin/warnungen')->assertOk()
+        ->assertSee('Alle Meldungen')->assertSee('Amtliche WARNUNG vor FROST')->assertSee('01.07.2027 14:00')
+        ->assertSee('unter der gewählten Stufe')->assertSee('Vorabinformation');
+    $this->actingAs($this->hanna)->get('/admin/warnungen')->assertForbidden();
+
+    // The admin lowers the DWD level: from the next scan on the Kameraden see the Frost too
+    warnSettings(['dwd_min_level' => 1]);
+    $this->service->scan();
+    expect(WarningService::current()->pluck('external_id')->all())->toBe(['dwd.1']);
+    Notification::assertSentTo($this->hanna, WarningNotification::class);
 });
