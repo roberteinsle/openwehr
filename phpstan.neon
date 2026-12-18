@@ -17,6 +17,7 @@ parameters:
     databaseMigrationsPath:
         - database/migrations
         - modules/Atemschutz/database/migrations
+        - modules/Aufgaben/database/migrations
         - modules/Ausruestung/database/migrations
         - modules/Einsatzbericht/database/migrations
         - modules/Expositionen/database/migrations

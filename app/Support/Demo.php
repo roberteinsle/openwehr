@@ -24,7 +24,7 @@ class Demo
         'admin' => ['label' => 'Wehrführung (Admin)', 'description' => 'Hanna Hydrant: sieht alles, auch den Admin-Bereich', 'email' => 'hanna.hydrant@example.com', 'guard' => 'web'],
         'kamerad' => ['label' => 'Kamerad', 'description' => 'Bernd Blaulicht: Einsatzabteilung ohne besondere Aufgaben', 'email' => 'bernd.blaulicht@example.com', 'guard' => 'web'],
         'geraetewart' => ['label' => 'Gerätewart', 'description' => 'Klaus Kupplung: Fahrzeuge, Geräte, Kleiderkammer, Mängel, Schlüssel', 'email' => 'klaus.kupplung@example.com', 'guard' => 'web'],
-        'jugendwart' => ['label' => 'Jugendwartin', 'description' => 'Jana Strahlrohr: Jugendfeuerwehr, Übungsdienste, Anmeldungen', 'email' => 'jana.strahlrohr@example.com', 'guard' => 'web'],
+        'jugendwart' => ['label' => 'Jugendwartin', 'description' => 'Jana Strahlrohr: Jugendfeuerwehr, Übungsdienste, Anmeldungen, Aufgaben', 'email' => 'jana.strahlrohr@example.com', 'guard' => 'web'],
         'eltern' => ['label' => 'Elternteil', 'description' => 'Petra Pumpe: Mutter von zwei Kindern in der Jugendfeuerwehr', 'email' => 'petra.pumpe@example.com', 'guard' => 'guardian'],
     ];
 

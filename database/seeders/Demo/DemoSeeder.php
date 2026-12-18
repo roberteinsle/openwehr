@@ -162,7 +162,7 @@ class DemoSeeder extends Seeder
         $roles = [
             'klaus' => ['kleiderkammer' => 'kleiderwart', 'ausruestung' => 'geraetewart', 'wartung' => 'geraetewart', 'fahrzeuge' => 'fahrzeugwart',
                 'maengelmanagement' => 'verantwortlicher', 'schluessel' => 'schluesselwart', 'fahrtenbuch' => 'fahrtenbuchwart'],
-            'jana' => ['uebungsdienste' => 'übungsdienstplaner', 'anmeldungen' => 'organisator', 'kalender' => 'terminverwalter'],
+            'jana' => ['uebungsdienste' => 'übungsdienstplaner', 'anmeldungen' => 'organisator', 'kalender' => 'terminverwalter', 'aufgaben' => 'aufgabenverteiler'],
             'sabine' => ['fahrzeugbuchung' => 'entscheider', 'mitteilungen' => 'redakteur', 'einsatzbericht' => 'einsatzleiter', 'lehrgaenge' => 'ausbildungsleiter'],
             'olaf' => ['finanzen' => 'kassenwart', 'einsatzbericht' => 'einsatzleiter'],
             'max' => ['atemschutz' => 'atemschutzwart'],

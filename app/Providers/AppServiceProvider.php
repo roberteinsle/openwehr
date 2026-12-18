@@ -19,6 +19,7 @@ use App\Services\HoursRegistry;
 use App\Services\InventoryRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\MonitorRegistry;
+use App\Services\OccasionRegistry;
 use App\Services\OrganizationSettings;
 use App\Services\ParentRegistry;
 use App\Services\PersonnelFileRegistry;
@@ -75,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(AlarmRegistry::class);
         $this->app->singleton(RsvpRegistry::class);
         $this->app->singleton(CalendarRegistry::class);
+        $this->app->singleton(OccasionRegistry::class);
 
         // Passkeys: no package routes (English, JSON); App\Services\PasskeyService works through Livewire
         Passkeys::ignoreRoutes();

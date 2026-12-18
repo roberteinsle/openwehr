@@ -7,6 +7,7 @@ use App\Services\AnnualReportRegistry;
 use App\Services\CalendarRegistry;
 use App\Services\DashboardRegistry;
 use App\Services\ModuleRegistry;
+use App\Services\OccasionRegistry;
 use App\Services\ParentRegistry;
 use App\Support\ModuleNav;
 use Illuminate\Console\Scheduling\Schedule;
@@ -75,6 +76,15 @@ class AnmeldungenServiceProvider extends ServiceProvider
         // Kalender: the Anmeldungen with a date and the Kamerad's state; a tap opens the Anmeldung
         app(CalendarRegistry::class)->register('anmeldungen.forms', 'anmeldungen',
             fn (User $user, Carbon $from, Carbon $until) => app(RegistrationService::class)->calendarEntries($user, $from, $until));
+
+        // Anlässe for other modules (Aufgaben: "fürs Zeltlager"): Anmeldungen with a date not over yet –
+        // for organisers all (drafts too, tasks are often planned first), for everyone else the ones open to them
+        $occasion = fn (Form $f) => ['id' => $f->id, 'title' => $f->title, 'starts_on' => $f->starts_on, 'url' => route('anmeldungen.show', $f)];
+        app(OccasionRegistry::class)->provide('anmeldungen', 'Anmeldung',
+            fn (User $user) => (RegistrationService::canManage($user)
+                ? Form::whereNotNull('starts_on')->whereRaw('coalesce(ends_on, starts_on) >= ?', [now('Europe/Berlin')->toDateString()])->orderBy('starts_on')->limit(100)->get()
+                : app(RegistrationService::class)->formsFor($user)->whereNotNull('starts_on'))->map($occasion),
+            fn (int $id) => ($f = Form::find($id)) ? $occasion($f) : null);
 
         app(ModuleRegistry::class)->register(
             'anmeldungen',
