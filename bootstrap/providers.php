@@ -4,6 +4,7 @@ use App\Providers\AppServiceProvider;
 use App\Providers\Filament\AdminPanelProvider;
 use Modules\Anmeldungen\AnmeldungenServiceProvider;
 use Modules\Atemschutz\AtemschutzServiceProvider;
+use Modules\Aufgaben\AufgabenServiceProvider;
 use Modules\Ausruestung\AusruestungServiceProvider;
 use Modules\Einsatzbericht\EinsatzberichtServiceProvider;
 use Modules\Expositionen\ExpositionenServiceProvider;
@@ -56,4 +57,5 @@ return [
     UnterweisungenServiceProvider::class,
     GefahrstoffeServiceProvider::class,
     AnmeldungenServiceProvider::class,
+    AufgabenServiceProvider::class,
 ];

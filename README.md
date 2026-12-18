@@ -28,7 +28,7 @@ Auf der Anmeldeseite wählst du eine Rolle und siehst openwehr mit den erfundene
 | Wehrführung (Admin) | Hanna Hydrant | alles, auch den Admin-Bereich |
 | Kamerad | Bernd Blaulicht | die App aus Sicht der Einsatzabteilung |
 | Gerätewart | Klaus Kupplung | Fahrzeuge, Geräte, Kleiderkammer, Mängel, Schlüssel |
-| Jugendwartin | Jana Strahlrohr | Jugendfeuerwehr, Übungsdienste, Anmeldungen |
+| Jugendwartin | Jana Strahlrohr | Jugendfeuerwehr, Übungsdienste, Anmeldungen, Aufgaben |
 | Elternteil | Petra Pumpe | den Eltern-Bereich für zwei Kinder der Jugendfeuerwehr |
 
 Alle Module sind eingeschaltet. Probier ruhig alles aus: Fahrzeug buchen, auf Termine antworten, einen Mangel melden. E-Mails und Push gehen nicht raus, und **jede Nacht wird alles zurückgesetzt**. Was du einträgst, sehen andere Besucher bis dahin – bitte keine echten Daten eingeben.
@@ -77,6 +77,7 @@ openwehr besteht aus einem **Kern** und **Modulen**. Der Kern bringt Anmeldung, 
 | [Schichtplan](https://github.com/roberteinsle/openwehr/wiki/Schichtplan) | Arbeitsdienste, Feste und Stände: Schichten verteilen oder selbst eintragen lassen |
 | [Mitteilungen](https://github.com/roberteinsle/openwehr/wiki/Mitteilungen) | Nachrichten der Wehrführung mit Anhängen und Lesebestätigung |
 | [Anmeldungen & Einverständnisse](https://github.com/roberteinsle/openwehr/wiki/Anmeldungen-und-Einverständnisse) | Anmeldungen für Fahrten und Zeltlager mit eigenen Feldern und Unterschrift, bei Kindern durch die Eltern; Stand für Kinder und im Kalender |
+| [Aufgaben](https://github.com/roberteinsle/openwehr/wiki/Aufgaben) | Aufgaben mit Zuständigen und Frist verteilen, z. B. fürs Zeltlager, mit Erinnerung und „Erledigt“-Meldung |
 | [Einsatzbericht](https://github.com/roberteinsle/openwehr/wiki/Einsatzbericht) | Einsätze erfassen und freigeben, Besatzung, DIVERA-Anbindung, Lagemeldungen, Jahresbericht |
 | [Atemschutzüberwachung](https://github.com/roberteinsle/openwehr/wiki/Atemschutzüberwachung) | Trupps mit Uhr, Drücken und Warnungen, Geräteträger mit G26.3 und Übungen |
 | [Gefahrstoffe](https://github.com/roberteinsle/openwehr/wiki/Gefahrstoffe) | Warntafel und Gefahrenmatrix nachschlagen, auch ohne Netz |

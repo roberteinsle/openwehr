@@ -9,6 +9,7 @@ use Modules\Atemschutz\src\Models\Team;
 use Modules\Atemschutz\src\Models\Training;
 use Modules\Atemschutz\src\Models\Warning;
 use Modules\Atemschutz\src\Models\Wearer;
+use Modules\Aufgaben\src\Models\Task;
 use Modules\Ausruestung\src\Models\Category as EquipmentCategory;
 use Modules\Ausruestung\src\Models\Equipment;
 use Modules\Einsatzbericht\src\Models\CrewMember;
@@ -65,6 +66,7 @@ class ModuleData
         $this->keys();
         $this->finance();
         $this->trips();
+        $this->tasks();
     }
 
     private function u(string $key): int
@@ -444,6 +446,32 @@ class ModuleData
                 'inspection_interval_months' => 12, 'last_inspected_on' => now()->subMonths(8)->toDateString(),
                 'next_inspection_on' => now()->addMonths(4)->toDateString(), 'is_active' => true]);
         }
+    }
+
+    /** Aufgaben around the Elternabend of the Jugendfeuerwehr: open, due soon, overdue and done */
+    private function tasks(): void
+    {
+        $evening = Event::where('title', 'Elternabend Jugendfeuerwehr')->first();
+        $occasion = $evening ? ['occasion' => 'kalender:'.$evening->id, 'occasion_title' => 'Elternabend Jugendfeuerwehr (Termin, '.$evening->starts_at->setTimezone('Europe/Berlin')->format('d.m.Y').')'] : [];
+        $today = now('Europe/Berlin')->startOfDay();
+
+        $items = [
+            ['Präsentation Zeltlager für den Elternabend vorbereiten', 'Programm, Packliste und Kosten auf drei Folien.', 7, ['jana'], 'hanna', $occasion],
+            ['Getränke für den Elternabend besorgen', 'Wasser, Saft und Kaffee für etwa 30 Personen.', 2, ['max', 'bernd'], 'jana', $occasion],
+            ['Zelte auf Vollständigkeit prüfen', 'Heringe, Stangen und Planen zählen, Fehlendes auf die Liste.', 10, ['klaus'], 'jana', []],
+            ['Erste-Hilfe-Tasche der Jugendfeuerwehr auffüllen', null, -2, ['sabine'], 'jana', []],
+        ];
+        foreach ($items as [$title, $description, $days, $assignees, $by, $extra]) {
+            $task = Task::create(['title' => $title, 'description' => $description, 'due_on' => $today->copy()->addDays($days), 'created_by' => $this->u($by), ...$extra]);
+            $task->assignees()->sync(array_map(fn ($u) => $this->u($u), $assignees));
+        }
+
+        $done = Task::create(['title' => 'Zeltplatz reservieren', 'due_on' => $today->copy()->subDays(5), 'created_by' => $this->u('hanna')]);
+        $done->forceFill(['done_at' => now()->subDays(6), 'done_by' => $this->u('jana'), 'done_note' => 'Platz 4 am See ist bestätigt.'])->save();
+        $done->assignees()->sync([$this->u('jana') => ['done_at' => now()->subDays(6), 'done_note' => 'Platz 4 am See ist bestätigt.']]);
+
+        // Half done: Max has bought the water, Bernd's part is still open
+        Task::where('title', 'Getränke für den Elternabend besorgen')->first()?->assignees()->updateExistingPivot($this->u('max'), ['done_at' => now()->subDay(), 'done_note' => 'Wasser und Saft stehen im Schulungsraum.']);
     }
 
     private function keys(): void

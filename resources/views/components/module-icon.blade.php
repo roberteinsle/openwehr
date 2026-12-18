@@ -42,6 +42,8 @@
         <rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path stroke-linecap="round" d="M5.5 16c.5-1.5 1.6-2.2 3-2.2s2.5.7 3 2.2M14 10h4M14 13h4"/>
     @elseif($key === 'expositionen')
         <path stroke-linecap="round" stroke-linejoin="round" d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7.5 15h9"/>
+    @elseif($key === 'aufgaben')
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
     @elseif($key === 'schluessel')
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a3 3 0 1 1-2.8 4H7l-1 1-1-1-1 1V9h8.2A3 3 0 0 1 15 7zM15.5 10h.01"/>
     @elseif($key === 'personalverwaltung')

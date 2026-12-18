@@ -8,6 +8,7 @@ use App\Services\DashboardRegistry;
 use App\Services\HoursRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\MonitorRegistry;
+use App\Services\OccasionRegistry;
 use App\Services\ParentRegistry;
 use App\Services\RsvpRegistry;
 use App\Services\SearchRegistry;
@@ -148,6 +149,14 @@ class KalenderServiceProvider extends ServiceProvider
         // The own Rückmeldung to a Termin for other modules' cards (Übungsdienste: "Nächster Übungsdienst")
         app(RsvpRegistry::class)->provide('kalender', fn (int $eventId, User $user) => Rsvp::status($eventId, $user));
         app(RsvpRegistry::class)->provideResponses('kalender', fn (int $eventId) => Rsvp::responses($eventId));
+
+        // Anlässe for other modules (Aufgaben: "fürs Zeltlager"): the coming Termine the user sees, half a year ahead
+        $occasion = fn (Event $e) => ['id' => $e->id, 'title' => $e->title, 'starts_on' => $e->starts_at->copy()->setTimezone('Europe/Berlin'), 'url' => route('kalender.show', $e)];
+        app(OccasionRegistry::class)->provide('kalender', 'Termin',
+            fn (User $user) => Event::visibleTo($user)->whereNull('cancelled_at')->whereNull('source_id')
+                ->where(fn ($q) => $q->whereNull('managed_by')->orWhereNotIn('managed_by', ['fuehrerscheine', 'fahrzeuge']))
+                ->where('ends_at', '>', now())->where('starts_at', '<', now()->addMonths(6))->orderBy('starts_at')->limit(150)->get()->map($occasion),
+            fn (int $id) => ($e = Event::find($id)) ? $occasion($e) : null);
 
         // Start page: Terminabfragen the Kamerad has not answered yet
         app(DashboardRegistry::class)->register('kalender', 'polls', function (User $user) {
