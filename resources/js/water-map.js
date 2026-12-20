@@ -1,6 +1,10 @@
 // Wasserkarte: all Löschwasserquellen as coloured dots (green available, red defective, grey
 // locked; an amber ring when the Prüfung is due), the Einsatzstelle with its nearest sources highlighted, "Mein Standort" by GPS, and a
 // picker to set a source's position. Leaflet with OpenStreetMap tiles – no API key in the browser.
+// The dots are drawn on one canvas, not as DOM elements, so a Landkreis with tens of thousands of
+// sources stays smooth. The Wasserkarte itself loads compact markers [id, lat, lng, status, due]
+// from the component (remote) and asks a popup's text when it is tapped; other pages (Einsatzbericht,
+// Objektpläne) still pass a few full markers {id, lat, lng, color, due, title, info, url} inline.
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -37,35 +41,87 @@ const popup = (m) => {
     return box;
 };
 
+// A compact marker from the Wasserkarte becomes the same shape as a full one
+const normalize = (m, colors) => (Array.isArray(m)
+    ? { id: m[0], lat: m[1], lng: m[2], color: colors[m[3]] ?? '#6b7280', due: m[4] === 1 }
+    : m);
+
 document.addEventListener('alpine:init', () => {
-    window.Alpine.data('waterMap', ({ markers, center, einsatz, highlight }) => ({
+    window.Alpine.data('waterMap', ({ markers = [], center, einsatz, highlight = [], remote = false, colors = {} }) => ({
         map: null,
         layer: null,
+        renderer: null,
         me: null,
         locating: false,
+        loading: remote,
         loadingOsm: false,
-        init() {
-            this.map = L.map(this.$refs.map, { scrollWheelZoom: false });
+        async init() {
+            this.map = L.map(this.$refs.map, { scrollWheelZoom: false, preferCanvas: true });
+            this.renderer = L.canvas({ padding: 0.5 });
             tiles().addTo(this.map);
             this.layer = L.layerGroup().addTo(this.map);
-            this.draw(markers, highlight);
             if (einsatz) {
                 L.marker([einsatz.lat, einsatz.lng], { icon: fire(), zIndexOffset: 1000 }).bindPopup('Einsatzstelle').addTo(this.map);
                 this.map.setView([einsatz.lat, einsatz.lng], 16);
-            } else if (markers.length) {
-                this.map.fitBounds(L.featureGroup(markers.map((m) => L.marker([m.lat, m.lng]))).getBounds().pad(0.1), { maxZoom: 16 });
+            } else if (!remote && markers.length) {
+                this.fit(markers);
             } else {
                 this.map.setView(center ?? [51.16, 10.45], center ? 14 : 6);
             }
             // Live: Livewire sends the markers again when the status changes
             window.addEventListener('water-markers', (e) => this.draw(e.detail.markers, e.detail.highlight ?? highlight));
+            if (!remote) {
+                this.draw(markers, highlight);
+                return;
+            }
+            try {
+                const data = await this.$wire.mapData();
+                this.draw(data.markers, data.highlight);
+                if (!einsatz && data.markers.length) {
+                    this.fit(data.markers);
+                }
+            } finally {
+                this.loading = false;
+            }
+        },
+        // Bounds from the coordinates directly: no throwaway marker per source
+        fit(list) {
+            let s = 90, w = 180, n = -90, e = -180;
+            list.forEach((raw) => {
+                const m = normalize(raw, colors);
+                s = Math.min(s, m.lat);
+                n = Math.max(n, m.lat);
+                w = Math.min(w, m.lng);
+                e = Math.max(e, m.lng);
+            });
+            this.map.fitBounds(L.latLngBounds([s, w], [n, e]).pad(0.1), { maxZoom: 16 });
         },
         draw(list, ids = []) {
             this.layer.clearLayers();
-            list.forEach((m) => {
-                const big = ids.includes(m.id);
-                L.marker([m.lat, m.lng], { icon: dot(m.color, big, m.due), zIndexOffset: big ? 500 : 0 }).bindPopup(popup(m)).addTo(this.layer);
+            const all = list.map((m) => normalize(m, colors));
+            // Highlighted ones last, so they lie on top
+            const big = all.filter((m) => ids.includes(m.id));
+            all.filter((m) => !ids.includes(m.id)).concat(big).forEach((m) => {
+                const isBig = ids.includes(m.id);
+                const dotMarker = L.circleMarker([m.lat, m.lng], {
+                    renderer: this.renderer,
+                    radius: isBig ? 11 : 7,
+                    fillColor: m.color,
+                    fillOpacity: 1,
+                    color: isBig ? '#1B2645' : (m.due ? '#f59e0b' : '#fff'),
+                    weight: isBig ? 4 : 3,
+                });
+                dotMarker.on('click', () => this.open(m));
+                dotMarker.addTo(this.layer);
             });
+        },
+        // One popup for all dots. Full markers carry their text; the Wasserkarte asks for it when a dot is tapped
+        async open(m) {
+            const box = L.popup({ offset: [0, -4] }).setLatLng([m.lat, m.lng]).setContent(m.title ? popup(m) : 'Lade …').openOn(this.map);
+            if (!m.title) {
+                const info = await this.$wire.sourceInfo(m.id);
+                box.setContent(info ? popup(info) : 'Nicht mehr vorhanden');
+            }
         },
         // Hydrantenwart: take over what OpenStreetMap has in the visible section (preview first)
         async osmPreview() {
