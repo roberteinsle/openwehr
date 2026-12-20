@@ -21,8 +21,9 @@
         <select wire:model.live="status" class="{{ $select }}" aria-label="Status"><option value="">Jeder Status</option>@foreach(\Modules\Wasserkarte\src\Models\Source::STATUSES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach<option value="due">Prüfung fällig (30 Tage)</option></select>
     </div>
 
-    <div wire:ignore x-data="waterMap({ markers: @js($markers), center: null, einsatz: @js($einsatz ? ['lat' => (float) $einsatz->latitude, 'lng' => (float) $einsatz->longitude] : null), highlight: @js($highlight) })" class="relative overflow-hidden rounded-2xl border border-gray-200">
+    <div wire:ignore x-data="waterMap({ remote: true, colors: @js(\Modules\Wasserkarte\src\Models\Source::COLORS), center: null, einsatz: @js($einsatz ? ['lat' => (float) $einsatz->latitude, 'lng' => (float) $einsatz->longitude] : null) })" class="relative overflow-hidden rounded-2xl border border-gray-200">
         <div x-ref="map" class="h-[60vh] min-h-80 w-full"></div>
+        <p x-show="loading" class="absolute left-3 top-3 z-[500] rounded-lg bg-white px-3 py-2 text-sm text-gray-700 shadow">Lade Wasserquellen …</p>
         <div class="absolute right-3 top-3 z-[500] flex flex-col items-end gap-2">
             <button type="button" x-on:click="locate" class="rounded-lg bg-white px-3 py-2 text-sm font-semibold text-fw-navy shadow" x-text="locating ? 'Suche …' : 'Mein Standort'"></button>
             @if($canManage)
@@ -58,7 +59,10 @@
     @endif
 
     <section class="space-y-2">
-        <p class="text-sm font-semibold text-gray-900">Alle Wasserquellen ({{ $sources->count() }})</p>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-sm font-semibold text-gray-900">{{ trim($search) !== '' ? 'Treffer' : 'Alle Wasserquellen' }} ({{ $total }})</p>
+            <input type="search" wire:model.live.debounce.400ms="search" maxlength="100" placeholder="Nummer oder Lage suchen" aria-label="Wasserquellen suchen" class="{{ $select }} w-full sm:w-64">
+        </div>
         <div class="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white shadow-sm">
             @forelse($sources as $s)
                 <a href="{{ route('wasserkarte.source', $s) }}" class="flex items-center justify-between gap-3 p-3 text-sm hover:bg-gray-50" wire:key="s-{{ $s->id }}">
@@ -69,8 +73,18 @@
                     <span class="shrink-0 text-xs {{ $s->inspectionOverdue() ? 'font-semibold text-amber-800' : 'text-gray-500' }}">{{ $s->status !== 'available' ? $s->statusLabel() : ($s->inspectionOverdue() ? 'Prüfung überfällig' : ($s->last_inspected_on ? 'geprüft '.$s->last_inspected_on->format('m/Y') : '')) }}</span>
                 </a>
             @empty
+                @if(trim($search) !== '')
+                    <p class="p-4 text-sm text-gray-500">Keine Wasserquelle passt zur Suche.</p>
+                @else
                 <p class="p-4 text-sm text-gray-500">Noch keine Wasserquellen.@if($canManage) <a href="{{ route('wasserkarte.create') }}" class="underline">Anlegen</a> oder unter „Prüfungen & Import“ eine Liste des Wasserversorgers einlesen.@endif</p>
+                @endif
             @endforelse
         </div>
+        @if($total > $sources->count())
+            <div class="flex items-center justify-between gap-3 text-sm text-gray-500">
+                <span>{{ $sources->count() }} von {{ $total }} angezeigt</span>
+                <button type="button" wire:click="more" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-fw-navy">Weitere {{ min(\Modules\Wasserkarte\src\Livewire\MapView::PAGE, $total - $sources->count()) }} anzeigen</button>
+            </div>
+        @endif
     </section>
 </div>

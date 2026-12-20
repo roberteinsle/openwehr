@@ -75,7 +75,14 @@ class OsmImporter
     public function plan(array $objects): array
     {
         $known = Source::whereIn('osm_id', array_column($objects, 'osm_id'))->pluck('osm_id')->flip();
-        $unlinked = Source::whereNull('osm_id')->get();
+        // Only sources around the fetched section can match (a Landkreis may hold tens of thousands)
+        $margin = self::MATCH_METERS / 111320 * 2;
+        $lats = array_column($objects, 'latitude');
+        $lngs = array_column($objects, 'longitude');
+        $unlinked = $objects === [] ? collect() : Source::whereNull('osm_id')
+            ->whereBetween('latitude', [min($lats) - $margin, max($lats) + $margin])
+            ->whereBetween('longitude', [min($lngs) - $margin * 2, max($lngs) + $margin * 2])
+            ->get();
         $plan = ['new' => [], 'link' => [], 'known' => 0];
 
         foreach ($objects as $osm) {

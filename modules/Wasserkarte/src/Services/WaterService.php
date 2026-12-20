@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\ImageResizer;
 use App\Services\ModuleRegistry;
 use App\Support\Csv;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -186,7 +187,14 @@ class WaterService
      */
     public function nearest(float $lat, float $lng, int $limit = 5, int $radiusMeters = 1500): Collection
     {
-        return Source::active()->get()
+        // A box around the point in SQL first, so a Landkreis with tens of thousands of sources stays fast
+        $dLat = $radiusMeters / 111320;
+        $dLng = $radiusMeters / (111320 * max(cos(deg2rad($lat)), 0.01));
+
+        return Source::active()
+            ->whereBetween('latitude', [$lat - $dLat, $lat + $dLat])
+            ->whereBetween('longitude', [$lng - $dLng, $lng + $dLng])
+            ->get()
             ->map(fn (Source $s) => ['source' => $s, 'meters' => (int) round(self::distance($lat, $lng, $s->latitude, $s->longitude))])
             ->filter(fn ($row) => $row['meters'] <= $radiusMeters)
             ->sortBy([fn ($a, $b) => ($a['source']->status === 'available' ? 0 : 1) <=> ($b['source']->status === 'available' ? 0 : 1), fn ($a, $b) => $a['meters'] <=> $b['meters']])
@@ -204,14 +212,47 @@ class WaterService
         return 2 * $r * asin(min(1, sqrt($a)));
     }
 
-    /** @return list<array{id: int, lat: float, lng: float, color: string, title: string, info: string, url: string}> for the map */
+    /**
+     * Markers with their popup for a few sources (the Einsatzbericht's nearest ones).
+     *
+     * @return list<array{id: int, lat: float, lng: float, color: string, due: bool, title: string, info: string, url: string}>
+     */
     public static function markers(Collection $sources): array
     {
         return $sources->map(fn (Source $s) => [
             'id' => $s->id, 'lat' => $s->latitude, 'lng' => $s->longitude, 'color' => Source::COLORS[$s->status] ?? '#6b7280', 'due' => $s->inspectionDue(),
-            'title' => $s->label(), 'info' => trim($s->statusLabel().($s->inspectionDue() ? ' · Prüfung '.($s->inspectionOverdue() ? 'überfällig' : 'fällig').' ('.$s->next_inspection_on->format('d.m.Y').')' : '').($s->performance() ? ' · '.$s->performance() : '').($s->location ? ' · '.$s->location : '')),
+        ] + self::info($s))->values()->all();
+    }
+
+    /**
+     * The map's markers, compact for tens of thousands of sources: [id, lat, lng, status, due].
+     * Read without models; what a popup shows comes from info() when it is tapped.
+     *
+     * @param  Builder<Source>  $sources
+     * @return list<array{0: int, 1: float, 2: float, 3: string, 4: int}>
+     */
+    public static function compactMarkers(Builder $sources): array
+    {
+        $dueBy = now('Europe/Berlin')->startOfDay()->addDays(30)->toDateString();
+
+        return $sources->toBase()->get(['id', 'latitude', 'longitude', 'status', 'next_inspection_on'])
+            ->map(fn ($s) => [(int) $s->id, round((float) $s->latitude, 6), round((float) $s->longitude, 6), (string) $s->status,
+                $s->next_inspection_on !== null && substr((string) $s->next_inspection_on, 0, 10) <= $dueBy ? 1 : 0])
+            ->values()->all();
+    }
+
+    /**
+     * A marker's popup.
+     *
+     * @return array{title: string, info: string, url: string}
+     */
+    public static function info(Source $s): array
+    {
+        return [
+            'title' => $s->label(),
+            'info' => trim($s->statusLabel().($s->inspectionDue() ? ' · Prüfung '.($s->inspectionOverdue() ? 'überfällig' : 'fällig').' ('.$s->next_inspection_on->format('d.m.Y').')' : '').($s->performance() ? ' · '.$s->performance() : '').($s->location ? ' · '.$s->location : '')),
             'url' => route('wasserkarte.source', $s),
-        ])->values()->all();
+        ];
     }
 
     // ─── import and reminders ────────────────────────────────────────────────

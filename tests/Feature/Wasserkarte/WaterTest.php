@@ -5,6 +5,7 @@ use App\Models\Module;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -183,4 +184,54 @@ test('the map shows where an Einsatz was only while it runs, or to the Einsatzle
     // A draft, not running: Kameraden can't find out where it is by trying ids
     Livewire::actingAs($this->hanna)->withQueryParams(['einsatz' => $report->id])->test(MapView::class)
         ->assertDontSee('RD Tragehilfe')->assertDontSee('Nächste Wasserquellen zur Einsatzstelle');
+});
+
+/** Many sources around the test Einsatzstelle (a Landkreis), written without models */
+function wkManySources(int $count): void
+{
+    $now = now();
+    collect(range(1, $count))->chunk(1000)->each(fn ($chunk) => DB::table('wk_sources')->insert($chunk->map(fn (int $i) => [
+        'number' => sprintf('K-%05d', $i), 'kind' => 'unterflur', 'location' => 'Musterweg '.$i, 'status' => $i % 100 === 0 ? 'defective' : 'available',
+        'latitude' => WK_LAT + 0.2 + ($i % 200) * 0.001, 'longitude' => WK_LNG + intdiv($i, 200) * 0.001, 'is_active' => true, 'created_at' => $now, 'updated_at' => $now,
+    ])->all()));
+}
+
+test('a Landkreis with thousands of sources: the list shows a page, the map loads compact markers', function () {
+    wkManySources(3000);
+
+    $map = Livewire::actingAs($this->hanna)->test(MapView::class)
+        ->assertSee('Alle Wasserquellen (3004)')->assertSee('50 von 3004 angezeigt')->assertSee('Weitere 50 anzeigen');
+    expect(substr_count($map->html(), 'wire:key="s-'))->toBe(MapView::PAGE);
+
+    $map->call('more')->assertSee('100 von 3004 angezeigt');
+    $map->set('search', 'k-02999')->assertSee('Treffer (1)')->assertSee('Musterweg 2999')->assertDontSee('angezeigt');
+    $map->set('search', 'Schulweg')->assertSee('H-002')->set('search', 'nirgendwo')->assertSee('Keine Wasserquelle passt zur Suche.');
+
+    // The page itself carries no markers; the map asks once and gets [id, lat, lng, status, due]
+    expect($map->html())->not->toContain('K-01234');
+    $data = $map->call('mapData')->effects['returns'][0];
+    expect($data['markers'])->toHaveCount(3004)
+        ->and($data['markers'][0])->toHaveCount(5)
+        ->and(collect($data['markers'])->firstWhere(0, $this->h1->id))->toBe([$this->h1->id, round(WK_LAT + 0.002, 6), WK_LNG, 'available', 0]);
+
+    $map->set('status', 'defective')->assertDispatched('water-markers', fn ($name, $params) => count($params['markers']) === 30);
+    expect($map->call('mapData')->effects['returns'][0]['markers'])->toHaveCount(30);
+
+    $info = $map->call('sourceInfo', $this->h1->id)->effects['returns'][0];
+    expect($info)->title->toBe('H-001 · Unterflurhydrant')->url->toBe(route('wasserkarte.source', $this->h1));
+});
+
+test('the nearest sources and the poll stay cheap and correct with tens of thousands of sources', function () {
+    wkManySources(30000);
+
+    $started = microtime(true);
+    $nearest = $this->w->nearest(WK_LAT, WK_LNG);
+    expect($nearest->pluck('source.id')->all())->toBe([$this->h2->id, $this->h1->id, $this->pond->id])
+        // nearest() reads only the box around the point, not the whole table
+        ->and(microtime(true) - $started)->toBeLessThan(2.0);
+
+    $map = Livewire::actingAs($this->hanna)->test(MapView::class);
+    $map->call('refresh')->assertNotDispatched('water-markers');
+    DB::table('wk_sources')->where('number', 'K-12345')->update(['status' => 'locked']);
+    $map->call('refresh')->assertDispatched('water-markers', fn ($name, $params) => count($params['markers']) === 30004);
 });

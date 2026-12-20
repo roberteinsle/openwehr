@@ -3,9 +3,13 @@
 namespace Modules\Wasserkarte\src\Livewire;
 
 use App\Services\ModuleRegistry;
+use App\Services\SearchRegistry;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Json;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Einsatzbericht\src\Models\Report;
@@ -17,9 +21,14 @@ use Modules\Wasserkarte\src\Services\WaterService;
 /**
  * The Wasserkarte: all sources on the map and as list, filters, "Mein Standort" with the nearest
  * sources, and ?einsatz= for an Einsatzstelle. Polls, so a defect reported elsewhere shows up.
+ * Built for whole Landkreise (tens of thousands of sources): the map loads compact markers once
+ * through mapData() instead of the page, popups ask sourceInfo(), and the list shows a page.
  */
 class MapView extends Component
 {
+    /** Rows of the list below the map per page */
+    public const PAGE = 50;
+
     #[Url(as: 'art')]
     public string $kind = '';
 
@@ -34,10 +43,21 @@ class MapView extends Component
 
     public string $signature = '';
 
+    /** Search in the list (number or Lage) */
+    public string $search = '';
+
+    #[Locked]
+    public int $shown = self::PAGE;
+
     /** @var ?array{key: string, total: int, new: int, link: int, known: int, sample: list<string>} the OpenStreetMap preview */
     public ?array $osm = null;
 
     public ?string $flash = null;
+
+    public function mount(): void
+    {
+        $this->signature = $this->currentSignature();
+    }
 
     /** Hydrantenwart: what OpenStreetMap has in the visible map section (the objects wait in the cache) */
     public function osmPreview(float $south, float $west, float $north, float $east, OsmImporter $importer): void
@@ -94,33 +114,86 @@ class MapView extends Component
         $this->dispatchMarkers(force: true);
     }
 
-    public function updated(): void
+    public function updated(string $name): void
     {
-        $this->dispatchMarkers(force: true);
-    }
-
-    /** Every minute: new markers only when something changed */
-    public function refresh(): void
-    {
-        $this->dispatchMarkers();
-    }
-
-    private function dispatchMarkers(bool $force = false): void
-    {
-        $markers = WaterService::markers($this->sources());
-        $signature = md5(json_encode($markers));
-        if ($force || $signature !== $this->signature) {
-            $this->signature = $signature;
-            $this->dispatch('water-markers', markers: $markers, highlight: $this->highlight());
+        if (in_array($name, ['kind', 'status'], true)) {
+            $this->shown = self::PAGE;
+            $this->dispatchMarkers(force: true);
+        } elseif ($name === 'search') {
+            $this->shown = self::PAGE;
         }
     }
 
-    private function sources()
+    public function more(): void
+    {
+        $this->shown += self::PAGE;
+    }
+
+    /** Every minute: new markers and a new list only when something changed */
+    public function refresh(): void
+    {
+        if (! $this->dispatchMarkers()) {
+            $this->skipRender();
+        }
+    }
+
+    /**
+     * The map's data, fetched once by the browser: compact markers [id, lat, lng, status, due]
+     * and the ids to highlight.
+     *
+     * @return array{markers: list<array{0: int, 1: float, 2: float, 3: string, 4: int}>, highlight: list<int>}
+     */
+    #[Json]
+    public function mapData(): array
+    {
+        $this->signature = $this->currentSignature();
+
+        return ['markers' => WaterService::compactMarkers($this->sources()), 'highlight' => $this->highlight()];
+    }
+
+    /**
+     * What a marker's popup shows, asked when it is tapped.
+     *
+     * @return ?array{title: string, info: string, url: string}
+     */
+    #[Json]
+    public function sourceInfo(int $id): ?array
+    {
+        $source = Source::active()->find($id);
+
+        return $source ? WaterService::info($source) : null;
+    }
+
+    /** @return bool whether markers were sent */
+    private function dispatchMarkers(bool $force = false): bool
+    {
+        $signature = $this->currentSignature();
+        if (! $force && $signature === $this->signature) {
+            return false;
+        }
+        $this->signature = $signature;
+        $this->dispatch('water-markers', markers: WaterService::compactMarkers($this->sources()), highlight: $this->highlight());
+
+        return true;
+    }
+
+    /** Changes when a marker would look different: computed in the database, so the poll stays cheap */
+    private function currentSignature(): string
+    {
+        $hash = $this->sources()->reorder()
+            ->selectRaw("md5(coalesce(string_agg(id || ':' || status || ':' || coalesce(next_inspection_on::text, '') || ':' || latitude || ':' || longitude, ',' order by id), '')) as h")
+            ->value('h');
+
+        return md5($hash.'|'.now('Europe/Berlin')->toDateString().'|'.json_encode($this->point).'|'.$this->reportId);
+    }
+
+    /** @return Builder<Source> */
+    private function sources(): Builder
     {
         return Source::active()->when($this->kind !== '', fn ($q) => $q->where('kind', $this->kind))
             ->when(array_key_exists($this->status, Source::STATUSES), fn ($q) => $q->where('status', $this->status))
             ->when($this->status === 'due', fn ($q) => $q->whereDate('next_inspection_on', '<=', now('Europe/Berlin')->addDays(30)->toDateString()))
-            ->orderBy('number')->get();
+            ->orderBy('number')->orderBy('id');
     }
 
     private function einsatz(): ?Report
@@ -145,18 +218,17 @@ class MapView extends Component
 
     public function render(WaterService $water)
     {
-        $sources = $this->sources();
         $einsatz = $this->einsatz();
         $at = $einsatz ? ['lat' => (float) $einsatz->latitude, 'lng' => (float) $einsatz->longitude] : $this->point;
-        $markers = WaterService::markers($sources);
-        $this->signature = $this->signature ?: md5(json_encode($markers));
+        $term = mb_substr(trim($this->search), 0, 100);
+        $list = $this->sources()->when($term !== '', fn ($q) => $q->where(fn ($q) => $q->where('number', 'ilike', SearchRegistry::like($term))
+            ->orWhere('location', 'ilike', SearchRegistry::like($term))));
 
         return view('wasserkarte::livewire.map-view', [
-            'sources' => $sources,
-            'markers' => $markers,
+            'sources' => (clone $list)->limit($this->shown)->get(),
+            'total' => $list->count(),
             'einsatz' => $einsatz,
             'nearest' => $at ? $water->nearest($at['lat'], $at['lng']) : collect(),
-            'highlight' => $this->highlight(),
             'counts' => Source::active()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
             'due' => Source::active()->whereDate('next_inspection_on', '<=', now('Europe/Berlin')->addDays(30)->toDateString())->count(),
             'canManage' => WaterService::canManage(auth()->user()),
