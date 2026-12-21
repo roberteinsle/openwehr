@@ -141,6 +141,18 @@ class Event extends Model
         return $user->canManageKalender() ? $query : Audience::scope($query, $user, events: true);
     }
 
+    /** Without the Termine the Kamerad declined (the answer that counts, so the parents' for a child): Kalender-Abo */
+    public function scopeNotDeclinedBy(Builder $query, User $user): Builder
+    {
+        return $query->whereDoesntHave('responses', fn ($r) => $r->where('user_id', $user->id)->where('status', 'no'));
+    }
+
+    /** Without the parent Termine this parent address declined for itself (parent Kalender-Abo) */
+    public function scopeNotDeclinedByParent(Builder $query, string $parentHash): Builder
+    {
+        return $query->whereDoesntHave('parentResponses', fn ($r) => $r->where('parent_hash', $parentHash)->where('status', 'no'));
+    }
+
     /** Termine for the parents of the child's Abteilungen (Eltern-Bereich, parent Kalender-Abo) */
     public function scopeForParentsOf(Builder $query, User $child): Builder
     {

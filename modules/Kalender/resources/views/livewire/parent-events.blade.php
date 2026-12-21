@@ -90,7 +90,7 @@
 
     <div class="rounded-xl bg-gray-50 p-3 text-sm">
         <p class="font-medium text-gray-900">Im Handy-Kalender abonnieren</p>
-        <p class="text-gray-600">Eine Adresse für Google, Apple oder Outlook mit den Terminen all deiner Kinder – Änderungen kommen automatisch.</p>
+        <p class="text-gray-600">Eine Adresse für Google, Apple oder Outlook mit den Terminen all deiner Kinder – Änderungen kommen automatisch, abgesagte Termine verschwinden daraus.</p>
         @if($feedUrl)
             <input type="text" readonly value="{{ $feedUrl }}" onclick="this.select()" class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-xs">
             <div class="mt-2 flex flex-wrap gap-3">

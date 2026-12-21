@@ -12,6 +12,8 @@ use Modules\Kalender\src\Services\IcsExporter;
 /**
  * Subscription link for phone calendars: no login, the secret token identifies the Kamerad – or a parent
  * (Eltern-Bereich), whose link has the Termine of all their children, each titled with the child's name.
+ * Declined Termine are left out (Zugesagt, Vielleicht, no answer yet and Termine without Rückmeldung stay),
+ * so a calendar app drops them at its next refresh.
  */
 class FeedController extends Controller
 {
@@ -27,6 +29,7 @@ class FeedController extends Controller
         } else {
             $children = $feeds->childrenFor($token);
             abort_if($children === null || $children->isEmpty(), 404);
+            $parentHash = (string) $feeds->parentHashFor($token);
             // Each child's Termine; a Termin for two siblings appears once, with both names
             $events = $children->flatMap(fn (User $child) => $this->eventsFor($child)->each(fn (Event $e) => $e->setAttribute('for_child', $child->name)))
                 ->groupBy('id')->map(function ($same) use ($children) {
@@ -38,7 +41,7 @@ class FeedController extends Controller
                     return $event;
                 })
                 // Termine for the parents themselves (e.g. Elternabend), once even with several children
-                ->concat($children->flatMap(fn (User $child) => Event::forParentsOf($child)->where('ends_at', '>', now()->subDays(90))->where('starts_at', '<', now()->addYear())->get()))
+                ->concat($children->flatMap(fn (User $child) => Event::forParentsOf($child)->notDeclinedByParent($parentHash)->where('ends_at', '>', now()->subDays(90))->where('starts_at', '<', now()->addYear())->get()))
                 ->unique('id')->sortBy('starts_at')->values();
             // Parents can't open the Termin pages of the app: no links in the entries
             $body = $exporter->render($events, withLinks: false);
@@ -53,7 +56,7 @@ class FeedController extends Controller
 
     private function eventsFor(User $user)
     {
-        return Event::visibleTo($user)->where('ends_at', '>', now()->subDays(90))->where('starts_at', '<', now()->addYear())
+        return Event::visibleTo($user)->notDeclinedBy($user)->where('ends_at', '>', now()->subDays(90))->where('starts_at', '<', now()->addYear())
             ->orderBy('starts_at')->get();
     }
 }
