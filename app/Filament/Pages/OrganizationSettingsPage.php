@@ -6,12 +6,14 @@ use App\Models\Setting;
 use App\Services\AvatarService;
 use App\Services\OrganizationSettings;
 use App\Services\ServiceSettings;
+use App\Support\FireRanks;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -39,6 +41,9 @@ class OrganizationSettingsPage extends Page implements HasForms
 
     public string $org_code_prefix = '';
 
+    /** Bundesland: decides the Dienstgrad list (FireRanks) */
+    public ?string $org_state = null;
+
     /** Logo formats with their file extensions */
     private const LOGO_TYPES = ['image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp', 'image/svg+xml' => 'svg'];
 
@@ -62,6 +67,7 @@ class OrganizationSettingsPage extends Page implements HasForms
             'org_short_name' => $org->shortName(),
             'org_salutation' => $org->salutation(),
             'org_code_prefix' => $org->codePrefix(),
+            'org_state' => FireRanks::preset(),
         ]);
 
         // The saved keys are never sent to the browser, only the model
@@ -91,6 +97,25 @@ class OrganizationSettingsPage extends Page implements HasForms
                             ->placeholder('Deine Freiwillige Feuerwehr Musterstadt')
                             ->helperText('Schlusszeile in allen ausgehenden Mails.')
                             ->maxLength(200),
+                    ])
+                    ->columnSpanFull(),
+
+                Section::make('Bundesland und Dienstgrade')
+                    ->schema([
+                        Forms\Components\Select::make('org_state')
+                            ->label('Bundesland')
+                            ->options(FireRanks::presets())
+                            ->in(array_keys(FireRanks::PRESETS))
+                            ->required()
+                            ->selectablePlaceholder(false)
+                            ->live()
+                            ->helperText(function (Get $get) {
+                                $preset = FireRanks::PRESETS[$get('org_state')] ?? FireRanks::PRESETS[FireRanks::DEFAULT];
+
+                                return 'Bestimmt die Dienstgrade bei Kameraden und beim Befördern. Liste: '
+                                    .implode(', ', $preset['male']).'. Quelle: '.$preset['source']
+                                    .'. Gespeicherte Dienstgrade bleiben beim Wechsel erhalten.';
+                            }),
                     ])
                     ->columnSpanFull(),
 
@@ -135,6 +160,7 @@ class OrganizationSettingsPage extends Page implements HasForms
         Setting::set('org_short_name', $data['org_short_name'] ?: null);
         Setting::set('org_salutation', $data['org_salutation'] ?: null);
         Setting::set('org_code_prefix', $data['org_code_prefix'] ?: null);
+        FireRanks::choose($data['org_state'] ?? null);
 
         $file = collect(is_array($data['logo'] ?? null) ? $data['logo'] : [$data['logo'] ?? null])
             ->first(fn ($f) => $f instanceof TemporaryUploadedFile);
