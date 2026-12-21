@@ -143,6 +143,23 @@ test('parents see the Termin in the Eltern-Bereich and the Terminverwaltung sees
     expect($csv)->toContain('Eltern (Paul Pumpe, Pia Pumpe)')->toContain('komme später');
 });
 
+test('the parents follow the Kameraden in the list, sorted by answer like them', function () {
+    $from = Carbon::parse('2027-06-15 19:00', 'Europe/Berlin');
+    $events = app(EventService::class);
+    $event = $events->create([
+        'title' => 'Familientag', 'type' => 'veranstaltung', 'rsvp' => true, 'starts_at' => $from, 'ends_at' => $from->copy()->addHours(2),
+    ], [$this->jf->id], null, parentGroupIds: [$this->jf->id, $this->aktive->id])->first();
+    $events->respond($event, $this->pia, 'no');
+    $events->respondAsParent($event, $this->mum, 'no');
+    $events->respondAsParent($event, $this->dad, 'yes');
+
+    expect($events->participantRows($event)->pluck('user.name')->all())->toBe(['Paul Pumpe', 'Pia Pumpe'])
+        ->and($events->parentRows($event)->pluck('name')->all())->toBe(['Bernd Blaulicht', 'Petra Pumpe']);
+
+    $this->actingAs($this->manager)->get(route('kalender.participants.print', $event))->assertOk()
+        ->assertSeeInOrder(['Paul Pumpe', 'Pia Pumpe', 'Bernd Blaulicht', 'Petra Pumpe']);
+});
+
 test('a Termin for the child and for the parents is one card with both answers', function () {
     // Übungsdienst for the Jugendfeuerwehr and "Eltern Jugendfeuerwehr", plus an Elternabend only for the parents
     $dienst = elternabend(['title' => 'Übungsdienst JF', 'type' => 'uebung'], [$this->jf->id]);
