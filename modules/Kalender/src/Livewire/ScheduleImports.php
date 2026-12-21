@@ -10,7 +10,7 @@ use Livewire\WithFileUploads;
 use Modules\Kalender\src\Models\ScheduleImport;
 use Modules\Kalender\src\Services\ScheduleImportService;
 
-/** Dienstplan import, step 1: upload an Excel/CSV plan and see the earlier imports */
+/** Dienstplan import, step 1: upload an Excel/Word/CSV plan and see the earlier imports */
 class ScheduleImports extends Component
 {
     use WithFileUploads;
@@ -27,7 +27,7 @@ class ScheduleImports extends Component
     {
         $this->resetErrorBag();
         $this->validate(['file' => ['required', 'file', 'max:2048']],
-            ['file.required' => 'Bitte eine Datei wählen.', 'file.*' => 'Bitte eine Excel-Datei (.xlsx) oder CSV-Datei bis 2 MB.']);
+            ['file.required' => 'Bitte eine Datei wählen.', 'file.*' => 'Bitte eine Excel-Datei (.xlsx), Word-Datei (.docx) oder CSV-Datei bis 2 MB.']);
         /** @var User $user */
         $user = auth()->user();
         try {

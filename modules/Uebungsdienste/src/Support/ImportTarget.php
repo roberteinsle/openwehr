@@ -33,7 +33,7 @@ class ImportTarget
     }
 
     /**
-     * @param  array{date: string, start: ?string, end: ?string, location: ?string, place_id: ?int, dress_code_ids: list<int>, group_ids: list<int>, function_ids: list<int>, organizer: ?string}  $row
+     * @param  array{date: string, end_date?: ?string, start: ?string, end: ?string, details?: ?string, location: ?string, place_id: ?int, dress_code_ids: list<int>, group_ids: list<int>, function_ids: list<int>, organizer: ?string}  $row
      */
     public static function create(User $by, array $row): int
     {
@@ -56,6 +56,8 @@ class ImportTarget
             'function_ids' => $row['function_ids'],
             'owner_group_id' => $owner,
             'organizer' => $row['organizer'],
+            // Further lines of the plan's cell ("Ausarbeitung vom Jugendausschuss") as Hinweise für Teilnehmer
+            ...(filled($row['details'] ?? null) ? ['hints' => $row['details']] : []),
             'notify' => false,
         ])->id;
     }

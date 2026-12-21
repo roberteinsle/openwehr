@@ -86,6 +86,14 @@ function dienstplanXlsx(): string
     return $path;
 }
 
+/** "Alle Mitglieder" (Kameradschaftsabend) is meant for the whole Wehr: say so, nothing is "alle" by itself */
+function forEveryone(ScheduleImport $import): ScheduleImport
+{
+    app(ScheduleImportService::class)->setMapping(User::where('is_admin', true)->firstOrFail(), $import, 'audience', 'Alle Mitglieder', [ScheduleImportService::ALL]);
+
+    return $import->refresh();
+}
+
 function dienstplanUpload(?string $path = null, string $name = 'dienstplan-2027.xlsx'): UploadedFile
 {
     return new UploadedFile($path ?? dienstplanXlsx(), $name, null, null, true);
@@ -142,6 +150,11 @@ test('times and dates in the forms plans use', function () {
 test('uploading only makes a draft: statuses, guessed mappings, nothing in the Kalender or Übungsdienstplaner', function () {
     $import = $this->imports->upload($this->admin, dienstplanUpload());
 
+    // no Zielgruppe for "Alle Mitglieder" yet: the row can't be taken over until one is chosen
+    $party = fn () => $import->rows()->where('title', 'Kameradschaftsabend')->sole();
+    expect($party())->status->toBe('error')->include->toBeFalse()->note->toContain('Zielgruppe');
+    forEveryone($import);
+
     expect(Event::count())->toBe(0)->and(Service::count())->toBe(0)
         ->and($import->status)->toBe('draft');
     $rows = $import->rows()->get()->keyBy(fn ($r) => $r->sheet.' '.$r->title.' '.$r->date->toDateString());
@@ -157,13 +170,13 @@ test('uploading only makes a draft: statuses, guessed mappings, nothing in the K
         ->and($mappings['audience']['aktive'])->toBe(['g:'.$this->active->id])
         ->and($mappings['audience']['aktive + jugendfeuerwehr'])->toBe(['g:'.$this->active->id, 'g:'.$this->youth->id])
         ->and($mappings['audience']['vorstand'])->toBe(['f:'.$this->board->id])
-        ->and($mappings['audience']['alle mitglieder'])->toBe([])
+        ->and($mappings['audience']['alle mitglieder'])->toBe([ScheduleImportService::ALL])
         ->and($mappings['dress']['einsatzkleidung'])->toBe([$this->turnout->id])
         ->and($mappings['dress']['privat'])->toBe([]);
 });
 
 test('applying creates Termine and Übungsdienste without any notification, Übungsdienste stay unannounced', function () {
-    $import = $this->imports->upload($this->admin, dienstplanUpload());
+    $import = forEveryone($this->imports->upload($this->admin, dienstplanUpload()));
     $result = $this->imports->apply($this->admin, $import);
 
     expect($result)->toBe(['created' => 6, 'failed' => 0]);
@@ -199,8 +212,10 @@ test('applying creates Termine and Übungsdienste without any notification, Übu
 });
 
 test('importing the same plan again marks everything as already there', function () {
-    $this->imports->apply($this->admin, $this->imports->upload($this->admin, dienstplanUpload()));
+    $this->imports->apply($this->admin, forEveryone($this->imports->upload($this->admin, dienstplanUpload())));
+    // the choice "Alle Kameraden" is remembered for the next plan
     $again = $this->imports->upload($this->admin, dienstplanUpload());
+    expect($again->mappings['audience']['alle mitglieder'])->toBe([ScheduleImportService::ALL]);
 
     $rows = $again->rows()->where('sheet', 'Mitglieder')->where('date', '>=', '2027-04-01')->get();
     expect($rows->pluck('status')->unique()->all())->toBe(['exists'])
@@ -238,7 +253,7 @@ test('what a row becomes: per Dienst name for all of them, or for a single row; 
 });
 
 test('undo removes what nobody worked on and keeps Termine with Rückmeldungen', function () {
-    $import = $this->imports->upload($this->admin, dienstplanUpload());
+    $import = forEveryone($this->imports->upload($this->admin, dienstplanUpload()));
     $this->imports->apply($this->admin, $import);
     $party = Event::where('title', 'Kameradschaftsabend')->sole();
     $party->update(['rsvp' => true]);
@@ -309,6 +324,7 @@ test('the pages: upload, check with "Wird zu", apply, undo', function () {
     Livewire::actingAs($this->admin)->test(ScheduleImportReview::class, ['import' => $import])
         ->call('setRowTarget', $party->id, 'type:dienst')
         ->call('toggleAudience', 'aktive', 'g:'.$this->youth->id)
+        ->call('toggleAudience', 'alle mitglieder', ScheduleImportService::ALL)
         ->call('apply')->assertSee('6 übernommen')->assertSee('Es wurde niemand benachrichtigt')->assertSee('Zum Übungsdienstplaner')
         ->call('undo')->assertSee('6 entfernt');
 
