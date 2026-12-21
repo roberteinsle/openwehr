@@ -67,7 +67,7 @@ class LogResource extends Resource
                         'created' => 'success',
                         'deleted', 'transferred' => 'danger',
                         'mail' => 'info',
-                        'login', 'impersonate' => 'warning',
+                        'login', 'impersonate', 'impersonate_parent' => 'warning',
                         default => 'gray',
                     }),
                 Tables\Columns\TextColumn::make('subject_label')

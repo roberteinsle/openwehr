@@ -651,6 +651,25 @@ class UserResource extends Resource
             });
     }
 
+    /** "Als Elternteil ansehen" on a guardian row: the Eltern-Bereich exactly as this parent sees it */
+    public static function impersonateParentAction(Actions\Action $action): Actions\Action
+    {
+        return $action
+            ->label('Als Elternteil ansehen')
+            ->icon('heroicon-o-eye')
+            ->color('gray')
+            ->visible(fn (Guardian $record) => filled($record->email) && (bool) $record->user?->is_active)
+            ->requiresConfirmation()
+            ->modalHeading(fn (Guardian $record) => 'Eltern-Bereich als '.$record->name.' ansehen?')
+            ->modalDescription('Du bist dann mit dem Eltern-Zugang dieser Adresse angemeldet und siehst den Eltern-Bereich genau so: nur die Kinder dieser Adresse und ihre Termine, Anmeldungen und Ausrüstung. Alles, was du tust, geschieht in ihrem Namen. Oben steht „Zurück zum Admin“.')
+            ->modalSubmitActionLabel('Ansehen')
+            ->action(function (Guardian $record, Impersonation $impersonation) {
+                $impersonation->startParent(auth()->user(), $record);
+
+                return redirect()->route('parents.index');
+            });
+    }
+
     /**
      * "Modul freischalten": module and (if the module has roles) role. Shared by the bulk action on the
      * selection and the header action on everything the filters currently show.
