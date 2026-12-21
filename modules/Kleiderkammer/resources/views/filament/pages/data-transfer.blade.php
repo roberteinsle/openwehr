@@ -1,14 +1,14 @@
 <x-filament-panels::page>
-    <div class="space-y-6">
+    <div style="display: grid; gap: 1.5rem;">
         {{-- Export --}}
         <x-filament::section>
             <x-slot name="heading">Export</x-slot>
             <x-slot name="description">Wähle aus, was in die JSON-Datei kommen soll.</x-slot>
 
-            <form wire:submit="export">
+            <form wire:submit="export" style="display: grid; gap: 1.5rem;">
                 {{ $this->exportForm }}
 
-                <div class="mt-4">
+                <div>
                     <x-filament::button type="submit" icon="heroicon-o-arrow-down-tray" wire:loading.attr="disabled" wire:target="export">
                         Exportieren
                     </x-filament::button>
@@ -24,10 +24,10 @@
                 Bestehende Datensätze werden per Upsert aktualisiert – nichts wird gelöscht.
             </x-slot>
 
-            <form wire:submit="import">
+            <form wire:submit="import" style="display: grid; gap: 1.5rem;">
                 {{ $this->importForm }}
 
-                <div class="mt-4 flex items-center gap-3">
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
                     <x-filament::button type="submit" icon="heroicon-o-arrow-up-tray">
                         Jetzt importieren
                     </x-filament::button>

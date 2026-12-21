@@ -1,8 +1,8 @@
 <x-filament-panels::page>
-    <form wire:submit="save">
+    <form wire:submit="save" style="display: grid; gap: 1.5rem;">
         {{ $this->form }}
 
-        <div class="mt-6 flex items-center gap-3">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
             <x-filament::button type="submit">
                 Speichern
             </x-filament::button>
@@ -20,21 +20,21 @@
     </form>
 
     @if(app(\App\Services\OrganizationSettings::class)->logoUrl())
-        <div class="mt-4">
-            <p class="text-sm text-gray-500 mb-2">Aktuelles Logo:</p>
+        <div style="margin-top: 1.5rem;">
+            <p style="font-size: 0.875rem; opacity: 0.7; margin-bottom: 0.5rem;">Aktuelles Logo:</p>
             <img src="{{ app(\App\Services\OrganizationSettings::class)->logoUrl() }}"
                  alt="Wehr-Logo"
-                 class="h-16 object-contain" />
+                 style="height: 4rem; width: auto; object-fit: contain;" />
         </div>
     @endif
 
     {{-- Dienste: API keys for Google Maps and OpenRouter --}}
     <div style="margin-top: 2.5rem;">
         <h2 style="font-size: 1.125rem; font-weight: 600; margin-bottom: 1rem;">Dienste</h2>
-        <form wire:submit="saveServices">
+        <form wire:submit="saveServices" style="display: grid; gap: 1.5rem;">
             {{ $this->servicesForm }}
 
-            <div style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
                 <x-filament::button type="submit">
                     Dienste speichern
                 </x-filament::button>
