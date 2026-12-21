@@ -19,7 +19,7 @@
             <label class="mr-4 inline-flex items-center gap-1.5"><input type="checkbox" wire:model.live="form.for_all" class="rounded"> alle aktiven Kameraden</label>
             @unless($form['for_all'])
                 <span class="mt-1 flex flex-wrap gap-3">@foreach($groups as $id => $n)<label class="inline-flex items-center gap-1.5"><input type="checkbox" value="{{ $id }}" wire:model="form.group_ids" class="rounded"> {{ $n }}</label>@endforeach</span>
-                <span class="mt-1 flex flex-wrap gap-3">@foreach($functions as $id => $n)<label class="inline-flex items-center gap-1.5"><input type="checkbox" value="{{ $id }}" wire:model="form.function_ids" class="rounded"> {{ $n }}</label>@endforeach</span>
+                <div class="mt-2">@include('partials.function-picker', ['model' => 'form.function_ids', 'children' => false, 'label' => 'Funktionen (schließen Unterfunktionen ein)'])</div>
             @endunless
         </fieldset>
         <textarea wire:model="form.description" rows="2" maxlength="2000" placeholder="Inhalt / Grundlage (optional)" class="{{ $in }}"></textarea>

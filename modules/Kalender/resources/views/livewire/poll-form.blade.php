@@ -42,9 +42,7 @@
                 @foreach($groups as $id => $name)<label class="inline-flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" value="{{ $id }}" wire:model="groupIds" class="rounded"> {{ $name }}</label>@endforeach
             </div>
             @if($functions->isNotEmpty())
-                <div class="mt-1 flex flex-wrap gap-3 border-t border-gray-100 pt-1">
-                    @foreach($functions as $id => $name)<label class="inline-flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" value="{{ $id }}" wire:model="functionIds" class="rounded"> {{ $name }}</label>@endforeach
-                </div>
+                <div class="mt-1 border-t border-gray-100 pt-2">@include('partials.function-picker', ['model' => 'functionIds', 'label' => 'Funktionen'])</div>
             @endif
             <select multiple size="4" wire:model="inviteeIds" class="mt-2 {{ $input }}" aria-label="Einzelne Kameraden">@foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
             <p class="mt-1 text-xs text-gray-500">Einzelne Kameraden zusätzlich (mehrere mit Strg/Cmd).</p>
