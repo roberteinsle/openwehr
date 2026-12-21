@@ -3,7 +3,6 @@
 namespace Modules\Unterweisungen\src\Livewire;
 
 use App\Models\Group;
-use App\Models\MemberFunction;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Modules\Fahrzeugbuchung\src\Models\Vehicle;
@@ -75,7 +74,6 @@ class Topics extends Component
         return view('unterweisungen::livewire.topics', [
             'topics' => Topic::with('vehicle')->withCount('sessions')->orderByDesc('is_active')->orderBy('name')->get(),
             'groups' => Group::orderBy('sort_order')->orderBy('name')->pluck('name', 'id'),
-            'functions' => MemberFunction::topLevel()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id'),
             'vehicles' => Vehicle::where('is_active', true)->orderBy('sort_order')->orderBy('name')->pluck('name', 'id'),
         ]);
     }

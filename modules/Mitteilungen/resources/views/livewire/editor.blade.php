@@ -71,14 +71,7 @@
             </div>
         </div>
         @if($functions->isNotEmpty())
-            <div>
-                <p class="text-sm text-gray-700 mb-1">… und/oder Funktionen (z. B. alle Maschinisten; schließt Unterfunktionen ein)</p>
-                <div class="flex flex-wrap gap-3">
-                    @foreach($functions as $id => $name)
-                        <label class="inline-flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" value="{{ $id }}" wire:model="functionIds" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> {{ $name }}</label>
-                    @endforeach
-                </div>
-            </div>
+            @include('partials.function-picker', ['model' => 'functionIds', 'children' => false, 'label' => '… und/oder Funktionen (z. B. alle Maschinisten; schließt Unterfunktionen ein)'])
         @endif
         <div>
             <label for="mt-invitees" class="block text-sm text-gray-700 mb-1">… und/oder einzelne Kameraden</label>

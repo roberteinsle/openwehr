@@ -4,7 +4,6 @@ namespace Modules\Kalender\src\Livewire;
 
 use App\Models\DressCode;
 use App\Models\Group;
-use App\Models\MemberFunction;
 use App\Models\Place;
 use App\Models\User;
 use App\Support\Audience;
@@ -384,7 +383,6 @@ class EventForm extends Component
             'people' => User::active()->orderBy('name')->get()->filter(fn (User $u) => $u->canUseModule('kalender'))->pluck('name', 'id'),
             'repeats' => EventService::REPEATS,
             'inSeries' => (bool) $this->event?->series_id,
-            'functions' => MemberFunction::with('parent')->orderBy('sort_order')->orderBy('name')->get()->mapWithKeys(fn (MemberFunction $f) => [$f->id => $f->fullLabel()])->sort(),
             'templates' => Template::orderBy('name')->pluck('name', 'id'),
             'places' => Place::options(),
             'dressCodes' => DressCode::options(),

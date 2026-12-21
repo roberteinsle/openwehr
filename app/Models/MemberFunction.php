@@ -49,6 +49,28 @@ class MemberFunction extends Model
         return $query->whereDoesntHave('children');
     }
 
+    /**
+     * Functions grouped for pickers (partials.function-picker): every top-level function with its sub-functions,
+     * both in the order the admin set.
+     *
+     * @return list<array{id: int, name: string, children: list<array{id: int, name: string}>}>
+     */
+    public static function tree(bool $withChildren = true): array
+    {
+        $query = self::topLevel()->orderBy('sort_order')->orderBy('name');
+        if ($withChildren) {
+            $query->with('children');
+        }
+
+        return $query->get()->map(fn (self $f) => [
+            'id' => (int) $f->id,
+            'name' => (string) $f->name,
+            'children' => $withChildren
+                ? $f->children->map(fn (self $c) => ['id' => (int) $c->id, 'name' => (string) $c->name])->values()->all()
+                : [],
+        ])->values()->all();
+    }
+
     /** The function that makes a member part of the Vorstand, together with its sub-functions */
     public const VORSTAND = 'Vorstand';
 

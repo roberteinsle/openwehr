@@ -59,10 +59,8 @@
                 </div>
             @endif
             @if($functions->isNotEmpty())
-                <details class="text-sm text-gray-700"><summary class="cursor-pointer text-gray-600">Funktionen</summary>
-                    <div class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                        @foreach($functions as $id => $name)<label class="flex items-center gap-2"><input type="checkbox" value="{{ $id }}" wire:model="functionIds" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> {{ $name }}</label>@endforeach
-                    </div>
+                <details class="text-sm text-gray-700" @if($functionIds !== []) open @endif><summary class="cursor-pointer text-gray-600">Funktionen (schließen Unterfunktionen ein)</summary>
+                    <div class="mt-2">@include('partials.function-picker', ['model' => 'functionIds'])</div>
                 </details>
             @endif
             <details class="text-sm text-gray-700" @if($userIds !== []) open @endif><summary class="cursor-pointer text-gray-600">Einzelne Kameraden (z. B. Wettkampfgruppe)</summary>
