@@ -146,9 +146,15 @@ Route::prefix('kalender')->name('kalender.')
             'Content-Disposition' => 'attachment; filename="teilnehmer-'.$event->starts_at->copy()->setTimezone('Europe/Berlin')->format('Y-m-d').'.csv"',
         ]))->whereNumber('event')->middleware('can:manage,event')->name('participants');
 
-        Route::get('/termine/{event}/teilnehmer/druck', fn (Event $event, EventService $events) => view('kalender::pages.participants-print', [
-            'event' => $event, 'people' => $events->participantRows($event), 'summary' => $events->summary($event), 'parents' => $events->parentRows($event),
-        ]))->whereNumber('event')->middleware('can:manage,event')->name('participants.print');
+        // The parents' own answers are listed only for a Termin without Kameraden (Elternabend); otherwise their
+        // answer for the child stands in the child's row and the list stays the one of the Abteilung
+        Route::get('/termine/{event}/teilnehmer/druck', function (Event $event, EventService $events) {
+            $people = $events->participantRows($event);
+
+            return view('kalender::pages.participants-print', [
+                'event' => $event, 'people' => $people, 'summary' => $events->summary($event), 'parents' => $people->isEmpty() ? $events->parentRows($event) : collect(),
+            ]);
+        })->whereNumber('event')->middleware('can:manage,event')->name('participants.print');
 
         // Terminabfragen (like Doodle): everyone with access sees the ones meant for them
         Route::get('/abfragen', fn () => view('kalender::pages.polls'))->name('polls');
