@@ -119,6 +119,30 @@ test('the subscription link shows the own events and can be renewed', function (
     $this->get(route('kalender.feed', ['token' => str_repeat('a', 48)]))->assertNotFound();
 });
 
+test('the subscription link leaves out declined Termine, but the app keeps them', function () {
+    $member = kalenderUser();
+    $events = app(EventService::class);
+    $yes = kalenderEvent('2027-06-14 19:00', attributes: ['title' => 'Zugesagter Dienst', 'rsvp' => true]);
+    $maybe = kalenderEvent('2027-06-15 19:00', attributes: ['title' => 'Vielleicht-Dienst', 'rsvp' => true]);
+    $no = kalenderEvent('2027-06-16 19:00', attributes: ['title' => 'Abgesagter Dienst', 'rsvp' => true]);
+    kalenderEvent('2027-06-17 19:00', attributes: ['title' => 'Offene Abfrage', 'rsvp' => true]);
+    kalenderEvent('2027-06-18 19:00', attributes: ['title' => 'Ohne Abfrage']);
+    $events->respond($yes, $member, 'yes');
+    $events->respond($maybe, $member, 'maybe');
+    $events->respond($no, $member, 'no');
+    // Someone else's refusal changes nothing for this Kamerad
+    $events->respond($yes, kalenderUser(), 'no');
+
+    $url = app(FeedService::class)->url($member);
+    $this->get($url)->assertOk()->assertSee('SUMMARY:Zugesagter Dienst')->assertSee('SUMMARY:Vielleicht-Dienst')
+        ->assertSee('SUMMARY:Offene Abfrage')->assertSee('SUMMARY:Ohne Abfrage')->assertDontSee('Abgesagter Dienst');
+    expect(Event::visibleTo($member)->whereKey($no->id)->exists())->toBeTrue();
+
+    // Changing the answer back brings it into the subscription again
+    $events->respond($no, $member, 'yes');
+    $this->get($url)->assertSee('SUMMARY:Abgesagter Dienst');
+});
+
 test('external calendars can not reach internal addresses (SSRF)', function () {
     Http::fake();
     foreach (['http://localhost/k.ics', 'https://intern.example.com/k.ics', 'http://169.254.169.254/latest/meta-data', 'https://kfv.example.com:5432/x', 'ftp://kfv.example.com/k.ics'] as $url) {

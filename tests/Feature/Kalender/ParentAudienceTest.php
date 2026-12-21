@@ -204,3 +204,21 @@ test('the parent Kalender-Abo has the Termine for the parents too', function () 
 
     $this->get($raw)->assertOk()->assertSee('Elternabend');
 });
+
+test('the parent Kalender-Abo leaves out what the parents declined', function () {
+    $events = app(EventService::class);
+    $abend = elternabend();
+    $dienst = kalenderEvent('2027-06-16 18:00', '20:00', ['title' => 'Jugenddienst', 'rsvp' => true], [$this->jf->id]);
+    $url = app(FeedService::class)->parentUrl('petra@example.com');
+    $this->get($url)->assertSee('Elternabend')->assertSee('SUMMARY:Paul Pumpe\\, Pia Pumpe: Jugenddienst', false);
+
+    // Paul is excused: the Termin stays for Pia only
+    $events->respondAsGuardian($dienst, $this->mum, 'no');
+    $this->get($url)->assertSee('SUMMARY:Pia Pumpe: Jugenddienst')->assertDontSee('Paul Pumpe');
+    $events->respondAsGuardian($dienst, $this->mumPia, 'no');
+    $this->get($url)->assertDontSee('Jugenddienst');
+
+    // The parents decline the Elternabend for themselves
+    $events->respondAsParent($abend, $this->mum, 'no');
+    $this->get($url)->assertOk()->assertDontSee('Elternabend');
+});

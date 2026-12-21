@@ -192,7 +192,7 @@
         <button type="button" wire:click="toggleFeed" class="text-sm font-semibold text-fw-navy underline">{{ $showFeed ? 'Kalender-Abo ausblenden' : 'Im Handy-Kalender abonnieren' }}</button>
         @if($showFeed && $feedUrl)
             <div class="mt-3 space-y-2 text-sm text-gray-700" x-data="{ copied: false }">
-                <p>Diese Adresse in Google, Apple oder Outlook als Kalender-Abo hinzufügen. Sie zeigt die Termine, die für dich bestimmt sind, und aktualisiert sich von selbst.</p>
+                <p>Diese Adresse in Google, Apple oder Outlook als Kalender-Abo hinzufügen. Sie zeigt die Termine, die für dich bestimmt sind – ohne die, bei denen du abgesagt hast – und aktualisiert sich von selbst (Outlook und Google oft nur alle paar Stunden).</p>
                 <div class="flex flex-wrap gap-2">
                     <input type="text" readonly value="{{ $feedUrl }}" class="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 font-mono text-xs" x-ref="feed">
                     <button type="button" x-on:click="navigator.clipboard.writeText($refs.feed.value); copied = true" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50" x-text="copied ? 'Kopiert' : 'Kopieren'"></button>
