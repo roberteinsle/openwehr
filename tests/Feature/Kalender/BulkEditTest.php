@@ -93,6 +93,45 @@ test('only the ticked fields change, times stay per Termin', function () {
     expect($this->c->fresh()->title)->toBe('Jugenddienst');
 });
 
+test('the Qualifikation is replaced on all Termine, so only Anwärter are meant', function () {
+    $candidate = kalenderUser(attributes: ['name' => 'Fritz Funke']);
+    $candidate->forceFill(['is_candidate' => true])->save();
+    foreach ([$this->a, $this->b] as $event) {
+        $event->groups()->detach();
+    }
+    $this->b->update(['qualifications' => ['AGT']]);
+
+    // Differing values are marked; a code nobody holds right now stays selectable
+    bulkEditor([$this->a->id, $this->b->id])
+        ->assertSet('qualifications', [])
+        ->assertSee('nur mit AGT (1×)')
+        ->set('change.qualifications', true)
+        ->assertSeeHtml('value="AGT"')
+        ->assertSeeHtml('value="Anwärter"')
+        ->set('qualifications', ['Anwärter'])
+        ->call('save')
+        ->assertHasNoErrors()
+        ->assertSee('bei allen: nur Anwärter');
+
+    expect($this->a->fresh()->qualifications)->toBe(['Anwärter'])
+        ->and($this->b->fresh()->qualifications)->toBe(['Anwärter'])
+        ->and(Event::visibleTo($candidate)->whereKey($this->a->id)->exists())->toBeTrue()
+        ->and(Event::visibleTo($this->member)->whereKey($this->a->id)->exists())->toBeFalse();
+});
+
+test('the Qualifikation stays unless ticked and is removed when none is chosen', function () {
+    $this->a->update(['qualifications' => ['Anwärter']]);
+
+    bulkEditor([$this->a->id])->assertSet('qualifications', ['Anwärter'])
+        ->set('change.title', true)->set('title', 'Anwärterlehrgang')->call('save')->assertHasNoErrors();
+    expect($this->a->fresh()->qualifications)->toBe(['Anwärter']);
+
+    bulkEditor([$this->a->id])->set('change.qualifications', true)->set('qualifications', [str_repeat('x', 30)])->call('save')
+        ->assertHasErrors('qualifications.0');
+    bulkEditor([$this->a->id])->set('change.qualifications', true)->set('qualifications', [])->call('save')->assertHasNoErrors();
+    expect($this->a->fresh()->qualifications)->toBeNull();
+});
+
 test('nothing ticked changes nothing, wrong values are refused', function () {
     bulkEditor([$this->a->id])->call('save')->assertHasErrors('change');
 

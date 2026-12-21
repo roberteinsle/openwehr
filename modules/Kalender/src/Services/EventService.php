@@ -126,7 +126,7 @@ class EventService
     }
 
     /** The fields the Sammeländerung can set on many Termine at once */
-    public const BULK_FIELDS = ['title', 'type', 'place', 'organizer', 'dress_code_ids', 'groups', 'functions', 'rsvp', 'is_public'];
+    public const BULK_FIELDS = ['title', 'type', 'place', 'organizer', 'dress_code_ids', 'groups', 'functions', 'qualifications', 'rsvp', 'is_public'];
 
     /**
      * Sammeländerung: sets only the given fields on every event, everything else (times, other fields,
