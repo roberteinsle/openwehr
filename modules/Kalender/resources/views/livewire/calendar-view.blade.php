@@ -4,12 +4,21 @@
     $weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 @endphp
 <div class="space-y-6">
+    @if(session('kalender.bulk'))<p class="rounded-lg bg-green-50 px-4 py-2 text-sm text-green-800">{{ session('kalender.bulk') }}</p>@endif
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-bold text-gray-900">Kalender</h1>
         <div class="flex flex-wrap items-center gap-2">
-            <select wire:model.live="type" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
+            <select wire:model.live="type" aria-label="Terminart" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
                 <option value="">Alle Terminarten</option>
                 @foreach($types as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+            </select>
+            <select wire:model.live="audience" aria-label="Zielgruppe" class="max-w-[16rem] rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
+                <option value="">Alle Zielgruppen</option>
+                @foreach($audiences as $heading => $options)
+                    <optgroup label="{{ $heading }}">
+                        @foreach($options as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+                    </optgroup>
+                @endforeach
             </select>
             @if(auth()->user()->is_admin)
                 <a href="{{ route('kalender.monitor') }}" target="_blank" rel="noopener" class="text-sm text-fw-navy underline" title="Termin-Monitor für den Bildschirm in der Wache (für den Bildschirm ohne Anmeldung: /kalender/monitor/ + DISPLAY_TOKEN)">Termin-Monitor ↗</a>
@@ -102,6 +111,18 @@
             </div>
         @else
             @php($withEvents = collect($days)->filter(fn ($d) => $d['events']->isNotEmpty() || $d['birthdays'] !== [] || $d['entries'] !== []))
+            @if($manager && $selectable !== [])
+                <div class="mb-2 flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-3 py-2 text-sm">
+                    <button type="button" wire:click="$set('selected', @js($selectable))" class="font-semibold text-fw-navy hover:underline">Alle auswählen</button>
+                    @if($selected !== [])
+                        <button type="button" wire:click="$set('selected', [])" class="text-gray-600 hover:underline">Auswahl aufheben</button>
+                        <span class="text-gray-700">{{ count($selected) }} ausgewählt</span>
+                        <button type="button" wire:click="bulkEdit" class="ml-auto rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">Gemeinsam ändern</button>
+                    @else
+                        <span class="text-gray-500">Häkchen setzen, um mehrere Termine auf einmal zu ändern, abzusagen oder zu löschen.</span>
+                    @endif
+                </div>
+            @endif
             @if($withEvents->isEmpty())
                 <p class="text-sm text-gray-500">In diesem Monat gibt es keine Termine.</p>
             @else
@@ -127,7 +148,11 @@
                                 @endforeach
                                 @foreach($day['events'] as $event)
                                     @php($mine = $event->responses->first())
-                                    <a href="{{ route('kalender.show', $event) }}" class="flex items-start justify-between gap-3 rounded-lg px-2 py-1 hover:bg-gray-50">
+                                    <div class="flex items-start gap-1">
+                                    @if($manager && ! $event->isExternal())
+                                        <input type="checkbox" value="{{ $event->id }}" wire:model.live="selected" aria-label="{{ $event->title }} auswählen" class="mt-1.5 rounded border-gray-300 text-fw-red focus:ring-fw-red">
+                                    @endif
+                                    <a href="{{ route('kalender.show', $event) }}" class="flex min-w-0 flex-1 items-start justify-between gap-3 rounded-lg px-2 py-1 hover:bg-gray-50">
                                         <span class="min-w-0 text-sm">
                                             <span class="text-gray-500">{{ $event->all_day ? 'ganztägig' : $event->starts_at->copy()->setTimezone('Europe/Berlin')->format('H:i').'–'.$event->ends_at->copy()->setTimezone('Europe/Berlin')->format('H:i') }}</span>
                                             <span class="font-medium text-gray-900 {{ $event->isCancelled() ? 'line-through text-gray-500' : '' }}">{{ $event->title }}</span>
@@ -139,6 +164,7 @@
                                             <span class="rounded border px-1.5 py-0.5 text-xs" style="{{ $event->colorStyle() }}">{{ $event->typeLabel() }}</span>
                                         </span>
                                     </a>
+                                    </div>
                                 @endforeach
                             </div>
                         </div>
