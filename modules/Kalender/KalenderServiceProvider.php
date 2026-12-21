@@ -24,6 +24,7 @@ use Modules\Kalender\src\Console\Commands\CloseAttendance;
 use Modules\Kalender\src\Console\Commands\RemindPendingResponses;
 use Modules\Kalender\src\Console\Commands\SyncCalendarSources;
 use Modules\Kalender\src\Livewire\AttendanceSettings;
+use Modules\Kalender\src\Livewire\BulkEdit;
 use Modules\Kalender\src\Livewire\CalendarView;
 use Modules\Kalender\src\Livewire\EventDetail;
 use Modules\Kalender\src\Livewire\EventForm;
@@ -107,6 +108,7 @@ class KalenderServiceProvider extends ServiceProvider
             fn (array $options) => KalenderMonitorPanel::upcoming($options),
             'Die nächsten Termine aller '.Terms::word('abteilungen').' als Liste.', 25);
         Livewire::component('kalender.event-form', EventForm::class);
+        Livewire::component('kalender.bulk-edit', BulkEdit::class);
         Livewire::component('kalender.event-detail', EventDetail::class);
         Livewire::component('kalender.sources', Sources::class);
         Livewire::component('kalender.schedule-imports', ScheduleImports::class);

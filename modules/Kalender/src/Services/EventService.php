@@ -125,6 +125,48 @@ class EventService
         $this->tellChange($event->refresh(), $oldTime, $oldLocation, $by, $notify);
     }
 
+    /** The fields the Sammeländerung can set on many Termine at once */
+    public const BULK_FIELDS = ['title', 'type', 'place', 'organizer', 'dress_code_ids', 'groups', 'functions', 'rsvp', 'is_public'];
+
+    /**
+     * Sammeländerung: sets only the given fields on every event, everything else (times, other fields,
+     * invitees, parents) stays as it is. "place" carries place_id and location together. Each event goes
+     * through update(), so a new Ort is told to those who said yes, like a single change.
+     *
+     * @param  iterable<Event>  $events
+     * @param  array<string, mixed>  $changes  keys of BULK_FIELDS
+     * @return int the number of events changed
+     */
+    public function bulkUpdate(iterable $events, array $changes, ?User $by = null, bool $notify = false): int
+    {
+        $changes = array_intersect_key($changes, array_flip(self::BULK_FIELDS));
+        if ($changes === []) {
+            return 0;
+        }
+
+        $data = collect($changes)->except(['place', 'groups', 'functions'])->all();
+        if (array_key_exists('place', $changes)) {
+            $data['place_id'] = $changes['place']['place_id'];
+            $data['location'] = $changes['place']['location'];
+        }
+        if (($changes['rsvp'] ?? null) === false) {
+            $data['rsvp_deadline'] = null;
+        }
+
+        $count = 0;
+        foreach ($events as $event) {
+            if ($event->isExternal()) {
+                continue;
+            }
+            $this->update($event, [...$data, 'starts_at' => $event->starts_at, 'ends_at' => $event->ends_at],
+                $changes['groups'] ?? $event->groups()->pluck('groups.id')->all(), false,
+                $event->invitees()->pluck('users.id')->all(), $changes['functions'] ?? null, $by, $notify);
+            $count++;
+        }
+
+        return $count;
+    }
+
     /**
      * A new time or place goes to everyone who said yes or maybe; with "per E-Mail informieren" every
      * change goes to the whole target group. Past and cancelled events stay quiet.

@@ -132,6 +132,9 @@ Route::prefix('kalender')->name('kalender.')
         Route::get('/termine/neu', fn () => view('kalender::pages.form', ['event' => null]))
             ->middleware('can:manage,'.Event::class)->name('create');
 
+        Route::get('/termine/sammelaenderung', fn () => view('kalender::pages.bulk'))
+            ->middleware('can:manage,'.Event::class)->name('bulk');
+
         Route::get('/termine/{event}', fn (Event $event) => view('kalender::pages.show', compact('event')))
             ->whereNumber('event')->middleware('can:view,event')->name('show');
 

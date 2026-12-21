@@ -46,6 +46,9 @@ class CalendarView extends Component
 
     public const WHOLE_WEHR = 'wehr';
 
+    /** Termine ticked in the list for the Sammeländerung (Terminverwalter only) */
+    public array $selected = [];
+
     public bool $showFeed = false;
 
     public ?string $feedUrl = null;
@@ -83,6 +86,20 @@ class CalendarView extends Component
         if (array_key_exists($view, self::VIEWS)) {
             $this->view = $view;
         }
+    }
+
+    /** Opens the Sammeländerung for the ticked Termine, with the way back to this view */
+    public function bulkEdit()
+    {
+        $this->authorize('manage', Event::class);
+        $ids = collect($this->selected)->filter(fn ($id) => ctype_digit((string) $id))->map(fn ($id) => (int) $id)->unique()->take(BulkEdit::MAX)->values();
+        if ($ids->isEmpty()) {
+            return null;
+        }
+
+        $back = route('kalender.index', array_filter(['ansicht' => $this->view, 'datum' => $this->date, 'art' => $this->type, 'zielgruppe' => $this->audience]), false);
+
+        return redirect()->route('kalender.bulk', ['termine' => $ids->implode(','), 'zurueck' => $back]);
     }
 
     public function toggleFeed(FeedService $feeds): void
@@ -204,6 +221,8 @@ class CalendarView extends Component
             'audiences' => $audiences,
             'views' => self::VIEWS,
             'manager' => $user->canManageKalender(),
+            // What "Alle auswählen" ticks in the list: the month's own Termine, not external ones
+            'selectable' => $this->view === 'liste' ? $events->whereNull('source_id')->pluck('id')->map(fn ($id) => (string) $id)->values()->all() : [],
         ]);
     }
 }
