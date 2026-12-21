@@ -3,6 +3,7 @@
 use App\Models\MemberFunction;
 use App\Models\Module;
 use App\Models\User;
+use App\Support\FireRanks;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
@@ -41,7 +42,7 @@ test('Sammelverarbeitung: promote several, each in their own form, with the date
 
     // To a chosen rank: Otto is already above, skipped
     Livewire::actingAs($this->pv)->test(MemberList::class)
-        ->set('selected', [(string) $this->bernd->id, (string) $this->otto->id])->set('bulkStep', '5')->call('applyBulk')
+        ->set('selected', [(string) $this->bernd->id, (string) $this->otto->id])->set('bulkStep', (string) FireRanks::stepOf('Löschmeister'))->call('applyBulk')
         ->assertSee('1 erledigt')->assertSee('übersprungen')->assertSee('Otto Ortsbrand');
     expect($this->bernd->fresh()->rank)->toBe('Löschmeister');
 });

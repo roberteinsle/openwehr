@@ -25,12 +25,24 @@ test('ranks come as fixed lists for male and female', function () {
     $male = FireRanks::for('male');
     $female = FireRanks::for('female');
 
-    expect($male)->toHaveCount(17)->and($female)->toHaveCount(17)
-        ->and($male[0])->toBe('Feuerwehrmann-Anwärter')->and($male[16])->toBe('Landesbrandmeister')
-        ->and($female[0])->toBe('Feuerwehrfrau-Anwärterin')->and($female[16])->toBe('Landesbrandmeisterin')
+    expect($male)->toHaveCount(20)->and($female)->toHaveCount(20)
+        ->and($male[0])->toBe('Feuerwehrmann-Anwärter')->and($male[19])->toBe('Landesbrandmeister')
+        ->and($female[0])->toBe('Feuerwehrfrau-Anwärterin')->and($female[19])->toBe('Landesbrandmeisterin')
         ->and($male)->toContain('Hauptfeuerwehrmann **', 'Hauptbrandmeister ***', 'Erster Hauptbrandmeister *')
         ->and($female)->toContain('Hauptfeuerwehrfrau ***', 'Erste Hauptbrandmeisterin *');
     expect(FireRanks::for('diverse'))->toBeNull()->and(FireRanks::for(null))->toBeNull();
+});
+
+test('the NRW ranks sit at their level in both lists', function () {
+    $male = FireRanks::for('male');
+
+    expect(array_slice($male, 4, 3))->toBe(['Hauptfeuerwehrmann ***', 'Unterbrandmeister', 'Löschmeister'])
+        ->and(array_slice($male, 15, 4))->toBe(['Erster Hauptbrandmeister *', 'Brandinspektor', 'Brandoberinspektor', 'Kreisbrandmeister (bzw. Stadtbrandmeister)'])
+        ->and(FireRanks::translate('Unterbrandmeister', 'male', 'female'))->toBe('Unterbrandmeisterin')
+        ->and(FireRanks::translate('Brandinspektorin', 'female', 'male'))->toBe('Brandinspektor')
+        ->and(FireRanks::translate('Brandoberinspektor', 'male', 'female'))->toBe('Brandoberinspektorin')
+        ->and(FireRanks::stepOf('Brandoberinspektorin'))->toBe(FireRanks::stepOf('Brandoberinspektor'))
+        ->and(FireRanks::stepOf('Brandinspektor'))->toBeGreaterThan(FireRanks::stepOf('Erster Hauptbrandmeister *'));
 });
 
 test('a rank moves to the same step when the gender changes', function () {
