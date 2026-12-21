@@ -193,7 +193,43 @@ test('applying a Word plan: Übungsdienste with Hinweise, Termine with details a
         ->and($meeting->description)->toBe('Treffen 10:45 am Gerätehaus');
 });
 
-test('Termine imported without Zielgruppe get one afterwards, without anyone being told', function () {
+test('Zielgruppe per row in the list: choose rows, set; the rest stays by Teilnehmer', function () {
+    $import = $this->imports->upload($this->admin, wordUpload(jugendPlanDocx()));
+    $board = MemberFunction::create(['name' => 'Jugendausschuss']);
+    $rows = $import->rows()->get()->keyBy(fn ($r) => $r->date->toDateString().' '.$r->title);
+    $sitting = $rows['2027-04-14 Vorstandssitzung Jugendausschuss'];
+    $meeting = $rows['2027-04-10 Jahreshauptversammlung Gerätehaus Musterstadt'];
+
+    $page = Livewire::actingAs($this->admin)->test(ScheduleImportReview::class, ['import' => $import])
+        ->assertSee('fehlt')
+        // the sitting is only for the Jugendausschuss, the Jahreshauptversammlung for the whole Wehr
+        ->set('selected', [$sitting->id])->set('bulkAudience', ['f:'.$board->id])->call('setAudience')
+        ->assertSee('Zielgruppe für 1 Zeilen gesetzt')->assertSet('selected', [])
+        ->set('selected', [$meeting->id])->set('bulkAudience', [ScheduleImportService::ALL])->call('setAudience');
+    expect($sitting->refresh()->status)->toBe('new')->and($sitting->include)->toBeTrue()
+        ->and($sitting->audience_ids)->toBe(['f:'.$board->id])
+        ->and($meeting->refresh()->status)->toBe('new');
+
+    // "Ohne Zielgruppe" + "Alle in dieser Ansicht auswählen" takes the remaining seven
+    $page->set('filter', 'audience')->call('selectVisible')->assertCount('selected', 7)
+        ->set('bulkAudience', ['g:'.$this->youth->id])->call('setAudience')->assertSee('Zielgruppe für 7 Zeilen gesetzt');
+    expect($import->rows()->where('status', 'error')->count())->toBe(0);
+
+    $this->imports->apply($this->admin, $import);
+    expect(Event::where('title', 'Vorstandssitzung Jugendausschuss')->sole()->functions()->pluck('member_functions.id')->all())->toBe([$board->id])
+        ->and(Event::where('title', 'Vorstandssitzung Jugendausschuss')->sole()->groups()->count())->toBe(0)
+        ->and(Event::where('title', 'Jahreshauptversammlung Gerätehaus Musterstadt')->sole()->groups()->count())->toBe(0)
+        ->and(Service::whereDate('date', '2027-04-07')->sole()->group_ids)->toBe([$this->youth->id]);
+
+    // a row can go back to the Teilnehmer value (none here: then it is missing again)
+    $draft = $this->imports->upload($this->admin, wordUpload(jugendPlanDocx()));
+    $row = $draft->rows()->orderBy('id')->first();
+    $this->imports->setRowsAudience($this->admin, $draft, [$row->id], ['g:'.$this->youth->id]);
+    $this->imports->setRowsAudience($this->admin, $draft, [$row->id], []);
+    expect($row->refresh()->audience_ids)->toBeNull();
+});
+
+test('Termine imported without Zielgruppe get one afterwards in the list, per Termin, without anyone being told', function () {
     $import = $this->imports->upload($this->admin, wordUpload(jugendPlanDocx()));
     $this->imports->setMapping($this->admin, $import, 'audience', '', ['g:'.$this->youth->id]);
     $this->imports->setMapping($this->admin, $import, 'title', 'Übungsdienst', 'type:uebung');
@@ -201,19 +237,26 @@ test('Termine imported without Zielgruppe get one afterwards, without anyone bei
     // as imports did before the Zielgruppe was required: Termine open to everyone
     Event::all()->each(fn (Event $e) => $e->groups()->sync([]));
     $board = MemberFunction::create(['name' => 'Jugendausschuss']);
+    $sitting = $import->rows()->where('title', 'Vorstandssitzung Jugendausschuss')->sole();
 
     expect($this->imports->withoutAudience($import->refresh()))->toHaveCount(9);
-    Livewire::actingAs($this->admin)->test(ScheduleImportReview::class, ['import' => $import])
+    $page = Livewire::actingAs($this->admin)->test(ScheduleImportReview::class, ['import' => $import])
         ->assertSee('9 Termine dieses Imports haben keine Zielgruppe')
-        ->set('lateAudience', ['g:'.$this->youth->id, 'f:'.$board->id])
-        ->call('setAudienceAfterwards')->assertSee('9 Termine haben jetzt eine Zielgruppe');
+        ->set('selected', [$sitting->id])->set('bulkAudience', ['f:'.$board->id])->call('setAudience')
+        ->assertSee('1 Termine haben jetzt diese Zielgruppe');
+    expect($this->imports->withoutAudience($import))->toHaveCount(8);
 
+    $page->set('filter', 'audience')->call('selectVisible')->assertCount('selected', 8)
+        ->set('bulkAudience', ['g:'.$this->youth->id])->call('setAudience')->assertSee('8 Termine haben jetzt diese Zielgruppe');
     expect($this->imports->withoutAudience($import))->toHaveCount(0)
-        ->and(Event::where('title', 'Übungsdienst')->first()->functions()->pluck('member_functions.id')->all())->toBe([$board->id]);
+        ->and(Event::where('title', 'Vorstandssitzung Jugendausschuss')->sole()->functions()->pluck('member_functions.id')->all())->toBe([$board->id])
+        ->and(Event::where('title', 'Übungsdienst')->first()->groups()->pluck('groups.id')->all())->toBe([$this->youth->id]);
     Notification::assertNothingSent();
-    // "Rückgängig" still sees them as untouched
+
+    // nothing chosen is refused after "Übernehmen"; "Rückgängig" still sees the Termine as untouched
+    expect(fn () => $this->imports->setRowsAudience($this->admin, $import, [$sitting->id], []))->toThrow(ValidationException::class);
     expect($this->imports->undo($this->admin, $import)['removed'])->toBe(9);
-    expect(fn () => $this->imports->setAudienceAfterwards($this->admin, $import->refresh(), ['g:'.$this->youth->id]))->toThrow(HttpException::class);
+    expect(fn () => $this->imports->setRowsAudience($this->admin, $import->refresh(), [$sitting->id], ['g:'.$this->youth->id]))->toThrow(HttpException::class);
 });
 
 test('a range can be corrected in the review', function () {

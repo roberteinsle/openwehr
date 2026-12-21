@@ -219,7 +219,64 @@ class ScheduleImportService
     /** @return list<string> "g:<id>"/"f:<id>", [ALL] or [] = no Zielgruppe chosen yet */
     public function audienceOf(ScheduleImport $import, ScheduleImportRow $row): array
     {
-        return array_values($import->mappings['audience'][self::norm($row->audience)] ?? []);
+        return array_values($row->audience_ids ?? $import->mappings['audience'][self::norm($row->audience)] ?? []);
+    }
+
+    /**
+     * Sets the Zielgruppe of the chosen rows. In a draft it is stored per row ([] = again by the Teilnehmer
+     * value); after "Übernehmen" the Kalender Termine of these rows get it at once – without telling
+     * anyone, and without touching updated_at, so "Rückgängig" still works. Übungsdienste keep theirs
+     * (set in the Übungsdienstplaner).
+     *
+     * @param  list<int>  $rowIds
+     * @param  list<string>  $audience  "g:<id>"/"f:<id>" or [ALL]
+     * @return int rows (draft) or Termine (applied) changed
+     */
+    public function setRowsAudience(User $by, ScheduleImport $import, array $rowIds, array $audience): int
+    {
+        $this->assertMay($by);
+        $rowIds = array_values(array_unique(array_map('intval', $rowIds)));
+        if ($rowIds === []) {
+            throw ValidationException::withMessages(['rows' => 'Bitte erst Termine auswählen.']);
+        }
+        $audience = $this->validAudience($audience);
+
+        if ($import->isDraft()) {
+            $count = ScheduleImportRow::query()->where('import_id', $import->id)->whereIn('id', $rowIds)
+                ->update(['audience_ids' => $audience === [] ? null : json_encode($audience), 'updated_at' => now()]);
+            $this->check($import, $by);
+
+            return $count;
+        }
+        abort_unless($import->status === 'applied', 404);
+        if ($audience === []) {
+            throw ValidationException::withMessages(['audience' => 'Bitte Abteilungen, Funktionen oder „Alle Kameraden“ wählen.']);
+        }
+        $chosen = array_diff($audience, [self::ALL]);
+        $groupIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($chosen, fn ($v) => str_starts_with($v, 'g:'))));
+        $functionIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($chosen, fn ($v) => str_starts_with($v, 'f:'))));
+        $events = Event::whereIn('id', $this->eventIds($import, $rowIds))->whereNull('managed_by')->get();
+        DB::transaction(function () use ($events, $groupIds, $functionIds) {
+            foreach ($events as $event) {
+                $event->groups()->sync($groupIds);
+                $event->functions()->sync($functionIds);
+            }
+        });
+
+        return $events->count();
+    }
+
+    /**
+     * Kalender Termine created by an import, by row
+     *
+     * @param  ?list<int>  $rowIds
+     * @return array<int, int> row id => event id
+     */
+    public function eventIds(ScheduleImport $import, ?array $rowIds = null): array
+    {
+        return $import->rows()->where('status', 'created')->where('result_ref', 'like', 'kalender:%')
+            ->when($rowIds !== null, fn ($q) => $q->whereIn('id', $rowIds))
+            ->pluck('result_ref', 'id')->map(fn ($ref) => (int) substr((string) $ref, 9))->all();
     }
 
     /** "target:uebungsdienste" or "type:dienst" for the row: its own choice, else by its title */
@@ -502,39 +559,9 @@ class ScheduleImportService
      */
     public function withoutAudience(ScheduleImport $import): Collection
     {
-        $ids = $import->rows()->where('status', 'created')->where('result_ref', 'like', 'kalender:%')->pluck('result_ref')
-            ->map(fn ($ref) => (int) substr((string) $ref, 9));
-
-        return Event::whereIn('id', $ids)->whereNull('managed_by')
+        return Event::whereIn('id', $this->eventIds($import))->whereNull('managed_by')
             ->doesntHave('groups')->doesntHave('functions')->doesntHave('invitees')->doesntHave('parentGroups')
             ->orderBy('starts_at')->get();
-    }
-
-    /**
-     * Gives those Termine a Zielgruppe afterwards, without telling anyone (the Kameraden who no longer
-     * belong to it simply stop seeing them). Doesn't touch updated_at, so "Rückgängig" still works.
-     *
-     * @param  list<string>  $audience  "g:<id>"/"f:<id>"
-     */
-    public function setAudienceAfterwards(User $by, ScheduleImport $import, array $audience): int
-    {
-        $this->assertMay($by);
-        abort_unless($import->status === 'applied', 404);
-        $audience = array_values(array_diff($this->validAudience($audience), [self::ALL]));
-        if ($audience === []) {
-            throw ValidationException::withMessages(['audience' => 'Bitte mindestens eine Abteilung oder Funktion wählen.']);
-        }
-        $groupIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($audience, fn ($v) => str_starts_with($v, 'g:'))));
-        $functionIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($audience, fn ($v) => str_starts_with($v, 'f:'))));
-        $events = $this->withoutAudience($import);
-        DB::transaction(function () use ($events, $groupIds, $functionIds) {
-            foreach ($events as $event) {
-                $event->groups()->sync($groupIds);
-                $event->functions()->sync($functionIds);
-            }
-        });
-
-        return $events->count();
     }
 
     private function removeEvent(int $id): bool

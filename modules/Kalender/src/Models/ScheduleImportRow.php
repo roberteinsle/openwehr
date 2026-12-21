@@ -23,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property ?string $location
  * @property ?string $dress
  * @property ?string $audience
+ * @property ?list<string> $audience_ids own Zielgruppe of this row, null = by the Teilnehmer value
  * @property ?string $organizer
  * @property ?string $target own choice "type:<Terminart>" or "target:<key>", null = by the title's mapping
  * @property bool $include
@@ -39,11 +40,11 @@ class ScheduleImportRow extends Model
 
     protected $table = 'kal_import_rows';
 
-    protected $fillable = ['import_id', 'sheet', 'line', 'date', 'end_date', 'start', 'end', 'title', 'details', 'location', 'dress', 'audience', 'organizer', 'target', 'include', 'status', 'note', 'result_ref'];
+    protected $fillable = ['import_id', 'sheet', 'line', 'date', 'end_date', 'start', 'end', 'title', 'details', 'location', 'dress', 'audience', 'audience_ids', 'organizer', 'target', 'include', 'status', 'note', 'result_ref'];
 
     protected function casts(): array
     {
-        return ['date' => 'date', 'end_date' => 'date', 'include' => 'boolean', 'line' => 'integer'];
+        return ['date' => 'date', 'end_date' => 'date', 'audience_ids' => 'array', 'include' => 'boolean', 'line' => 'integer'];
     }
 
     /** @return BelongsTo<ScheduleImport, $this> */

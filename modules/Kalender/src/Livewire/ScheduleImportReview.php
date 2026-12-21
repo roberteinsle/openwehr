@@ -8,9 +8,11 @@ use App\Models\MemberFunction;
 use App\Models\User;
 use App\Services\ScheduleImportRegistry;
 use App\Support\Terms;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Modules\Kalender\src\Models\Event;
 use Modules\Kalender\src\Models\ScheduleImport;
 use Modules\Kalender\src\Models\ScheduleImportRow;
 use Modules\Kalender\src\Services\ScheduleImportService;
@@ -34,8 +36,11 @@ class ScheduleImportReview extends Component
 
     public ?string $flash = null;
 
-    /** @var list<string> Zielgruppe for Termine imported without one */
-    public array $lateAudience = [];
+    /** @var list<int> rows chosen for "Zielgruppe setzen" */
+    public array $selected = [];
+
+    /** @var list<string> Zielgruppe for the chosen rows: "g:<id>", "f:<id>" or "all" */
+    public array $bulkAudience = [];
 
     public function boot(): void
     {
@@ -152,13 +157,49 @@ class ScheduleImportReview extends Component
         });
     }
 
-    public function setAudienceAfterwards(): void
+    /** Chooses every row of the current view (after "Übernehmen" only those that became Kalender Termine) */
+    public function selectVisible(): void
     {
-        $this->attempt(function (ScheduleImportService $s) {
-            $count = $s->setAudienceAfterwards($this->user(), $this->import(), $this->lateAudience);
-            $this->lateAudience = [];
-            $this->flash = $count.' Termine haben jetzt eine Zielgruppe. Es wurde niemand benachrichtigt.';
+        $this->selected = $this->visibleRows()->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+    }
+
+    public function clearSelection(): void
+    {
+        $this->selected = [];
+        $this->bulkAudience = [];
+    }
+
+    public function setAudience(bool $reset = false): void
+    {
+        $this->attempt(function (ScheduleImportService $s) use ($reset) {
+            $audience = $reset ? [] : array_map(fn ($v) => (string) $v, $this->bulkAudience);
+            $count = $s->setRowsAudience($this->user(), $this->import(), array_map('intval', $this->selected), $audience);
+            $this->flash = $this->import()->isDraft()
+                ? 'Zielgruppe für '.$count.' Zeilen '.($reset ? 'wieder nach der Spalte „Teilnehmer“.' : 'gesetzt.')
+                : $count.' Termine haben jetzt diese Zielgruppe. Es wurde niemand benachrichtigt.';
+            $this->clearSelection();
         });
+    }
+
+    /** @return Collection<int, ScheduleImportRow> */
+    private function visibleRows(): Collection
+    {
+        $service = app(ScheduleImportService::class);
+        $import = $this->import();
+        $rows = $import->rows()->orderBy('date')->orderBy('start')->orderBy('id')->get();
+        $events = $service->eventIds($import);
+        $open = $import->isDraft() ? [] : $service->withoutAudience($import)->pluck('id')->all();
+
+        $rows = match ($this->filter) {
+            'include' => $rows->where('include', true),
+            'problems' => $rows->whereNotIn('status', ['new', 'created']),
+            'audience' => $import->isDraft()
+                ? $rows->filter(fn (ScheduleImportRow $r) => $service->audienceOf($import, $r) === [])
+                : $rows->filter(fn (ScheduleImportRow $r) => in_array($events[$r->id] ?? 0, $open, true)),
+            default => $rows,
+        };
+
+        return $import->isDraft() ? $rows->values() : $rows->filter(fn (ScheduleImportRow $r) => isset($events[$r->id]))->values();
     }
 
     public function discard(): void
@@ -167,6 +208,42 @@ class ScheduleImportReview extends Component
             $s->discard($this->user(), $this->import());
             $this->redirectRoute('kalender.import');
         });
+    }
+
+    /**
+     * What each row's Zielgruppe is: in a draft the chosen one, after "Übernehmen" the Termin's own
+     *
+     * @param  Collection<int, ScheduleImportRow>  $rows
+     * @return array<int, array{text: string, own: bool}|null> row id => label, null = none (shown red)
+     */
+    private function audienceLabels(ScheduleImport $import, Collection $rows): array
+    {
+        $service = app(ScheduleImportService::class);
+        $names = Group::pluck('name', 'id')->mapWithKeys(fn ($n, $id) => ['g:'.$id => $n])
+            ->merge(MemberFunction::pluck('name', 'id')->mapWithKeys(fn ($n, $id) => ['f:'.$id => $n]));
+        $labels = [];
+        if ($import->isDraft()) {
+            foreach ($rows as $row) {
+                $chosen = $service->audienceOf($import, $row);
+                $labels[$row->id] = $chosen === [] ? null : ['own' => $row->audience_ids !== null,
+                    'text' => $chosen === [ScheduleImportService::ALL] ? 'Alle Kameraden' : $names->only($chosen)->implode(', ')];
+            }
+
+            return $labels;
+        }
+        $eventIds = $service->eventIds($import);
+        $events = Event::with(['groups:id,name', 'functions:id,name'])->withCount(['invitees', 'parentGroups'])->whereIn('id', $eventIds)->get()->keyBy('id');
+        foreach ($eventIds as $rowId => $eventId) {
+            $event = $events->get($eventId);
+            if (! $event) {
+                continue;
+            }
+            $text = $event->groups->pluck('name')->merge($event->functions->pluck('name'))->implode(', ');
+            $labels[$rowId] = $text !== '' ? ['text' => $text, 'own' => false]
+                : ($event->managed_by !== null || $event->invitees_count || $event->parent_groups_count ? ['text' => 'eigene Auswahl', 'own' => false] : null);
+        }
+
+        return $labels;
     }
 
     public function render()
@@ -187,11 +264,8 @@ class ScheduleImportReview extends Component
 
         return view('kalender::livewire.schedule-import-review', [
             'import' => $import,
-            'rows' => match ($this->filter) {
-                'include' => $rows->where('include', true),
-                'problems' => $rows->whereNotIn('status', ['new', 'created']),
-                default => $rows,
-            },
+            'rows' => $this->filter === 'all' && ! $import->isDraft() ? $rows : $this->visibleRows(),
+            'audienceLabel' => $this->audienceLabels($import, $rows),
             'counts' => $rows->countBy('status'),
             'included' => $rows->where('include', true)->whereNotIn('status', ['error', 'duplicate'])->count(),
             'targets' => $options,
@@ -206,7 +280,7 @@ class ScheduleImportReview extends Component
                 'Funktionen' => MemberFunction::orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($name, $id) => ['f:'.$id => $name])->all(),
             ],
             'dressOptions' => DressCode::options(),
-            'withoutAudience' => $import->status === 'applied' ? $service->withoutAudience($import) : collect(),
+            'withoutAudience' => $import->status === 'applied' ? $service->withoutAudience($import)->count() : 0,
             'links' => collect(array_keys($registry->targets($user)))->mapWithKeys(fn ($key) => [$key => $registry->url($key, $user)])->filter()
                 ->filter(fn ($url, $key) => $rows->contains(fn ($r) => $r->status === 'created' && str_starts_with((string) $r->result_ref, $key.':'))),
         ]);
