@@ -380,8 +380,20 @@ class EventService
         return $sent;
     }
 
+    /** Place of an answer in participant lists: Zugesagt on top, then Vielleicht, offen (null), Abgesagt at the bottom */
+    public static function listRank(?string $status): int
+    {
+        return match ($status) {
+            'yes' => 0,
+            'maybe' => 1,
+            'no' => 3,
+            default => 2,
+        };
+    }
+
     /**
-     * Everyone of the target group and everyone who answered, sorted by name, for CSV and print.
+     * Everyone of the target group and everyone who answered, for CSV and print: by answer
+     * (listRank, the answer that counts, so the parents' one for children), then by name.
      *
      * @return Collection<int, array{user: User, groups: string, status: string, comment: string, own: string, guardian: string, mismatch: bool, attended: string}>
      */
@@ -390,6 +402,9 @@ class EventService
         $responses = $event->responses()->get()->keyBy('user_id');
         /** @var Collection<int, User> $people */
         $people = $this->audience($event)->toBase()->concat(User::whereIn('id', $responses->keys())->get())->unique('id')->sortBy('name')->values();
+
+        $rank = fn (User $user) => self::listRank($responses->get($user->id)?->status);
+        $people = $people->sort(fn (User $a, User $b) => [$rank($a), mb_strtolower($a->name)] <=> [$rank($b), mb_strtolower($b->name)])->values();
 
         return $people->map(function (User $user) use ($responses) {
             $response = $responses->get($user->id);
@@ -410,7 +425,8 @@ class EventService
     }
 
     /**
-     * The parents of the target and everyone of them who answered, by name, for CSV and print
+     * The parents of the target and everyone of them who answered, for CSV and print. They stay a block
+     * of their own after the Kameraden (they answer for themselves, not for a child), sorted like them.
      *
      * @return Collection<int, array{name: string, groups: string, status: string, comment: string}>
      */
@@ -429,7 +445,9 @@ class EventService
         // Answers of parents who are no longer in the target (e.g. the child left the Abteilung)
         $rows = $rows->concat($responses->map(fn (ParentResponse $r) => ['name' => $r->name, 'groups' => 'Eltern', 'status' => $r->label(), 'comment' => (string) $r->comment]));
 
-        return $rows->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+        $rank = fn (array $row) => self::listRank(array_search($row['status'], Response::STATUSES, true) ?: null);
+
+        return $rows->sort(fn (array $a, array $b) => [$rank($a), mb_strtolower($a['name'])] <=> [$rank($b), mb_strtolower($b['name'])])->values();
     }
 
     /** Participant list for the Terminverwalter, as CSV for Excel */

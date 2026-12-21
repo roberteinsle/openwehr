@@ -185,7 +185,7 @@ class AttendanceService
     private function send(Event $event, bool $correction): void
     {
         $rows = $this->events->participantRows($event);
-        $notification = new AttendanceReportNotification($event, $rows->where('attended', 'ja')->values(), $rows->count(), $this->events->participantsCsv($event), $correction);
+        $notification = new AttendanceReportNotification($event, $rows->where('attended', 'ja')->sortBy(fn (array $row) => mb_strtolower($row['user']->name))->values(), $rows->count(), $this->events->participantsCsv($event), $correction);
         $recipients = $this->recipients();
 
         $this->notify($recipients['users'], $notification);
