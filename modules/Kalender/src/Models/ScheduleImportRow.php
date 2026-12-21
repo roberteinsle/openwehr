@@ -15,9 +15,11 @@ use Illuminate\Support\Carbon;
  * @property ?string $sheet
  * @property int $line
  * @property ?Carbon $date
+ * @property ?Carbon $end_date last day of a range, null = one day
  * @property ?string $start
  * @property ?string $end
  * @property ?string $title
+ * @property ?string $details further lines of the Dienst cell
  * @property ?string $location
  * @property ?string $dress
  * @property ?string $audience
@@ -37,11 +39,11 @@ class ScheduleImportRow extends Model
 
     protected $table = 'kal_import_rows';
 
-    protected $fillable = ['import_id', 'sheet', 'line', 'date', 'start', 'end', 'title', 'location', 'dress', 'audience', 'organizer', 'target', 'include', 'status', 'note', 'result_ref'];
+    protected $fillable = ['import_id', 'sheet', 'line', 'date', 'end_date', 'start', 'end', 'title', 'details', 'location', 'dress', 'audience', 'organizer', 'target', 'include', 'status', 'note', 'result_ref'];
 
     protected function casts(): array
     {
-        return ['date' => 'date', 'include' => 'boolean', 'line' => 'integer'];
+        return ['date' => 'date', 'end_date' => 'date', 'include' => 'boolean', 'line' => 'integer'];
     }
 
     /** @return BelongsTo<ScheduleImport, $this> */
@@ -50,10 +52,12 @@ class ScheduleImportRow extends Model
         return $this->belongsTo(ScheduleImport::class, 'import_id');
     }
 
-    /** "Sa, 27.03.2027" */
+    /** "Sa, 27.03.2027", a range "Mi, 05.05.2027 – So, 09.05.2027" */
     public function dateLabel(): string
     {
-        return $this->date ? $this->date->locale('de')->translatedFormat('D, d.m.Y') : '–';
+        $label = fn (Carbon $d) => $d->locale('de')->translatedFormat('D, d.m.Y');
+
+        return $this->date ? $label($this->date).($this->end_date ? ' – '.$label($this->end_date) : '') : '–';
     }
 
     /** "19:00–21:00", "19:00" or "ganztägig" */

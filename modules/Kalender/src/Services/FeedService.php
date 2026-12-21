@@ -86,6 +86,12 @@ class FeedService
             : ParentAccess::childrenOf($emails->first())->filter(fn (User $child) => $child->canUseModule('kalender'))->values();
     }
 
+    /** The parent hash behind a parent link (to leave out the parent Termine that parent declined) */
+    public function parentHashFor(string $raw): ?string
+    {
+        return FeedToken::where('token_hash', hash('sha256', $raw))->whereNotNull('parent_hash')->value('parent_hash');
+    }
+
     /** HMAC with the app key: the hash alone doesn't reveal the address */
     private static function parentHash(string $email): string
     {

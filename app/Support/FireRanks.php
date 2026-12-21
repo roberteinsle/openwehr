@@ -9,8 +9,7 @@ use Throwable;
 /**
  * Dienstgrade der Freiwilligen Feuerwehr in aufsteigender Reihenfolge, je Geschlecht, as one preset per
  * Bundesland. The Wehr chooses its Bundesland under Admin → Einstellungen (setting "org_state"); without
- * one the "standard" list applies (Schleswig-Holstein plus the ranks Nordrhein-Westfalen adds), so older
- * installs keep their list. Ranks are stored as text on the member, so switching the preset never changes
+ * one Schleswig-Holstein applies (the list openwehr always had). Ranks are stored as text on the member, so switching the preset never changes
  * a stored value; a rank that is not on the new list stays until someone picks another.
  *
  * Each preset names its source. "checked" is false where only a secondary source or a brochure could be
@@ -21,20 +20,12 @@ class FireRanks
 {
     public const KEY = 'org_state';
 
-    public const DEFAULT = 'standard';
+    public const DEFAULT = 'sh';
 
     /**
      * @var array<string, array{label: string, source: string, checked: bool, candidates: int, male: list<string>, female: list<string>}>
      */
     public const PRESETS = [
-        'standard' => [
-            'label' => 'Standard (Schleswig-Holstein mit NRW-Ergänzungen)',
-            'source' => 'Bisherige Liste von openwehr: Schleswig-Holstein plus Unterbrandmeister, Brandinspektor und Brandoberinspektor aus NRW',
-            'checked' => true,
-            'candidates' => 1,
-            'male' => ['Feuerwehrmann-Anwärter', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann **', 'Hauptfeuerwehrmann ***', 'Unterbrandmeister', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister **', 'Hauptlöschmeister ***', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister **', 'Hauptbrandmeister ***', 'Erster Hauptbrandmeister', 'Erster Hauptbrandmeister *', 'Brandinspektor', 'Brandoberinspektor', 'Kreisbrandmeister (bzw. Stadtbrandmeister)', 'Landesbrandmeister'],
-            'female' => ['Feuerwehrfrau-Anwärterin', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau **', 'Hauptfeuerwehrfrau ***', 'Unterbrandmeisterin', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin **', 'Hauptlöschmeisterin ***', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin **', 'Hauptbrandmeisterin ***', 'Erste Hauptbrandmeisterin', 'Erste Hauptbrandmeisterin *', 'Brandinspektorin', 'Brandoberinspektorin', 'Kreisbrandmeisterin (bzw. Stadtbrandmeisterin)', 'Landesbrandmeisterin'],
-        ],
         'bw' => [
             'label' => 'Baden-Württemberg',
             'source' => 'VwV Feuerwehrbekleidung und Dienstgrade vom 27.09.2022, Anlage 2, nach der Bekleidungsbroschüre der Landesfeuerwehrschule (Reihenfolge bitte prüfen)',
@@ -149,7 +140,7 @@ class FireRanks
         ],
         'sh' => [
             'label' => 'Schleswig-Holstein',
-            'source' => 'Organisationserlass Feuerwehren vom 07.07.2009 (die bisherige Liste ohne die NRW-Ergänzungen)',
+            'source' => 'Organisationserlass Feuerwehren vom 07.07.2009',
             'checked' => true,
             'candidates' => 1,
             'male' => ['Feuerwehrmann-Anwärter', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann **', 'Hauptfeuerwehrmann ***', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister **', 'Hauptlöschmeister ***', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister **', 'Hauptbrandmeister ***', 'Erster Hauptbrandmeister', 'Erster Hauptbrandmeister *', 'Kreisbrandmeister (bzw. Stadtbrandmeister)', 'Landesbrandmeister'],
@@ -185,7 +176,7 @@ class FireRanks
         return $preset;
     }
 
-    /** Saves the Bundesland; null or an unknown key means the standard list */
+    /** Saves the Bundesland; null or an unknown key means the default (Schleswig-Holstein) */
     public static function choose(?string $preset): void
     {
         if ($preset === null || $preset === self::DEFAULT || ! isset(self::PRESETS[$preset])) {

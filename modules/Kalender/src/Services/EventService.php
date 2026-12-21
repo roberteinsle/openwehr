@@ -125,6 +125,48 @@ class EventService
         $this->tellChange($event->refresh(), $oldTime, $oldLocation, $by, $notify);
     }
 
+    /** The fields the Sammeländerung can set on many Termine at once */
+    public const BULK_FIELDS = ['title', 'type', 'place', 'organizer', 'dress_code_ids', 'groups', 'functions', 'rsvp', 'is_public'];
+
+    /**
+     * Sammeländerung: sets only the given fields on every event, everything else (times, other fields,
+     * invitees, parents) stays as it is. "place" carries place_id and location together. Each event goes
+     * through update(), so a new Ort is told to those who said yes, like a single change.
+     *
+     * @param  iterable<Event>  $events
+     * @param  array<string, mixed>  $changes  keys of BULK_FIELDS
+     * @return int the number of events changed
+     */
+    public function bulkUpdate(iterable $events, array $changes, ?User $by = null, bool $notify = false): int
+    {
+        $changes = array_intersect_key($changes, array_flip(self::BULK_FIELDS));
+        if ($changes === []) {
+            return 0;
+        }
+
+        $data = collect($changes)->except(['place', 'groups', 'functions'])->all();
+        if (array_key_exists('place', $changes)) {
+            $data['place_id'] = $changes['place']['place_id'];
+            $data['location'] = $changes['place']['location'];
+        }
+        if (($changes['rsvp'] ?? null) === false) {
+            $data['rsvp_deadline'] = null;
+        }
+
+        $count = 0;
+        foreach ($events as $event) {
+            if ($event->isExternal()) {
+                continue;
+            }
+            $this->update($event, [...$data, 'starts_at' => $event->starts_at, 'ends_at' => $event->ends_at],
+                $changes['groups'] ?? $event->groups()->pluck('groups.id')->all(), false,
+                $event->invitees()->pluck('users.id')->all(), $changes['functions'] ?? null, $by, $notify);
+            $count++;
+        }
+
+        return $count;
+    }
+
     /**
      * A new time or place goes to everyone who said yes or maybe; with "per E-Mail informieren" every
      * change goes to the whole target group. Past and cancelled events stay quiet.
@@ -380,8 +422,20 @@ class EventService
         return $sent;
     }
 
+    /** Place of an answer in participant lists: Zugesagt on top, then Vielleicht, offen (null), Abgesagt at the bottom */
+    public static function listRank(?string $status): int
+    {
+        return match ($status) {
+            'yes' => 0,
+            'maybe' => 1,
+            'no' => 3,
+            default => 2,
+        };
+    }
+
     /**
-     * Everyone of the target group and everyone who answered, sorted by name, for CSV and print.
+     * Everyone of the target group and everyone who answered, for CSV and print: by answer
+     * (listRank, the answer that counts, so the parents' one for children), then by name.
      *
      * @return Collection<int, array{user: User, groups: string, status: string, comment: string, own: string, guardian: string, mismatch: bool, attended: string}>
      */
@@ -390,6 +444,9 @@ class EventService
         $responses = $event->responses()->get()->keyBy('user_id');
         /** @var Collection<int, User> $people */
         $people = $this->audience($event)->toBase()->concat(User::whereIn('id', $responses->keys())->get())->unique('id')->sortBy('name')->values();
+
+        $rank = fn (User $user) => self::listRank($responses->get($user->id)?->status);
+        $people = $people->sort(fn (User $a, User $b) => [$rank($a), mb_strtolower($a->name)] <=> [$rank($b), mb_strtolower($b->name)])->values();
 
         return $people->map(function (User $user) use ($responses) {
             $response = $responses->get($user->id);
@@ -410,7 +467,8 @@ class EventService
     }
 
     /**
-     * The parents of the target and everyone of them who answered, by name, for CSV and print
+     * The parents of the target and everyone of them who answered, for CSV and print. They stay a block
+     * of their own after the Kameraden (they answer for themselves, not for a child), sorted like them.
      *
      * @return Collection<int, array{name: string, groups: string, status: string, comment: string}>
      */
@@ -429,7 +487,9 @@ class EventService
         // Answers of parents who are no longer in the target (e.g. the child left the Abteilung)
         $rows = $rows->concat($responses->map(fn (ParentResponse $r) => ['name' => $r->name, 'groups' => 'Eltern', 'status' => $r->label(), 'comment' => (string) $r->comment]));
 
-        return $rows->sortBy('name', SORT_NATURAL | SORT_FLAG_CASE)->values();
+        $rank = fn (array $row) => self::listRank(array_search($row['status'], Response::STATUSES, true) ?: null);
+
+        return $rows->sort(fn (array $a, array $b) => [$rank($a), mb_strtolower($a['name'])] <=> [$rank($b), mb_strtolower($b['name'])])->values();
     }
 
     /** Participant list for the Terminverwalter, as CSV for Excel */

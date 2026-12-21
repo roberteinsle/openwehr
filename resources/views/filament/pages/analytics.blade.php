@@ -185,15 +185,15 @@
 
     {{-- 4. Löschfristen --}}
     <x-filament::section heading="Löschfristen" description="Wie lange die Logs aufbewahrt werden. Ältere Einträge löscht die nächtliche Bereinigung.">
-        <form wire:submit="saveRetention" class="grid gap-4 sm:grid-cols-3">
+        <form wire:submit="saveRetention" style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));">
             <label class="text-sm">Technische Logs (Tage)<br><span class="an-small">Fehler, Aufrufzahlen, Erreichbarkeit</span>
                 <x-filament::input.wrapper><x-filament::input type="number" wire:model="retention.technical" min="{{ $limits['technical'][0] }}" max="{{ $limits['technical'][1] }}" /></x-filament::input.wrapper></label>
             <label class="text-sm">Audit-Log (Tage)<br><span class="an-small">wer wann was geändert hat, Anmeldungen</span>
                 <x-filament::input.wrapper><x-filament::input type="number" wire:model="retention.audit" min="{{ $limits['audit'][0] }}" max="{{ $limits['audit'][1] }}" /></x-filament::input.wrapper></label>
             <label class="text-sm">Mail-Log (Tage)<br><span class="an-small">versendete E-Mails</span>
                 <x-filament::input.wrapper><x-filament::input type="number" wire:model="retention.mail" min="{{ $limits['mail'][0] }}" max="{{ $limits['mail'][1] }}" /></x-filament::input.wrapper></label>
-            <div class="sm:col-span-3"><x-filament::button type="submit">Speichern</x-filament::button>
-                <span class="an-small ml-2">Empfehlung: 90 Tage für technische Logs, das Audit-Log nur so lange wie fachlich nötig. Eigene Fristen haben Verbandbuch (10 Jahre) und Expositionen (40 Jahre).</span></div>
+            <div class="an-actions" style="grid-column: 1 / -1; align-items: center; margin-top: 0.5rem;"><x-filament::button type="submit">Speichern</x-filament::button>
+                <span class="an-small">Empfehlung: 90 Tage für technische Logs, das Audit-Log nur so lange wie fachlich nötig. Eigene Fristen haben Verbandbuch (10 Jahre) und Expositionen (40 Jahre).</span></div>
         </form>
     </x-filament::section>
 </x-filament-panels::page>

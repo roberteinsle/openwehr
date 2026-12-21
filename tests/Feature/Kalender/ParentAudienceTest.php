@@ -143,6 +143,46 @@ test('parents see the Termin in the Eltern-Bereich and the Terminverwaltung sees
     expect($csv)->toContain('Eltern (Paul Pumpe, Pia Pumpe)')->toContain('komme später');
 });
 
+test('the parents follow the Kameraden in the list, sorted by answer like them', function () {
+    $from = Carbon::parse('2027-06-15 19:00', 'Europe/Berlin');
+    $events = app(EventService::class);
+    $event = $events->create([
+        'title' => 'Familientag', 'type' => 'veranstaltung', 'rsvp' => true, 'starts_at' => $from, 'ends_at' => $from->copy()->addHours(2),
+    ], [$this->jf->id], null, parentGroupIds: [$this->jf->id, $this->aktive->id])->first();
+    $events->respond($event, $this->pia, 'no');
+    $events->respondAsParent($event, $this->mum, 'no');
+    $events->respondAsParent($event, $this->dad, 'yes');
+
+    expect($events->participantRows($event)->pluck('user.name')->all())->toBe(['Paul Pumpe', 'Pia Pumpe'])
+        ->and($events->parentRows($event)->pluck('name')->all())->toBe(['Bernd Blaulicht', 'Petra Pumpe']);
+
+    $this->actingAs($this->manager)->get(route('kalender.participants.print', $event))->assertOk()
+        ->assertSeeInOrder(['Paul Pumpe', 'Pia Pumpe', 'Bernd Blaulicht', 'Petra Pumpe']);
+});
+
+test('a Termin for the child and for the parents is one card with both answers', function () {
+    // Übungsdienst for the Jugendfeuerwehr and "Eltern Jugendfeuerwehr", plus an Elternabend only for the parents
+    $dienst = elternabend(['title' => 'Übungsdienst JF', 'type' => 'uebung'], [$this->jf->id]);
+    elternabend(['starts_at' => Carbon::parse('2027-06-20 19:00', 'Europe/Berlin'), 'ends_at' => Carbon::parse('2027-06-20 21:00', 'Europe/Berlin')]);
+    $events = app(EventService::class);
+    $events->respond($dienst, $this->pia, 'yes');
+    $events->respondAsGuardian($dienst, $this->mumPia, 'no');
+    Auth::guard('guardian')->login($this->mum);
+
+    $component = Livewire::test(ParentEvents::class, ['childId' => $this->pia->id]);
+    $html = $component->html();
+    expect(substr_count($html, 'Übungsdienst JF'))->toBe(1)
+        ->and(substr_count($html, 'data-answer="child"'))->toBe(1)
+        ->and(substr_count($html, 'data-answer="parent"'))->toBe(2)
+        ->and(substr_count($html, 'Für euch Eltern'))->toBe(1);
+    $component->assertSeeInOrder(['Übungsdienst JF', 'Kommt Pia Pumpe?', 'Pia Pumpe selbst: Zugesagt', 'passt nicht zusammen', 'Kommt ihr Eltern auch?', 'Noch keine Rückmeldung von dir', 'Für euch Eltern', 'Elternabend']);
+
+    // Both questions on the card answer separately
+    $component->call('respondAsParent', $dienst->id, 'yes')->assertSeeHtml('Deine Rückmeldung: <strong>Zugesagt</strong>');
+    expect(ParentResponse::where('event_id', $dienst->id)->sole()->status)->toBe('yes')
+        ->and($dienst->responses()->where('user_id', $this->pia->id)->sole()->status)->toBe('no');
+});
+
 test('the reminder goes to the parents who have not answered', function () {
     Notification::fake();
     $event = elternabend(['rsvp_deadline' => Carbon::parse('2027-06-03 12:00', 'Europe/Berlin')]);
@@ -180,4 +220,22 @@ test('the parent Kalender-Abo has the Termine for the parents too', function () 
     $raw = app(FeedService::class)->parentUrl('petra@example.com');
 
     $this->get($raw)->assertOk()->assertSee('Elternabend');
+});
+
+test('the parent Kalender-Abo leaves out what the parents declined', function () {
+    $events = app(EventService::class);
+    $abend = elternabend();
+    $dienst = kalenderEvent('2027-06-16 18:00', '20:00', ['title' => 'Jugenddienst', 'rsvp' => true], [$this->jf->id]);
+    $url = app(FeedService::class)->parentUrl('petra@example.com');
+    $this->get($url)->assertSee('Elternabend')->assertSee('SUMMARY:Paul Pumpe\\, Pia Pumpe: Jugenddienst', false);
+
+    // Paul is excused: the Termin stays for Pia only
+    $events->respondAsGuardian($dienst, $this->mum, 'no');
+    $this->get($url)->assertSee('SUMMARY:Pia Pumpe: Jugenddienst')->assertDontSee('Paul Pumpe');
+    $events->respondAsGuardian($dienst, $this->mumPia, 'no');
+    $this->get($url)->assertDontSee('Jugenddienst');
+
+    // The parents decline the Elternabend for themselves
+    $events->respondAsParent($abend, $this->mum, 'no');
+    $this->get($url)->assertOk()->assertDontSee('Elternabend');
 });

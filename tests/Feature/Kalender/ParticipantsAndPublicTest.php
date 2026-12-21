@@ -114,6 +114,24 @@ test('the participant list downloads as CSV for the Terminverwalter only', funct
     $this->actingAs($anna)->get(route('kalender.participants', $event))->assertForbidden();
 });
 
+test('the print list and the CSV are sorted by answer: Zugesagt, Vielleicht, offen, Abgesagt, then by name', function () {
+    $people = collect(['Zora Zugsage', 'Anna Ast', 'Max Maybe', 'Otto Offen', 'Berta Absage', 'Xaver Absage'])
+        ->mapWithKeys(fn (string $name) => [$name => kalenderUser(attributes: ['name' => $name])]);
+    $event = kalenderEvent('2027-06-15 19:00', attributes: ['rsvp' => true]);
+    $this->events->respond($event, $people['Xaver Absage'], 'no');
+    $this->events->respond($event, $people['Zora Zugsage'], 'yes');
+    $this->events->respond($event, $people['Berta Absage'], 'no');
+    $this->events->respond($event, $people['Max Maybe'], 'maybe');
+    $this->events->respond($event, $people['Anna Ast'], 'yes');
+
+    $order = ['Anna Ast', 'Zora Zugsage', 'Max Maybe', 'Bernd Blaulicht', 'Otto Offen', 'Berta Absage', 'Xaver Absage'];
+    expect($this->events->participantRows($event)->pluck('user.name')->all())->toBe($order);
+
+    $this->actingAs($this->manager)->get(route('kalender.participants.print', $event))->assertOk()->assertSeeInOrder($order);
+    $csv = $this->actingAs($this->manager)->get(route('kalender.participants', $event))->getContent();
+    expect(array_map(fn (string $line) => str_getcsv($line, ';', '"', '')[0], array_slice(explode("\n", trim($csv)), 1)))->toBe($order);
+});
+
 // ─── reminders ───────────────────────────────────────────────────────────────
 
 test('Kameraden without an answer are reminded once before the deadline', function () {

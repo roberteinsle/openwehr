@@ -21,6 +21,25 @@
         @if($sheet['note'] ?? null)<p class="text-sm text-amber-800">Blatt „{{ $sheet['name'] }}“: {{ $sheet['note'] }}</p>@endif
     @endforeach
 
+    @if($withoutAudience->isNotEmpty())
+        <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 space-y-2">
+            <p class="font-semibold">{{ $withoutAudience->count() }} Termine dieses Imports haben keine Zielgruppe – alle Kameraden sehen sie, auch die Jugendfeuerwehr.</p>
+            <p>Zielgruppe wählen und setzen; es wird niemand benachrichtigt. Übungsdienste sind davon nicht betroffen, ihre Zielgruppe steht im Übungsdienstplaner.</p>
+            <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach($audienceOptions as $groupLabel => $choices)
+                    @foreach($choices as $value => $name)
+                        <label class="flex items-center gap-2"><input type="checkbox" wire:model="lateAudience" value="{{ $value }}" class="rounded border-gray-300 text-fw-red"> {{ $name }} <span class="text-xs text-red-700/70">{{ $groupLabel === 'Funktionen' ? 'Funktion' : '' }}</span></label>
+                    @endforeach
+                @endforeach
+            </div>
+            @error('audience')<p class="text-xs text-red-700">{{ $message }}</p>@enderror
+            <button type="button" wire:click="setAudienceAfterwards" class="rounded-lg bg-fw-red px-3 py-1.5 font-semibold text-white">Zielgruppe setzen</button>
+            <details><summary class="cursor-pointer text-xs">Welche Termine?</summary>
+                <ul class="mt-1 text-xs">@foreach($withoutAudience as $event)<li>{{ $event->starts_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y') }} – {{ $event->title }}</li>@endforeach</ul>
+            </details>
+        </div>
+    @endif
+
     @if($draft)
         <div class="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
             <p class="font-semibold">Noch ist nichts angelegt.</p>
@@ -42,13 +61,15 @@
 
             <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2">
                 <h2 class="text-sm font-semibold text-gray-900">Teilnehmer → Zielgruppe</h2>
-                <p class="text-xs text-gray-500">Nichts angehakt = für alle.</p>
+                <p class="text-xs text-gray-500">Für wen sind die Termine? Ohne Zielgruppe wird eine Zeile nicht übernommen – „Alle Kameraden“ nur wählen, wenn wirklich die ganze Wehr gemeint ist (auch die Jugendfeuerwehr sieht sie dann).</p>
                 @forelse($audienceMap as $norm => $entry)
-                    <details class="rounded-lg border border-gray-200 px-3 py-2 text-sm" wire:key="am-{{ md5($norm) }}">
-                        <summary class="cursor-pointer text-gray-800">{{ $entry['label'] }}
-                            <span class="text-xs text-gray-500">→ {{ collect($audienceOptions)->collapse()->only($entry['chosen'])->implode(', ') ?: 'alle' }}</span>
+                    @php($chosen = $entry['chosen'] === [\Modules\Kalender\src\Services\ScheduleImportService::ALL] ? 'Alle Kameraden' : collect($audienceOptions)->collapse()->only($entry['chosen'])->implode(', '))
+                    <details class="rounded-lg border {{ $chosen === '' ? 'border-red-300 bg-red-50' : 'border-gray-200' }} px-3 py-2 text-sm" wire:key="am-{{ md5($norm) }}" @if($chosen === '') open @endif>
+                        <summary class="cursor-pointer text-gray-800">{{ $norm === '' ? 'Zeilen ohne Teilnehmer-Angabe' : $entry['label'] }}
+                            <span class="text-xs {{ $chosen === '' ? 'font-semibold text-red-700' : 'text-gray-500' }}">→ {{ $chosen !== '' ? $chosen : 'noch keine Zielgruppe' }}</span>
                         </summary>
                         <div class="mt-2 space-y-2">
+                            <label class="flex items-center gap-2"><input type="checkbox" @checked($entry['chosen'] === [\Modules\Kalender\src\Services\ScheduleImportService::ALL]) wire:click="toggleAudience(@js($norm), @js(\Modules\Kalender\src\Services\ScheduleImportService::ALL))" class="rounded border-gray-300 text-fw-red"> Alle Kameraden (ganze Wehr)</label>
                             @foreach($audienceOptions as $groupLabel => $choices)
                                 @if($choices)
                                     <p class="text-xs font-medium text-gray-500">{{ $groupLabel }}</p>
@@ -60,7 +81,7 @@
                         </div>
                     </details>
                 @empty
-                    <p class="text-sm text-gray-500">Keine Spalte „Teilnehmer“ – alles ist für alle.</p>
+                    <p class="text-sm text-gray-500">Keine Zeilen.</p>
                 @endforelse
             </div>
 
@@ -115,6 +136,7 @@
                             <td class="px-3 py-2" colspan="5">
                                 <div class="grid gap-2 sm:grid-cols-6">
                                     <label class="text-xs text-gray-600">Datum<input type="date" wire:model="edit.date" class="mt-1 {{ $input }}"></label>
+                                    <label class="text-xs text-gray-600">Bis (mehrtägig)<input type="date" wire:model="edit.end_date" class="mt-1 {{ $input }}"></label>
                                     <label class="text-xs text-gray-600">Beginn<input type="time" wire:model="edit.start" class="mt-1 {{ $input }}"></label>
                                     <label class="text-xs text-gray-600">Ende<input type="time" wire:model="edit.end" class="mt-1 {{ $input }}"></label>
                                     <label class="text-xs text-gray-600 sm:col-span-3">Titel<input type="text" wire:model="edit.title" maxlength="150" class="mt-1 {{ $input }}"></label>
@@ -126,7 +148,7 @@
                                         </select>
                                     </label>
                                 </div>
-                                @foreach(['date', 'start', 'end', 'title', 'location', 'target'] as $field)@error('edit.'.$field)<p class="text-xs text-red-600">{{ $message }}</p>@enderror @endforeach
+                                @foreach(['date', 'end_date', 'start', 'end', 'title', 'location', 'target'] as $field)@error('edit.'.$field)<p class="text-xs text-red-600">{{ $message }}</p>@enderror @endforeach
                             </td>
                             <td class="px-3 py-2 whitespace-nowrap">
                                 <button type="button" wire:click="saveEdit" class="text-fw-navy underline">Speichern</button>
@@ -137,6 +159,7 @@
                             <td class="px-3 py-2 whitespace-nowrap">{{ $row->timeLabel() }}</td>
                             <td class="px-3 py-2">
                                 <span class="font-medium {{ $row->include ? 'text-gray-900' : '' }}">{{ $row->title ?? '–' }}</span>
+                                @if($row->details)<span class="block text-xs text-gray-600 whitespace-pre-line">{{ $row->details }}</span>@endif
                                 <span class="block text-xs text-gray-500">{{ collect([$row->location, $row->audience, $row->dress, $row->organizer ? 'Ausführend: '.$row->organizer : null])->filter()->implode(' · ') }}</span>
                                 @if($row->sheet)<span class="block text-xs text-gray-400">{{ $row->sheet }}, Zeile {{ $row->line }}</span>@endif
                             </td>
