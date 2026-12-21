@@ -8,6 +8,8 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-bold text-gray-900">Kalender</h1>
         <div class="flex flex-wrap items-center gap-2">
+            <input type="search" wire:model.live.debounce.400ms="search" maxlength="{{ \App\Services\SearchRegistry::MAX_LENGTH }}" placeholder="Termine suchen …" aria-label="Termine suchen"
+                   class="w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red sm:w-56">
             <select wire:model.live="type" aria-label="Terminart" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
                 <option value="">Alle Terminarten</option>
                 @foreach($types as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
@@ -29,8 +31,39 @@
         </div>
     </div>
 
+    @if($searching)
+    {{-- Search hits of all months --}}
+    <section class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4" wire:key="search">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <p class="font-semibold text-gray-900">Suche nach „{{ $term }}“ <button type="button" wire:click="clearSearch" class="ml-1 text-sm font-normal text-fw-navy underline">Suche beenden</button></p>
+            <div class="inline-flex rounded-lg border border-gray-200 p-0.5 text-sm" role="tablist" aria-label="Zeitraum der Suche">
+                <button type="button" role="tab" aria-selected="{{ $past ? 'false' : 'true' }}" wire:click="$set('past', false)" class="rounded-md px-3 py-1 {{ $past ? 'text-gray-700 hover:bg-gray-50' : 'bg-fw-navy text-white' }}">Kommende ({{ $counts['coming'] }})</button>
+                <button type="button" role="tab" aria-selected="{{ $past ? 'true' : 'false' }}" wire:click="$set('past', true)" class="rounded-md px-3 py-1 {{ $past ? 'bg-fw-navy text-white' : 'text-gray-700 hover:bg-gray-50' }}">Vergangene ({{ $counts['past'] }})</button>
+            </div>
+        </div>
+        @include('kalender::partials.list-selection')
+        @if($hits->isEmpty())
+            <p class="text-sm text-gray-500">{{ $past ? 'Keine vergangenen Termine gefunden.' : 'Keine kommenden Termine gefunden.' }}@if($type !== '' || $audience !== '') Die gewählten Filter gelten auch für die Suche.@endif</p>
+        @else
+            <div class="divide-y divide-gray-100">
+                @foreach($hits->groupBy(fn ($e) => $e->starts_at->copy()->setTimezone('Europe/Berlin')->toDateString()) as $date => $dayHits)
+                    @php($hitDay = \Illuminate\Support\Carbon::parse($date))
+                    <div class="py-2 sm:flex sm:gap-4" wire:key="hits-{{ $date }}">
+                        <p class="w-28 shrink-0 text-sm font-semibold text-gray-700">{{ $weekdays[$hitDay->dayOfWeekIso - 1] }}, {{ $hitDay->format('d.m.Y') }}</p>
+                        <div class="flex-1 space-y-1">
+                            @foreach($dayHits as $event)
+                                @include('kalender::partials.list-event')
+                            @endforeach
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+            @if($counts[$past ? 'past' : 'coming'] > $hits->count())<p class="mt-3 text-sm text-gray-500">Angezeigt werden die ersten {{ $hits->count() }} Treffer. Ein weiteres Suchwort oder ein Filter grenzt sie ein.</p>@endif
+        @endif
+    </section>
+    @else
     {{-- Period: month, week or list --}}
-    <section class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+    <section class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4" wire:key="period">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
             <div class="flex items-center gap-2">
                 <button type="button" wire:click="shift(-1)" class="h-8 w-8 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50" aria-label="Zurück">‹</button>
@@ -111,18 +144,7 @@
             </div>
         @else
             @php($withEvents = collect($days)->filter(fn ($d) => $d['events']->isNotEmpty() || $d['birthdays'] !== [] || $d['entries'] !== []))
-            @if($manager && $selectable !== [])
-                <div class="mb-2 flex flex-wrap items-center gap-3 rounded-lg bg-gray-50 px-3 py-2 text-sm">
-                    <button type="button" wire:click="$set('selected', @js($selectable))" class="font-semibold text-fw-navy hover:underline">Alle auswählen</button>
-                    @if($selected !== [])
-                        <button type="button" wire:click="$set('selected', [])" class="text-gray-600 hover:underline">Auswahl aufheben</button>
-                        <span class="text-gray-700">{{ count($selected) }} ausgewählt</span>
-                        <button type="button" wire:click="bulkEdit" class="ml-auto rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">Gemeinsam ändern</button>
-                    @else
-                        <span class="text-gray-500">Häkchen setzen, um mehrere Termine auf einmal zu ändern, abzusagen oder zu löschen.</span>
-                    @endif
-                </div>
-            @endif
+            @include('kalender::partials.list-selection')
             @if($withEvents->isEmpty())
                 <p class="text-sm text-gray-500">In diesem Monat gibt es keine Termine.</p>
             @else
@@ -147,24 +169,7 @@
                                     </a>
                                 @endforeach
                                 @foreach($day['events'] as $event)
-                                    @php($mine = $event->responses->first())
-                                    <div class="flex items-start gap-1">
-                                    @if($manager && ! $event->isExternal())
-                                        <input type="checkbox" value="{{ $event->id }}" wire:model.live="selected" aria-label="{{ $event->title }} auswählen" class="mt-1.5 rounded border-gray-300 text-fw-red focus:ring-fw-red">
-                                    @endif
-                                    <a href="{{ route('kalender.show', $event) }}" class="flex min-w-0 flex-1 items-start justify-between gap-3 rounded-lg px-2 py-1 hover:bg-gray-50">
-                                        <span class="min-w-0 text-sm">
-                                            <span class="text-gray-500">{{ $event->all_day ? 'ganztägig' : $event->starts_at->copy()->setTimezone('Europe/Berlin')->format('H:i').'–'.$event->ends_at->copy()->setTimezone('Europe/Berlin')->format('H:i') }}</span>
-                                            <span class="font-medium text-gray-900 {{ $event->isCancelled() ? 'line-through text-gray-500' : '' }}">{{ $event->title }}</span>
-                                            @if($withAudience && $event->audienceLabel())<x-audience-chip :label="$event->audienceLabel()" />@endif
-                                            @if($event->location)<span class="text-gray-500"> · {{ $event->location }}</span>@endif
-                                        </span>
-                                        <span class="flex shrink-0 items-center gap-2">
-                                            @if($event->rsvp && ! $event->isCancelled())<span class="text-xs {{ $mine?->status ? 'text-gray-500' : 'font-semibold text-fw-red' }}">{{ $mine?->status ? $mine->label() : 'Rückmeldung offen' }}</span>@endif
-                                            <span class="rounded border px-1.5 py-0.5 text-xs" style="{{ $event->colorStyle() }}">{{ $event->typeLabel() }}</span>
-                                        </span>
-                                    </a>
-                                    </div>
+                                    @include('kalender::partials.list-event')
                                 @endforeach
                             </div>
                         </div>
@@ -211,6 +216,7 @@
             </div>
         @endif
     </section>
+    @endif
     @endif
 
     {{-- Subscription --}}
