@@ -122,9 +122,17 @@ test('a Kalender Termin takes a saved place and Kleidung; they are shown, mailed
     expect($event)->place_id->toBe($this->station->id)->dress_code_ids->toBe([$this->turnout->id])
         ->and(Template::sole()->data)->toMatchArray(['place_id' => $this->station->id, 'dress_code_ids' => [$this->turnout->id]]);
     Notification::assertSentTo($this->hanna, EventCreatedNotification::class, function ($n, $c, $u) {
-        $lines = implode(' ', $n->toMail($u)->introLines);
+        $mail = $n->toMail($u);
+        $lines = implode(' ', $mail->introLines);
+        $html = (string) $mail->render();
+        $url = 'https://www.google.com/maps/dir/?api=1&destination=Hauptstra%C3%9Fe%201%2C%2012345%20Musterstadt';
 
-        return str_contains($lines, 'Ort: Gerätehaus Musterstadt, Hauptstraße 1') && str_contains($lines, 'Kleidung: Einsatzkleidung');
+        // Ort on its own line, the route as a link text below it, never the raw URL as text
+        return in_array('Ort: Gerätehaus Musterstadt, Hauptstraße 1, 12345 Musterstadt', $mail->introLines, true)
+            && in_array('[Navigation starten]('.$url.')', $mail->introLines, true)
+            && str_contains($html, '>Navigation starten</a>') && str_contains($html, 'href="'.e($url).'"')
+            && ! str_contains($html, '>'.e($url).'<')
+            && str_contains($lines, 'Kleidung: Einsatzkleidung');
     });
     $this->actingAs($this->hanna)->get(route('kalender.show', $event))->assertSee('Hauptstraße 1, 12345 Musterstadt')->assertSee('Kleidung:')->assertSee('Navigation');
 
@@ -132,6 +140,9 @@ test('a Kalender Termin takes a saved place and Kleidung; they are shown, mailed
     $this->station->delete();
     expect($event->fresh())->place_id->toBeNull()->location->toBe('Gerätehaus Musterstadt');
     Place::create(['name' => 'Gerätehaus Musterstadt', 'address' => 'Neue Straße 2']);
+    expect((new EventCreatedNotification($event->fresh()))->toMail($this->hanna)->introLines)
+        ->toContain('Ort: Gerätehaus Musterstadt, Neue Straße 2')
+        ->toContain('[Navigation starten](https://www.google.com/maps/dir/?api=1&destination=Neue%20Stra%C3%9Fe%202)');
     $this->actingAs($this->hanna)->get(route('kalender.show', $event))->assertSee('Neue Straße 2');
 });
 
