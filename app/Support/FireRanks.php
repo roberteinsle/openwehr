@@ -243,14 +243,6 @@ class FireRanks
         return null;
     }
 
-    /** Whether the Dienstgrad is the first step (Anwärter/Anwärterin), also as free text for diverse or other lists */
-    public static function isCandidate(?string $rank): bool
-    {
-        $rank = trim((string) $rank);
-
-        return $rank !== '' && (self::stepOf($rank) === 0 || mb_stripos($rank, 'anwärter') !== false);
-    }
-
     public static function maxStep(): int
     {
         return count(self::current()['male']) - 1;
@@ -300,6 +292,6 @@ class FireRanks
             }
         }
 
-        return str_contains(mb_strtolower($rank), 'anwärter');
+        return mb_stripos($rank, 'anwärter') !== false;
     }
 }
