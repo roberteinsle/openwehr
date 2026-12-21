@@ -16,15 +16,16 @@ beforeEach(function () {
     $this->admin = User::factory()->admin()->create();
 });
 
-test('without a Bundesland the standard list applies, as before', function () {
-    expect(FireRanks::preset())->toBe('standard')
-        ->and(FireRanks::for('male'))->toHaveCount(20)
+test('without a Bundesland Schleswig-Holstein applies', function () {
+    expect(FireRanks::preset())->toBe('sh')
+        ->and(FireRanks::for('male'))->toHaveCount(17)
         ->and(FireRanks::for('male')[0])->toBe('Feuerwehrmann-Anwärter')
-        ->and(FireRanks::maxStep())->toBe(19);
+        ->and(FireRanks::for('male'))->not->toContain('Unterbrandmeister')
+        ->and(FireRanks::maxStep())->toBe(16);
 });
 
 test('every preset has a source and matching male and female lists', function () {
-    expect(FireRanks::PRESETS)->toHaveCount(17); // standard + 16 Länder
+    expect(FireRanks::PRESETS)->toHaveCount(16);
 
     foreach (FireRanks::PRESETS as $key => $preset) {
         expect($preset['label'])->not->toBeEmpty()
@@ -58,17 +59,17 @@ test('a chosen Bundesland switches lists, steps and labels', function () {
     expect(FireRanks::for('male')[0])->toBe('Feuerwehranwärter')
         ->and(FireRanks::for('female')[0])->toBe('Feuerwehranwärterin');
 
-    // Standard or an unknown key removes the setting again
-    FireRanks::choose('standard');
-    expect(FireRanks::preset())->toBe('standard')->and(Setting::where('key', FireRanks::KEY)->exists())->toBeFalse();
+    // The default or an unknown key removes the setting again
+    FireRanks::choose('sh');
+    expect(FireRanks::preset())->toBe('sh')->and(Setting::where('key', FireRanks::KEY)->exists())->toBeFalse();
     FireRanks::choose('xx');
-    expect(FireRanks::preset())->toBe('standard');
+    expect(FireRanks::preset())->toBe('sh');
 });
 
 test('presets without an official source read are marked in the select', function () {
     $options = FireRanks::presets();
 
-    expect($options['standard'])->toBe('Standard (Schleswig-Holstein mit NRW-Ergänzungen)')
+    expect($options['sh'])->toBe('Schleswig-Holstein')
         ->and($options['nw'])->toBe('Nordrhein-Westfalen')
         ->and($options['hb'])->toEndWith('(bitte prüfen)');
 });
@@ -90,7 +91,7 @@ test('other ranks are no Anwärter', function () {
 
 test('the admin chooses the Bundesland under Einstellungen', function () {
     Livewire::actingAs($this->admin)->test(OrganizationSettingsPage::class)
-        ->assertSet('org_state', 'standard')
+        ->assertSet('org_state', 'sh')
         ->set('org_state', 'sn')
         ->call('save')
         ->assertHasNoErrors();
