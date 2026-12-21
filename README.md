@@ -72,7 +72,7 @@ openwehr besteht aus einem **Kern** und **Modulen**. Der Kern bringt Anmeldung, 
 | Modul | Wofür |
 |---|---|
 | [Fahrzeugbuchung](https://github.com/roberteinsle/openwehr/wiki/Fahrzeugbuchung) | Fahrzeuge im gemeinsamen Kalender reservieren, Entscheidung bei Überschneidungen, Wachen-Monitor |
-| [Kalender & Termine](https://github.com/roberteinsle/openwehr/wiki/Kalender-und-Termine) | Übungen, Dienste und Veranstaltungen mit Zielgruppe (auch nach Qualifikation, z. B. nur AGT), Rückmeldung, Anwesenheit, Kalender-Abo und Import des Jahresdienstplans aus Excel |
+| [Kalender & Termine](https://github.com/roberteinsle/openwehr/wiki/Kalender-und-Termine) | Übungen, Dienste und Veranstaltungen mit Zielgruppe (auch nach Qualifikation, z. B. nur AGT, oder nur für Anwärter), Rückmeldung, Anwesenheit, Kalender-Abo und Import des Jahresdienstplans aus Excel |
 | [Übungsdienstplaner](https://github.com/roberteinsle/openwehr/wiki/Übungsdienstplaner) | Wer welchen Übungsdienst mit welchem Thema übernimmt, mit Tausch, Fahrzeugbuchung, gesammelter Ankündigung neuer Dienste und Hinweisen samt Dateien für die Teilnehmer |
 | [Schichtplan](https://github.com/roberteinsle/openwehr/wiki/Schichtplan) | Arbeitsdienste, Feste und Stände: Schichten verteilen oder selbst eintragen lassen |
 | [Mitteilungen](https://github.com/roberteinsle/openwehr/wiki/Mitteilungen) | Nachrichten der Wehrführung mit Anhängen und Lesebestätigung |

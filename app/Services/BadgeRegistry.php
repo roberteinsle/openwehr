@@ -3,15 +3,23 @@
 namespace App\Services;
 
 use App\Models\User;
+use App\Support\FireRanks;
 
 /**
  * Qualifikationen as short codes next to a Kamerad (Personalverwaltung list): each module tells what is
  * valid today – e.g. AGT and CSA (Atemschutz), C1 (Führerscheine), Lehrgänge and Unterweisungen with a Kürzel.
  * The same codes serve as a target group ("Für wen? – nur mit Qualifikation", App\Support\Audience): always
  * computed for today, so an expired G26.3 drops out without anyone changing the target.
+ *
+ * The core adds ANWAERTER from the Dienstgrad (FireRanks::isCandidate) or the switch users.is_candidate (e.g. a
+ * Jugendfeuerwehr member joining the Anwärter Dienste), so "only for Anwärter" is a target too; a promotion
+ * takes a Kamerad out by itself unless the switch is on.
  */
 class BadgeRegistry
 {
+    /** Code of the Kameraden whose Dienstgrad is Feuerwehrmann-Anwärter / Feuerwehrfrau-Anwärterin (or a free text naming Anwärter), or marked by hand */
+    public const ANWAERTER = 'Anwärter';
+
     /** @var array<string, callable> */
     private array $providers = [];
 
@@ -29,6 +37,12 @@ class BadgeRegistry
         }
         $registry = app(ModuleRegistry::class);
         $all = [];
+        $candidates = User::whereIn('id', $userIds)->where(fn ($q) => $q->where('is_candidate', true)->orWhereNotNull('rank'))->get(['id', 'rank', 'is_candidate']);
+        foreach ($candidates as $user) {
+            if ($user->is_candidate || FireRanks::isCandidate($user->rank)) {
+                $all[$user->id] = [self::ANWAERTER];
+            }
+        }
         foreach ($this->providers as $module => $badges) {
             if (! $registry->isActive($module)) {
                 continue;

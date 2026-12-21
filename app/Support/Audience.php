@@ -108,7 +108,11 @@ class Audience
     {
         $codes = self::qualifications($codes);
 
-        return $codes === [] ? null : 'nur mit '.implode(' oder ', $codes);
+        if ($codes === []) {
+            return null;
+        }
+
+        return $codes === [BadgeRegistry::ANWAERTER] ? 'nur Anwärter' : 'nur mit '.implode(' oder ', $codes);
     }
 
     /**
