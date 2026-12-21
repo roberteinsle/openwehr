@@ -83,6 +83,7 @@ class GuardianResource extends Resource
                         false: fn (Builder $q) => $q->whereHas('user', fn ($u) => $u->where('is_active', false))),
             ])
             ->actions([
+                UserResource::impersonateParentAction(Actions\Action::make('impersonate_parent')),
                 Actions\Action::make('child')->label('Kind bearbeiten')->icon('heroicon-o-pencil-square')
                     ->url(fn (Guardian $record) => UserResource::getUrl('edit', ['record' => $record->user_id])),
             ]);

@@ -33,12 +33,13 @@ class ActivityLog extends Model
         'push_reminder' => 'An Push erinnert',
         'data_export' => 'Datenauskunft erstellt',
         'impersonate' => 'Als Kamerad angesehen',
+        'impersonate_parent' => 'Als Elternteil angesehen',
         'mail' => 'E-Mail',
     ];
 
     /** German names of the models; unknown ones show their class name */
     public const TYPES = [
-        'User' => 'Kamerad', 'Group' => 'Abteilung', 'MemberFunction' => 'Funktion', 'Module' => 'Modul', 'ModuleUser' => 'Modulzugang',
+        'User' => 'Kamerad', 'Guardian' => 'Erziehungsberechtigte(r)', 'Group' => 'Abteilung', 'MemberFunction' => 'Funktion', 'Module' => 'Modul', 'ModuleUser' => 'Modulzugang',
         'Setting' => 'Einstellung', 'UserAvatar' => 'Profilbild', 'FeedbackThread' => 'Feedback', 'FeedbackMessage' => 'Feedback-Nachricht',
         'Booking' => 'Buchung', 'BookingComment' => 'Kommentar', 'BookingDecision' => 'Entscheidung', 'Vehicle' => 'Fahrzeug', 'MailTemplate' => 'E-Mail-Text',
         'Announcement' => 'Mitteilung', 'Record' => 'Anmeldung', 'Course' => 'Lehrgang', 'Session' => 'Lehrgangstag', 'Service' => 'Übungsdienst',

@@ -3,13 +3,16 @@
 namespace App\Filament\Resources\UserResource\Pages;
 
 use App\Filament\Resources\UserResource;
+use App\Models\Guardian;
 use App\Models\User;
 use App\Services\DeviceSessions;
+use App\Services\Impersonation;
 use App\Services\MemberDataExport;
 use App\Services\ParentAccess;
 use App\Services\ParentOnlyAccount;
 use App\Services\PasskeyService;
 use Filament\Actions;
+use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Arr;
@@ -23,6 +26,27 @@ class EditUser extends EditRecord
     {
         return [
             UserResource::impersonateAction(Actions\Action::make('impersonate')),
+            // The Eltern-Bereich as one of the Kamerad's Erziehungsberechtigten sees it (JF children)
+            Actions\Action::make('impersonate_parent')
+                ->label('Als Elternteil ansehen')
+                ->icon('heroicon-o-eye')
+                ->color('gray')
+                ->visible(fn (User $record) => $record->is_active && $record->guardians()->whereNotNull('email')->exists())
+                ->modalHeading('Eltern-Bereich als Elternteil ansehen?')
+                ->modalDescription('Du bist dann mit dem Eltern-Zugang dieser Adresse angemeldet und siehst den Eltern-Bereich genau so: nur die Kinder dieser Adresse und ihre Termine, Anmeldungen und Ausrüstung. Alles, was du tust, geschieht in ihrem Namen. Oben steht „Zurück zum Admin“.')
+                ->schema(fn (User $record) => [
+                    Forms\Components\Select::make('guardian')->label('Erziehungsberechtigte(r)')->required()
+                        ->options($record->guardians()->whereNotNull('email')->orderBy('name')->get()
+                            ->mapWithKeys(fn (Guardian $g) => [$g->id => $g->name.' ('.$g->email.')']))
+                        ->default($record->guardians()->whereNotNull('email')->orderBy('name')->value('id')),
+                ])
+                ->modalSubmitActionLabel('Ansehen')
+                ->action(function (User $record, array $data, Impersonation $impersonation) {
+                    $guardian = $record->guardians()->whereKey($data['guardian'])->firstOrFail();
+                    $impersonation->startParent(auth()->user(), $guardian);
+
+                    return redirect()->route('parents.index');
+                }),
             Actions\DeleteAction::make()
                 ->label('Löschen')
                 ->action(function (User $record, Actions\DeleteAction $action) {

@@ -31,6 +31,14 @@ Route::middleware('parent')->group(function () {
 });
 Route::post('/eltern/abmelden', [MagicLinkController::class, 'logout'])->name('parents.logout');
 
+// An admin who sees the app as a Kamerad or as a parent goes back to the own login (also from the
+// Eltern-Bereich, where only the guard "guardian" is signed in; without an impersonation it just logs out)
+Route::post('/zurueck-zum-admin', function (Impersonation $impersonation) {
+    $admin = $impersonation->stop();
+
+    return $admin ? redirect('/admin/kameraden') : redirect()->route('auth.magic-link.form');
+})->middleware('throttle:20,1')->name('impersonation.stop');
+
 // Laravel auth middleware expects a route named 'login'; guests are sent straight to /anmelden (bootstrap/app.php)
 Route::redirect('/login', '/anmelden')->name('login');
 
@@ -124,12 +132,6 @@ Route::middleware(['auth', 'active'])->group(function () {
     // Logout
     Route::post('/abmelden', [MagicLinkController::class, 'logout'])->name('logout');
 
-    // An admin who sees the app as a Kamerad goes back to the own login
-    Route::post('/zurueck-zum-admin', function (Impersonation $impersonation) {
-        $admin = $impersonation->stop();
-
-        return $admin ? redirect('/admin/kameraden') : redirect()->route('auth.magic-link.form');
-    })->name('impersonation.stop');
 });
 
 // Universal scan redirect: /i/{code} → module-owned detail page (public; auth at destination)
