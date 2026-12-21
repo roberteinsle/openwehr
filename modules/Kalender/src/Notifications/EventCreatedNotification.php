@@ -3,6 +3,7 @@
 namespace Modules\Kalender\src\Notifications;
 
 use App\Models\DressCode;
+use App\Models\Place;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
 use App\Support\Markdown;
@@ -28,8 +29,12 @@ class EventCreatedNotification extends Notification
             $mail->line('Für: '.$audience);
         }
 
-        if ($event->place) {
-            $mail->line('Ort: '.$event->place->label().' – Navigation: '.$event->place->navigationUrl());
+        // A free Ort named like a saved place gets its address and route too, like on the Termin page
+        $place = $event->place ?? Place::forLocation($event->location);
+        if ($place) {
+            // The route as a link of its own below the Ort; plain-text mails keep the URL in the Markdown
+            $mail->line('Ort: '.$place->label())
+                ->line('[Navigation starten]('.$place->navigationUrl().')');
         } elseif ($event->location) {
             $mail->line('Ort: '.$event->location);
         }
