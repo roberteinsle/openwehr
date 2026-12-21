@@ -53,6 +53,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
         'is_active',
         'status',
         'rank',
+        'is_candidate',
         'gender',
         'notes',
         'last_login_at',
@@ -78,6 +79,7 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
             'show_birthday' => 'boolean',
             'joined_at' => 'date',
             'rank_since' => 'date',
+            'is_candidate' => 'boolean',
             'status' => MemberStatus::class,
             'gender' => MemberGender::class,
         ];
