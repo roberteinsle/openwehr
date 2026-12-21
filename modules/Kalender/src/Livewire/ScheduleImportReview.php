@@ -34,6 +34,9 @@ class ScheduleImportReview extends Component
 
     public ?string $flash = null;
 
+    /** @var list<string> Zielgruppe for Termine imported without one */
+    public array $lateAudience = [];
+
     public function boot(): void
     {
         $user = auth()->user();
@@ -79,8 +82,13 @@ class ScheduleImportReview extends Component
 
     public function toggleAudience(string $value, string $option): void
     {
-        $current = $this->import()->mappings['audience'][ScheduleImportService::norm($value)] ?? [];
-        $next = in_array($option, $current, true) ? array_diff($current, [$option]) : [...$current, $option];
+        $current = array_diff($this->import()->mappings['audience'][ScheduleImportService::norm($value)] ?? [], [ScheduleImportService::ALL]);
+        $next = match (true) {
+            // "Alle Kameraden" stands alone: on clears the rest, off leaves nothing chosen
+            $option === ScheduleImportService::ALL => in_array($option, $this->import()->mappings['audience'][ScheduleImportService::norm($value)] ?? [], true) ? [] : [$option],
+            in_array($option, $current, true) => array_diff($current, [$option]),
+            default => [...$current, $option],
+        };
         $this->attempt(fn (ScheduleImportService $s) => $s->setMapping($this->user(), $this->import(), 'audience', $value, array_values($next)));
     }
 
@@ -103,7 +111,7 @@ class ScheduleImportReview extends Component
     {
         $row = $this->import()->rows()->findOrFail($rowId);
         $this->editing = $row->id;
-        $this->edit = ['date' => $row->date?->toDateString(), 'start' => $row->start, 'end' => $row->end, 'title' => $row->title, 'location' => $row->location, 'target' => $row->target];
+        $this->edit = ['date' => $row->date?->toDateString(), 'end_date' => $row->end_date?->toDateString(), 'start' => $row->start, 'end' => $row->end, 'title' => $row->title, 'location' => $row->location, 'target' => $row->target];
     }
 
     public function saveEdit(): void
@@ -141,6 +149,15 @@ class ScheduleImportReview extends Component
         $this->attempt(function (ScheduleImportService $s) {
             $result = $s->undo($this->user(), $this->import());
             $this->flash = $result['removed'].' entfernt'.($result['kept'] ? ', '.$result['kept'].' behalten (schon begonnen, bearbeitet oder mit Rückmeldungen)' : '').'.';
+        });
+    }
+
+    public function setAudienceAfterwards(): void
+    {
+        $this->attempt(function (ScheduleImportService $s) {
+            $count = $s->setAudienceAfterwards($this->user(), $this->import(), $this->lateAudience);
+            $this->lateAudience = [];
+            $this->flash = $count.' Termine haben jetzt eine Zielgruppe. Es wurde niemand benachrichtigt.';
         });
     }
 
@@ -189,6 +206,7 @@ class ScheduleImportReview extends Component
                 'Funktionen' => MemberFunction::orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->mapWithKeys(fn ($name, $id) => ['f:'.$id => $name])->all(),
             ],
             'dressOptions' => DressCode::options(),
+            'withoutAudience' => $import->status === 'applied' ? $service->withoutAudience($import) : collect(),
             'links' => collect(array_keys($registry->targets($user)))->mapWithKeys(fn ($key) => [$key => $registry->url($key, $user)])->filter()
                 ->filter(fn ($url, $key) => $rows->contains(fn ($r) => $r->status === 'created' && str_starts_with((string) $r->result_ref, $key.':'))),
         ]);

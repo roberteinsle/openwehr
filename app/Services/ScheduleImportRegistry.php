@@ -20,7 +20,8 @@ class ScheduleImportRegistry
     /**
      * $available(User) says whether the user may import into the target; $exists(Carbon $day, ?string $time)
      * returns a short note when something is already planned that day (null otherwise); $create(User $by,
-     * array $row) creates the record without telling anyone and returns its id (a ValidationException
+     * array $row: date, end_date, start, end, title, details, location, place_id, dress_code_ids, group_ids,
+     * function_ids, organizer) creates the record without telling anyone and returns its id (a ValidationException
      * explains a refusal); $remove(User $by, int $id) takes back an imported record and returns false when
      * it was kept because someone has worked on it. $url(User) points to where the records are announced.
      *

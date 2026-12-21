@@ -4,6 +4,8 @@ namespace Modules\Kalender\src\Support;
 
 use DateInterval;
 use DateTimeInterface;
+use DOMDocument;
+use DOMElement;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 use OpenSpout\Common\Entity\Row;
@@ -12,6 +14,7 @@ use OpenSpout\Reader\CSV\Reader as CsvReader;
 use OpenSpout\Reader\XLSX\Options as XlsxOptions;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use Throwable;
+use ZipArchive;
 
 /**
  * Reads a Dienstplan as Wehren keep it in Excel: on every sheet a header row with "Datum" and "Dienst"
@@ -20,6 +23,13 @@ use Throwable;
  * (Ort or Anzug for several lines), a line without date that belongs to the day above ("19:00 Osterfeuer"
  * under "15:00 Aufbau Osterfeuer"), notes and contacts under the table (lines without date and time are
  * left out, nothing of them is kept).
+ *
+ * Word files (.docx, as Jugendfeuerwehren often write their plan) are read table by table: merged cells
+ * (gridSpan, vMerge) filled like Excel's, a table without heading row takes the columns of the table
+ * before it or – for the first – finds the date and the Dienst column by their contents. Further lines of
+ * a Dienst cell become the details ("Kleidung …" the Anzug), a time in it the start, a range
+ * "05.05.2027-09.05.2027" a Termin over several days, and "Dienstbeginn ist 19:00" in the text around the
+ * tables the start of the Dienste without own time.
  */
 class ScheduleReader
 {
@@ -38,10 +48,18 @@ class ScheduleReader
     ];
 
     /** Field lengths of kal_import_rows */
-    private const MAX = ['title' => 150, 'location' => 255, 'dress' => 100, 'audience' => 150, 'organizer' => 100];
+    private const MAX = ['title' => 150, 'details' => 1000, 'location' => 255, 'dress' => 100, 'audience' => 150, 'organizer' => 100];
+
+    /** word/document.xml larger than this is refused (a two-page plan has some 100 KB) */
+    public const MAX_DOCX_XML = 10 * 1024 * 1024;
+
+    /** A range "30.03.2027-10.04.2027" may span at most this many days */
+    public const MAX_RANGE_DAYS = 90;
+
+    private const WORD = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 
     /**
-     * @return array{sheets: list<array{name: string, rows: int, note: ?string}>, rows: list<array{sheet: string, line: int, date: ?string, start: ?string, end: ?string, title: ?string, location: ?string, dress: ?string, audience: ?string, organizer: ?string, note: ?string}>}
+     * @return array{sheets: list<array{name: string, rows: int, note: ?string}>, rows: list<array{sheet: string, line: int, date: ?string, end_date: ?string, start: ?string, end: ?string, title: ?string, details: ?string, location: ?string, dress: ?string, audience: ?string, organizer: ?string, note: ?string}>}
      */
     public function read(string $path, string $extension): array
     {
@@ -49,8 +67,11 @@ class ScheduleReader
         if ($extension === 'csv' || $extension === 'txt') {
             return $this->readCsv($path);
         }
+        if ($extension === 'docx') {
+            return $this->readDocx($path);
+        }
         if ($extension !== 'xlsx') {
-            throw ValidationException::withMessages(['file' => 'Bitte eine Excel-Datei (.xlsx) oder CSV-Datei hochladen.']);
+            throw ValidationException::withMessages(['file' => 'Bitte eine Excel-Datei (.xlsx), Word-Datei (.docx) oder CSV-Datei hochladen.']);
         }
 
         $options = new XlsxOptions;
@@ -126,6 +147,169 @@ class ScheduleReader
         return $this->limited([['name' => 'CSV', 'rows' => count($found), 'note' => $note]], $found);
     }
 
+    /** @return array{sheets: list<array{name: string, rows: int, note: ?string}>, rows: list<array<string, mixed>>} */
+    private function readDocx(string $path): array
+    {
+        $unreadable = fn () => ValidationException::withMessages(['file' => 'Die Datei lässt sich nicht als Word-Dokument lesen.']);
+        $zip = new ZipArchive;
+        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+            throw $unreadable();
+        }
+        try {
+            $stat = $zip->statName('word/document.xml');
+            if ($stat === false || $stat['size'] > self::MAX_DOCX_XML) {
+                throw $unreadable();
+            }
+            $xml = $zip->getFromName('word/document.xml');
+        } finally {
+            $zip->close();
+        }
+        $dom = new DOMDocument;
+        // No network, no DTD: a document from outside never loads anything
+        if (! is_string($xml) || $xml === '' || ! @$dom->loadXML($xml, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_COMPACT)) {
+            throw $unreadable();
+        }
+        $body = $dom->getElementsByTagNameNS(self::WORD, 'body')->item(0);
+        if (! $body instanceof DOMElement) {
+            throw $unreadable();
+        }
+
+        $tables = [];
+        $text = '';
+        $this->walkBody($body, $tables, $text);
+        $defaultStart = $this->defaultStart($text);
+
+        $sheets = [];
+        $rows = [];
+        $columns = null;
+        foreach ($tables as $index => $lines) {
+            $name = 'Tabelle '.($index + 1);
+            [$found, $note, $columns] = $this->rows($name, $lines, $columns, guess: true);
+            if ($defaultStart) {
+                foreach ($found as &$row) {
+                    if ($row['start'] === null && $row['end_date'] === null && $row['title'] !== null && str_contains(mb_strtolower($row['title']), 'dienst')) {
+                        $row['start'] = $defaultStart;
+                    }
+                }
+                unset($row);
+            }
+            $sheets[] = ['name' => $name, 'rows' => count($found), 'note' => $note];
+            $rows = [...$rows, ...$found];
+            if (count($rows) > self::MAX_ROWS) {
+                break;
+            }
+        }
+        if ($tables === []) {
+            $sheets[] = ['name' => 'Dokument', 'rows' => 0, 'note' => 'Keine Tabelle gefunden – der Dienstplan muss als Word-Tabelle angelegt sein.'];
+        }
+
+        return $this->limited($sheets, $rows);
+    }
+
+    /**
+     * Collects the top-level tables (also inside content controls) and the text of the paragraphs around them.
+     *
+     * @param  list<array<int, list<?string>>>  $tables
+     */
+    private function walkBody(DOMElement $parent, array &$tables, string &$text): void
+    {
+        foreach ($parent->childNodes as $node) {
+            if (! $node instanceof DOMElement || $node->namespaceURI !== self::WORD) {
+                continue;
+            }
+            if ($node->localName === 'tbl' && count($tables) < 50) {
+                $tables[] = $this->table($node);
+            } elseif ($node->localName === 'p' && mb_strlen($text) < 20000) {
+                $text .= $this->paragraph($node)."\n";
+            } elseif (in_array($node->localName, ['sdt', 'sdtContent'], true)) {
+                $this->walkBody($node, $tables, $text);
+            }
+        }
+    }
+
+    /**
+     * One Word table as lines of cell texts by grid column; paragraphs of a cell are kept as lines. A cell
+     * spanning columns fills them all, a cell merged downwards ("vMerge") repeats the one above.
+     *
+     * @return array<int, list<?string>> line number (from 1) => values
+     */
+    private function table(DOMElement $table): array
+    {
+        $lines = [];
+        $number = 0;
+        foreach ($table->childNodes as $tr) {
+            if (! $tr instanceof DOMElement || $tr->localName !== 'tr') {
+                continue;
+            }
+            $number++;
+            if ($number > self::MAX_ROWS * 2) {
+                break;
+            }
+            $values = [];
+            $column = 0;
+            foreach ($tr->childNodes as $tc) {
+                if (! $tc instanceof DOMElement || $tc->localName !== 'tc') {
+                    continue;
+                }
+                $span = 1;
+                $merge = null;
+                foreach ($tc->childNodes as $pr) {
+                    if ($pr instanceof DOMElement && $pr->localName === 'tcPr') {
+                        foreach ($pr->childNodes as $prop) {
+                            if ($prop instanceof DOMElement && $prop->localName === 'gridSpan') {
+                                $span = max(1, min(30, (int) $prop->getAttributeNS(self::WORD, 'val')));
+                            } elseif ($prop instanceof DOMElement && $prop->localName === 'vMerge') {
+                                $merge = $prop->getAttributeNS(self::WORD, 'val') === 'restart' ? 'restart' : 'continue';
+                            }
+                        }
+                    }
+                }
+                $paragraphs = [];
+                foreach ($tc->childNodes as $p) {
+                    if ($p instanceof DOMElement && $p->localName === 'p') {
+                        $paragraphs[] = $this->paragraph($p);
+                    }
+                }
+                $value = trim(implode("\n", $paragraphs));
+                if ($merge === 'continue') {
+                    $value = $lines[$number - 1][$column] ?? '';
+                }
+                for ($i = 0; $i < $span && $column < 60; $i++) {
+                    $values[$column++] = $value === '' ? null : $value;
+                }
+            }
+            $lines[$number] = $values;
+        }
+
+        return $lines;
+    }
+
+    /** Text of a paragraph: runs, tabs as spaces, line breaks as new lines */
+    private function paragraph(DOMElement $p): string
+    {
+        $text = '';
+        foreach ($p->getElementsByTagNameNS(self::WORD, '*') as $node) {
+            $text .= match ($node->localName) {
+                't' => $node->textContent,
+                'tab' => ' ',
+                'br', 'cr' => "\n",
+                default => '',
+            };
+        }
+
+        return $text;
+    }
+
+    /** "Dienstbeginn ist 19:00!" in the text around the tables: the start of the Dienste without own time */
+    private function defaultStart(string $text): ?string
+    {
+        if (! preg_match('/(?:dienstbeginn|beginn (?:der|unserer|aller) (?:übungs)?dienste|(?:übungs)?dienste beginnen)\D{0,20}?((?:[01]?\d|2[0-3])[:.][0-5]\d)/iu', $text, $m)) {
+            return null;
+        }
+
+        return $this->times($m[1])[0];
+    }
+
     /** @return list<mixed> */
     private function values(Row $row): array
     {
@@ -180,12 +364,15 @@ class ScheduleReader
 
     /**
      * @param  array<int, array<int, mixed>>  $lines
-     * @return array{0: list<array<string, mixed>>, 1: ?string}
+     * @param  ?array<string, list<int>>  $previous  columns of the table before (Word), for a table without heading row
+     * @param  bool  $guess  without heading row: take $previous or find date and Dienst column by their contents
+     * @return array{0: list<array<string, mixed>>, 1: ?string, 2: ?array<string, list<int>>}
      */
-    private function rows(string $sheet, array $lines): array
+    private function rows(string $sheet, array $lines, ?array $previous = null, bool $guess = false): array
     {
         $header = null;
         $columns = [];
+        $note = null;
         foreach (array_slice($lines, 0, 30, true) as $number => $values) {
             $columns = $this->columns($values);
             if (isset($columns['date'], $columns['title'])) {
@@ -193,8 +380,18 @@ class ScheduleReader
                 break;
             }
         }
+        if ($header === null && $guess) {
+            $header = PHP_INT_MIN;
+            $columns = $previous ?? $this->guessColumns($lines);
+            if ($columns === null) {
+                return [[], 'Keine Spalte mit Datum gefunden – Tabelle übersprungen.', $previous];
+            }
+            $note = $previous === null
+                ? 'Ohne Überschriftenzeile: Datum aus Spalte '.($columns['date'][0] + 1).', Dienst aus Spalte '.($columns['title'][0] + 1).' genommen.'
+                : null;
+        }
         if ($header === null) {
-            return [[], 'Keine Überschriften „Datum“ und „Dienst“ (oder Termin, Titel) gefunden – Blatt übersprungen.'];
+            return [[], 'Keine Überschriften „Datum“ und „Dienst“ (oder Termin, Titel) gefunden – Blatt übersprungen.', $previous];
         }
 
         $data = array_filter($lines, fn ($n) => $n > $header, ARRAY_FILTER_USE_KEY);
@@ -203,31 +400,35 @@ class ScheduleReader
         $pick = fn (string $field) => $columns[$field][0] ?? null;
 
         $rows = [];
-        $previous = null;
+        $last = null;
         foreach ($data as $number => $values) {
             $text = fn (?int $column, string $field) => $column === null ? null : $this->text($values[$column] ?? null, self::MAX[$field]);
             $rawDate = $values[$dateColumn] ?? null;
-            $date = $this->date($rawDate);
+            [$date, $endDate] = $this->dateRange($rawDate);
             [$start, $end] = $this->times($values[$pick('start')] ?? null);
             if ($pick('end') !== null && ($ownEnd = $this->times($values[$pick('end')] ?? null)[0])) {
                 $end = $ownEnd;
             }
-            $title = $text($pick('title'), 'title');
+            [$title, $details, $dress, $titleStart, $titleEnd] = $this->titleCell($values[$pick('title')] ?? null);
+            if ($start === null && $titleStart !== null && $date !== null) {
+                [$start, $end] = [$titleStart, $end ?? $titleEnd];
+            }
 
-            // Notes, contacts and blank lines under the table: no date and no time
+            // Notes, contacts, month headings and blank lines: no date and no time
             if ($date === null && $start === null) {
                 continue;
             }
             $row = [
-                'sheet' => $sheet, 'line' => (int) $number, 'date' => $date, 'start' => $start, 'end' => $start ? $end : null, 'title' => $title,
-                'location' => $text($pick('location'), 'location'), 'dress' => $text($pick('dress'), 'dress'),
+                'sheet' => $sheet, 'line' => (int) $number, 'date' => $date, 'end_date' => $endDate, 'start' => $start, 'end' => $start ? $end : null,
+                'title' => $title, 'details' => $details,
+                'location' => $text($pick('location'), 'location'), 'dress' => $text($pick('dress'), 'dress') ?? $dress,
                 'audience' => $text($pick('audience'), 'audience'), 'organizer' => $text($pick('organizer'), 'organizer'), 'note' => null,
             ];
             // A line with a time but no date belongs to the day above, and takes what it leaves empty from there
-            if ($date === null && $this->blank($rawDate) && $previous) {
-                $row['date'] = $previous['date'];
+            if ($date === null && $this->blank($rawDate) && $last) {
+                $row['date'] = $last['date'];
                 foreach (['location', 'dress', 'audience', 'organizer'] as $field) {
-                    $row[$field] ??= $previous[$field];
+                    $row[$field] ??= $last[$field];
                 }
             } elseif ($date === null) {
                 $row['note'] = 'Datum nicht erkannt: „'.$this->text($rawDate, 40).'“';
@@ -237,11 +438,83 @@ class ScheduleReader
             }
             $rows[] = $row;
             if ($row['date'] !== null) {
-                $previous = $row;
+                $last = $row;
             }
         }
 
-        return [$rows, $rows === [] ? 'Keine Zeilen mit Datum gefunden.' : null];
+        return [$rows, $note ?? ($rows === [] ? 'Keine Zeilen mit Datum gefunden.' : null), $columns];
+    }
+
+    /**
+     * Date and Dienst column of a table without heading row: the column with the most dates, and of the
+     * others the one with the most text (not the weekday next to the date).
+     *
+     * @param  array<int, array<int, mixed>>  $lines
+     * @return ?array<string, list<int>>
+     */
+    private function guessColumns(array $lines): ?array
+    {
+        $dates = [];
+        $length = [];
+        $filled = 0;
+        foreach ($lines as $values) {
+            foreach ($values as $column => $value) {
+                if ($this->date($value) !== null) {
+                    $dates[$column] = ($dates[$column] ?? 0) + 1;
+                }
+                $length[$column] = ($length[$column] ?? 0) + mb_strlen((string) $this->text($value, 1000));
+            }
+            $filled += collect($values)->contains(fn ($v) => ! $this->blank($v)) ? 1 : 0;
+        }
+        arsort($dates);
+        $dateColumn = array_key_first($dates);
+        if ($dateColumn === null || $dates[$dateColumn] < max(1, (int) ceil($filled * 0.3))) {
+            return null;
+        }
+        unset($length[$dateColumn]);
+        arsort($length);
+        $titleColumn = array_key_first($length);
+
+        return $titleColumn === null || $length[$titleColumn] === 0 ? null : ['date' => [$dateColumn], 'title' => [$titleColumn]];
+    }
+
+    /**
+     * The Dienst cell: first line the title (a time at its end taken off), further lines the details,
+     * a line "Kleidung …"/"Anzug …" the Anzug; the first time in the cell is the start, "19:00-21:00" also the end.
+     *
+     * @return array{0: ?string, 1: ?string, 2: ?string, 3: ?string, 4: ?string} title, details, dress, start, end
+     */
+    private function titleCell(mixed $value): array
+    {
+        if (! is_string($value)) {
+            return [$this->text($value, self::MAX['title']), null, null, null, null];
+        }
+        $lines = array_values(array_filter(array_map(fn ($l) => trim(preg_replace('/\s+/u', ' ', $l) ?? ''), preg_split('/\R/u', $value) ?: []), fn ($l) => $l !== ''));
+        if ($lines === []) {
+            return [null, null, null, null, null];
+        }
+        $start = $end = null;
+        $clock = '(?:[01]?\d|2[0-3])[:.][0-5]\d';
+        if (preg_match('/(?<![\d.])('.$clock.')\s*(?:uhr\s*)?(?:-|–|bis)\s*('.$clock.')(?![\d.])/iu', $value, $m)) {
+            [$start, $end] = [$this->times($m[1])[0], $this->times($m[2])[0]];
+        } elseif (preg_match('/(?<![\d.])('.$clock.')(?![\d.])/u', $value, $m)) {
+            $start = $this->times($m[1])[0];
+        }
+
+        $title = array_shift($lines);
+        $short = trim((string) preg_replace('/[\s,–-]*(?:(?:treffen|beginn|ab|um)\s*)*(?:um\s*)?'.$clock.'(?:\s*(?:uhr\s*)?(?:-|–|bis)\s*'.$clock.')?\s*(?:uhr)?[\s!.]*$/iu', '', $title));
+        $title = $short !== '' ? $short : $title;
+        $dress = null;
+        $details = [];
+        foreach ($lines as $line) {
+            if ($dress === null && preg_match('/^(?:kleidung|anzug|dienstkleidung|anzugsordnung)\s*:?\s*(.+)$/iu', $line, $m)) {
+                $dress = mb_substr(trim($m[1]), 0, self::MAX['dress']);
+            } else {
+                $details[] = $line;
+            }
+        }
+
+        return [mb_substr($title, 0, self::MAX['title']), $details === [] ? null : mb_substr(implode("\n", $details), 0, self::MAX['details']), $dress, $start, $end];
     }
 
     /**
@@ -306,6 +579,36 @@ class ScheduleReader
         }
 
         return checkdate($mo, $d, $y) && $y >= 2000 && $y <= 2100 ? sprintf('%04d-%02d-%02d', $y, $mo, $d) : null;
+    }
+
+    /**
+     * First and – for a range like "30.03.2027-10.04.2027", "05.-09.05.2027" or "30.03.-10.04.2027" – last day.
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    public function dateRange(mixed $value): array
+    {
+        $first = $this->date($value);
+        if ($first === null || ! is_string($value)) {
+            return [$first, null];
+        }
+        $value = trim($value);
+        $last = null;
+        if (preg_match('/(?<!\d)\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})?\s*(?:-|–|bis)\s*(\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2}))(?!\d)/u', $value, $m)) {
+            $last = $this->date($m[1]);
+            // "30.03.-10.04.2027": the first day takes the year of the last
+            if ($last && ! preg_match('/^\D*\d{1,2}\.\d{1,2}\.\d{2}/u', $value) && preg_match('/^\D*(\d{1,2})\.(\d{1,2})\./u', $value, $f)) {
+                $first = checkdate((int) $f[2], (int) $f[1], (int) substr($last, 0, 4)) ? sprintf('%s-%02d-%02d', substr($last, 0, 4), $f[2], $f[1]) : $first;
+            }
+        } elseif (preg_match('/(?<![\d.])(\d{1,2})\.\s*(?:-|–|bis)\s*(\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2}))(?!\d)/u', $value, $m)) {
+            $last = $this->date($m[2]);
+            $first = $last && checkdate((int) substr($last, 5, 2), (int) $m[1], (int) substr($last, 0, 4)) ? substr($last, 0, 8).sprintf('%02d', $m[1]) : $first;
+        }
+        if ($last === null || $last <= $first || Carbon::parse($first)->diffInDays(Carbon::parse($last)) > self::MAX_RANGE_DAYS) {
+            return [$first, null];
+        }
+
+        return [$first, $last];
     }
 
     /**
