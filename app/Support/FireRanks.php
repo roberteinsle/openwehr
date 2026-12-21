@@ -4,7 +4,12 @@ namespace App\Support;
 
 use App\Enums\MemberGender;
 
-/** Dienstgrade der Feuerwehr in Schleswig-Holstein, in aufsteigender Reihenfolge, je Geschlecht */
+/**
+ * Dienstgrade der Freiwilligen Feuerwehr in aufsteigender Reihenfolge, je Geschlecht: the list of
+ * Schleswig-Holstein plus the ranks Nordrhein-Westfalen adds (Unterbrandmeister, Brandinspektor,
+ * Brandoberinspektor), each placed at its level. Ranks are stored as text, so inserting one only
+ * shifts the step numbers, never a stored value.
+ */
 class FireRanks
 {
     private const MALE = [
@@ -13,6 +18,7 @@ class FireRanks
         'Oberfeuerwehrmann',
         'Hauptfeuerwehrmann **',
         'Hauptfeuerwehrmann ***',
+        'Unterbrandmeister',
         'Löschmeister',
         'Oberlöschmeister',
         'Hauptlöschmeister **',
@@ -23,6 +29,8 @@ class FireRanks
         'Hauptbrandmeister ***',
         'Erster Hauptbrandmeister',
         'Erster Hauptbrandmeister *',
+        'Brandinspektor',
+        'Brandoberinspektor',
         'Kreisbrandmeister (bzw. Stadtbrandmeister)',
         'Landesbrandmeister',
     ];
@@ -33,6 +41,7 @@ class FireRanks
         'Oberfeuerwehrfrau',
         'Hauptfeuerwehrfrau **',
         'Hauptfeuerwehrfrau ***',
+        'Unterbrandmeisterin',
         'Löschmeisterin',
         'Oberlöschmeisterin',
         'Hauptlöschmeisterin **',
@@ -43,6 +52,8 @@ class FireRanks
         'Hauptbrandmeisterin ***',
         'Erste Hauptbrandmeisterin',
         'Erste Hauptbrandmeisterin *',
+        'Brandinspektorin',
+        'Brandoberinspektorin',
         'Kreisbrandmeisterin (bzw. Stadtbrandmeisterin)',
         'Landesbrandmeisterin',
     ];
@@ -67,7 +78,7 @@ class FireRanks
         return array_combine($list, $list);
     }
 
-    /** Position of a rank in the lists (0 = Anwärter … 16 = Landesbrandmeister), whichever list it is on */
+    /** Position of a rank in the lists (0 = Anwärter … maxStep() = Landesbrandmeister), whichever list it is on */
     public static function stepOf(?string $rank): ?int
     {
         foreach ([self::MALE, self::FEMALE] as $list) {
