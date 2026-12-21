@@ -1,0 +1,16 @@
+{{-- Answer buttons in the Eltern-Bereich: $method (respond / respondAsParent), $commentKey, $errorKey, $selected, $missing (no answer yet) --}}
+@if($event->rsvp_deadline)
+    <p class="text-xs {{ $event->pastDeadline() && $missing ? 'text-fw-red' : 'text-gray-500' }}">Bitte bis {{ $event->rsvp_deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr</p>
+@endif
+@if($event->acceptsResponses())
+    <input type="text" wire:model="comments.{{ $commentKey }}" maxlength="400" placeholder="Bemerkung (optional)" class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
+    <div class="mt-2 grid grid-cols-3 gap-2">
+        @foreach(['yes' => ['Zusage', 'bg-green-600'], 'maybe' => ['Vielleicht', 'bg-amber-500'], 'no' => ['Absage', 'bg-gray-600']] as $status => [$label, $color])
+            <button type="button" wire:click="{{ $method }}({{ $event->id }}, '{{ $status }}')"
+                    class="rounded-lg px-3 py-2 text-sm font-semibold text-white {{ $color }} {{ $selected === $status ? 'ring-2 ring-offset-2 ring-gray-900' : 'opacity-80 hover:opacity-100' }}">{{ $label }}</button>
+        @endforeach
+    </div>
+@else
+    <p class="text-xs text-gray-500">Eine Rückmeldung ist nicht mehr möglich.</p>
+@endif
+@error($errorKey)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror

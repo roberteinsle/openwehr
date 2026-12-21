@@ -38,6 +38,12 @@ class ScheduleImportService
     /** Drafts nobody applied are deleted after this many days */
     public const DRAFT_DAYS = 30;
 
+    /**
+     * Chosen as Zielgruppe: really everyone. Nothing chosen is not "alle" but undecided – a row without a
+     * Zielgruppe can't be taken over, so a plan of the Jugendfeuerwehr never ends up with the whole Wehr.
+     */
+    public const ALL = 'all';
+
     /** Shown in the Termin when the plan gives no time */
     public const NO_TIME_NOTE = 'Uhrzeit folgt.';
 
@@ -50,7 +56,7 @@ class ScheduleImportService
         $this->assertMay($by);
         $read = $this->reader->read((string) $file->getRealPath(), $file->getClientOriginalExtension());
         if ($read['rows'] === []) {
-            throw ValidationException::withMessages(['file' => 'In der Datei wurden keine Termine gefunden. Gebraucht wird eine Überschriftenzeile mit „Datum“ und „Dienst“ (oder „Termin“).']);
+            throw ValidationException::withMessages(['file' => 'In der Datei wurden keine Termine gefunden. Gebraucht wird eine Tabelle mit einer Spalte „Datum“ und einer Spalte „Dienst“ (oder „Termin“).']);
         }
         ScheduleImport::where('status', 'draft')->where('created_at', '<', now()->subDays(self::DRAFT_DAYS))->delete();
 
@@ -61,7 +67,7 @@ class ScheduleImportService
             $now = now();
             foreach (array_chunk($read['rows'], 200) as $chunk) {
                 ScheduleImportRow::query()->insert(array_map(fn (array $row) => [
-                    ...collect($row)->only(['sheet', 'line', 'date', 'start', 'end', 'title', 'location', 'dress', 'audience', 'organizer', 'note'])->all(),
+                    ...collect($row)->only(['sheet', 'line', 'date', 'end_date', 'start', 'end', 'title', 'details', 'location', 'dress', 'audience', 'organizer', 'note'])->all(),
                     'import_id' => $import->id, 'include' => true, 'status' => 'new', 'created_at' => $now, 'updated_at' => $now,
                 ], $chunk));
             }
@@ -114,7 +120,8 @@ class ScheduleImportService
         }
         $groups = Group::pluck('id', 'name')->mapWithKeys(fn ($id, $name) => [self::norm($name) => 'g:'.$id]);
         $functions = MemberFunction::pluck('id', 'name')->mapWithKeys(fn ($id, $name) => [self::norm($name) => 'f:'.$id]);
-        foreach ($rows->pluck('audience')->filter()->map(fn ($v) => self::norm($v))->unique() as $audience) {
+        // Rows without Teilnehmer share the value '' and need a Zielgruppe too
+        foreach ($rows->pluck('audience')->map(fn ($v) => self::norm($v))->unique() as $audience) {
             $mappings['audience'][$audience] = array_key_exists($audience, $stored['audience'])
                 ? $this->validAudience($stored['audience'][$audience])
                 : collect(preg_split('/\s*(?:\+|,|\/|&|;|\bund\b)\s*/u', $audience) ?: [])
@@ -135,6 +142,10 @@ class ScheduleImportService
     /** @param  array<string, string>  $options */
     private function guessTarget(string $title, array $options): string
     {
+        // "Kein Übungsdienst", "Ferien", "Dienst fällt aus": a note in the Kalender, never a Dienst
+        if (preg_match('/^(?:kein|keine)\b|\bferien\b|fällt aus|entfällt/u', $title) && isset($options['type:sonstiges'])) {
+            return 'type:sonstiges';
+        }
         if (str_contains($title, 'übungsdienst') && isset($options['target:uebungsdienste'])) {
             return 'target:uebungsdienste';
         }
@@ -162,10 +173,14 @@ class ScheduleImportService
      */
     private function validAudience(array $values): array
     {
+        $values = array_map('strval', $values);
+        if (in_array(self::ALL, $values, true)) {
+            return [self::ALL];
+        }
         $groups = Group::pluck('id')->map(fn ($id) => 'g:'.$id);
         $functions = MemberFunction::pluck('id')->map(fn ($id) => 'f:'.$id);
 
-        return array_values(array_intersect(array_map('strval', $values), [...$groups, ...$functions]));
+        return array_values(array_intersect($values, [...$groups, ...$functions]));
     }
 
     /** @return array{title: array<string, string>, audience: array<string, list<string>>, dress: array<string, list<int>>} */
@@ -182,7 +197,7 @@ class ScheduleImportService
 
     /**
      * Sets what one value stands for: kind title (a target option), audience (list of "g:<id>"/"f:<id>",
-     * empty = alle) or dress (list of dress code ids).
+     * or [ALL] for everyone; empty = not decided yet) or dress (list of dress code ids).
      */
     public function setMapping(User $by, ScheduleImport $import, string $kind, string $value, mixed $mapping): void
     {
@@ -199,6 +214,12 @@ class ScheduleImportService
         };
         $import->update(['mappings' => $mappings]);
         $this->check($import, $by);
+    }
+
+    /** @return list<string> "g:<id>"/"f:<id>", [ALL] or [] = no Zielgruppe chosen yet */
+    public function audienceOf(ScheduleImport $import, ScheduleImportRow $row): array
+    {
+        return array_values($import->mappings['audience'][self::norm($row->audience)] ?? []);
     }
 
     /** "target:uebungsdienste" or "type:dienst" for the row: its own choice, else by its title */
@@ -228,6 +249,7 @@ class ScheduleImportService
                 $row->date === null => ['error', $row->note ?? 'Datum fehlt.'],
                 $row->title === null => ['error', 'Kein Titel.'],
                 $target === null || ! isset($options[$target]) => ['error', 'Bitte festlegen, was daraus wird.'],
+                $this->audienceOf($import, $row) === [] => ['error', 'Bitte die Zielgruppe festlegen (Abteilungen, Funktionen oder „Alle Kameraden“).'],
                 default => [null, null],
             };
             if ($status === null) {
@@ -240,6 +262,7 @@ class ScheduleImportService
                     [$status, $note] = match (true) {
                         $found !== null => ['exists', $found],
                         $row->date->lt($today) => ['past', 'Liegt in der Vergangenheit.'],
+                        $row->start === null && $row->end_date !== null => ['new', 'Mehrtägig, ganztägig.'],
                         default => ['new', $row->start ? null : 'Ohne Uhrzeit: ganztägig, mit dem Hinweis „'.self::NO_TIME_NOTE.'“'],
                     };
                 }
@@ -302,7 +325,7 @@ class ScheduleImportService
     /**
      * Corrects a row before it is taken over.
      *
-     * @param  array<string, mixed>  $data  date (Y-m-d), start, end (HH:MM or empty), title, location, target (option or empty)
+     * @param  array<string, mixed>  $data  date, end_date (Y-m-d or empty), start, end (HH:MM or empty), title, location, target (option or empty)
      */
     public function updateRow(User $by, ScheduleImport $import, int $rowId, array $data): void
     {
@@ -311,12 +334,14 @@ class ScheduleImportService
         $clean = fn ($v, int $max) => filled($v) ? mb_substr(trim((string) $v), 0, $max) : null;
         $clock = '/^([01]\d|2[0-3]):[0-5]\d$/';
         $date = $clean($data['date'] ?? null, 10);
+        $endDate = $clean($data['end_date'] ?? null, 10);
         $start = $clean($data['start'] ?? null, 5);
         $end = $clean($data['end'] ?? null, 5);
         $target = $clean($data['target'] ?? null, 60);
 
         $errors = array_filter([
             'date' => $date && rescue(fn () => Carbon::createFromFormat('!Y-m-d', $date)->format('Y-m-d') === $date, false, false) ? null : 'Bitte ein gültiges Datum angeben.',
+            'end_date' => $endDate === null || ($date && rescue(fn () => Carbon::createFromFormat('!Y-m-d', $endDate)->format('Y-m-d') === $endDate, false, false) && $endDate > $date) ? null : 'Das Ende muss ein gültiges Datum nach dem Beginn sein.',
             'title' => $clean($data['title'] ?? null, 150) ? null : 'Bitte einen Titel angeben.',
             'start' => $start === null || preg_match($clock, $start) ? null : 'Bitte die Uhrzeit als HH:MM angeben.',
             'end' => $end === null || ($start !== null && preg_match($clock, $end)) ? null : 'Bitte das Ende als HH:MM angeben, und nur mit Beginn.',
@@ -333,7 +358,7 @@ class ScheduleImportService
             $import->update(['mappings' => $mappings]);
         }
         ScheduleImportRow::query()->whereKey($row->id)->update([
-            'date' => $date, 'start' => $start, 'end' => $end, 'title' => $title,
+            'date' => $date, 'end_date' => $endDate, 'start' => $start, 'end' => $end, 'title' => $title,
             'location' => $clean($data['location'] ?? null, 255), 'target' => $target, 'note' => null, 'updated_at' => now(),
         ]);
         $this->check($import, $by);
@@ -383,7 +408,10 @@ class ScheduleImportService
 
     private function createFor(User $by, ScheduleImport $import, ScheduleImportRow $row, string $target): string
     {
-        $audience = $import->mappings['audience'][self::norm($row->audience)] ?? [];
+        $audience = $this->audienceOf($import, $row);
+        if ($audience === []) {
+            throw ValidationException::withMessages(['audience' => 'Keine Zielgruppe festgelegt.']);
+        }
         $groupIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($audience, fn ($v) => str_starts_with($v, 'g:'))));
         $functionIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($audience, fn ($v) => str_starts_with($v, 'f:'))));
         $dress = array_values(array_map('intval', $import->mappings['dress'][self::norm($row->dress)] ?? []));
@@ -392,7 +420,8 @@ class ScheduleImportService
         if (str_starts_with($target, 'target:')) {
             $key = substr($target, 7);
             $id = app(ScheduleImportRegistry::class)->create($key, $by, [
-                'date' => $row->date->toDateString(), 'start' => $row->start, 'end' => $row->end, 'title' => $row->title,
+                'date' => $row->date->toDateString(), 'end_date' => $row->end_date?->toDateString(), 'start' => $row->start, 'end' => $row->end,
+                'title' => $row->title, 'details' => $row->details,
                 'location' => $row->location, 'place_id' => $place?->id, 'dress_code_ids' => $dress,
                 'group_ids' => $groupIds, 'function_ids' => $functionIds, 'organizer' => $row->organizer,
             ]);
@@ -401,19 +430,26 @@ class ScheduleImportService
         }
 
         $day = Carbon::createFromFormat('!Y-m-d', $row->date->toDateString(), 'Europe/Berlin');
+        // The last day of a range like "05.05.2027-09.05.2027"
+        $lastDay = $row->end_date && $row->end_date->gt($row->date) ? Carbon::createFromFormat('!Y-m-d', $row->end_date->toDateString(), 'Europe/Berlin') : $day;
         if ($row->start) {
             $start = Carbon::createFromFormat('Y-m-d H:i', $row->date->toDateString().' '.$row->start, 'Europe/Berlin');
-            $end = $row->end ? Carbon::createFromFormat('Y-m-d H:i', $row->date->toDateString().' '.$row->end, 'Europe/Berlin') : $start->copy()->addMinutes(self::DEFAULT_MINUTES);
+            $end = match (true) {
+                $row->end !== null => Carbon::createFromFormat('Y-m-d H:i', $lastDay->toDateString().' '.$row->end, 'Europe/Berlin'),
+                $lastDay->gt($day) => $lastDay->copy()->addDay(),
+                default => $start->copy()->addMinutes(self::DEFAULT_MINUTES),
+            };
             if ($end->lte($start)) {
                 $end->addDay(); // until after midnight
             }
         } else {
-            [$start, $end] = [$day, $day->copy()->addDay()];
+            [$start, $end] = [$day, $lastDay->copy()->addDay()];
         }
+        $description = collect([$row->details, $row->start || $lastDay->gt($day) ? null : self::NO_TIME_NOTE])->filter()->implode("\n\n");
         $event = app(EventService::class)->create([
             'title' => $row->title, 'type' => substr($target, 5), 'starts_at' => $start, 'ends_at' => $end, 'all_day' => ! $row->start,
             'location' => $place ? $place->name : $row->location, 'place_id' => $place?->id, 'dress_code_ids' => $dress ?: null,
-            'organizer' => $row->organizer, 'description' => $row->start ? null : self::NO_TIME_NOTE,
+            'organizer' => $row->organizer, 'description' => $description !== '' ? $description : null,
         ], $groupIds, $by, notify: false, functionIds: $functionIds)->first();
 
         return 'kalender:'.$event->id;
@@ -456,6 +492,49 @@ class ScheduleImportService
         }
 
         return ['removed' => $removed, 'kept' => $kept];
+    }
+
+    /**
+     * Kalender Termine of an applied import that are open to everyone because no Zielgruppe was chosen
+     * (imports from before the Zielgruppe was required).
+     *
+     * @return Collection<int, Event>
+     */
+    public function withoutAudience(ScheduleImport $import): Collection
+    {
+        $ids = $import->rows()->where('status', 'created')->where('result_ref', 'like', 'kalender:%')->pluck('result_ref')
+            ->map(fn ($ref) => (int) substr((string) $ref, 9));
+
+        return Event::whereIn('id', $ids)->whereNull('managed_by')
+            ->doesntHave('groups')->doesntHave('functions')->doesntHave('invitees')->doesntHave('parentGroups')
+            ->orderBy('starts_at')->get();
+    }
+
+    /**
+     * Gives those Termine a Zielgruppe afterwards, without telling anyone (the Kameraden who no longer
+     * belong to it simply stop seeing them). Doesn't touch updated_at, so "Rückgängig" still works.
+     *
+     * @param  list<string>  $audience  "g:<id>"/"f:<id>"
+     */
+    public function setAudienceAfterwards(User $by, ScheduleImport $import, array $audience): int
+    {
+        $this->assertMay($by);
+        abort_unless($import->status === 'applied', 404);
+        $audience = array_values(array_diff($this->validAudience($audience), [self::ALL]));
+        if ($audience === []) {
+            throw ValidationException::withMessages(['audience' => 'Bitte mindestens eine Abteilung oder Funktion wählen.']);
+        }
+        $groupIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($audience, fn ($v) => str_starts_with($v, 'g:'))));
+        $functionIds = array_values(array_map(fn ($v) => (int) substr($v, 2), array_filter($audience, fn ($v) => str_starts_with($v, 'f:'))));
+        $events = $this->withoutAudience($import);
+        DB::transaction(function () use ($events, $groupIds, $functionIds) {
+            foreach ($events as $event) {
+                $event->groups()->sync($groupIds);
+                $event->functions()->sync($functionIds);
+            }
+        });
+
+        return $events->count();
     }
 
     private function removeEvent(int $id): bool

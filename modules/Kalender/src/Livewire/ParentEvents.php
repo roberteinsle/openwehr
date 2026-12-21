@@ -103,10 +103,19 @@ class ParentEvents extends Component
     {
         $parents = app(ParentAccess::class);
 
+        $events = $this->events();
+        $parentEvents = $this->parentEvents()->keyBy('id');
+
+        // One card per Termin: a Termin for the child and for the parents ("Eltern der Abteilung") shows both
+        // answers on the same card; Termine only for the parents (Elternabend) get a card of their own.
+        $cards = $events->map(fn (Event $event) => ['event' => $event, 'forChild' => true, 'parent' => $parentEvents->get($event->id)])
+            ->concat($parentEvents->except($events->pluck('id')->all())->values()
+                ->map(fn (Event $event) => ['event' => $event, 'forChild' => false, 'parent' => $event]))
+            ->sortBy(fn (array $card) => $card['event']->starts_at)->values();
+
         return view('kalender::livewire.parent-events', [
             'child' => $parents->child($this->childId),
-            'events' => $this->events(),
-            'parentEvents' => $this->parentEvents(),
+            'cards' => $cards,
             'feedUrl' => $this->showFeed ? $feeds->parentUrl((string) $parents->email()) : null,
         ]);
     }
