@@ -143,6 +143,29 @@ test('parents see the Termin in the Eltern-Bereich and the Terminverwaltung sees
     expect($csv)->toContain('Eltern (Paul Pumpe, Pia Pumpe)')->toContain('komme später');
 });
 
+test('a Termin for the child and for the parents is one card with both answers', function () {
+    // Übungsdienst for the Jugendfeuerwehr and "Eltern Jugendfeuerwehr", plus an Elternabend only for the parents
+    $dienst = elternabend(['title' => 'Übungsdienst JF', 'type' => 'uebung'], [$this->jf->id]);
+    elternabend(['starts_at' => Carbon::parse('2027-06-20 19:00', 'Europe/Berlin'), 'ends_at' => Carbon::parse('2027-06-20 21:00', 'Europe/Berlin')]);
+    $events = app(EventService::class);
+    $events->respond($dienst, $this->pia, 'yes');
+    $events->respondAsGuardian($dienst, $this->mumPia, 'no');
+    Auth::guard('guardian')->login($this->mum);
+
+    $component = Livewire::test(ParentEvents::class, ['childId' => $this->pia->id]);
+    $html = $component->html();
+    expect(substr_count($html, 'Übungsdienst JF'))->toBe(1)
+        ->and(substr_count($html, 'data-answer="child"'))->toBe(1)
+        ->and(substr_count($html, 'data-answer="parent"'))->toBe(2)
+        ->and(substr_count($html, 'Für euch Eltern'))->toBe(1);
+    $component->assertSeeInOrder(['Übungsdienst JF', 'Kommt Pia Pumpe?', 'Pia Pumpe selbst: Zugesagt', 'passt nicht zusammen', 'Kommt ihr Eltern auch?', 'Noch keine Rückmeldung von dir', 'Für euch Eltern', 'Elternabend']);
+
+    // Both questions on the card answer separately
+    $component->call('respondAsParent', $dienst->id, 'yes')->assertSeeHtml('Deine Rückmeldung: <strong>Zugesagt</strong>');
+    expect(ParentResponse::where('event_id', $dienst->id)->sole()->status)->toBe('yes')
+        ->and($dienst->responses()->where('user_id', $this->pia->id)->sole()->status)->toBe('no');
+});
+
 test('the reminder goes to the parents who have not answered', function () {
     Notification::fake();
     $event = elternabend(['rsvp_deadline' => Carbon::parse('2027-06-03 12:00', 'Europe/Berlin')]);
