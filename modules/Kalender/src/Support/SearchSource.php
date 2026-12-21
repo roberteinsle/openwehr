@@ -12,11 +12,9 @@ final class SearchSource
 {
     public static function search(string $term, User $user): Collection
     {
-        $like = SearchRegistry::like($term);
-
         return Event::visibleTo($user)->whereNull('cancelled_at')
             ->where('ends_at', '>', now()->subDays(30))
-            ->where(fn ($q) => $q->where('title', 'ilike', $like)->orWhere('location', 'ilike', $like)->orWhere('description', 'ilike', $like))
+            ->matching($term)
             ->orderByRaw('CASE WHEN ends_at > ? THEN 0 ELSE 1 END', [now()])
             ->orderBy('starts_at')->limit(SearchRegistry::LIMIT)->get()
             ->map(function (Event $e) {

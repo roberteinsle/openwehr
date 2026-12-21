@@ -5,7 +5,9 @@ namespace Modules\Kalender\src\Livewire;
 use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Services\CalendarRegistry;
+use App\Services\SearchRegistry;
 use App\Support\Terms;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Url;
@@ -17,7 +19,8 @@ use Modules\Kalender\src\Support\Birthdays;
 
 /**
  * Month, week and list view, filtered by type and by target audience (Abteilung, Funktion or the whole Wehr). The view a Kamerad starts with is the default
- * calendar view from the profile, the same setting the Fahrzeugbuchung uses.
+ * calendar view from the profile, the same setting the Fahrzeugbuchung uses. A search term replaces the period by the
+ * list of all matching Termine, coming or past ones, whatever month they are in; the filters still apply.
  */
 class CalendarView extends Component
 {
@@ -45,6 +48,17 @@ class CalendarView extends Component
     public string $audience = '';
 
     public const WHOLE_WEHR = 'wehr';
+
+    /** Search over all months, from SearchRegistry::MIN_LENGTH characters on (Event::matching) */
+    #[Url(as: 'suche')]
+    public string $search = '';
+
+    /** The search shows past Termine (latest first) instead of the coming ones */
+    #[Url(as: 'vergangene')]
+    public bool $past = false;
+
+    /** Hits shown at once, as many as the Sammeländerung takes */
+    public const SEARCH_LIMIT = BulkEdit::MAX;
 
     /** Termine ticked in the list for the Sammeländerung (Terminverwalter only) */
     public array $selected = [];
@@ -88,6 +102,12 @@ class CalendarView extends Component
         }
     }
 
+    public function clearSearch(): void
+    {
+        $this->search = '';
+        $this->past = false;
+    }
+
     /** Opens the Sammeländerung for the ticked Termine, with the way back to this view */
     public function bulkEdit()
     {
@@ -97,7 +117,8 @@ class CalendarView extends Component
             return null;
         }
 
-        $back = route('kalender.index', array_filter(['ansicht' => $this->view, 'datum' => $this->date, 'art' => $this->type, 'zielgruppe' => $this->audience]), false);
+        $back = route('kalender.index', array_filter(['ansicht' => $this->view, 'datum' => $this->date, 'art' => $this->type, 'zielgruppe' => $this->audience,
+            'suche' => $this->search, 'vergangene' => $this->past ? '1' : null]), false);
 
         return redirect()->route('kalender.bulk', ['termine' => $ids->implode(','), 'zurueck' => $back]);
     }
@@ -183,6 +204,12 @@ class CalendarView extends Component
         $audience = $this->audienceFilter($audiences);
         $base = fn () => Event::visibleTo($user)->when(array_key_exists($this->type, EventType::labels()), fn ($q) => $q->where('type', $this->type))
             ->when($audience !== null, fn ($q) => self::applyAudience($q, $audience));
+
+        $term = SearchRegistry::clean($this->search);
+        if (mb_strlen($term) >= SearchRegistry::MIN_LENGTH) {
+            return $this->renderSearch($term, $base, $audiences);
+        }
+
         $filtered = $this->type !== '' || $audience !== null;
         $events = $base()->between($from->copy()->utc(), $until->copy()->utc())->orderBy('starts_at')
             ->with(['groups', 'functions', 'parentGroups', 'responses' => fn ($q) => $q->where('user_id', $user->id)])->get();
@@ -212,6 +239,7 @@ class CalendarView extends Component
             ->withCount(['responses as yes_count' => fn ($q) => $q->where('status', 'yes')])->get();
 
         return view('kalender::livewire.calendar-view', [
+            'searching' => false,
             'anchor' => $anchor,
             'from' => $from,
             'until' => $until->copy()->subSecond(),
@@ -223,6 +251,29 @@ class CalendarView extends Component
             'manager' => $user->canManageKalender(),
             // What "Alle auswählen" ticks in the list: the month's own Termine, not external ones
             'selectable' => $this->view === 'liste' ? $events->whereNull('source_id')->pluck('id')->map(fn ($id) => (string) $id)->values()->all() : [],
+        ]);
+    }
+
+    /**
+     * @param  callable(): Builder<Event>  $base  the visible Termine with the filters applied
+     * @param  array<string, array<string, string>>  $audiences
+     */
+    private function renderSearch(string $term, callable $base, array $audiences): View
+    {
+        $user = auth()->user();
+        $matches = fn (bool $past) => $base()->matching($term)->where('ends_at', $past ? '<=' : '>', now());
+        $hits = $matches($this->past)->orderBy('starts_at', $this->past ? 'desc' : 'asc')->orderBy('id')->limit(self::SEARCH_LIMIT)
+            ->with(['groups', 'functions', 'parentGroups', 'responses' => fn ($q) => $q->where('user_id', $user->id)])->get();
+
+        return view('kalender::livewire.calendar-view', [
+            'searching' => true,
+            'term' => $term,
+            'hits' => $hits,
+            'counts' => ['coming' => $matches(false)->count(), 'past' => $matches(true)->count()],
+            'types' => Event::types(),
+            'audiences' => $audiences,
+            'manager' => $user->canManageKalender(),
+            'selectable' => $hits->whereNull('source_id')->pluck('id')->map(fn ($id) => (string) $id)->values()->all(),
         ]);
     }
 }

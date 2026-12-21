@@ -6,6 +6,7 @@ use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Models\Place;
 use App\Models\User;
+use App\Services\SearchRegistry;
 use App\Support\Audience as CoreAudience;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -168,6 +169,29 @@ class Event extends Model
     public function scopeBetween(Builder $query, $from, $until): Builder
     {
         return $query->where('starts_at', '<', $until)->where('ends_at', '>', $from);
+    }
+
+    /**
+     * Full search: every word of the term has to appear somewhere in the Termin – title, place, description,
+     * Ausführend, partners, Terminart or the target audience (Abteilung, Funktion, Eltern, Qualifikation such as "Anwärter").
+     */
+    public function scopeMatching(Builder $query, string $term): Builder
+    {
+        foreach (explode(' ', SearchRegistry::clean($term)) as $word) {
+            $like = SearchRegistry::like($word);
+            $types = array_keys(array_filter(EventType::labels(), fn (string $label) => mb_stripos($label, $word) !== false));
+
+            $query->where(fn (Builder $q) => $q
+                ->whereAny(['title', 'location', 'description', 'organizer', 'partners'], 'ilike', $like)
+                ->orWhereIn('type', $types)
+                ->orWhereHas('place', fn ($p) => $p->where('name', 'ilike', $like))
+                ->orWhereHas('groups', fn ($g) => $g->where('name', 'ilike', $like))
+                ->orWhereHas('parentGroups', fn ($g) => $g->where('name', 'ilike', $like))
+                ->orWhereHas('functions', fn ($f) => $f->where('name', 'ilike', $like)->orWhereHas('parent', fn ($p) => $p->where('name', 'ilike', $like)))
+                ->orWhereRaw('qualifications::text ILIKE ?', [$like]));
+        }
+
+        return $query;
     }
 
     public function scopeUpcoming(Builder $query): Builder
