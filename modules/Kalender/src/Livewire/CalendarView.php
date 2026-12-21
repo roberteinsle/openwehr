@@ -2,7 +2,11 @@
 
 namespace Modules\Kalender\src\Livewire;
 
+use App\Models\Group;
+use App\Models\MemberFunction;
 use App\Services\CalendarRegistry;
+use App\Support\Terms;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -12,7 +16,7 @@ use Modules\Kalender\src\Services\FeedService;
 use Modules\Kalender\src\Support\Birthdays;
 
 /**
- * Month, week and list view, filtered by type. The view a Kamerad starts with is the default
+ * Month, week and list view, filtered by type and by target audience (Abteilung, Funktion or the whole Wehr). The view a Kamerad starts with is the default
  * calendar view from the profile, the same setting the Fahrzeugbuchung uses.
  */
 class CalendarView extends Component
@@ -35,6 +39,12 @@ class CalendarView extends Component
 
     #[Url(as: 'art')]
     public string $type = '';
+
+    /** Target audience: "wehr" (no Abteilung, Funktion or invitees), "g<id>" Abteilung, "f<id>" Funktion with its sub-functions */
+    #[Url(as: 'zielgruppe')]
+    public string $audience = '';
+
+    public const WHOLE_WEHR = 'wehr';
 
     public bool $showFeed = false;
 
@@ -87,6 +97,58 @@ class CalendarView extends Component
         $this->feedUrl = $feeds->url(auth()->user());
     }
 
+    /**
+     * The choices of the audience filter, grouped for the select: the whole Wehr, the Abteilungen, the Funktionen
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function audiences(): array
+    {
+        $groups = Group::orderBy('sort_order')->orderBy('name')->pluck('name', 'id')
+            ->mapWithKeys(fn ($name, $id) => ['g'.$id => $name])->all();
+        $functions = MemberFunction::with('parent')->get()
+            ->sortBy(fn (MemberFunction $f) => mb_strtolower($f->fullLabel()))
+            ->mapWithKeys(fn (MemberFunction $f) => ['f'.$f->id => $f->fullLabel()])->all();
+
+        return array_filter([
+            'Allgemein' => [self::WHOLE_WEHR => 'Ganze Wehr (ohne Zielgruppe)'],
+            Terms::word('abteilungen') => $groups,
+            'Funktionen' => $functions,
+        ]);
+    }
+
+    /**
+     * @param  array<string, array<string, string>>  $audiences
+     * @return array{0: string, 1: int}|null the filter from the URL, null for none or an unknown value
+     */
+    private function audienceFilter(array $audiences): ?array
+    {
+        foreach ($audiences as $options) {
+            if (array_key_exists($this->audience, $options)) {
+                return $this->audience === self::WHOLE_WEHR ? [self::WHOLE_WEHR, 0] : [$this->audience[0], (int) substr($this->audience, 1)];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param  Builder<Event>  $query
+     * @param  array{0: string, 1: int}  $audience
+     * @return Builder<Event>
+     */
+    private static function applyAudience(Builder $query, array $audience): Builder
+    {
+        [$kind, $id] = $audience;
+
+        return match ($kind) {
+            'g' => $query->whereHas('groups', fn ($q) => $q->whereKey($id)),
+            // A Funktion stands for its sub-functions too, like in the audience itself
+            'f' => $query->whereHas('functions', fn ($q) => $q->whereIn('kal_event_function.function_id', MemberFunction::idsWithChildren([$id]))),
+            default => $query->whereDoesntHave('groups')->whereDoesntHave('functions')->whereDoesntHave('invitees'),
+        };
+    }
+
     public function render()
     {
         $user = auth()->user();
@@ -100,14 +162,18 @@ class CalendarView extends Component
             default => [$anchor->copy()->startOfMonth()->startOfWeek(Carbon::MONDAY), $anchor->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY)->startOfDay()->addDay()],
         };
 
-        $base = fn () => Event::visibleTo($user)->when(array_key_exists($this->type, EventType::labels()), fn ($q) => $q->where('type', $this->type));
+        $audiences = self::audiences();
+        $audience = $this->audienceFilter($audiences);
+        $base = fn () => Event::visibleTo($user)->when(array_key_exists($this->type, EventType::labels()), fn ($q) => $q->where('type', $this->type))
+            ->when($audience !== null, fn ($q) => self::applyAudience($q, $audience));
+        $filtered = $this->type !== '' || $audience !== null;
         $events = $base()->between($from->copy()->utc(), $until->copy()->utc())->orderBy('starts_at')
             ->with(['groups', 'functions', 'parentGroups', 'responses' => fn ($q) => $q->where('user_id', $user->id)])->get();
 
-        // Birthdays only in "Alle Terminarten", they are no Termin of a type
-        $birthdays = $this->type === '' ? Birthdays::between($from, $until) : collect();
-        // Entries of other modules with the Kamerad's state (Anmeldungen …), also only in "Alle Terminarten"
-        $entries = $this->type === '' ? app(CalendarRegistry::class)->byDay($user, $from, $until) : [];
+        // Birthdays only without a filter, they are no Termin of a type or audience
+        $birthdays = ! $filtered ? Birthdays::between($from, $until) : collect();
+        // Entries of other modules with the Kamerad's state (Anmeldungen …), also only without a filter
+        $entries = ! $filtered ? app(CalendarRegistry::class)->byDay($user, $from, $until) : [];
 
         // Every day of the period with the events touching it (multi-day events appear on each day)
         $days = [];
@@ -135,6 +201,7 @@ class CalendarView extends Component
             'days' => $days,
             'upcoming' => $upcoming,
             'types' => Event::types(),
+            'audiences' => $audiences,
             'views' => self::VIEWS,
             'manager' => $user->canManageKalender(),
         ]);

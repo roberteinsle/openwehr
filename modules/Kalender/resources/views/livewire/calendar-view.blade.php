@@ -7,9 +7,17 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h1 class="text-xl font-bold text-gray-900">Kalender</h1>
         <div class="flex flex-wrap items-center gap-2">
-            <select wire:model.live="type" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
+            <select wire:model.live="type" aria-label="Terminart" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
                 <option value="">Alle Terminarten</option>
                 @foreach($types as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+            </select>
+            <select wire:model.live="audience" aria-label="Zielgruppe" class="max-w-[16rem] rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
+                <option value="">Alle Zielgruppen</option>
+                @foreach($audiences as $heading => $options)
+                    <optgroup label="{{ $heading }}">
+                        @foreach($options as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+                    </optgroup>
+                @endforeach
             </select>
             @if(auth()->user()->is_admin)
                 <a href="{{ route('kalender.monitor') }}" target="_blank" rel="noopener" class="text-sm text-fw-navy underline" title="Termin-Monitor für den Bildschirm in der Wache (für den Bildschirm ohne Anmeldung: /kalender/monitor/ + DISPLAY_TOKEN)">Termin-Monitor ↗</a>
