@@ -8,6 +8,6 @@
                 <label class="inline-flex items-center gap-1.5" wire:key="q-{{ $model }}-{{ $loop->index }}"><input type="checkbox" value="{{ $code }}" wire:model="{{ $model }}" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> {{ $code }}</label>
             @endforeach
         </div>
-        <p class="mt-1 text-xs text-gray-500">Von der Auswahl (oder allen) nur, wer heute mindestens eine davon gültig hat, z. B. AGT aus dem Atemschutz oder das Kürzel eines Lehrgangs. Namentlich Ausgewählte sind immer dabei. Läuft eine Qualifikation ab, fällt der Kamerad von selbst heraus.</p>
+        <p class="mt-1 text-xs text-gray-500">Von der Auswahl (oder allen) nur, wer heute mindestens eine davon gültig hat, z. B. AGT aus dem Atemschutz oder das Kürzel eines Lehrgangs. „Anwärter“ kommt aus dem Dienstgrad (Feuerwehrmann-Anwärter / Feuerwehrfrau-Anwärterin) und endet mit der Beförderung. Namentlich Ausgewählte sind immer dabei. Läuft eine Qualifikation ab, fällt der Kamerad von selbst heraus.</p>
     </details>
 @endif

@@ -177,6 +177,10 @@ class UserResource extends Resource
                         ->visible(fn (Get $get) => FireRanks::for($get('gender')) === null),
 
                     static::germanDate('rank_since', 'Im Dienstgrad seit', 'Für Beförderungsvoraussetzungen (Zeit im Dienstgrad).'),
+
+                    Forms\Components\Toggle::make('is_candidate')
+                        ->label('Anwärter (auch ohne Dienstgrad)')
+                        ->helperText('Zählt bei „nur Anwärter“ in Terminen, Diensten, Mitteilungen und Anmeldungen mit, z. B. Jugendliche, die schon an den Anwärter-Diensten teilnehmen. Mit dem Dienstgrad Anwärter/Anwärterin ist das automatisch so.'),
                     static::germanDate('joined_at', 'Eintritt in die Feuerwehr', 'Für Beförderungsvoraussetzungen (Dienstzeit).'),
 
                     Forms\Components\Select::make('functions')
