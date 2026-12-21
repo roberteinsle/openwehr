@@ -6,6 +6,8 @@ use App\Models\DressCode;
 use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Models\Place;
+use App\Services\BadgeRegistry;
+use App\Support\Audience;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Locked;
@@ -30,6 +32,7 @@ class BulkEdit extends Component
         'dress_code_ids' => 'Kleidung',
         'groups' => 'Abteilungen',
         'functions' => 'Funktionen',
+        'qualifications' => 'Qualifikation',
         'rsvp' => 'Rückmeldung',
         'is_public' => 'Öffentlich',
     ];
@@ -62,6 +65,9 @@ class BulkEdit extends Component
 
     /** @var list<string> */
     public array $functionIds = [];
+
+    /** @var list<string> "nur mit Qualifikation": codes of the BadgeRegistry (App\Support\Audience) */
+    public array $qualifications = [];
 
     public bool $rsvp = true;
 
@@ -98,6 +104,7 @@ class BulkEdit extends Component
         $this->dressCodeIds = array_map('strval', $shared('dress_code_ids') ?? []);
         $this->groupIds = array_map('strval', $shared('groups') ?? []);
         $this->functionIds = array_map('strval', $shared('functions') ?? []);
+        $this->qualifications = $shared('qualifications') ?? [];
         $this->rsvp = (bool) ($shared('rsvp') ?? true);
         $this->isPublic = (bool) ($shared('is_public') ?? false);
     }
@@ -131,6 +138,7 @@ class BulkEdit extends Component
             $out['dress_code_ids'][$e->id] = $sorted($e->dress_code_ids ?? []);
             $out['groups'][$e->id] = $sorted($e->groups->pluck('id')->all());
             $out['functions'][$e->id] = $sorted($e->functions->pluck('id')->all());
+            $out['qualifications'][$e->id] = collect(Audience::qualifications($e->qualifications))->sort()->values()->all();
             $out['rsvp'][$e->id] = (bool) $e->rsvp;
             $out['is_public'][$e->id] = (bool) $e->is_public;
         }
@@ -160,6 +168,7 @@ class BulkEdit extends Component
                     'dress_code_ids' => implode(', ', DressCode::names($value)) ?: '–',
                     'groups' => $names($value, $groups),
                     'functions' => $names($value, $functions),
+                    'qualifications' => Audience::qualificationLabel($value) ?? '–',
                     'rsvp', 'is_public' => $value ? 'ja' : 'nein',
                     default => filled($value) ? (string) $value : '–',
                 };
@@ -193,6 +202,8 @@ class BulkEdit extends Component
             'groupIds.*' => ['exists:groups,id'],
             'functionIds' => ['array'],
             'functionIds.*' => ['exists:member_functions,id'],
+            'qualifications' => ['array', 'max:'.Audience::QUALIFICATIONS_LIMIT],
+            'qualifications.*' => ['string', 'max:'.Audience::QUALIFICATION_MAX],
         ], ['title.required' => 'Bitte gib einen Titel an.', 'type.required' => 'Bitte eine Terminart wählen.']);
 
         $changes = array_filter([
@@ -203,11 +214,12 @@ class BulkEdit extends Component
             'dress_code_ids' => $on('dress_code_ids') ? [array_map('intval', $this->dressCodeIds) ?: null] : null,
             'groups' => $on('groups') ? array_map('intval', $this->groupIds) : null,
             'functions' => $on('functions') ? array_map('intval', $this->functionIds) : null,
+            'qualifications' => $on('qualifications') ? [Audience::qualifications($this->qualifications) ?: null] : null,
             'rsvp' => $on('rsvp') ? [$this->rsvp] : null,
             'is_public' => $on('is_public') ? [$this->isPublic] : null,
         ], fn ($v) => $v !== null);
         // Single values were wrapped so that null and false survive array_filter
-        foreach (['organizer', 'dress_code_ids', 'rsvp', 'is_public'] as $key) {
+        foreach (['organizer', 'dress_code_ids', 'qualifications', 'rsvp', 'is_public'] as $key) {
             if (array_key_exists($key, $changes)) {
                 $changes[$key] = $changes[$key][0];
             }
@@ -261,6 +273,8 @@ class BulkEdit extends Component
             'types' => Event::types(),
             'groups' => Group::orderBy('sort_order')->orderBy('name')->pluck('name', 'id'),
             'functions' => MemberFunction::with('parent')->orderBy('sort_order')->orderBy('name')->get()->mapWithKeys(fn (MemberFunction $f) => [$f->id => $f->fullLabel()])->sort(),
+            // Held today, plus the ones already set on the Termine
+            'qualificationCodes' => app(BadgeRegistry::class)->codes(array_merge($this->qualifications, ...array_values($values['qualifications']))),
             'places' => Place::options(),
             'dressCodes' => DressCode::options(),
         ]);

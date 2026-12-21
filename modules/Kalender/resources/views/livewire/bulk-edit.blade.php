@@ -105,6 +105,18 @@
                                     </div>
                                     <p class="mt-1 text-xs text-gray-500">Ersetzt die Funktionen der Termine; eine Funktion umfasst ihre Unterfunktionen.</p>
                                     @break
+                                @case('qualifications')
+                                    <div class="flex flex-wrap gap-x-4 gap-y-1">
+                                        @forelse($qualificationCodes as $code)
+                                            <label class="inline-flex items-center gap-1.5 text-sm text-gray-700" wire:key="q-{{ $code }}"><input type="checkbox" value="{{ $code }}" wire:model="qualifications" class="{{ $box }}"> {{ $code }}</label>
+                                        @empty
+                                            <span class="text-sm text-gray-500">Zurzeit hat kein Kamerad eine Qualifikation.</span>
+                                        @endforelse
+                                    </div>
+                                    @error('qualifications')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                                    @error('qualifications.*')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+                                    <p class="mt-1 text-xs text-gray-500">Ersetzt „Nur mit Qualifikation“ der Termine: Von den Abteilungen und Funktionen (oder der ganzen Wehr) nur, wer heute mindestens eine der angehakten hat; keine angehakt = ohne Einschränkung. „Anwärter“ kommt aus dem Dienstgrad oder dem Häkchen in den Mitgliedsdaten. Namentlich Eingeladene sind immer dabei.</p>
+                                    @break
                                 @case('rsvp')
                                     <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="rsvp" class="{{ $box }}"> Rückmeldung erwünscht (zusagen, absagen, vielleicht)</label>
                                     @break
