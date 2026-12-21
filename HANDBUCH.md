@@ -912,7 +912,7 @@ Im UpCloud-Hub **Servers → Deploy server**:
 | Einstellung | Wert |
 |---|---|
 | Standort | **DE-FRA1 (Frankfurt)** – die Daten bleiben in Deutschland |
-| Plan | mindestens **2 CPU-Kerne und 4 GB RAM**. Das reicht für Coolify, die Datenbank und openwehr; gebaut wird auf dem Server nichts, das fertige Image kommt von GitHub. |
+| Plan | mindestens **2 CPU-Kerne und 4 GB RAM**. Das reicht für Coolify, die Datenbank und openwehr; gebaut wird auf dem Server nichts, das fertige Image kommt von GitHub. Server mit **ARM-Prozessor** (z. B. Hetzner CAX) gehen auch: Die Release-Images nach V.0.9.16.1 gibt es für x86 (amd64) und ARM64. |
 | Speicher | 50 GB oder mehr (Belege und Fotos liegen in der Datenbank) |
 | Betriebssystem | **Ubuntu Server 24.04 LTS** |
 | Anmeldung | den SSH-Schlüssel aus Schritt 1, **kein** Passwort |
@@ -1026,6 +1026,8 @@ MAGIC_LINK_TTL_MINUTES=15
 - **`DISPLAY_TOKEN`** ist der Schlüssel für den Wachen-Monitor, den Fahrzeug-Monitor und den Termin-Monitor ohne Login: `openssl rand -hex 24`. Leer lassen, wenn kein Monitor gebraucht wird.
 - **E-Mail:** Ohne funktionierenden Mailversand kann sich niemand anmelden – die Login-Links kommen per Mail. Am einfachsten ist ein eigenes Postfach der Wehr beim Domain-Anbieter. Für Port 587 gilt `MAIL_SCHEME=smtp`, für Port 465 `smtps`. Zum Ausprobieren ohne Versand: `MAIL_MAILER=log` (die Mails stehen dann im Log der App). Ein eigener Mailserver ist nicht nötig, ein normales Postfach reicht – Details unter [E-Mail-Versand](#e-mail-versand).
 - **`ADMIN_EMAILS`:** eine oder mehrere Adressen (mit Komma getrennt), die bei jedem Start als aktive Admins angelegt werden.
+
+**ARM-Server und Bauen aus dem Git-Repository.** Das Image gibt es für x86 (amd64) und ARM64 (z. B. Hetzner CAX, Raspberry Pi) ab den Releases nach V.0.9.16.1; Docker und Coolify holen automatisch die passende Variante. Bis V.0.9.16.1 gibt es nur amd64, auf einem ARM-Server startet das Image dann nicht („exec format error“ bzw. „no matching manifest“). Wer stattdessen aus dem Repository baut (**+ New → Public Repository**, `https://github.com/roberteinsle/openwehr`): **Build Pack `Dockerfile`** wählen (nicht Nixpacks), Base Directory `/`, sonst dieselben Werte wie oben – **Ports Exposes `8080`**, Domains ohne Port (`https://openwehr.ff-musterstadt.de`, Coolify leitet auf 8080 weiter), Health Check Pfad `/up`, Port `8080` – und dieselben Umgebungsvariablen. Der Scheduler läuft im selben Container mit, ein eigener Container für Scheduler oder Queue ist nicht nötig. Gebaut wird dann auf dem Server (Composer, npm, PHP-Erweiterungen): das dauert auf kleinen Servern gut zehn Minuten oder länger und braucht kurzzeitig viel Arbeitsspeicher. Branch `main` ist der neueste Entwicklungsstand; für den Betrieb besser das fertige Image mit fester Version nehmen, sobald es für die eigene Architektur verfügbar ist.
 
 Jetzt **Deploy** klicken. Coolify lädt das Image, die App legt beim ersten Start alle Tabellen an und holt das HTTPS-Zertifikat. Wenn der Status auf *Running (healthy)* steht, ist openwehr unter `https://openwehr.ff-musterstadt.de` erreichbar.
 
