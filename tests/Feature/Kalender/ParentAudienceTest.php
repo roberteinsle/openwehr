@@ -157,7 +157,7 @@ test('the parents follow the Kameraden in the list, sorted by answer like them',
         ->and($events->parentRows($event)->pluck('name')->all())->toBe(['Bernd Blaulicht', 'Petra Pumpe']);
 
     $this->actingAs($this->manager)->get(route('kalender.participants.print', $event))->assertOk()
-        ->assertSeeInOrder(['Paul Pumpe', 'Pia Pumpe', 'Bernd Blaulicht', 'Petra Pumpe']);
+        ->assertSeeInOrder(['Paul Pumpe', 'Pia Pumpe', 'Eltern der Abteilung', 'Bernd Blaulicht', 'Petra Pumpe']);
 });
 
 test('a Termin for the child and for the parents is one card with both answers', function () {
