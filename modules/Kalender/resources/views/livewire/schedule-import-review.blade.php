@@ -21,22 +21,11 @@
         @if($sheet['note'] ?? null)<p class="text-sm text-amber-800">Blatt „{{ $sheet['name'] }}“: {{ $sheet['note'] }}</p>@endif
     @endforeach
 
-    @if($withoutAudience->isNotEmpty())
+    @if($withoutAudience > 0)
         <div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-900 space-y-2">
-            <p class="font-semibold">{{ $withoutAudience->count() }} Termine dieses Imports haben keine Zielgruppe – alle Kameraden sehen sie, auch die Jugendfeuerwehr.</p>
-            <p>Zielgruppe wählen und setzen; es wird niemand benachrichtigt. Übungsdienste sind davon nicht betroffen, ihre Zielgruppe steht im Übungsdienstplaner.</p>
-            <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach($audienceOptions as $groupLabel => $choices)
-                    @foreach($choices as $value => $name)
-                        <label class="flex items-center gap-2"><input type="checkbox" wire:model="lateAudience" value="{{ $value }}" class="rounded border-gray-300 text-fw-red"> {{ $name }} <span class="text-xs text-red-700/70">{{ $groupLabel === 'Funktionen' ? 'Funktion' : '' }}</span></label>
-                    @endforeach
-                @endforeach
-            </div>
-            @error('audience')<p class="text-xs text-red-700">{{ $message }}</p>@enderror
-            <button type="button" wire:click="setAudienceAfterwards" class="rounded-lg bg-fw-red px-3 py-1.5 font-semibold text-white">Zielgruppe setzen</button>
-            <details><summary class="cursor-pointer text-xs">Welche Termine?</summary>
-                <ul class="mt-1 text-xs">@foreach($withoutAudience as $event)<li>{{ $event->starts_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y') }} – {{ $event->title }}</li>@endforeach</ul>
-            </details>
+            <p class="font-semibold">{{ $withoutAudience }} Termine dieses Imports haben keine Zielgruppe – alle Kameraden sehen sie, auch die Jugendfeuerwehr.</p>
+            <p>In der Liste unten die Termine auswählen (einzeln oder „Alle auswählen“), Zielgruppe anhaken und setzen – je Termin verschieden, wie im Plan. Es wird niemand benachrichtigt. Übungsdienste sind davon nicht betroffen, ihre Zielgruppe steht im Übungsdienstplaner.</p>
+            <button type="button" wire:click="$set('filter', 'audience')" class="rounded-lg bg-fw-red px-3 py-1.5 font-semibold text-white">Nur Termine ohne Zielgruppe zeigen</button>
         </div>
     @endif
 
@@ -108,32 +97,65 @@
     @endif
 
     <div class="flex flex-wrap items-center gap-2 text-sm">
-        @foreach(['all' => 'Alle ('.$counts->sum().')', 'include' => 'Angehakt', 'problems' => 'Mit Hinweis'] as $key => $text)
+        @foreach(['all' => 'Alle ('.$counts->sum().')', 'include' => 'Angehakt', 'problems' => 'Mit Hinweis', 'audience' => 'Ohne Zielgruppe'] as $key => $text)
             <button type="button" wire:click="$set('filter', '{{ $key }}')" class="rounded-full px-3 py-1 {{ $filter === $key ? 'bg-fw-navy text-white' : 'bg-gray-100 text-gray-700' }}">{{ $text }}</button>
         @endforeach
+        @if($draft || $import->status === 'applied')
+            <button type="button" wire:click="selectVisible" class="rounded-full border border-fw-navy px-3 py-1 text-fw-navy">Alle in dieser Ansicht auswählen</button>
+        @endif
         <span class="text-xs text-gray-500">
             @foreach($counts as $status => $count){{ \Modules\Kalender\src\Models\ScheduleImportRow::STATUSES[$status] ?? $status }}: {{ $count }}@if(! $loop->last) · @endif @endforeach
         </span>
     </div>
 
+    @if($selected !== [])
+        <div class="sticky top-2 z-10 rounded-2xl border border-fw-navy/30 bg-white p-4 shadow-md text-sm space-y-2" wire:key="bulk-audience">
+            <p class="font-semibold text-gray-900">Zielgruppe für {{ count($selected) }} ausgewählte {{ count($selected) === 1 ? 'Zeile' : 'Zeilen' }}</p>
+            <label class="flex items-center gap-2"><input type="checkbox" wire:model.live="bulkAudience" value="{{ \Modules\Kalender\src\Services\ScheduleImportService::ALL }}" class="rounded border-gray-300 text-fw-red"> Alle Kameraden (ganze Wehr)</label>
+            @if(! in_array(\Modules\Kalender\src\Services\ScheduleImportService::ALL, $bulkAudience, true))
+                @foreach($audienceOptions as $groupLabel => $choices)
+                    @if($choices)
+                        <p class="text-xs font-medium text-gray-500">{{ $groupLabel }}</p>
+                        <div class="grid gap-x-4 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+                            @foreach($choices as $value => $name)
+                                <label class="flex items-center gap-2"><input type="checkbox" wire:model="bulkAudience" value="{{ $value }}" class="rounded border-gray-300 text-fw-red"> {{ $name }}</label>
+                            @endforeach
+                        </div>
+                    @endif
+                @endforeach
+            @endif
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+                <button type="button" wire:click="setAudience" class="rounded-lg bg-fw-red px-3 py-1.5 font-semibold text-white">Zielgruppe setzen</button>
+                @if($draft)<button type="button" wire:click="setAudience(true)" class="text-gray-600 underline">Wieder nach Spalte „Teilnehmer“</button>@endif
+                <button type="button" wire:click="clearSelection" class="text-gray-600 underline">Auswahl aufheben</button>
+                @unless($draft)<span class="text-xs text-gray-500">Gilt sofort für die Termine im Kalender, ohne Benachrichtigung.</span>@endunless
+            </div>
+        </div>
+    @endif
+
     <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-x-auto">
         <table class="min-w-full text-sm">
             <thead class="bg-gray-50 text-left text-xs font-medium text-gray-500">
                 <tr>
-                    <th class="px-3 py-2">Übern.</th><th class="px-3 py-2">Datum</th><th class="px-3 py-2">Zeit</th><th class="px-3 py-2">Dienst / Termin</th>
-                    <th class="px-3 py-2">Wird zu</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th>
+                    <th class="px-3 py-2">Ausw.</th><th class="px-3 py-2">Übern.</th><th class="px-3 py-2">Datum</th><th class="px-3 py-2">Zeit</th><th class="px-3 py-2">Dienst / Termin</th>
+                    <th class="px-3 py-2">Zielgruppe</th><th class="px-3 py-2">Wird zu</th><th class="px-3 py-2">Status</th><th class="px-3 py-2"></th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-100">
                 @forelse($rows as $row)
                     @php($rowTarget = $targetOf($row))
-                    <tr wire:key="row-{{ $row->id }}" class="{{ $row->include ? '' : 'text-gray-400' }} align-top">
+                    <tr wire:key="row-{{ $row->id }}" class="{{ $row->include ? '' : 'text-gray-400' }} {{ in_array($row->id, array_map('intval', $selected), true) ? 'bg-blue-50' : '' }} align-top">
+                        <td class="px-3 py-2">
+                            @if($draft || array_key_exists($row->id, $audienceLabel))
+                                <input type="checkbox" wire:model.live="selected" value="{{ $row->id }}" class="rounded border-gray-300 text-fw-navy" aria-label="Zeile auswählen">
+                            @endif
+                        </td>
                         <td class="px-3 py-2">
                             <input type="checkbox" @checked($row->include) @disabled(! $draft || in_array($row->status, ['error', 'duplicate'], true))
                                 wire:click="toggle({{ $row->id }}, {{ $row->include ? 'false' : 'true' }})" class="rounded border-gray-300 text-fw-red" aria-label="Zeile übernehmen">
                         </td>
                         @if($editing === $row->id)
-                            <td class="px-3 py-2" colspan="5">
+                            <td class="px-3 py-2" colspan="6">
                                 <div class="grid gap-2 sm:grid-cols-6">
                                     <label class="text-xs text-gray-600">Datum<input type="date" wire:model="edit.date" class="mt-1 {{ $input }}"></label>
                                     <label class="text-xs text-gray-600">Bis (mehrtägig)<input type="date" wire:model="edit.end_date" class="mt-1 {{ $input }}"></label>
@@ -163,6 +185,16 @@
                                 <span class="block text-xs text-gray-500">{{ collect([$row->location, $row->audience, $row->dress, $row->organizer ? 'Ausführend: '.$row->organizer : null])->filter()->implode(' · ') }}</span>
                                 @if($row->sheet)<span class="block text-xs text-gray-400">{{ $row->sheet }}, Zeile {{ $row->line }}</span>@endif
                             </td>
+                            <td class="px-3 py-2 min-w-[9rem] text-xs">
+                                @php($chosenAudience = $audienceLabel[$row->id] ?? null)
+                                @if($chosenAudience)
+                                    <span class="text-gray-800">{{ $chosenAudience['text'] }}</span>@if($chosenAudience['own'])<span class="block text-gray-400">für diese Zeile</span>@endif
+                                @elseif($draft || array_key_exists($row->id, $audienceLabel))
+                                    <span class="font-semibold text-red-700">fehlt</span>
+                                @else
+                                    <span class="text-gray-400">–</span>
+                                @endif
+                            </td>
                             <td class="px-3 py-2 min-w-[13rem]">
                                 @if($draft)
                                     <select wire:change="setRowTarget({{ $row->id }}, $event.target.value)" class="{{ $input }} {{ $row->target ? 'border-fw-navy' : '' }}" aria-label="Wird zu">
@@ -182,7 +214,7 @@
                         @endif
                     </tr>
                 @empty
-                    <tr><td colspan="7" class="px-3 py-4 text-gray-500">Keine Zeilen in dieser Ansicht.</td></tr>
+                    <tr><td colspan="9" class="px-3 py-4 text-gray-500">Keine Zeilen in dieser Ansicht.</td></tr>
                 @endforelse
             </tbody>
         </table>
