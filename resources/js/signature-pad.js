@@ -1,4 +1,4 @@
-// Signature pad of the Verbandbuch: sign with finger, pen or mouse. The strokes go to Livewire as a
+// Signature pad (partials.signature-pad): sign with finger, pen or mouse. The strokes go to Livewire as a
 // PNG data URL (transparent background), only when the pen is lifted and without a round trip.
 document.addEventListener('alpine:init', () => {
     window.Alpine.data('signaturePad', (model) => ({
@@ -6,10 +6,20 @@ document.addEventListener('alpine:init', () => {
         drawing: false,
         signed: false,
         init() {
+            this.fit();
+        },
+        // Gives the bitmap the size the canvas has on screen. Inside a collapsed area that is 0×0 when
+        // Alpine starts, so start() fits again before the first stroke (resizing wipes the canvas).
+        fit() {
             const canvas = this.$refs.canvas;
             const ratio = Math.max(window.devicePixelRatio || 1, 1);
-            canvas.width = canvas.offsetWidth * ratio;
-            canvas.height = canvas.offsetHeight * ratio;
+            const width = Math.floor(canvas.offsetWidth * ratio);
+            const height = Math.floor(canvas.offsetHeight * ratio);
+            if (this.ctx && canvas.width === width && canvas.height === height) {
+                return;
+            }
+            canvas.width = width;
+            canvas.height = height;
             this.ctx = canvas.getContext('2d');
             this.ctx.scale(ratio, ratio);
             this.ctx.lineWidth = 2.2;
@@ -23,6 +33,9 @@ document.addEventListener('alpine:init', () => {
         },
         start(e) {
             e.preventDefault();
+            if (!this.signed) {
+                this.fit();
+            }
             this.$refs.canvas.setPointerCapture(e.pointerId);
             this.drawing = true;
             const [x, y] = this.point(e);
