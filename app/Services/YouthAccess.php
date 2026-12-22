@@ -12,6 +12,7 @@ use App\Notifications\AccessAddressTakenNotification;
 use App\Notifications\AccessConfirmNotification;
 use App\Notifications\AccessRequestedNotification;
 use App\Support\QrCode;
+use App\Support\SupportContact;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -114,6 +115,8 @@ class YouthAccess
     {
         $org = app(OrganizationSettings::class);
         $modules = app(ModuleRegistry::class);
+        $support = SupportContact::get();
+        $whatsapp = SupportContact::whatsappUrl($support['whatsapp']);
 
         $sheets = $children->map(function (User $child) use ($modules) {
             $codes = [AccessCode::CHILD => $this->codeFor($child, AccessCode::CHILD), AccessCode::PARENT => $this->codeFor($child, AccessCode::PARENT)];
@@ -134,6 +137,8 @@ class YouthAccess
             'shortName' => $org->shortName(),
             'orgLogo' => $org->logoData() ? 'data:'.($org->logoMime() ?? 'image/webp').';base64,'.$org->logoData() : null,
             'appLogo' => 'data:image/svg+xml;base64,'.base64_encode((string) file_get_contents(public_path('images/openwehr-logo.svg'))),
+            'support' => $support,
+            'whatsappQr' => $whatsapp ? QrCode::dataUri($whatsapp, 200, 0) : null,
             'guides' => self::appGuides(),
             'loginUrl' => preg_replace('#^https?://#', '', route('auth.magic-link.form')),
         ])->setPaper('a4')->output();
