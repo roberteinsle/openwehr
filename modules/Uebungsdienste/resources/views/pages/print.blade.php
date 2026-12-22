@@ -26,12 +26,12 @@
 <body>
     <div class="bar">
         <button type="button" onclick="window.print()">Drucken / als PDF speichern</button>
-        <a href="{{ route('uebungsdienste.print', ['jahr' => $year, 'kommende' => $upcoming ? 0 : 1]) }}">{{ $upcoming ? 'Ganzes Jahr' : 'Nur kommende Dienste' }}</a>
-        <a href="{{ route('uebungsdienste.index', ['jahr' => $year]) }}">Zurück</a>
+        <a href="{{ route('uebungsdienste.print', array_filter(['jahr' => $year, 'kommende' => $upcoming ? 0 : 1, 'abteilung' => $group], fn ($v) => $v !== '')) }}">{{ $upcoming ? 'Ganzes Jahr' : 'Nur kommende Dienste' }}</a>
+        <a href="{{ route('uebungsdienste.index', array_filter(['jahr' => $year, 'abteilung' => $group])) }}">Zurück</a>
     </div>
 
     <h1>Übungsdienstplan {{ $year }}</h1>
-    <p class="meta">{{ $org->name() }} · {{ $upcoming ? 'kommende Dienste' : 'ganzes Jahr' }} · Stand {{ now('Europe/Berlin')->format('d.m.Y') }}</p>
+    <p class="meta">{{ $org->name() }} · {{ $groupLabel ? $groupLabel.' · ' : '' }}{{ $upcoming ? 'kommende Dienste' : 'ganzes Jahr' }} · Stand {{ now('Europe/Berlin')->format('d.m.Y') }}</p>
 
     <table>
         <thead><tr><th>Datum</th><th>Beginn</th><th>Thema</th><th>Ort</th><th>Verantwortlich</th></tr></thead>

@@ -33,7 +33,8 @@ use Throwable;
  * Changes to the Übungsdienstplan. Admins and the Vorstand (everything) and Übungsdienstplaner (role; the
  * Abteilungen in ud_scopes, otherwise their own – e.g. the Jugendwart for the Jugendfeuerwehr) create, change and
  * delete Dienste, set topic and responsible people and book the vehicles a Dienst needs. Betreuer only read the
- * Dienste of their Abteilungen, unless an admin lets them plan (BETREUER_SETTING). Everyone else with access swaps
+ * Dienste of their Jugendabteilungen (not of the Einsatzabteilung they may belong to as well), unless an admin lets
+ * them plan these (BETREUER_SETTING). Everyone else with access swaps
  * Dienste: the other responsible Kamerad is asked and agrees or declines.
  */
 class ServicePlan
@@ -44,7 +45,7 @@ class ServicePlan
 
     public const MAX_SERIES = 60;
 
-    /** Setting: Betreuer plan the Dienste of their own Abteilungen ('1') or only read them (default) */
+    /** Setting: Betreuer plan the Dienste of their own Jugendabteilungen ('1') or only read them (default) */
     public const BETREUER_SETTING = 'uebungsdienste.betreuer_plan';
 
     /** Hinweise für Teilnehmer: at most this many characters (the Kalender description holds 5000) */
@@ -60,7 +61,7 @@ class ServicePlan
 
     /**
      * Who plans: admins, the Vorstand (whole plan) and Übungsdienstplaner (role). Betreuer – holders of a Funktion
-     * named like "Betreuer" (incl. sub-functions) who belong to an Abteilung – only while betreuerMayPlan() is on.
+     * named like "Betreuer" (incl. sub-functions) who belong to a Jugendabteilung – only while betreuerMayPlan() is on.
      */
     public static function canPlan(User $user): bool
     {
@@ -74,10 +75,10 @@ class ServicePlan
             return false;
         }
 
-        return $user->hasModuleRole(self::MODULE, self::ROLE) || $user->isVorstand() || (self::plansAsBetreuer($user) && self::ownGroups($user) !== []);
+        return $user->hasModuleRole(self::MODULE, self::ROLE) || $user->isVorstand() || (self::plansAsBetreuer($user) && self::betreuerGroups($user) !== []);
     }
 
-    /** Whether Betreuer plan the Dienste of their own Abteilungen (off by default: the Jugendwart plans, Betreuer read) */
+    /** Whether Betreuer plan the Dienste of their own Jugendabteilungen (off by default: the Jugendwart plans, Betreuer read) */
     public static function betreuerMayPlan(): bool
     {
         return Setting::get(self::BETREUER_SETTING, '0') === '1';
@@ -96,7 +97,7 @@ class ServicePlan
         return self::betreuerMayPlan() && self::isBetreuer($user);
     }
 
-    /** Funktionen whose holders read (or, with BETREUER_SETTING, plan) the Dienste of their own Abteilungen */
+    /** Funktionen whose holders read (or, with BETREUER_SETTING, plan) the Dienste of their own Jugendabteilungen */
     public const BETREUER_PATTERNS = MemberFunction::BETREUER_PATTERNS;
 
     public static function isBetreuer(User $user): bool
@@ -110,6 +111,18 @@ class ServicePlan
         return $user->groups()->pluck('groups.id')->map(fn ($id) => (int) $id)->all();
     }
 
+    /** @return list<int> the Jugendabteilungen a Betreuer belongs to: a Betreuer function counts only there */
+    public static function betreuerGroups(User $user): array
+    {
+        return $user->groups()->where('groups.is_youth', true)->pluck('groups.id')->map(fn ($id) => (int) $id)->all();
+    }
+
+    /** In the plan only as Betreuer: not an admin, not in the Vorstand and without the role Übungsdienstplaner */
+    public static function isOnlyBetreuer(User $user): bool
+    {
+        return self::isBetreuer($user) && ! $user->is_admin && ! $user->isVorstand() && ! $user->hasModuleRole(self::MODULE, self::ROLE);
+    }
+
     /** @return list<int> the Abteilungen an admin ticked for this Übungsdienstplaner (ud_scopes) */
     public static function explicitScopeOf(User $user): array
     {
@@ -119,7 +132,7 @@ class ServicePlan
     /**
      * The Abteilungen $user plans for; [] = all (and the whole Wehr). Admins and the Vorstand: all.
      * Übungsdienstplaner: the Abteilungen an admin ticked, otherwise their own (none at all = all).
-     * Betreuer, only while betreuerMayPlan(): their own Abteilungen (added to a planner's).
+     * Betreuer, only while betreuerMayPlan(): their own Jugendabteilungen (added to a planner's).
      */
     public static function scopeOf(User $user): array
     {
@@ -133,10 +146,10 @@ class ServicePlan
                 return [];
             }
 
-            return array_values(array_unique([...$planner, ...(self::plansAsBetreuer($user) ? $own : [])]));
+            return array_values(array_unique([...$planner, ...(self::plansAsBetreuer($user) ? self::betreuerGroups($user) : [])]));
         }
 
-        return self::plansAsBetreuer($user) ? $own : [];
+        return self::plansAsBetreuer($user) ? self::betreuerGroups($user) : [];
     }
 
     /** Admins: which Abteilungen an Übungsdienstplaner plans for (none = all) */
@@ -191,7 +204,7 @@ class ServicePlan
 
     /**
      * Who answered to the Termin of a Dienst, by name, right in the plan: whoever may change the Dienst (planners of its
-     * Abteilung, the Vorstand, admins) and the Betreuer of its Abteilung (owner or target group). Like the Kalender's rule
+     * Abteilung, the Vorstand, admins) and the Betreuer of its Jugendabteilung (owner or target group). Like the Kalender's rule
      * for Jugendtermine, children, parents and other Kameraden don't see it here.
      */
     public static function mayViewResponses(User $user, Service $service): bool
@@ -202,14 +215,15 @@ class ServicePlan
         if (! $user->is_active || ! self::isBetreuer($user)) {
             return false;
         }
-        $groups = array_filter([$service->owner_group_id, ...($service->group_ids ?? [])]);
 
-        return $groups !== [] && $user->groups()->whereIn('groups.id', $groups)->exists();
+        return array_intersect($service->groupIds(), self::betreuerGroups($user)) !== [];
     }
 
     /**
      * The Dienste $user sees in the plan: everything for admins and planners without Abteilungen,
-     * otherwise those of the whole Wehr and of the own Abteilungen (member or planner).
+     * otherwise those of the whole Wehr and of the own Abteilungen (member or planner). Betreuer (isOnlyBetreuer) see
+     * the Dienste that concern their Jugendabteilungen – planned by them, also for them, or for the whole Wehr without
+     * a target group – and those they are responsible for themselves, but none of the Einsatzabteilung alone.
      */
     /** @return Builder<Service> */
     public static function visibleTo(User $user): Builder
@@ -218,11 +232,34 @@ class ServicePlan
         if ($user->is_admin || (self::canPlan($user) && self::scopeOf($user) === [])) {
             return $query;
         }
+        if (self::isOnlyBetreuer($user)) {
+            return $query->where(function (Builder $q) use ($user) {
+                $q->whereHas('responsible', fn ($r) => $r->whereKey($user->id))
+                    ->orWhere(fn ($all) => $all->whereNull('owner_group_id')->whereNull('group_ids')->whereNull('function_ids')->whereNull('user_ids')->whereNull('qualifications'));
+                foreach (self::betreuerGroups($user) as $id) {
+                    $q->orWhere('owner_group_id', $id)->orWhereJsonContains('group_ids', $id);
+                }
+            });
+        }
         // Guests too: Jugendliche who join the Übungsdienste of another Abteilung (User::guestGroups)
         $groups = array_values(array_unique([...$user->groups()->pluck('groups.id')->map(fn ($id) => (int) $id)->all(),
             ...$user->guestGroups()->pluck('groups.id')->map(fn ($id) => (int) $id)->all(), ...self::scopeOf($user)]));
 
         return $query->where(fn ($q) => $q->whereNull('owner_group_id')->orWhereIn('owner_group_id', $groups));
+    }
+
+    /**
+     * The choices of the plan's filter by Abteilung: those with a Dienst $user sees, and the Dienste of no Abteilung.
+     *
+     * @return array<string, string> filter value (Service::matchesGroup) => label
+     */
+    public static function groupOptions(User $user): array
+    {
+        $ids = self::visibleTo($user)->get(['id', 'owner_group_id', 'group_ids'])->map(fn (Service $s) => $s->groupIds());
+        $options = Group::whereIn('id', $ids->flatten()->unique())->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')
+            ->mapWithKeys(fn ($name, $id) => ['g'.$id => $name])->all();
+
+        return $ids->contains([]) ? $options + [Service::WHOLE_WEHR => 'Ganze Wehr'] : $options;
     }
 
     /**
@@ -250,11 +287,33 @@ class ServicePlan
         return Carbon::parse(now('Europe/Berlin')->toDateString());
     }
 
-    /** The next Dienst from today on, of those $user sees in the plan */
-    public function next(?User $user = null): ?Service
+    /**
+     * The Dienst for the start page of a Kamerad with access, and whether they may read it in the plan (topic, responsible).
+     * A Betreuer who is also in the Einsatzabteilung still gets its next Dienst there, like every participant without topic.
+     *
+     * @return array{0: ?Service, 1: bool}
+     */
+    public function nextOnStartPage(User $user): array
+    {
+        if (! $user->canUseModule(self::MODULE)) {
+            return [$this->nextFor($user), false];
+        }
+        $next = $this->next($user);
+        $own = self::isOnlyBetreuer($user) ? $this->nextFor($user) : null;
+        $key = fn (Service $s) => $s->date->toDateString().' '.$s->starts_at;
+        if ($own && (! $next || $key($own) < $key($next))) {
+            return [$own, false];
+        }
+
+        return [$next, true];
+    }
+
+    /** The next Dienst from today on, of those $user sees in the plan (with the plan's filter by Abteilung) */
+    public function next(?User $user = null, string $group = ''): ?Service
     {
         return ($user ? self::visibleTo($user) : Service::query())->with('responsible')
-            ->whereDate('date', '>=', self::today())->orderBy('date')->orderBy('starts_at')->first();
+            ->whereDate('date', '>=', self::today())->orderBy('date')->orderBy('starts_at')->get()
+            ->first(fn (Service $s) => $s->matchesGroup($group));
     }
 
     /**

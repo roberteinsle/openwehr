@@ -127,14 +127,14 @@ test('a planned announcement goes out at its time through the scheduler, once', 
 test('a planned announcement can be taken back; the Dienste stay pending', function () {
     [$first] = pendingServices($this);
     $this->announcements->schedule($this->jugendwart, Carbon::parse('2027-03-11 18:00', 'Europe/Berlin'), true);
-    expect($this->announcements->plannedFor($this->jugendwart)[0]->equalTo(Carbon::parse('2027-03-11 18:00', 'Europe/Berlin')))->toBeTrue();
+    expect($this->announcements->planned($this->announcements->pendingFor($this->jugendwart))[0]['at']->equalTo(Carbon::parse('2027-03-11 18:00', 'Europe/Berlin')))->toBeTrue();
 
     Livewire::actingAs($this->jugendwart)->test(Planner::class)->call('cancelAnnouncement')->assertSee('Geplante Ankündigung aufgehoben');
     $this->travelTo(Carbon::parse('2027-03-12 08:00', 'Europe/Berlin'));
     $this->artisan('uebungsdienste:announce')->assertSuccessful();
 
     Notification::assertNothingSent();
-    expect($first->fresh()->isPending())->toBeTrue()->and($this->announcements->plannedFor($this->jugendwart))->toBeNull();
+    expect($first->fresh()->isPending())->toBeTrue()->and($this->announcements->planned($this->announcements->pendingFor($this->jugendwart)))->toBe([]);
 });
 
 test('Dienste announced right away on creation are not pending; without the Kalender the module tells the Kameraden itself', function () {

@@ -93,7 +93,7 @@ class UebungsdiensteServiceProvider extends ServiceProvider
             provider: self::class,
             route: 'uebungsdienste.index',
             // Vorstand incl. its sub-functions, and admins; anyone else only after a confirmation
-            // Betreuer read the Dienste of their Abteilung, e.g. the Jugendfeuerwehr (planning only with ServicePlan::BETREUER_SETTING)
+            // Betreuer read the Dienste of their Jugendabteilung (planning only with ServicePlan::BETREUER_SETTING)
             audience: fn (User $user) => $user->isVorstand() || $user->hasModuleRole('uebungsdienste', ServicePlan::ROLE) || ServicePlan::isBetreuer($user),
             audienceLabel: 'Vorstand und Betreuer',
         );
@@ -101,8 +101,7 @@ class UebungsdiensteServiceProvider extends ServiceProvider
         // Start page: the next Übungsdienst. The Vorstand (module access) sees topic and who is responsible,
         // every other Kamerad of the target group date, time and place – like the Kalender, never the topic
         app(DashboardRegistry::class)->register('uebungsdienste', 'next', function (User $user) {
-            $planner = $user->canUseModule('uebungsdienste');
-            $next = $planner ? app(ServicePlan::class)->next($user) : app(ServicePlan::class)->nextFor($user);
+            [$next, $planner] = app(ServicePlan::class)->nextOnStartPage($user);
 
             // In several Abteilungen (or seeing the whole plan): for whom the Dienst is
             return $next ? view('uebungsdienste::cards.next', ['service' => $next, 'planner' => $planner,
