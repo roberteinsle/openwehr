@@ -11,8 +11,10 @@ use Filament\Tables\Table;
 use Modules\Ausruestung\src\Enums\EquipmentStatus;
 use Modules\Ausruestung\src\Filament\Resources\EquipmentResource;
 use Modules\Ausruestung\src\Models\Equipment;
+use Modules\Ausruestung\src\Models\Recall;
 use Modules\Ausruestung\src\Services\RecallService;
 
+/** @method Recall getOwnerRecord() */
 class AffectedEquipmentRelationManager extends RelationManager
 {
     protected static string $relationship = 'equipment';

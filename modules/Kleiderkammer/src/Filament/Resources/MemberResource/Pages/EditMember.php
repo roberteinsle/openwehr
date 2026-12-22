@@ -7,6 +7,7 @@ use Filament\Resources\Pages\EditRecord;
 use Modules\Kleiderkammer\src\Filament\Pages\StorePage;
 use Modules\Kleiderkammer\src\Filament\Resources\MemberResource;
 
+/** @method User getRecord() */
 class EditMember extends EditRecord
 {
     protected static string $resource = MemberResource::class;
@@ -28,7 +29,7 @@ class EditMember extends EditRecord
         $member = $this->getRecord();
 
         return [
-            StorePage::receiveAction(for: $member instanceof User && $member->is_active ? $member : null),
+            StorePage::receiveAction(for: $member->is_active ? $member : null),
             StorePage::disposeAction(),
         ];
     }

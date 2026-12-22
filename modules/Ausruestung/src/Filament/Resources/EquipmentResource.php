@@ -139,9 +139,9 @@ class EquipmentResource extends Resource
                     ->options(fn () => Location::orderBy('sort_order')->pluck('name', 'id'))->multiple(),
                 Tables\Filters\SelectFilter::make('status')->label('Status')->options(EquipmentStatus::options())->multiple(),
                 Tables\Filters\Filter::make('in_service')->label('Ohne ausgesonderte')->default()
-                    ->query(fn (Builder $query) => $query->inService()),
+                    ->query(fn (Builder $query) => $query->scopes(['inService'])),
                 Tables\Filters\Filter::make('inspection_due')->label('Prüfung in 30 Tagen fällig')
-                    ->query(fn (Builder $query) => $query->inspectionDue(30)),
+                    ->query(fn (Builder $query) => $query->scopes(['inspectionDue' => 30])),
                 Tables\Filters\Filter::make('lifetime_expired')->label('Lebensdauer abgelaufen')
                     ->query(fn (Builder $query) => static::whereLifetimeEndsBefore($query, today()->addDay())),
             ], layout: Tables\Enums\FiltersLayout::AboveContentCollapsible)
@@ -192,7 +192,11 @@ class EquipmentResource extends Resource
             ]);
     }
 
-    /** Items in service whose service life ends before the given day */
+    /**
+     * Items in service whose service life ends before the given day
+     *
+     * @param  Builder<Equipment>  $query
+     */
     public static function whereLifetimeEndsBefore(Builder $query, Carbon $day): Builder
     {
         return $query->inService()->whereRaw(

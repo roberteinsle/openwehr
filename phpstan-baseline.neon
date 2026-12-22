@@ -1,18 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:inService\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: modules/Ausruestung/src/Filament/Resources/EquipmentResource.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:inspectionDue\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/EquipmentResource.php
-
-		-
 			message: '#^Parameter \#1 \$equipment of method Modules\\Ausruestung\\src\\Services\\EquipmentService\:\:log\(\) expects Modules\\Ausruestung\\src\\Models\\Equipment, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -25,22 +13,10 @@ parameters:
 			path: modules/Ausruestung/src/Filament/Resources/EquipmentResource/Pages/EditEquipment.php
 
 		-
-			message: '#^Access to an undefined property Modules\\Ausruestung\\src\\Models\\Recall\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 2
-			path: modules/Ausruestung/src/Filament/Resources/EquipmentResource/RelationManagers/RecallsRelationManager.php
-
-		-
 			message: '#^Parameter \#2 \$equipment of method Modules\\Ausruestung\\src\\Services\\RecallService\:\:resolve\(\) expects Modules\\Ausruestung\\src\\Models\\Equipment, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/Ausruestung/src/Filament/Resources/EquipmentResource/RelationManagers/RecallsRelationManager.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:compartments\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/LocationResource/RelationManagers/CompartmentsRelationManager.php
 
 		-
 			message: '#^Parameter \#1 \$recall of method Modules\\Ausruestung\\src\\Services\\RecallService\:\:apply\(\) expects Modules\\Ausruestung\\src\\Models\\Recall, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
@@ -53,42 +29,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: modules/Ausruestung/src/Filament/Resources/RecallResource/Pages/EditRecall.php
-
-		-
-			message: '#^Access to an undefined property Modules\\Ausruestung\\src\\Models\\Equipment\:\:\$pivot\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/RecallResource/RelationManagers/AffectedEquipmentRelationManager.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:isOpen\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/RecallResource/RelationManagers/AffectedEquipmentRelationManager.php
-
-		-
-			message: '#^Parameter \#1 \$recall of method Modules\\Ausruestung\\src\\Services\\RecallService\:\:apply\(\) expects Modules\\Ausruestung\\src\\Models\\Recall, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/RecallResource/RelationManagers/AffectedEquipmentRelationManager.php
-
-		-
-			message: '#^Parameter \#1 \$recall of method Modules\\Ausruestung\\src\\Services\\RecallService\:\:resolve\(\) expects Modules\\Ausruestung\\src\\Models\\Recall, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Ausruestung/src/Filament/Resources/RecallResource/RelationManagers/AffectedEquipmentRelationManager.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:inService\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Ausruestung/src/Models/Equipment.php
-
-		-
-			message: '#^Method Modules\\Ausruestung\\src\\Models\\Equipment\:\:lifetimeEndsAt\(\) should return Illuminate\\Support\\Carbon\|null but returns Carbon\\Carbon\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Ausruestung/src/Models/Equipment.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -169,12 +109,6 @@ parameters:
 			path: modules/Einsatzbericht/src/Services/DiveraWebhook.php
 
 		-
-			message: '#^Method Modules\\Einsatzbericht\\src\\Services\\ReportService\:\:consumption\(\) should return Illuminate\\Support\\Collection\<string, array\{label\: string, items\: Illuminate\\Support\\Collection\}\> but returns Illuminate\\Support\\Collection\<\(int\|string\), array\{label\: \(int\|string\), items\: Illuminate\\Support\\Collection\<int, array\{name\: string, unit\: string, quantity\: mixed, reports\: int\}\>\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Einsatzbericht/src/Services/ReportService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>timestamp" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -203,12 +137,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: modules/Fahrtenbuch/src/Livewire/TripForm.php
-
-		-
-			message: '#^Method Modules\\Fahrtenbuch\\src\\Services\\LogbookService\:\:statistics\(\) should return Illuminate\\Support\\Collection\<int, array\{vehicle\: Modules\\Fahrzeugbuchung\\src\\Models\\Vehicle, trips\: int, km\: int, by_purpose\: array\<string, int\>, liters\: float, cost\: int, per100\: float\|null\}\> but returns Illuminate\\Support\\Collection\<int, array\{vehicle\: Modules\\Fahrzeugbuchung\\src\\Models\\Vehicle, trips\: int, km\: int, by_purpose\: array\<int\>, liters\: float, cost\: int, per100\: float\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Fahrtenbuch/src/Services/LogbookService.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -259,18 +187,6 @@ parameters:
 			path: modules/Fahrzeugbuchung/src/Filament/Resources/MailTemplateResource.php
 
 		-
-			message: '#^Cannot call method resetToDefault\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Fahrzeugbuchung/src/Filament/Resources/MailTemplateResource/Pages/EditMailTemplate.php
-
-		-
-			message: '#^Cannot call method bookings\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Fahrzeugbuchung/src/Filament/Resources/VehicleResource/Pages/EditVehicle.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -289,20 +205,8 @@ parameters:
 			path: modules/Fahrzeuge/src/Livewire/VehicleDetail.php
 
 		-
-			message: '#^Offset ''result'' does not exist on array\{deadline_id\: string, kind\: string, title\: string, done_on\: string, mileage_km\: string, cost\: string, provider\: string, notes\: string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 3
-			path: modules/Fahrzeuge/src/Livewire/VehicleDetail.php
-
-		-
 			message: '#^Offset ''steps'' on array\{title\: string, interval_months\: string, due_on\: string, lead_days\: string, notes\: string\} on left side of \?\? does not exist\.$#'
 			identifier: nullCoalesce.offset
-			count: 1
-			path: modules/Fahrzeuge/src/Livewire/VehicleDetail.php
-
-		-
-			message: '#^Parameter \#3 \$data of method Modules\\Fahrzeuge\\src\\Services\\FleetService\:\:recordWork\(\) expects array\{deadline_id\?\: int\|null, kind\: string, title\?\: string\|null, done_on\: string, mileage_km\?\: int\|null, cost_cents\?\: int\|null, provider\?\: string\|null, notes\?\: string\|null, \.\.\.\}, array\{deadline_id\: non\-falsy\-string\|null, kind\: string, title\: string, done_on\: string, mileage_km\: string, cost\: string, provider\: string, notes\: string, \.\.\.\} given\.$#'
-			identifier: argument.type
 			count: 1
 			path: modules/Fahrzeuge/src/Livewire/VehicleDetail.php
 
@@ -320,12 +224,6 @@ parameters:
 
 		-
 			message: '#^Property Modules\\Fahrzeuge\\src\\Livewire\\VehicleDetail\:\:\$downtime \(array\{starts_at\: string, ends_at\: string, reason\: string\}\) does not accept default value of type array\{\}\.$#'
-			identifier: property.defaultValue
-			count: 1
-			path: modules/Fahrzeuge/src/Livewire/VehicleDetail.php
-
-		-
-			message: '#^Property Modules\\Fahrzeuge\\src\\Livewire\\VehicleDetail\:\:\$record \(array\{deadline_id\: string, kind\: string, title\: string, done_on\: string, mileage_km\: string, cost\: string, provider\: string, notes\: string\}\) does not accept default value of type array\{\}\.$#'
 			identifier: property.defaultValue
 			count: 1
 			path: modules/Fahrzeuge/src/Livewire/VehicleDetail.php
@@ -355,31 +253,7 @@ parameters:
 			path: modules/Fahrzeuge/src/Livewire/VehicleForm.php
 
 		-
-			message: '#^Method Modules\\Fahrzeuge\\src\\Services\\FleetService\:\:einsatzHistory\(\) should return Illuminate\\Support\\Collection\<int, object\{report_id\: int, number\: string, keyword\: string\|null, alarmed_at\: string, category\: string\|null, crew\: int\}\> but returns Illuminate\\Support\\Collection\<int, stdClass\>\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Fahrzeuge/src/Services/FleetService.php
-
-		-
-			message: '#^Method Modules\\Fahrzeuge\\src\\Services\\FleetService\:\:runningAssignments\(\) should return Illuminate\\Support\\Collection\<int, array\{vehicle_id\: int\|null, name\: string, report_id\: int, number\: string, keyword\: string\|null, departed_at\: Illuminate\\Support\\Carbon\|null, crew\: int\}\> but returns Illuminate\\Support\\Collection\<int, array\{vehicle_id\: int\|null, name\: string, report_id\: int, number\: string, keyword\: string\|null, departed_at\: Carbon\\Carbon\|null, crew\: int\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Fahrzeuge/src/Services/FleetService.php
-
-		-
-			message: '#^Offset ''done_on'' on array\{deadline_id\?\: int\|null, kind\: string, title\?\: string\|null, done_on\: string, mileage_km\?\: int\|null, cost_cents\?\: int\|null, provider\?\: string\|null, notes\?\: string\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: modules/Fahrzeuge/src/Services/FleetService.php
-
-		-
 			message: '#^Offset ''due_on'' on array\{title\: string, interval_months\?\: int\|null, due_on\: string, lead_days\?\: int\|null, notes\?\: string\|null, steps\?\: list\<string\>\|string\} on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: modules/Fahrzeuge/src/Services/FleetService.php
-
-		-
-			message: '#^Offset ''kind'' on array\{deadline_id\?\: int\|null, kind\: string, title\?\: string\|null, done_on\: string, mileage_km\?\: int\|null, cost_cents\?\: int\|null, provider\?\: string\|null, notes\?\: string\|null, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: modules/Fahrzeuge/src/Services/FleetService.php
@@ -475,18 +349,6 @@ parameters:
 			path: modules/Fuehrerscheine/src/Services/LicenseService.php
 
 		-
-			message: '#^Access to an undefined property Modules\\Kalender\\src\\Models\\Event\:\:\$attendee_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Kalender/KalenderServiceProvider.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Notifications\\Notification\:\:toMail\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Kalender/src/Notifications/GuardianCopyNotification.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:reject\(\) expects bool\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: bool\)\|Illuminate\\Database\\Eloquent\\Model, Closure\(App\\Models\\User\)\: bool given\.$#'
 			identifier: argument.type
 			count: 2
@@ -523,94 +385,10 @@ parameters:
 			path: modules/Kleiderkammer/KleiderkammerServiceProvider.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\User\:\:kleiderkammerItems\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Kleiderkammer/routes/web.php
-
-		-
-			message: '#^Access to an undefined property Modules\\Kleiderkammer\\src\\Filament\\Pages\\DataTransferPage\:\:\$exportForm\.$#'
-			identifier: property.notFound
-			count: 2
-			path: modules/Kleiderkammer/src/Filament/Pages/DataTransferPage.php
-
-		-
-			message: '#^Access to an undefined property Modules\\Kleiderkammer\\src\\Filament\\Pages\\DataTransferPage\:\:\$importForm\.$#'
-			identifier: property.notFound
-			count: 3
-			path: modules/Kleiderkammer/src/Filament/Pages/DataTransferPage.php
-
-		-
-			message: '#^Cannot call method itemTypes\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/ItemCategoryResource/Pages/EditItemCategory.php
-
-		-
 			message: '#^Parameter \#2 \$item of method Modules\\Kleiderkammer\\src\\Services\\IssuingService\:\:issueTracked\(\) expects Modules\\Kleiderkammer\\src\\Models\\Item, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/Kleiderkammer/src/Filament/Resources/ItemResource/Pages/CreateItem.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/ItemTypeResource/RelationManagers/GroupsRelationManager.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$has_size\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/ItemTypeResource/RelationManagers/SizesRelationManager.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:groups\(\)\.$#'
-			identifier: method.notFound
-			count: 5
-			path: modules/Kleiderkammer/src/Filament/Resources/ItemTypeResource/RelationManagers/SizesRelationManager.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:sizes\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/ItemTypeResource/RelationManagers/SizesRelationManager.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\User\:\:\$kleiderkammer_items_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/MemberResource.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/MemberResource/Pages/EditMember.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$status\.$#'
-			identifier: property.notFound
-			count: 2
-			path: modules/Kleiderkammer/src/Filament/Resources/MemberResource/RelationManagers/IssuancesRelationManager.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:kleiderkammerSizes\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/MemberResource/RelationManagers/IssuancesRelationManager.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Modules\\Kleiderkammer\\src\\Services\\IssuingService\:\:issueStock\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/MemberResource/RelationManagers/IssuancesRelationManager.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Modules\\Kleiderkammer\\src\\Services\\IssuingService\:\:issueTracked\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Kleiderkammer/src/Filament/Resources/MemberResource/RelationManagers/IssuancesRelationManager.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>group" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -661,12 +439,6 @@ parameters:
 			path: modules/Kleiderkammer/src/Services/EquipmentMessageService.php
 
 		-
-			message: '#^Call to an undefined method App\\Models\\User\:\:kleiderkammerItems\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Kleiderkammer/src/Services/IssuingService.php
-
-		-
 			message: '#^Parameter \#3 \$rows of method App\\Services\\HoursRegistry\:\:register\(\) expects callable\(list\<int\>, Illuminate\\Support\\Carbon, Illuminate\\Support\\Carbon\)\: iterable\<array\{user_id\: int, date\: Illuminate\\Support\\Carbon, title\: string, minutes\: int\}\>, Closure\(array, Illuminate\\Support\\Carbon, Illuminate\\Support\\Carbon\)\: Illuminate\\Support\\Collection\<int, array\{user_id\: int, date\: Carbon\\Carbon, title\: string, minutes\: int\}\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -691,30 +463,6 @@ parameters:
 			path: modules/Lehrgaenge/src/Livewire/MyCourses.php
 
 		-
-			message: '#^Method Modules\\Lehrgaenge\\src\\Models\\Record\:\:validUntil\(\) should return Illuminate\\Support\\Carbon\|null but returns Carbon\\Carbon\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Lehrgaenge/src/Models/Record.php
-
-		-
-			message: '#^Call to an undefined method DOMNameSpaceNode\|DOMNode\:\:getAttribute\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Lehrgaenge/src/Services/CatalogImporter.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:notify\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Lehrgaenge/src/Services/CatalogImporter.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:reject\(\) expects bool\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: bool\)\|Illuminate\\Database\\Eloquent\\Model, Closure\(App\\Models\\User\)\: bool given\.$#'
-			identifier: argument.type
-			count: 2
-			path: modules/Lehrgaenge/src/Services/RegistrationService.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
@@ -725,12 +473,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: modules/Lehrgaenge/src/Services/ResultImport.php
-
-		-
-			message: '#^Method Modules\\Lehrgaenge\\src\\Support\\CoursePlan\:\:rows\(\) should return Illuminate\\Support\\Collection\<string, Illuminate\\Support\\Collection\<int, array\{session\: Modules\\Lehrgaenge\\src\\Models\\Session, course\: string, people\: Illuminate\\Support\\Collection\}\>\> but returns Illuminate\\Support\\Collection\<\(int\|string\), Illuminate\\Support\\Collection\<int, array\{session\: Modules\\Lehrgaenge\\src\\Models\\Session\|null, course\: string, people\: Illuminate\\Support\\Collection\<int, App\\Models\\User\>\}\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Lehrgaenge/src/Support/CoursePlan.php
 
 		-
 			message: '#^Parameter \#1 \$defect of method Modules\\Maengelmanagement\\src\\Services\\DefectService\:\:assign\(\) expects Modules\\Maengelmanagement\\src\\Models\\Defect, Illuminate\\Database\\Eloquent\\Model given\.$#'
@@ -773,12 +515,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: modules/Maengelmanagement/src/Services/DefectService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:current\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Mitteilungen/src/Models/Announcement.php
 
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\User\)\: void given\.$#'
@@ -829,129 +565,9 @@ parameters:
 			path: modules/Personalverwaltung/routes/web.php
 
 		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\{user\: App\\Models\\User, total\: int, attended\: int, percent\: int\|null\}, Closure\(App\\Models\\User\)\: array\{user\: App\\Models\\User, total\: int, attended\: int, percent\: int\|null\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Personalverwaltung/src/Livewire/Attendance.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Personalverwaltung/src/Livewire/HoursOverview.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:mapWithKeys\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: array\<int\<0, max\>, array\{total\: int, attended\: int, percent\: int\|null\}\>, Closure\(App\\Models\\User\)\: non\-empty\-array\<int\<0, max\>, array\{total\: int, attended\: int, percent\: int\|null\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Personalverwaltung/src/Livewire/MemberList.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$birth_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$city\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$gender\.$#'
-			identifier: property.notFound
-			count: 2
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$groups\.$#'
-			identifier: property.notFound
-			count: 2
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 6
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$postal_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$rank\.$#'
-			identifier: property.notFound
-			count: 2
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$street\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:functions\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Method Modules\\Personalverwaltung\\src\\Services\\PersonnelService\:\:report\(\) should return list\<array\{group\: string, name\: string, detail\: string, date\: Illuminate\\Support\\Carbon\|null\}\> but returns array\<int, array\{group\: string\|null, name\: string, detail\: string, date\: Carbon\\Carbon\|null\}\>\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:flatMap\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: \(array\<int, array\{user\: App\\Models\\User, type\: Modules\\Personalverwaltung\\src\\Models\\HonorType, reached_on\: Illuminate\\Support\\Carbon, overdue\: bool\}\>\|Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, type\: Modules\\Personalverwaltung\\src\\Models\\HonorType, reached_on\: Illuminate\\Support\\Carbon, overdue\: bool\}\>\), Closure\(App\\Models\\User\)\: Illuminate\\Support\\Collection\<int, array\{user\: App\\Models\\User, type\: Modules\\Personalverwaltung\\src\\Models\\HonorType, reached_on\: Illuminate\\Support\\Carbon, overdue\: bool\}\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Modules\\Personalverwaltung\\src\\Services\\PersonnelService\:\:attendance\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Modules\\Personalverwaltung\\src\\Services\\PersonnelService\:\:syncHistory\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 2
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
-			message: '#^Parameter \#2 \$member of method Modules\\Personalverwaltung\\src\\Services\\PersonnelService\:\:addHonor\(\) expects App\\Models\\User, Illuminate\\Database\\Eloquent\\Model given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Personalverwaltung/src/Services/PersonnelService.php
-
-		-
 			message: '#^Parameter \#3 \$firstSince of closure expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon\|null given\.$#'
 			identifier: argument.type
-			count: 2
+			count: 1
 			path: modules/Personalverwaltung/src/Services/PersonnelService.php
 
 		-
@@ -963,44 +579,20 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$date of static method Modules\\Personalverwaltung\\src\\Support\\ServiceTime\:\:num\(\) expects Illuminate\\Support\\Carbon, Carbon\\Carbon given\.$#'
 			identifier: argument.type
-			count: 4
+			count: 3
 			path: modules/Personalverwaltung/src/Support/ServiceTime.php
 
 		-
 			message: '#^Parameter \#1 \$time of static method Modules\\Schichtplan\\src\\Livewire\\PlanTimes\:\:local\(\) expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: modules/Schichtplan/src/Livewire/PlanCreate.php
-
-		-
-			message: '#^Parameter \#1 \$time of static method Modules\\Schichtplan\\src\\Livewire\\PlanTimes\:\:local\(\) expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon given\.$#'
-			identifier: argument.type
-			count: 3
+			count: 2
 			path: modules/Schichtplan/src/Livewire/PlanEditor.php
-
-		-
-			message: '#^Parameter \#1 \$time of static method Modules\\Schichtplan\\src\\Livewire\\PlanTimes\:\:local\(\) expects Illuminate\\Support\\Carbon\|null, Carbon\\Carbon\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: modules/Schichtplan/src/Livewire/PlanEditor.php
-
-		-
-			message: '#^Method Modules\\Schichtplan\\src\\Models\\Plan\:\:signupDeadline\(\) should return Illuminate\\Support\\Carbon but returns Carbon\\Carbon\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Schichtplan/src/Models/Plan.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: modules/Schichtplan/src/Notifications/PlanNotification.php
-
-		-
-			message: '#^Parameter \#1 \$data of method Modules\\Kalender\\src\\Services\\EventService\:\:create\(\) expects array\{title\: string, type\: string, starts_at\: Illuminate\\Support\\Carbon, ends_at\: Illuminate\\Support\\Carbon, all_day\?\: bool, location\?\: string\|null, description\?\: string\|null, rsvp\?\: bool, \.\.\.\}, array\{title\: string, location\: string\|null, starts_at\: Carbon\\Carbon, ends_at\: Carbon\\Carbon, type\: ''veranstaltung'', managed_by\: ''schichtplan''\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Schichtplan/src/Services/CalendarLink.php
 
 		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
@@ -1057,30 +649,6 @@ parameters:
 			path: modules/Uebungsdienste/src/Services/ServicePlan.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Unterweisungen/UnterweisungenServiceProvider.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: modules/Unterweisungen/src/Services/InstructionService.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Unterweisungen/src/Services/InstructionService.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:label\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Unterweisungen/src/Services/InstructionService.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:reject\(\) expects bool\|\(callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: bool\)\|Illuminate\\Database\\Eloquent\\Model, Closure\(App\\Models\\User\)\: bool given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1135,46 +703,10 @@ parameters:
 			path: modules/Wartung/src/Livewire/TemplateForm.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Builder\:\:open\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: modules/Wartung/src/Models/Task.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1
 			path: modules/Wartung/src/Models/Task.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
-			identifier: property.notFound
-			count: 4
-			path: modules/Wartung/src/Services/WartungService.php
-
-		-
-			message: '#^Access to an undefined property Modules\\Wartung\\src\\Models\\Protocol\:\:\$cost\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Wartung/src/Services/WartungService.php
-
-		-
-			message: '#^Access to an undefined property Modules\\Wartung\\src\\Models\\Protocol\:\:\$count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Wartung/src/Services/WartungService.php
-
-		-
-			message: '#^Access to an undefined property Modules\\Wartung\\src\\Models\\Protocol\:\:\$failed\.$#'
-			identifier: property.notFound
-			count: 1
-			path: modules/Wartung/src/Services/WartungService.php
-
-		-
-			message: '#^Method Modules\\Wartung\\src\\Services\\WartungService\:\:nextDue\(\) should return Illuminate\\Support\\Carbon\|null but returns Carbon\\Carbon\.$#'
-			identifier: return.type
-			count: 1
-			path: modules/Wartung/src/Services/WartungService.php
 
 		-
 			message: '#^Offset ''checklist'' on array\{name\: string, description\?\: string\|null, category_id\?\: int\|null, equipment_ids\?\: list\<int\>, interval_months\?\: int\|null, lead_days\?\: int\|null, checklist\: list\<string\>, counts_as_inspection\?\: bool, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
@@ -1208,12 +740,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Support\\Collection\<\(int\|string\),Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\|string\)\: mixed, Closure\(App\\Models\\User\)\: void given\.$#'
-			identifier: argument.type
-			count: 1
-			path: modules/Wartung/src/Services/WartungService.php
-
-		-
-			message: '#^Parameter \#2 \$equipment of method Modules\\Wartung\\src\\Services\\WartungService\:\:nextDue\(\) expects Modules\\Ausruestung\\src\\Models\\Equipment, Illuminate\\Database\\Eloquent\\Model given\.$#'
 			identifier: argument.type
 			count: 1
 			path: modules/Wartung/src/Services/WartungService.php

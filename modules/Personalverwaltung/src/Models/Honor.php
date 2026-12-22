@@ -5,8 +5,13 @@ namespace Modules\Personalverwaltung\src\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
-/** An Ehrung a Kamerad received */
+/**
+ * An Ehrung a Kamerad received
+ *
+ * @property Carbon $awarded_on
+ */
 class Honor extends Model
 {
     protected $table = 'pm_honors';

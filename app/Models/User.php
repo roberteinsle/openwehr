@@ -26,6 +26,7 @@ use Modules\Fahrzeugbuchung\src\Models\Booking;
 /**
  * @property MemberStatus $status
  * @property ?MemberGender $gender
+ * @property ?Carbon $rank_since
  */
 class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUser
 {

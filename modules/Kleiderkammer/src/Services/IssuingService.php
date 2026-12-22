@@ -134,7 +134,7 @@ class IssuingService
      */
     public function takeBack(User $member): void
     {
-        $member->kleiderkammerItems()->with('item')->each(function (IssuedItem $issuedItem) {
+        IssuedItem::openOf($member)->with('item')->each(function (IssuedItem $issuedItem) {
             $this->return($issuedItem);
         });
     }

@@ -494,7 +494,7 @@ class WartungService
         $row = Protocol::where('year', $year)->whereNull('voided_at')
             ->selectRaw("count(*) as count, count(*) filter (where result = 'failed') as failed, coalesce(sum(minutes), 0) as minutes,
                 coalesce(sum(labor_cost_cents + material_cost_cents + external_cost_cents), 0) as cost")
-            ->first();
+            ->toBase()->first();
 
         return ['count' => (int) $row->count, 'failed' => (int) $row->failed, 'minutes' => (int) $row->minutes, 'cost' => (int) $row->cost];
     }

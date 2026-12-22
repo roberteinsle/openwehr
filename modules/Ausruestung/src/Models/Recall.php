@@ -5,6 +5,7 @@ namespace Modules\Ausruestung\src\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
+/** @property-read object{previous_status: ?string, resolved_at: ?string, resolution: ?string} $pivot of a device, only when read through one */
 class Recall extends Model
 {
     protected $table = 'ar_recalls';

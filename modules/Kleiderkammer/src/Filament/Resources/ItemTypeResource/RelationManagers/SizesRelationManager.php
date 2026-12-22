@@ -14,9 +14,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rules\Unique;
 use Modules\Kleiderkammer\src\Models\IssuedItem;
+use Modules\Kleiderkammer\src\Models\ItemType;
 use Modules\Kleiderkammer\src\Models\MemberSize;
 use Modules\Kleiderkammer\src\Models\Size;
 
+/** @method ItemType getOwnerRecord() */
 class SizesRelationManager extends RelationManager
 {
     protected static string $relationship = 'sizes';
@@ -29,7 +31,7 @@ class SizesRelationManager extends RelationManager
 
     public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
     {
-        return (bool) $ownerRecord->has_size;
+        return $ownerRecord instanceof ItemType && $ownerRecord->has_size;
     }
 
     public function form(Schema $schema): Schema

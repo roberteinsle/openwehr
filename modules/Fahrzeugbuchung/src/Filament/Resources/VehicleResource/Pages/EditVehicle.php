@@ -6,7 +6,9 @@ use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Fahrzeugbuchung\src\Filament\Resources\VehicleResource;
+use Modules\Fahrzeugbuchung\src\Models\Vehicle;
 
+/** @property Vehicle $record */
 class EditVehicle extends EditRecord
 {
     protected static string $resource = VehicleResource::class;

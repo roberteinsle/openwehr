@@ -13,6 +13,11 @@ use Modules\Ausruestung\src\Services\RecallService;
 
 /**
  * @property EquipmentStatus $status
+ * @property ?Carbon $manufactured_at
+ * @property ?Carbon $commissioned_at
+ * @property ?Carbon $next_inspection_at
+ * @property Carbon $created_at
+ * @property-read object{previous_status: ?string, resolved_at: ?string, resolution: ?string} $pivot of a Recall, only when read through one
  */
 class Equipment extends Model
 {
@@ -155,7 +160,11 @@ class Equipment extends Model
         return $query->where('status', '!=', EquipmentStatus::Retired->value);
     }
 
-    /** In service with an inspection due within the given number of days (or overdue) */
+    /**
+     * In service with an inspection due within the given number of days (or overdue)
+     *
+     * @param  Builder<self>  $query
+     */
     public function scopeInspectionDue(Builder $query, int $days = 0): Builder
     {
         return $query->inService()->whereNotNull('next_inspection_at')->whereDate('next_inspection_at', '<=', today()->addDays($days));

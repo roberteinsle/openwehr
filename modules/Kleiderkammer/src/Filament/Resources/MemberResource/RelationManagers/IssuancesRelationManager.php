@@ -3,6 +3,7 @@
 namespace Modules\Kleiderkammer\src\Filament\Resources\MemberResource\RelationManagers;
 
 use App\Enums\MemberStatus;
+use App\Models\User;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -21,11 +22,13 @@ use Modules\Kleiderkammer\src\Models\IssuedItem;
 use Modules\Kleiderkammer\src\Models\Item;
 use Modules\Kleiderkammer\src\Models\ItemGroup;
 use Modules\Kleiderkammer\src\Models\ItemType;
+use Modules\Kleiderkammer\src\Models\MemberSize;
 use Modules\Kleiderkammer\src\Models\Size;
 use Modules\Kleiderkammer\src\Models\Stock;
 use Modules\Kleiderkammer\src\Services\IssuingService;
 use Modules\Kleiderkammer\src\Services\StoreService;
 
+/** @method User getOwnerRecord() */
 class IssuancesRelationManager extends RelationManager
 {
     protected static string $relationship = 'kleiderkammerIssuances';
@@ -175,7 +178,7 @@ class IssuancesRelationManager extends RelationManager
 
     private function issueStockAction(): Actions\Action
     {
-        $profileSize = fn (?int $typeId) => $typeId ? $this->getOwnerRecord()->kleiderkammerSizes()->where('item_type_id', $typeId)->first() : null;
+        $profileSize = fn (?int $typeId) => $typeId ? MemberSize::of($this->getOwnerRecord())->where('item_type_id', $typeId)->first() : null;
 
         return Actions\Action::make('issueStock')
             ->label('Aus Bestand ausgeben')

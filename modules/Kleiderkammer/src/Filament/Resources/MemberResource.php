@@ -138,7 +138,7 @@ class MemberResource extends Resource
                     ->requiresConfirmation()
                     ->modalHeading('Alle Teile zurückfordern?')
                     ->modalDescription('Alle offenen Leihvorgänge dieses Kameraden werden als zurückgegeben markiert.')
-                    ->visible(fn (User $record) => $record->kleiderkammer_items_count > 0)
+                    ->visible(fn (User $record) => $record->getAttribute('kleiderkammer_items_count') > 0)
                     ->action(function (User $record) {
                         app(IssuingService::class)->takeBack($record);
                         Notification::make()->title('Alle Teile zurückgefordert.')->success()->send();

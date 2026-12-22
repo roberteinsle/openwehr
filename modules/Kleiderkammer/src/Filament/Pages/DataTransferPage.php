@@ -17,6 +17,10 @@ use Modules\Kleiderkammer\src\Filament\Concerns\KleiderkammerArea;
 use Modules\Kleiderkammer\src\Services\DataTransferService;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * @property-read Schema $exportForm
+ * @property-read Schema $importForm
+ */
 class DataTransferPage extends Page implements HasForms
 {
     use InteractsWithForms;

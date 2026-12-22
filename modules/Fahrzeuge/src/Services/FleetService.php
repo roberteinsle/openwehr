@@ -359,7 +359,7 @@ class FleetService
      * Einsatzbereitschaft, and each Prüfschritt with a Mangel becomes a defect in the
      * Mängelmanagement (when it is on).
      *
-     * @param  array{deadline_id?: ?int, kind: string, title?: ?string, done_on: string, mileage_km?: ?int, cost_cents?: ?int, provider?: ?string, notes?: ?string, invoice_number?: ?string, result?: ?string, checklist?: list<array{step: string, state: string, note?: ?string}>, signature?: ?string, signer_name?: ?string}  $data
+     * @param  array{deadline_id?: int|string|null, kind?: string, title?: ?string, done_on?: string, mileage_km?: int|string|null, cost_cents?: ?int, provider?: ?string, notes?: ?string, invoice_number?: ?string, result?: ?string, checklist?: list<array{step: string, state: string, note?: ?string}>, signature?: ?string, signer_name?: ?string}  $data
      * @param  list<UploadedFile>  $files
      */
     public function recordWork(User $by, Vehicle $vehicle, array $data, array $files = []): Record
@@ -660,10 +660,13 @@ class FleetService
             return collect();
         }
 
-        return DB::table('eb_report_vehicles as rv')->join('eb_reports as r', 'r.id', '=', 'rv.report_id')
+        /** @var Collection<int, object{report_id: int, number: string, keyword: ?string, alarmed_at: string, category: ?string, crew: int}> $rows */
+        $rows = DB::table('eb_report_vehicles as rv')->join('eb_reports as r', 'r.id', '=', 'rv.report_id')
             ->where('rv.vehicle_id', $vehicle->id)->where('rv.is_standby', false)
             ->selectRaw('r.id as report_id, r.number, r.keyword, r.alarmed_at, r.category, (select count(*) from eb_report_crew c where c.report_vehicle_id = rv.id) as crew')
             ->orderByDesc('r.alarmed_at')->limit($limit)->get();
+
+        return $rows;
     }
 
     /**

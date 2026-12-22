@@ -6,7 +6,9 @@ use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Fahrzeugbuchung\src\Filament\Resources\MailTemplateResource;
+use Modules\Fahrzeugbuchung\src\Models\MailTemplate;
 
+/** @property MailTemplate $record */
 class EditMailTemplate extends EditRecord
 {
     protected static string $resource = MailTemplateResource::class;

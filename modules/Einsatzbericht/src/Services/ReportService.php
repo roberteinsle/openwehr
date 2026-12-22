@@ -260,7 +260,7 @@ class ReportService
     /**
      * Verbrauch of a year (closed and released reports) per category and material.
      *
-     * @return Collection<string, array{label: string, items: Collection}>
+     * @return Collection<array-key, array{label: string, items: Collection<int, array{name: string, unit: string, quantity: mixed, reports: int}>}>
      */
     public function consumption(int $year): Collection
     {
@@ -270,7 +270,7 @@ class ReportService
             ->get()
             ->groupBy('category')
             ->map(fn (Collection $items, $category) => [
-                'label' => Material::CATEGORIES[$category] ?? $category,
+                'label' => Material::CATEGORIES[$category] ?? (string) $category,
                 'items' => $items->groupBy(fn ($i) => $i->name.'|'.$i->unit)->map(fn (Collection $group) => [
                     'name' => $group->first()->name,
                     'unit' => $group->first()->unit,
