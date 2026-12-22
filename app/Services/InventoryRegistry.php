@@ -14,10 +14,13 @@ use Throwable;
  *
  * Search rows: {title, code, place, state, tone (green|amber|red|gray|blue), url}
  * Replacement rows: {year, title, detail, cost_cents, url}
+ *
+ * @phpstan-type InventorySource array{label: string, search: callable, replacements: ?callable, order: int}
+ * @phpstan-type Replacement array{year: int, title: string, detail: ?string, cost_cents: ?int, url: ?string}
  */
 class InventoryRegistry
 {
-    /** @var array<string, array{label: string, search: callable, replacements: ?callable, order: int}> */
+    /** @var array<string, InventorySource> */
     private array $sources = [];
 
     /**
@@ -41,7 +44,7 @@ class InventoryRegistry
         return $this->active()->map(fn ($s) => $s['label'])->all();
     }
 
-    /** @return Collection<string, array{label: string, rows: Collection}> by module, only those with hits */
+    /** @return Collection<string, array{label: string, rows: Collection<int, mixed>}> by module, only those with hits */
     public function search(string $term, User $user): Collection
     {
         $term = trim($term);
@@ -57,7 +60,12 @@ class InventoryRegistry
     public function replacements(User $user, int $fromYear, int $toYear): Collection
     {
         return $this->active()->filter(fn ($s) => $s['replacements'] !== null)
-            ->flatMap(fn ($s) => $this->call($s['replacements'], $user, $fromYear, $toYear)->map(fn ($row) => [...$row, 'source' => $s['label']]))
+            ->flatMap(function ($s) use ($user, $fromYear, $toYear) {
+                /** @var Collection<int, Replacement> $rows */
+                $rows = $this->call($s['replacements'], $user, $fromYear, $toYear);
+
+                return $rows->map(fn ($row) => [...$row, 'source' => $s['label']]);
+            })
             ->sortBy([['year', 'asc'], ['title', 'asc']])->values();
     }
 
@@ -75,6 +83,7 @@ class InventoryRegistry
         });
     }
 
+    /** @return Collection<string, InventorySource> */
     private function active(): Collection
     {
         $modules = app(ModuleRegistry::class);
@@ -82,6 +91,7 @@ class InventoryRegistry
         return collect($this->sources)->filter(fn ($s, $module) => $modules->isActive($module))->sortBy('order');
     }
 
+    /** @return Collection<int, mixed> */
     private function call(callable $fn, mixed ...$args): Collection
     {
         try {

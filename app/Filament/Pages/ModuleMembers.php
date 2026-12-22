@@ -43,7 +43,7 @@ class ModuleMembers extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->is_admin ?? false;
+        return (bool) auth()->user()?->is_admin;
     }
 
     public static function getRelativeRouteName(Panel $panel): string
@@ -98,7 +98,7 @@ class ModuleMembers extends Page implements HasTable
                 ->sortable()
                 ->description(fn (User $record) => match (true) {
                     $record->is_admin => 'Admin – hat immer Zugang',
-                    $outside($record) => 'Nicht im '.$audience.($record->has_access ? ' – trotzdem freigeschaltet' : ''),
+                    $outside($record) => 'Nicht im '.$audience.($record->getAttribute('has_access') ? ' – trotzdem freigeschaltet' : ''),
                     default => null,
                 }),
 
@@ -127,8 +127,8 @@ class ModuleMembers extends Page implements HasTable
                 ->label('Freigeschaltet')
                 ->sortable()
                 // Switching on for someone outside the audience goes through "Trotzdem freischalten"
-                ->disabled(fn (User $record) => $outside($record) && ! $record->has_access)
-                ->tooltip(fn (User $record) => $outside($record) && ! $record->has_access ? 'Nicht im '.$audience.' – über „Trotzdem freischalten“' : null)
+                ->disabled(fn (User $record) => $outside($record) && ! $record->getAttribute('has_access'))
+                ->tooltip(fn (User $record) => $outside($record) && ! $record->getAttribute('has_access') ? 'Nicht im '.$audience.' – über „Trotzdem freischalten“' : null)
                 ->getStateUsing(fn (User $record) => ModuleAccess::effective($record, $key))
                 ->updateStateUsing(function (User $record, bool $state) use ($key) {
                     ModuleAccess::set($record, $key, $state, keepRole: true);
@@ -142,7 +142,7 @@ class ModuleMembers extends Page implements HasTable
                 ->label('Rolle')
                 ->options($roleOptions)
                 ->placeholder('keine')
-                ->getStateUsing(fn (User $record) => $record->module_role)
+                ->getStateUsing(fn (User $record) => $record->getAttribute('module_role'))
                 // Giving a role also unlocks the module
                 ->updateStateUsing(function (User $record, ?string $state) use ($key) {
                     ModuleAccess::set($record, $key, true, $state ?: null);
@@ -191,7 +191,7 @@ class ModuleMembers extends Page implements HasTable
                     ->label('Trotzdem freischalten')
                     ->icon('heroicon-o-exclamation-triangle')
                     ->color('warning')
-                    ->visible(fn (User $record) => $outside($record) && ! $record->has_access)
+                    ->visible(fn (User $record) => $outside($record) && ! $record->getAttribute('has_access'))
                     ->requiresConfirmation()
                     ->modalHeading(fn (User $record) => $record->name.' ist nicht im '.$audience)
                     ->modalDescription('„'.$this->definition()['name'].'“ ist nur für den '.$audience.' (inkl. Unterfunktionen) und Admins gedacht. Trotzdem freischalten?')
@@ -228,6 +228,8 @@ class ModuleMembers extends Page implements HasTable
     /**
      * Unlocks the module for the selection; existing roles stay unless a role is chosen. Kameraden outside
      * the module's audience (e.g. not in the Vorstand) only with $confirmed.
+     *
+     * @param  Collection<int, User>  $records
      */
     private function grant(Collection $records, ?string $role, bool $confirmed = false): void
     {
@@ -246,7 +248,6 @@ class ModuleMembers extends Page implements HasTable
         }
 
         foreach ($records as $user) {
-            /** @var User $user */
             ModuleAccess::set($user, $this->module, true, filled($role) ? $role : null, keepRole: true);
         }
 

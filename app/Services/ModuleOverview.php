@@ -34,7 +34,7 @@ class ModuleOverview
             ->map(fn ($def, $key) => $def + [
                 'url' => $this->registry->startUrl($key, $user),
                 'hidden' => (bool) $preferences->get($key)?->hidden,
-                'order' => $preferences->get($key)?->sort_order ?? 1000 + $position[$key],
+                'order' => $preferences->get($key)->sort_order ?? 1000 + $position[$key],
                 'score' => self::decayed((float) $preferences->get($key)?->usage_score, $preferences->get($key)?->used_at, $now),
             ]);
 

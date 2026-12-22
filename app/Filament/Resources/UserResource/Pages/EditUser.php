@@ -19,6 +19,7 @@ use Filament\Resources\Pages\EditRecord;
 use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidationException;
 
+/** @property User $record */
 class EditUser extends EditRecord
 {
     protected static string $resource = UserResource::class;

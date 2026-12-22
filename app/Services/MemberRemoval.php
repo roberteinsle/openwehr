@@ -45,12 +45,15 @@ class MemberRemoval
      */
     public function references(): Collection
     {
-        return collect(DB::select(
+        /** @var list<object{tbl: string, col: string}> $rows */
+        $rows = DB::select(
             "SELECT c.conrelid::regclass::text AS tbl, a.attname AS col
              FROM pg_constraint c JOIN pg_attribute a ON a.attrelid = c.conrelid AND a.attnum = ANY(c.conkey)
              WHERE c.contype = 'f' AND c.confrelid = 'users'::regclass AND c.confdeltype IN ('a', 'r', 'n') AND c.conrelid <> 'users'::regclass
              ORDER BY 1, 2"
-        ))->map(fn ($r) => ['table' => $r->tbl, 'column' => $r->col])
+        );
+
+        return collect($rows)->map(fn ($r) => ['table' => $r->tbl, 'column' => $r->col])
             ->reject(fn ($r) => in_array($r['table'].'.'.$r['column'], self::KEEP, true));
     }
 

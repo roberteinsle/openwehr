@@ -41,7 +41,7 @@ class Wearers extends Component
 
     public ?int $editing = null;
 
-    /** @var array{is_agt: bool, agt_qualified_on: string, g263_examined_on: string, g263_valid_until: string, rfid_uid: string, notes: string, is_active: bool} */
+    /** @var array{}|array{is_agt: bool, agt_qualified_on: string, g263_examined_on: string, g263_valid_until: string, rfid_uid: string, notes: string, is_active: bool, is_csa: bool, csa_qualified_on: string} */
     public array $form = [];
 
     public string $trainingKind = 'unterweisung';
