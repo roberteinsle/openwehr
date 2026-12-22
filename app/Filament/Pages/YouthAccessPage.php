@@ -11,6 +11,7 @@ use App\Support\SupportContact;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -71,12 +72,12 @@ class YouthAccessPage extends Page
         ];
     }
 
-    /** Whom parents and children can ask: printed at the bottom of every sheet */
+    /** Whom parents and children can ask: printed on the back of every sheet */
     private function supportAction(): Action
     {
         return Action::make('support')->label('Support-Kontakt')->icon('heroicon-o-lifebuoy')->color('gray')
             ->modalHeading('Support-Kontakt auf dem Blatt')
-            ->modalDescription('Steht ganz unten auf jedem Zugangsblatt. Alle Felder sind freiwillig, ohne Angaben entfällt der Abschnitt.')
+            ->modalDescription('Steht für die Eltern auf der Rückseite jedes Zugangsblatts. Alle Felder sind freiwillig. Ohne E-Mail-Adresse, Telefon und WhatsApp entfällt die Rückseite.')
             ->modalSubmitActionLabel('Speichern')
             ->fillForm(fn () => SupportContact::get())
             ->schema([
@@ -91,6 +92,8 @@ class YouthAccessPage extends Page
                             $fail('Bitte gib eine vollständige Handynummer ein, z. B. mit +49 am Anfang.');
                         }
                     }),
+                Textarea::make('note')->label('Einleitung')->rows(4)->maxLength(400)->placeholder(SupportContact::DEFAULT_NOTE)
+                    ->helperText('Leer lassen für den vorgeschlagenen Text.'),
             ])
             ->action(function (array $data) {
                 $admin = auth()->user();

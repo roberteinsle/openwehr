@@ -107,7 +107,8 @@ class YouthAccess
     }
 
     /**
-     * The sheets as one A4 PDF, a page per child.
+     * The sheets as one A4 PDF: a page per child, with a support contact a second one for the parents, so that
+     * printed on both sides every child has its own sheet of paper.
      *
      * @param  Collection<int, User>  $children
      */
@@ -137,8 +138,8 @@ class YouthAccess
             'shortName' => $org->shortName(),
             'orgLogo' => $org->logoData() ? 'data:'.($org->logoMime() ?? 'image/webp').';base64,'.$org->logoData() : null,
             'appLogo' => 'data:image/svg+xml;base64,'.base64_encode((string) file_get_contents(public_path('images/openwehr-logo.svg'))),
-            'support' => $support,
-            'whatsappQr' => $whatsapp ? QrCode::dataUri($whatsapp, 200, 0) : null,
+            'support' => SupportContact::isReachable($support) ? $support : null,
+            'whatsappQr' => $whatsapp ? QrCode::dataUri($whatsapp, 300, 0) : null,
             'guides' => self::appGuides(),
             'loginUrl' => preg_replace('#^https?://#', '', route('auth.magic-link.form')),
         ])->setPaper('a4')->output();
