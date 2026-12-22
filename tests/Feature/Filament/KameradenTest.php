@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Pages\ManageModules;
 use App\Filament\Resources\UserResource;
 use App\Filament\Resources\UserResource\Pages\EditUser;
 use App\Filament\Resources\UserResource\Pages\ListUsers;
@@ -108,7 +109,7 @@ test('the e-mail column can be hidden and the Funktionen are listed instead of t
     Livewire::test(ListUsers::class)
         ->assertTableColumnExists('email', fn ($column) => $column->isToggleable())
         ->assertTableColumnDoesNotExist('modules')
-        ->assertTableColumnStateSet('functions', ['Maschinist', 'Maschinist › HLF'], $member);
+        ->assertTableColumnStateSet('functions', ['' => ['Maschinist'], 'Maschinist' => ['HLF']], $member);
 });
 
 // ─── Module für viele ────────────────────────────────────────────────────────
@@ -202,4 +203,31 @@ test('the Kameraden list sorts by last login by default, most recent first, neve
         ->assertCanSeeTableRecords([$old, $this->admin, $recent, $never], inOrder: true)
         ->sortTable('name')
         ->assertCanSeeTableRecords([$old, $recent, $never], inOrder: true);
+});
+
+test('sub-functions stand under their function in the configured order', function () {
+    $quali = MemberFunction::create(['name' => 'Qualifikationen', 'sort_order' => 2]);
+    $youth = MemberFunction::create(['name' => 'Nachwuchs', 'sort_order' => 1]);
+    $member = User::factory()->create();
+    $member->functions()->attach(collect([
+        ['name' => 'Sprechfunker', 'parent_id' => $quali->id, 'sort_order' => 2],
+        ['name' => 'Atemschutz', 'parent_id' => $quali->id, 'sort_order' => 1],
+        ['name' => 'Betreuer', 'parent_id' => $youth->id, 'sort_order' => 1],
+        ['name' => 'Kassenwart', 'sort_order' => 9],
+    ])->map(fn (array $row) => MemberFunction::create($row)->id));
+
+    Livewire::test(ListUsers::class)
+        ->assertTableColumnStateSet('functions', [
+            '' => ['Kassenwart'],
+            'Nachwuchs' => ['Betreuer'],
+            'Qualifikationen' => ['Atemschutz', 'Sprechfunker'],
+        ], $member)
+        ->assertSeeInOrder(['Kassenwart', 'Nachwuchs:', 'Betreuer', 'Qualifikationen:', 'Atemschutz', 'Sprechfunker']);
+});
+
+test('lists use the full screen width, forms keep a readable one', function () {
+    $this->get(UserResource::getUrl('index'))->assertOk()->assertSee('fi-width-full', false);
+    $this->get(ManageModules::getUrl())->assertOk()->assertSee('fi-width-full', false);
+    $this->get(UserResource::getUrl('edit', ['record' => $this->admin]))->assertOk()
+        ->assertDontSee('fi-width-full', false)->assertSee('fi-width-7xl', false);
 });

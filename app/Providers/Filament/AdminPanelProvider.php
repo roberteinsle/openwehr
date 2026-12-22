@@ -15,6 +15,8 @@ use Filament\Navigation\NavigationGroup;
 use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Enums\Width;
+use Filament\Tables\Contracts\HasTable;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
@@ -51,6 +53,8 @@ class AdminPanelProvider extends PanelProvider
             // The name in the top bar, with the app version behind it in small
             ->brandLogo(fn () => view('filament.brand', ['name' => app(OrganizationSettings::class)->shortName().' Admin']))
             ->brandLogoHeight('auto')
+            // Pages with a table use the whole screen, forms keep Filament's readable width
+            ->maxContentWidth(fn () => self::showsTable() ? Width::Full : null)
             ->navigationItems([
                 NavigationItem::make('Zur Übersicht')
                     ->url(fn () => route('home'))
@@ -107,5 +111,11 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ]);
+    }
+
+    /** Whether the current page is a list: resource lists and pages with their own table alike */
+    private static function showsTable(): bool
+    {
+        return is_a((string) request()->route()?->getControllerClass(), HasTable::class, true);
     }
 }
