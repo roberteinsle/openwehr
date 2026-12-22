@@ -1080,6 +1080,14 @@ Versionen überspringen ist in Ordnung: Vor jeder neuen Version prüft die CI au
 
 **Wie oft?** Mindestens **monatlich**, und sofort, wenn ein Release als **Sicherheitsupdate** gekennzeichnet ist. Wer „Watch → Custom → Releases“ beim Repository einschaltet, bekommt jede neue Version per Mail.
 
+**Datenbank auf deutscher Zeit (alle Versionen bis V.0.9.20):** openwehr speichert Zeiten in UTC. Lief der PostgreSQL-Server mit einer anderen Zeitzone (z. B. ein Datenbank-Container mit `TZ=Europe/Berlin`), wurden bis V.0.9.20 viele Zeiten eine Stunde zu früh gespeichert, im Sommer zwei: Buchungen und Termine rutschten nach vorn, und die tägliche Prüfung meldete, der Scheduler stehe seit einer Stunde. Ob das zutrifft, zeigt dieser Befehl; bei `UTC` (Standard, auch in Coolify) ist nichts zu tun:
+
+```bash
+docker exec <Datenbank-Container> psql -U openwehr -d openwehr -c 'SHOW timezone;'
+```
+
+Ab der nächsten Version legt openwehr die Zeitzone der Verbindung selbst fest, und neue Einträge stimmen. **Schon gespeicherte Zeiten ändert das Update nicht.** Kommende Buchungen und Termine deshalb nach dem Update durchsehen und berichtigen.
+
 Zurück auf die vorige Version geht genauso über den alten Tag. Die Datenbank wird dabei nicht zurückgedreht; macht ein Update Probleme, das Backup aus Schritt 1 einspielen – wie das geht, steht unter [Aus dem Backup wiederherstellen](#10-aus-dem-backup-wiederherstellen).
 
 ### 9. Sicherungen im Blick behalten
