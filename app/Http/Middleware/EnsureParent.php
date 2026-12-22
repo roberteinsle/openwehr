@@ -18,11 +18,15 @@ class EnsureParent
     {
         $parents = app(ParentAccess::class);
         if ($parents->hasChildren()) {
+            if ($guardian = ParentAccess::signedIn()) {
+                ParentAccess::rememberAddress($guardian);
+            }
+
             return $next($request);
         }
 
         if (Auth::guard('guardian')->check()) {
-            // The last child left or was set inactive: the parent's access ends with it
+            // The last child left or was set inactive, or an admin changed the address: the parent's access ends with it
             Auth::guard('guardian')->logout();
 
             return redirect()->route('auth.magic-link.form')->withErrors(['email' => 'Für diese Adresse gibt es keinen Zugang mehr.']);

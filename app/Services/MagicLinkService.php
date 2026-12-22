@@ -121,13 +121,11 @@ class MagicLinkService
 
         $keys = ['magic-code:email:'.hash('sha256', $email) => 10, 'magic-code:ip:'.($request->ip() ?? 'unknown') => 30];
         foreach ($keys as $key => $limit) {
-            if (RateLimiter::tooManyAttempts($key, $limit)) {
+            // Counted before the code is looked at, so tries sent at the same moment count too
+            if (RateLimiter::tooManyAttempts($key, $limit) || RateLimiter::hit($key, 3600) > $limit) {
                 app(ActivityRecorder::class)->record('login_throttled', null, null, 'Zu viele Code-Eingaben');
                 throw ValidationException::withMessages(['code' => ['Zu viele Versuche. Bitte warte etwas oder nutze den Link aus der Mail.']]);
             }
-        }
-        foreach (array_keys($keys) as $key) {
-            RateLimiter::hit($key, 3600);
         }
 
         $user = $this->account($email);

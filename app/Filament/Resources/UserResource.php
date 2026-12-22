@@ -81,8 +81,8 @@ class UserResource extends Resource
                     $pending = $record ? app(EmailChangeService::class)->pending($record) : null;
 
                     return $pending
-                        ? 'Der Kamerad hat '.$pending->new_email.' beantragt, noch nicht bestätigt. Eine Änderung hier gilt sofort, ohne Bestätigung.'
-                        : 'Admins ändern die Adresse sofort, ohne Bestätigung. Login-Links gehen an diese Adresse. Leer lassen für Mitglieder ohne Login (z. B. Kinder der Jugendfeuerwehr, Musikzug): Sie werden in den Modulen geführt (Kleidung, Unterweisungen, Verbandbuch …), können sich aber nicht anmelden und bekommen keine Mails.';
+                        ? 'Der Kamerad hat '.$pending->new_email.' beantragt, noch nicht bestätigt. Eine Änderung hier gilt sofort, ohne Bestätigung, und meldet ihn auf allen Geräten ab.'
+                        : 'Admins ändern die Adresse sofort, ohne Bestätigung. Der Kamerad wird dabei auf allen Geräten abgemeldet, seine Passkeys entfallen. Login-Links gehen an diese Adresse. Leer lassen für Mitglieder ohne Login (z. B. Kinder der Jugendfeuerwehr, Musikzug): Sie werden in den Modulen geführt (Kleidung, Unterweisungen, Verbandbuch …), können sich aber nicht anmelden und bekommen keine Mails.';
                 }),
 
             Forms\Components\TextInput::make('phone')

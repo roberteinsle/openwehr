@@ -2,11 +2,13 @@
 
 namespace App\Services;
 
+use App\Models\LoginToken;
 use App\Models\PushSubscription;
 use App\Models\User;
 use App\Support\DeviceName;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -59,6 +61,24 @@ class DeviceSessions
         app(ActivityRecorder::class)->record('logout_all', User::class, $user->id, $user->name.' – '.$ended.' '.($ended === 1 ? 'Sitzung' : 'Sitzungen'), userId: $by->id);
 
         return $ended;
+    }
+
+    /**
+     * Someone else (an admin) gave the Kamerad another address: the login starts anew with it. Whoever signed in with
+     * the old one, perhaps not the Kamerad at all, is signed out everywhere, and passkeys and open links stop working.
+     */
+    public function addressReplaced(User $user): void
+    {
+        $ended = DB::table('sessions')->where('user_id', $user->id)->delete();
+        PushSubscription::where('user_id', $user->id)->delete();
+        LoginToken::where('user_id', $user->id)->whereNull('used_at')->delete();
+        $passkeys = $user->passkeys()->delete();
+        $this->renewRememberToken($user);
+
+        // A Kamerad without any login so far: nothing ended, nothing to tell
+        if ($ended + $passkeys > 0) {
+            app(ActivityRecorder::class)->record('logout_all', User::class, $user->id, $user->name.' – neue E-Mail-Adresse, '.$ended.' '.($ended === 1 ? 'Sitzung' : 'Sitzungen').', '.$passkeys.' '.($passkeys === 1 ? 'Passkey' : 'Passkeys'), userId: Auth::guard('web')->id());
+        }
     }
 
     /** Written directly: no model events, the activity entry above says what happened */

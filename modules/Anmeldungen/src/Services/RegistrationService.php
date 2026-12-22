@@ -393,9 +393,7 @@ class RegistrationService
             throw ValidationException::withMessages(['form' => 'Keine Berechtigung.']);
         }
         $existing = Registration::where('form_id', $form->id)->where('user_id', $member->id)->first();
-        if ((! $existing || ! $existing->isActive()) && $form->isFull()) {
-            throw ValidationException::withMessages(['form' => 'Alle Plätze sind vergeben.']);
-        }
+        $this->assertPlace($form, $member);
 
         [$plain, $health] = $this->checkAnswers($form, $answers);
 
@@ -407,16 +405,31 @@ class RegistrationService
         $memberPng = $form->require_signature && $form->member_signature && $guardian !== null
             ? SignatureImage::fromDataUrl((string) $memberSignature, 'member_signature') : null;
 
-        $registration = DB::transaction(fn () => Registration::updateOrCreate(['form_id' => $form->id, 'user_id' => $member->id], [
-            'status' => 'registered', 'answers' => $plain, 'health' => $health, 'consents' => array_column($form->consents, 'key'),
-            'guardian_id' => $guardian?->id, 'submitted_by' => $by?->id, 'signer_name' => $guardian !== null ? $guardian->name : $member->name,
-            'signature' => $png, 'member_signature' => $memberPng, 'signed_at' => now(), 'cancelled_at' => null,
-        ]));
+        $registration = DB::transaction(function () use ($form, $member, $plain, $health, $guardian, $by, $png, $memberPng) {
+            // The form row is the lock: two registrations at once can't both take the last place
+            Form::whereKey($form->id)->lockForUpdate()->first();
+            $this->assertPlace($form, $member);
+
+            return Registration::updateOrCreate(['form_id' => $form->id, 'user_id' => $member->id], [
+                'status' => 'registered', 'answers' => $plain, 'health' => $health, 'consents' => array_column($form->consents, 'key'),
+                'guardian_id' => $guardian?->id, 'submitted_by' => $by?->id, 'signer_name' => $guardian !== null ? $guardian->name : $member->name,
+                'signature' => $png, 'member_signature' => $memberPng, 'signed_at' => now(), 'cancelled_at' => null,
+            ]);
+        });
 
         app(ActivityRecorder::class)->record($existing ? 'updated' : 'created', Registration::class, $registration->id,
             'Anmeldung '.$member->name.' – '.$form->title.($guardian ? ' (durch '.$guardian->name.')' : ''));
 
         return $registration;
+    }
+
+    /** A free place, or one the member already has */
+    private function assertPlace(Form $form, User $member): void
+    {
+        $has = $form->registrations()->where('user_id', $member->id)->where('status', 'registered')->exists();
+        if (! $has && $form->isFull()) {
+            throw ValidationException::withMessages(['form' => 'Alle Plätze sind vergeben.']);
+        }
     }
 
     /**

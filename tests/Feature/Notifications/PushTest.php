@@ -8,6 +8,7 @@ use App\Models\PushSubscription;
 use App\Models\Setting;
 use App\Models\User;
 use App\Services\PushService;
+use App\Support\SafeUrl;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -116,7 +117,7 @@ test('the real delivery encrypts and sends through the HTTP client and recognise
     {
         public function __construct(private readonly HandlerStack $stack) {}
 
-        protected function client(): ClientInterface
+        protected function client(array $resolve = []): ClientInterface
         {
             return new Client(['handler' => $this->stack]);
         }
@@ -136,3 +137,33 @@ test('the real delivery encrypts and sends through the HTTP client and recognise
         ->and($requests[0]['request']->getHeaderLine('Authorization'))->toStartWith('vapid t=')
         ->and(PushSubscription::pluck('endpoint')->all())->toBe(['https://web.push.apple.com/ok']);
 });
+
+test('a device whose push address leads into the own network is refused, also when the name moves there later', function () {
+    Livewire::actingAs($this->hanna)->test(PushSettings::class)
+        ->call('subscribe', pushSubscription('https://intern.example.com/abc'), null)->assertHasErrors('push')
+        ->call('subscribe', pushSubscription('https://10.0.0.5/abc'), null)->assertHasErrors('push')
+        ->call('subscribe', pushSubscription('https://push.example.com:8443/abc'), null)->assertHasErrors('push');
+    expect(PushSubscription::count())->toBe(0);
+
+    $service = new class extends PushService
+    {
+        public int $clients = 0;
+
+        protected function client(array $resolve = []): ClientInterface
+        {
+            $this->clients++;
+
+            return new Client(['handler' => HandlerStack::create(new MockHandler([new Response(201)]))]);
+        }
+    };
+    $service->subscribe($this->hanna, pushSubscription());
+    SafeUrl::resolveUsing(fn () => ['192.168.1.10']);
+    expect($service->toUser($this->hanna, 'Test', 'Hallo'))->toBe(0)
+        ->and($service->clients)->toBe(0)
+        ->and(PushSubscription::count())->toBe(1);
+});
+
+test('addresses of shared and VPN ranges are not public', function (string $ip) {
+    SafeUrl::resolveUsing(fn () => [$ip]);
+    expect(fn () => SafeUrl::check('https://kalender.example.com/a.ics'))->toThrow(RuntimeException::class);
+})->with(['100.100.1.1', '198.18.0.1', '10.0.0.1', '169.254.169.254', '::1', 'fd00::1', '::ffff:127.0.0.1']);

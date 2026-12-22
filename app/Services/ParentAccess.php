@@ -14,11 +14,40 @@ use Illuminate\Support\Facades\Auth;
  */
 class ParentAccess
 {
+    /** Session key: hash of the address the guardian signed in with */
+    private const ADDRESS_KEY = 'guardian_address';
+
+    /** At the login (event in AppServiceProvider); a session from before is taken over once by EnsureParent */
+    public static function rememberAddress(Guardian $guardian): void
+    {
+        session()->put(self::ADDRESS_KEY, self::addressHash($guardian));
+    }
+
+    /**
+     * The guardian signed in, while the row still has the address of that login. With another address (corrected
+     * by an admin) it belongs to someone else now, who has to sign in themselves.
+     */
+    public static function signedIn(): ?Guardian
+    {
+        $guardian = Auth::guard('guardian')->user();
+        if (! $guardian instanceof Guardian) {
+            return null;
+        }
+        $address = session()->get(self::ADDRESS_KEY);
+
+        return $address === null || hash_equals((string) $address, self::addressHash($guardian)) ? $guardian : null;
+    }
+
+    private static function addressHash(Guardian $guardian): string
+    {
+        return hash('sha256', MagicLinkService::normalize((string) $guardian->email));
+    }
+
     /** The address of the parent using the app right now, lowercase; null if nobody or no parent */
     public function email(): ?string
     {
-        $guardian = Auth::guard('guardian')->user();
-        if ($guardian instanceof Guardian) {
+        $guardian = self::signedIn();
+        if ($guardian !== null) {
             return MagicLinkService::normalize((string) $guardian->email);
         }
         $user = Auth::guard('web')->user();
@@ -29,8 +58,8 @@ class ParentAccess
     /** The name shown for the parent: the guardian row, or the Kamerad */
     public function name(): ?string
     {
-        $guardian = Auth::guard('guardian')->user();
-        if ($guardian instanceof Guardian) {
+        $guardian = self::signedIn();
+        if ($guardian !== null) {
             return $guardian->name;
         }
 

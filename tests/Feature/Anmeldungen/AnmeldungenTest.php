@@ -564,3 +564,20 @@ test('the Eltern-Bereich lists Anmeldungen with their state until the event is o
     $this->service->register($form, $this->paul, answers($form), array_column($form->consents, 'key'), signaturePng(), guardian: $this->mum);
     $list()->assertSee('Angemeldet')->assertDontSee('Von deinen Eltern angemeldet');
 });
+
+test('two registrations at the same moment do not share the last place', function () {
+    $form = fahrt(['member_signature' => false, 'max_participants' => 1]);
+    $this->service->open($form, $this->jugendwart);
+
+    // Someone else takes the place after the first look, while this registration waits for the lock
+    $taken = false;
+    DB::listen(function ($query) use (&$taken, $form) {
+        if (! $taken && str_contains($query->sql, 'an_forms') && str_contains($query->sql, 'for update')) {
+            $taken = true;
+            Registration::create(['form_id' => $form->id, 'user_id' => $this->jugendwart->id, 'status' => 'registered', 'answers' => [], 'consents' => [], 'signer_name' => 'Jana Strahlrohr', 'signed_at' => now()]);
+        }
+    });
+    expect(fn () => $this->service->register($form, $this->lena, answers($form), array_column($form->consents, 'key'), signaturePng(), by: $this->lena))
+        ->toThrow(ValidationException::class, 'Alle Plätze sind vergeben.');
+    expect($taken)->toBeTrue()->and(Registration::where('user_id', $this->lena->id)->exists())->toBeFalse();
+});

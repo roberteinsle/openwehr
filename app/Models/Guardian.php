@@ -2,12 +2,15 @@
 
 namespace App\Models;
 
+use App\Services\MagicLinkService;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * An Erziehungsberechtigte(r) of a Kamerad, e.g. in the Jugendfeuerwehr. They get the Kalender mails of
@@ -32,6 +35,17 @@ class Guardian extends Model implements AuthenticatableContract
     protected function casts(): array
     {
         return ['last_login_at' => 'datetime'];
+    }
+
+    /** Another address is another person's login: open links and remembered logins of the old one end (sessions: ParentAccess) */
+    protected static function booted(): void
+    {
+        static::updated(function (Guardian $guardian) {
+            if ($guardian->wasChanged('email') && MagicLinkService::normalize((string) $guardian->getOriginal('email')) !== MagicLinkService::normalize($guardian->email)) {
+                LoginToken::where('guardian_id', $guardian->id)->whereNull('used_at')->delete();
+                DB::table('guardians')->where('id', $guardian->id)->update(['remember_token' => Str::random(60)]);
+            }
+        });
     }
 
     /** @return BelongsTo<User, $this> */

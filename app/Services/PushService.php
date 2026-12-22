@@ -6,6 +6,7 @@ use App\Models\PushSubscription;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\Demo;
+use App\Support\SafeUrl;
 use GuzzleHttp\Client;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
@@ -15,6 +16,7 @@ use Minishlink\WebPush\Subscription;
 use Minishlink\WebPush\VAPID;
 use Minishlink\WebPush\WebPush;
 use Psr\Http\Client\ClientInterface;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -61,6 +63,13 @@ class PushService
             throw ValidationException::withMessages(['push' => 'Dieses Gerät hat keine gültige Push-Anmeldung geliefert.']);
         }
 
+        // The address comes from the browser of a Kamerad: like every typed-in address only public hosts (SafeUrl)
+        try {
+            SafeUrl::check($endpoint);
+        } catch (RuntimeException) {
+            throw ValidationException::withMessages(['push' => 'Der Push-Dienst dieses Geräts ist nicht erreichbar.']);
+        }
+
         return PushSubscription::updateOrCreate(['endpoint_hash' => hash('sha256', $endpoint)], [
             'user_id' => $user->id, 'endpoint' => $endpoint, 'public_key' => $key, 'auth_token' => $auth,
             'device' => $device ? Str::limit($device, 140, '') : null, 'session_id' => $sessionId,
@@ -100,18 +109,37 @@ class PushService
     /**
      * The HTTP client for the push services (web-push 11 takes a PSR-18 client instead of a timeout).
      * The logger keeps the library's hints (e.g. "install GMP") out of trigger_error, which Laravel turns into exceptions.
+     *
+     * @param  list<string>  $resolve  "host:port:ip" as checked by SafeUrl, so the name can't lead elsewhere afterwards
      */
-    protected function client(): ClientInterface
+    protected function client(array $resolve = []): ClientInterface
     {
-        return new Client(['timeout' => 10, 'connect_timeout' => 5]);
+        return new Client(['timeout' => 10, 'connect_timeout' => 5, 'curl' => [CURLOPT_RESOLVE => $resolve]]);
     }
 
     /** @return array<int, true|false|'gone'> by subscription id */
     protected function deliver(Collection $subscriptions, string $payload): array
     {
+        // Checked again before every delivery: a name may point somewhere else than when the device signed up.
+        // Without a public address nothing is sent; the device stays, because it may only be a DNS hiccup
+        $resolve = [];
+        $subscriptions = $subscriptions->filter(function (PushSubscription $s) use (&$resolve) {
+            try {
+                [$host, $port, $ip] = SafeUrl::check($s->endpoint);
+                $resolve[$host.':'.$port] ??= $host.':'.$port.':'.$ip;
+
+                return true;
+            } catch (RuntimeException) {
+                return false;
+            }
+        });
+        if ($subscriptions->isEmpty()) {
+            return [];
+        }
+
         $keys = $this->keys();
         $subject = str_starts_with((string) config('app.url'), 'https://') ? config('app.url') : 'mailto:'.config('mail.from.address');
-        $push = new WebPush(['VAPID' => ['subject' => $subject, 'publicKey' => $keys['publicKey'], 'privateKey' => $keys['privateKey']]], ['TTL' => 86400], client: $this->client(), logger: app('log'));
+        $push = new WebPush(['VAPID' => ['subject' => $subject, 'publicKey' => $keys['publicKey'], 'privateKey' => $keys['privateKey']]], ['TTL' => 86400], client: $this->client(array_values($resolve)), logger: app('log'));
         $byEndpoint = $subscriptions->keyBy('endpoint');
         foreach ($subscriptions as $s) {
             // aes128gcm (RFC 8291): the encoding every current browser supports, and the only one Apple's push service takes
