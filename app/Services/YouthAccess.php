@@ -134,6 +134,7 @@ class YouthAccess
             'shortName' => $org->shortName(),
             'orgLogo' => $org->logoData() ? 'data:'.($org->logoMime() ?? 'image/webp').';base64,'.$org->logoData() : null,
             'appLogo' => 'data:image/svg+xml;base64,'.base64_encode((string) file_get_contents(public_path('images/openwehr-logo.svg'))),
+            'guides' => self::appGuides(),
             'loginUrl' => preg_replace('#^https?://#', '', route('auth.magic-link.form')),
         ])->setPaper('a4')->output();
 
@@ -141,6 +142,37 @@ class YouthAccess
             $children->count() === 1 ? $children->first()->name : $children->count().' Kinder', userId: $by->id);
 
         return $pdf;
+    }
+
+    /**
+     * How to put openwehr on the home screen and switch push on, per system: the steps of the Handbuch
+     * ("Erste Schritte auf dem Handy") in short, with the symbols the phones show, as data URIs.
+     *
+     * @return array<string, list<array{string, string}>>
+     */
+    private static function appGuides(): array
+    {
+        $icon = fn (string $shapes) => 'data:image/svg+xml;base64,'.base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1b2645" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.$shapes.'</svg>');
+        $share = $icon('<path d="M12 15V3M8 7L12 3L16 7M7 10H5V21H19V10H17"/>');
+        $add = $icon('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8V16M8 12H16"/>');
+        $phone = $icon('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18H13"/>');
+        $menu = $icon('<circle cx="12" cy="5" r="1.2" fill="#1b2645"/><circle cx="12" cy="12" r="1.2" fill="#1b2645"/><circle cx="12" cy="19" r="1.2" fill="#1b2645"/>');
+        $bell = $icon('<path d="M4 17H20L18 14V11C18 7 15.5 5 12 5C8.5 5 6 7 6 11V14L4 17M10 20H14M12 5V3"/>');
+
+        return [
+            'iPhone (Safari, ab iOS 16.4)' => [
+                [$share, 'In Safari auf „Teilen“ tippen (bei neuerem iOS zuerst auf die drei Punkte).'],
+                [$add, '„Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.'],
+                [$phone, 'openwehr über das neue Symbol öffnen, E-Mail-Adresse eingeben und mit dem 6-stelligen Code aus der Mail anmelden.'],
+                [$bell, 'Auf der Startseite bei „Push-Benachrichtigungen“ auf „Einschalten“ und dann „Erlauben“ tippen.'],
+            ],
+            'Android (Chrome)' => [
+                [$menu, 'Nach der Anmeldung oben rechts das Menü mit den drei Punkten öffnen.'],
+                [$add, '„App installieren“ oder „Zum Startbildschirm hinzufügen“ wählen.'],
+                [$phone, 'openwehr über das neue Symbol öffnen. Du bleibst angemeldet.'],
+                [$bell, 'Auf der Startseite bei „Push-Benachrichtigungen“ auf „Einschalten“ und dann „Zulassen“ tippen.'],
+            ],
+        ];
     }
 
     /** What the sheet promises, only for modules that are switched on (for the child: that it may use) */
