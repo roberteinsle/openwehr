@@ -8,6 +8,7 @@ use Modules\Anmeldungen\src\Http\Middleware\EnsureParticipantAccess;
 use Modules\Anmeldungen\src\Livewire\FormEditor;
 use Modules\Anmeldungen\src\Livewire\FormList;
 use Modules\Anmeldungen\src\Livewire\FormView;
+use Modules\Anmeldungen\src\Livewire\ParentForm;
 use Modules\Anmeldungen\src\Models\Form;
 use Modules\Anmeldungen\src\Models\FormFile;
 use Modules\Anmeldungen\src\Services\RegistrationService;
@@ -20,6 +21,10 @@ Route::get('/eltern/anmeldungen/datei/{file}', function (FormFile $file, Registr
 
     return FileResponse::make($file->bytes(), $file->filename);
 })->middleware(['parent', 'throttle:60,1'])->whereNumber('file')->name('anmeldungen.parent-file');
+
+// Eltern-Bereich: one Anmeldung of the child, to fill in and sign
+Route::get('/eltern/{child}/anmeldungen/{form}', ParentForm::class)->middleware('parent')
+    ->whereNumber('child')->whereNumber('form')->name('anmeldungen.parent-form');
 
 // The list and a form: children registered by their parents see them without module access of their own
 Route::prefix('anmeldungen')->name('anmeldungen.')->middleware(['auth', 'active', EnsureParticipantAccess::class])->group(function () {

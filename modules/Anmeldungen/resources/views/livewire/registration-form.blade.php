@@ -78,6 +78,8 @@
                 </div>
             @endif
 
+            {{-- The form is long: next to the button, because the marked fields are out of sight --}}
+            @if($errors->any())<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800" role="alert">{{ $errors->has('form') ? $errors->first('form') : 'Noch nicht abgeschickt: Bitte die rot markierten Angaben ergänzen.' }}</p>@endif
             <div class="flex flex-wrap items-center gap-3">
                 <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white">{{ $registration?->isActive() ? 'Änderungen unterschreiben' : 'Verbindlich anmelden' }}</button>
                 @if($editing)<button type="button" wire:click="$set('editing', false)" class="text-sm text-gray-600 underline">Abbrechen</button>@endif
