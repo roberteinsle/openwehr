@@ -4,6 +4,7 @@ namespace App\Listeners;
 
 use App\Models\MailLog;
 use App\Models\User;
+use App\Notifications\AccessConfirmNotification;
 use App\Notifications\EmailChangeConfirmNotification;
 use App\Notifications\InvitationNotification;
 use App\Notifications\MagicLinkNotification;
@@ -22,7 +23,7 @@ class LogSentMail
 {
     /** Mails with login or confirmation links: logged without content, never sent again */
     // Mails with a link that logs in or acts without login: stored without their content
-    public const SENSITIVE = [MagicLinkNotification::class, EmailChangeConfirmNotification::class, InvitationNotification::class,
+    public const SENSITIVE = [MagicLinkNotification::class, EmailChangeConfirmNotification::class, InvitationNotification::class, AccessConfirmNotification::class,
         BookingEndReminderNotification::class, GuardianCopyNotification::class, ParentEventNotification::class,
         ParticipantListNotification::class];
 

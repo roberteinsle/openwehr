@@ -94,6 +94,10 @@ class AppServiceProvider extends ServiceProvider
             Demo::apply();
         }
 
+        // Zugangsblatt pages: generous per IP, because at an Elternabend everyone shares one WLAN; the mails
+        // are limited per code and address (App\Services\YouthAccess)
+        RateLimiter::for('youth-access', fn (Request $request) => Limit::perMinute(120)->by('youth-access|'.$request->ip()));
+
         // DIVERA alarm webhook: per address (a real alarm burst) and per sender IP (wrong keys tried out)
         // CSP reports: a page can produce a burst of them, a script many more
         RateLimiter::for('csp', fn (Request $request) => Limit::perMinute(30)->by('csp|'.$request->ip()));

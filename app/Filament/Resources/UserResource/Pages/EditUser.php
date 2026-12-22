@@ -11,6 +11,7 @@ use App\Services\MemberDataExport;
 use App\Services\ParentAccess;
 use App\Services\ParentOnlyAccount;
 use App\Services\PasskeyService;
+use App\Services\YouthAccess;
 use Filament\Actions;
 use Filament\Forms;
 use Filament\Notifications\Notification;
@@ -47,6 +48,13 @@ class EditUser extends EditRecord
 
                     return redirect()->route('parents.index');
                 }),
+            // Onboarding of the Jugendfeuerwehr: A4 sheet with a QR code for the child and one for the parents
+            Actions\Action::make('youth_access')
+                ->label('Zugangsblatt (A4)')
+                ->icon('heroicon-o-qr-code')
+                ->color('gray')
+                ->visible(fn (User $record) => app(YouthAccess::class)->eligible($record))
+                ->url(fn (User $record) => route('youth-access.sheets', ['kind' => $record->id]), shouldOpenInNewTab: true),
             Actions\DeleteAction::make()
                 ->label('Löschen')
                 ->action(function (User $record, Actions\DeleteAction $action) {
