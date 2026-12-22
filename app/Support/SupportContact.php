@@ -1,0 +1,52 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Setting;
+
+/**
+ * Who helps with openwehr in this Wehr: printed at the bottom of the Zugangsblätter (App\Services\YouthAccess).
+ * Entered by an admin on the page "Zugang Jugend"; every field is optional, without any nothing is printed.
+ */
+final class SupportContact
+{
+    private const KEY = 'support_contact';
+
+    public const FIELDS = ['name', 'email', 'email_2', 'phone', 'whatsapp'];
+
+    /** @return array{name: string, email: string, email_2: string, phone: string, whatsapp: string} */
+    public static function get(): array
+    {
+        $stored = json_decode((string) Setting::get(self::KEY, ''), true);
+        $stored = is_array($stored) ? $stored : [];
+        $value = fn (string $field): string => is_string($stored[$field] ?? null) ? $stored[$field] : '';
+
+        return ['name' => $value('name'), 'email' => $value('email'), 'email_2' => $value('email_2'), 'phone' => $value('phone'), 'whatsapp' => $value('whatsapp')];
+    }
+
+    /** @param array<string, mixed> $values */
+    public static function save(array $values): void
+    {
+        $clean = [];
+        foreach (self::FIELDS as $field) {
+            $clean[$field] = trim((string) ($values[$field] ?? ''));
+        }
+        array_filter($clean) === [] ? Setting::forget(self::KEY) : Setting::set(self::KEY, json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * The link that opens a WhatsApp chat with a number, or null if it is no phone number. WhatsApp wants it
+     * international and digits only; a number without country code ("0171 …") is taken as a German one.
+     */
+    public static function whatsappUrl(string $number): ?string
+    {
+        if (! preg_match('#^[\d\s()+/.-]+$#', $number)) {
+            return null;
+        }
+        $international = preg_match('/^\s*(\+|00)/', $number) === 1;
+        $digits = (string) preg_replace('/\D/', '', str_replace('(0)', '', $number));
+        $digits = $international ? ltrim($digits, '0') : (str_starts_with($digits, '0') ? '49'.ltrim($digits, '0') : '');
+
+        return preg_match('/^[1-9]\d{8,14}$/', $digits) ? 'https://wa.me/'.$digits : null;
+    }
+}
