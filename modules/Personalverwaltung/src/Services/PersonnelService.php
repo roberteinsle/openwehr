@@ -581,7 +581,7 @@ class PersonnelService
                 ->flatMap(fn (MemberFunction $f) => $f->users->map(fn (User $u) => ['group' => $f->fullLabel(), 'name' => $u->name, 'detail' => $u->rank ?? '',
                     'date' => ($d = $since('function', $f->id, $u->id)) ? Carbon::parse($d) : null]))->values()->all(),
             'dienstgrade' => User::whereIn('id', $active)->whereNotNull('rank')->orderBy('name')->get()
-                ->sortBy(fn (User $u) => [-(FireRanks::stepOf($u->rank) ?? -1), $u->name])
+                ->sortBy(fn (User $u) => [...FireRanks::sortKey($u->rank), $u->name])
                 ->map(fn (User $u) => ['group' => $u->rank, 'name' => $u->name, 'detail' => $u->groups()->pluck('name')->implode(', '), 'date' => $u->rank_since])->values()->all(),
             'befoerderungen' => HistoryEntry::with('user')->where('kind', 'rank')->whereIn('user_id', $ids)
                 ->whereNotIn('id', HistoryEntry::where('kind', 'rank')->selectRaw('min(id)')->groupBy('user_id'))
@@ -620,10 +620,10 @@ class PersonnelService
         $result = ['done' => [], 'skipped' => []];
         foreach ($members as $member) {
             $current = FireRanks::stepOf($member->rank);
-            $target = $step ?? ($current !== null ? $current + 1 : null);
+            $target = $step ?? ($current !== null ? FireRanks::next($current) : null);
             $gender = FireRanks::for($member->gender) !== null ? $member->gender : (in_array($member->rank, FireRanks::options('female'), true) ? 'female' : 'male');
             $rank = $target !== null ? FireRanks::label($target, $gender) : null;
-            if ($rank === null || ($current !== null && $target <= $current)) {
+            if ($rank === null || ($current !== null && ! FireRanks::mayFollow($target, $current))) {
                 $result['skipped'][] = $member->name;
 
                 continue;

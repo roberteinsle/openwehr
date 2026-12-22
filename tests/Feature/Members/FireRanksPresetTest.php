@@ -25,7 +25,7 @@ test('without a Bundesland Schleswig-Holstein applies', function () {
 });
 
 test('every preset has a source and matching male and female lists', function () {
-    expect(FireRanks::PRESETS)->toHaveCount(16);
+    expect(FireRanks::PRESETS)->toHaveCount(24);
 
     foreach (FireRanks::PRESETS as $key => $preset) {
         expect($preset['label'])->not->toBeEmpty()
@@ -35,6 +35,12 @@ test('every preset has a source and matching male and female lists', function ()
             ->and(array_unique($preset['male']))->toHaveCount(count($preset['male']))
             ->and(array_unique($preset['female']))->toHaveCount(count($preset['female']))
             ->and($preset['candidates'])->toBeIn([0, 1]);
+
+        // Side ladders and special ranks (Austria) included, no rank stands on two ladders
+        $male = FireRanks::ranksOf($preset, 'male');
+        $female = FireRanks::ranksOf($preset, 'female');
+        expect(count($female))->toBe(count($male), $key)
+            ->and(array_unique([...$male, ...$female]))->toHaveCount(2 * count($male), $key);
 
         // The female form differs from the male one at every step
         foreach ($preset['male'] as $i => $male) {
@@ -81,6 +87,7 @@ test('Anwärter are recognised with every preset', function (string $rank) {
 })->with([
     'Feuerwehrmann-Anwärter', 'Feuerwehrfrau-Anwärterin', 'Feuerwehrmannanwärter', 'Feuerwehrfrauanwärterin',
     'Feuerwehranwärter', 'Feuerwehranwärterin', 'Feuerwehrmann im Praktikum', 'Feuerwehrfrau im Praktikum', 'Anwärter (Jugend)',
+    'Probefeuerwehrmann', 'Probefeuerwehrfrau',
 ]);
 
 test('other ranks are no Anwärter', function () {
@@ -135,4 +142,44 @@ test('Befördern follows the chosen Bundesland', function () {
     expect($hanna->fresh()->rank)->toBe('Unterbrandmeisterin')
         ->and($result['skipped'])->toBe(['Bernd Blaulicht'])
         ->and($bernd->fresh()->rank)->toBe('Löschmeister');
+});
+
+test('Austrian presets offer Verwaltung and special ranks beside the main ladder', function () {
+    FireRanks::choose('at-noe');
+
+    expect(FireRanks::presets()['at-noe'])->toBe('Österreich: Niederösterreich')
+        ->and(FireRanks::for('male'))->toContain('Probefeuerwehrmann', 'Landesbranddirektor', 'Verwaltungsmeister', 'Sachbearbeiter', 'Feuerwehrarzt')
+        ->and(FireRanks::for('female'))->toContain('Verwaltungsrätin', 'Feuerwehrärztin')
+        ->and(FireRanks::translate('Verwalter', 'male', 'female'))->toBe('Verwalterin')
+        ->and(FireRanks::label(FireRanks::next(FireRanks::stepOf('Verwaltungsmeister')), 'male'))->toBe('Oberverwaltungsmeister')
+        // Never from one ladder into the next, and special ranks have no order
+        ->and(FireRanks::next(FireRanks::stepOf('Landesbranddirektor')))->toBeNull()
+        ->and(FireRanks::next(FireRanks::stepOf('Verwaltungsrat')))->toBeNull()
+        ->and(FireRanks::next(FireRanks::stepOf('Sachbearbeiter')))->toBeNull()
+        ->and(FireRanks::next(FireRanks::maxStep()))->toBeNull();
+
+    $sorted = collect(['Feuerwehrarzt', 'Frei', 'Verwalter', 'Feuerwehrmann', 'Brandinspektor'])->sortBy(fn ($r) => FireRanks::sortKey($r))->values()->all();
+    expect($sorted)->toBe(['Brandinspektor', 'Feuerwehrmann', 'Verwalter', 'Feuerwehrarzt', 'Frei']);
+});
+
+test('Befördern stays on the ladder but may switch to another on purpose', function () {
+    FireRanks::choose('at-noe');
+    Module::where('key', 'personalverwaltung')->update(['is_active' => true]);
+    Cache::forget('modules_active_keys');
+    $pv = User::factory()->create();
+    $pv->moduleAccess()->create(['module' => 'personalverwaltung', 'role' => 'personalverwalter']);
+    $hanna = User::factory()->create(['name' => 'Hanna Hydrant', 'gender' => 'female', 'rank' => 'Verwaltungsmeisterin']);
+    $bernd = User::factory()->create(['name' => 'Bernd Blaulicht', 'gender' => 'male', 'rank' => 'Feuerwehrarzt']);
+    $service = app(PersonnelService::class);
+
+    $result = $service->promote($pv, [$hanna->id, $bernd->id], null, null);
+    expect($hanna->fresh()->rank)->toBe('Oberverwaltungsmeisterin')
+        ->and($result['skipped'])->toBe(['Bernd Blaulicht']);
+
+    // From the Verwaltungsdienst to a Charge: a lower position in the list, but another ladder
+    $service->promote($pv, [$hanna->id], FireRanks::stepOf('Löschmeister'), null);
+    expect($hanna->fresh()->rank)->toBe('Löschmeisterin');
+
+    // Down the same ladder is still no Beförderung
+    expect($service->promote($pv, [$hanna->id], FireRanks::stepOf('Feuerwehrmann'), null)['skipped'])->toBe(['Hanna Hydrant']);
 });
