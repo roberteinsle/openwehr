@@ -29,7 +29,7 @@ class GuardianFormNotification extends Notification
                 .($this->reminder ? ' – bisher fehlt sie noch.' : '.'))
             ->line('Angaben und Einverständniserklärung füllst du im Eltern-Bereich aus und unterschreibst direkt am Handy.'
                 .($f->deadline ? ' Anmeldeschluss: '.$f->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i').' Uhr.' : ''))
-            ->action('Zur Anmeldung', route('parents.child', $this->child))
+            ->action('Zur Anmeldung', route('anmeldungen.parent-form', [$this->child, $this->form]))
             ->line('Anmeldung im Eltern-Bereich mit dieser E-Mail-Adresse.')
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

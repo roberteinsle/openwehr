@@ -18,6 +18,7 @@ use Modules\Anmeldungen\src\Livewire\FormEditor;
 use Modules\Anmeldungen\src\Livewire\FormList;
 use Modules\Anmeldungen\src\Livewire\FormView;
 use Modules\Anmeldungen\src\Livewire\ParentEvent;
+use Modules\Anmeldungen\src\Livewire\ParentForm;
 use Modules\Anmeldungen\src\Livewire\ParentForms;
 use Modules\Anmeldungen\src\Livewire\RegistrationForm;
 use Modules\Anmeldungen\src\Models\Form;
@@ -89,7 +90,7 @@ test('the organiser builds an Anmeldung from the template, opens it and the righ
     // Lena (own login, no guardian) gets bell and mail; Paul's mother a mail to the Eltern-Bereich; the Jugendwart too (in the audience)
     Notification::assertSentTo($this->lena, FormOpenedNotification::class);
     Notification::assertNotSentTo($this->paul, FormOpenedNotification::class);
-    Notification::assertSentTo($this->mum, GuardianFormNotification::class, fn ($n) => str_contains($n->toMail($this->mum)->actionUrl, '/eltern/'.$this->paul->id));
+    Notification::assertSentTo($this->mum, GuardianFormNotification::class, fn ($n) => str_contains($n->toMail($this->mum)->actionUrl, '/eltern/'.$this->paul->id.'/anmeldungen/'.$form->id));
     Notification::assertNotSentTo($this->other, FormOpenedNotification::class);
 
     // Only organisers manage
@@ -334,7 +335,7 @@ test('files at the Anmeldung: Betreuer always, participants and their parents on
 
     Auth::guard('guardian')->login($this->mum);
     $this->get(route('anmeldungen.parent-file', $file->id))->assertOk();
-    Livewire::test(ParentForms::class, ['childId' => $this->paul->id])->assertSee('Unterlagen')->assertSee('Infomappe.pdf');
+    Livewire::test(ParentForm::class, ['child' => $this->paul->id, 'form' => $form->id])->assertSee('Unterlagen')->assertSee('Infomappe.pdf');
     Auth::guard('guardian')->logout();
 
     // Someone of the audience who isn't registered still doesn't get it
@@ -504,4 +505,61 @@ test('the Anmeldung shows in the Kalender of the child and of the Kameraden of t
     Module::where('key', 'anmeldungen')->update(['is_active' => false]);
     Cache::flush();
     $calendar($this->paul)->assertDontSee('Jahresabschlussfahrt');
+});
+
+test('an Anmeldung has its own page in the Eltern-Bereich, only for the own child and forms meant for it', function () {
+    $form = fahrt(['member_signature' => false]);
+    $this->service->open($form, $this->jugendwart);
+    $draft = fahrt(['title' => 'Zeltlager im Entwurf']);
+    $foreign = fahrt(['title' => 'Kameradschaftsabend', 'group_ids' => [Group::create(['name' => 'Aktive'])->id]]);
+    $this->service->open($foreign, $this->jugendwart);
+    $page = route('anmeldungen.parent-form', [$this->paul, $form]);
+
+    // Guests go to the login, Kameraden without children get nothing
+    $this->get($page)->assertRedirect(route('auth.magic-link.form'));
+    $this->actingAs($this->lena)->get($page)->assertNotFound();
+    Auth::guard('web')->logout();
+
+    Auth::guard('guardian')->login($this->mum);
+    // The list only links to the page; the form itself is there, with the way back to the child
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee($page)->assertSee('Noch nicht angemeldet')->assertDontSee('Verbindlich anmelden');
+    $this->get($page)->assertOk()->assertSee('Verbindlich anmelden')->assertSee('Unterschrift Erziehungsberechtigte')
+        ->assertSee(route('parents.child', $this->paul))->assertSee('Zurück zu Paul Pumpe');
+    $this->get(route('anmeldungen.parent-form', [$this->paul, $draft]))->assertNotFound();
+    $this->get(route('anmeldungen.parent-form', [$this->paul, $foreign]))->assertNotFound();
+    $this->get(route('anmeldungen.parent-form', [$this->lena, $form]))->assertNotFound();
+
+    // What is missing is also said next to the button
+    Livewire::test(RegistrationForm::class, ['formId' => $form->id, 'childId' => $this->paul->id])->call('submit')
+        ->assertSee('Bitte die rot markierten Angaben ergänzen');
+
+    Module::where('key', 'anmeldungen')->update(['is_active' => false]);
+    Cache::flush();
+    $this->get($page)->assertNotFound();
+});
+
+test('a parent who is a Kamerad too opens the page of the child\'s Anmeldung', function () {
+    $form = fahrt();
+    $this->service->open($form, $this->jugendwart);
+    Guardian::create(['user_id' => $this->paul->id, 'name' => 'Otto Aktiv', 'email' => $this->other->email]);
+
+    $this->actingAs($this->other)->get(route('anmeldungen.parent-form', [$this->paul, $form]))->assertOk()->assertSee('Verbindlich anmelden');
+});
+
+test('the Eltern-Bereich lists Anmeldungen with their state until the event is over', function () {
+    $form = fahrt(['member_signature' => false]);
+    $this->service->open($form, $this->jugendwart);
+    Auth::guard('guardian')->login($this->mum);
+    $list = fn () => Livewire::test(ParentForms::class, ['childId' => $this->paul->id]);
+
+    // After the Anmeldeschluss it stays visible, but says so; after the last day it is gone though nobody closed it
+    $this->travelTo(Carbon::parse('2027-11-21 12:00', 'Europe/Berlin'));
+    $list()->assertSee('Jahresabschlussfahrt')->assertSee('Nicht angemeldet');
+    $this->travelTo(Carbon::parse('2027-12-13 08:00', 'Europe/Berlin'));
+    $list()->assertDontSee('Jahresabschlussfahrt');
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertDontSee('Jahresabschlussfahrt');
+
+    $this->travelTo(Carbon::parse('2027-11-10 12:00', 'Europe/Berlin'));
+    $this->service->register($form, $this->paul, answers($form), array_column($form->consents, 'key'), signaturePng(), guardian: $this->mum);
+    $list()->assertSee('Angemeldet')->assertDontSee('Von deinen Eltern angemeldet');
 });
