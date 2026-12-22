@@ -72,16 +72,25 @@
                 <p class="ml-2 font-semibold text-gray-900">
                     @if($view === 'woche')
                         {{ $from->format('d.m.') }} – {{ $until->format('d.m.Y') }} <span class="font-normal text-gray-500">· KW {{ $from->isoWeek() }}</span>
+                    @elseif($view === 'liste' && $span > 1)
+                        {{ $months[$from->month] }}{{ $from->year !== $until->year ? ' '.$from->year : '' }} – {{ $months[$until->month] }} {{ $until->year }}
                     @else
                         {{ $months[$anchor->month] }} {{ $anchor->year }}
                     @endif
                 </p>
             </div>
-            <div class="inline-flex rounded-lg border border-gray-200 p-0.5 text-sm" role="tablist" aria-label="Ansicht">
-                @foreach($views as $value => $label)
-                    <button type="button" role="tab" aria-selected="{{ $view === $value ? 'true' : 'false' }}" wire:click="setView('{{ $value }}')"
-                            class="rounded-md px-3 py-1 {{ $view === $value ? 'bg-fw-navy text-white' : 'text-gray-700 hover:bg-gray-50' }}">{{ $label }}</button>
-                @endforeach
+            <div class="flex flex-wrap items-center gap-2">
+                @if($view === 'liste')
+                    <select wire:model.live="span" aria-label="Zeitraum der Liste" class="rounded-lg border border-gray-200 py-1.5 pl-3 pr-8 text-sm text-gray-700 focus:border-fw-red focus:ring-fw-red" wire:key="span">
+                        @foreach($spans as $length)<option value="{{ $length }}">{{ $length === 1 ? '1 Monat' : $length.' Monate' }}</option>@endforeach
+                    </select>
+                @endif
+                <div class="inline-flex rounded-lg border border-gray-200 p-0.5 text-sm" role="tablist" aria-label="Ansicht">
+                    @foreach($views as $value => $label)
+                        <button type="button" role="tab" aria-selected="{{ $view === $value ? 'true' : 'false' }}" wire:click="setView('{{ $value }}')"
+                                class="rounded-md px-3 py-1 {{ $view === $value ? 'bg-fw-navy text-white' : 'text-gray-700 hover:bg-gray-50' }}">{{ $label }}</button>
+                    @endforeach
+                </div>
             </div>
         </div>
 
@@ -146,11 +155,14 @@
             @php($withEvents = collect($days)->filter(fn ($d) => $d['events']->isNotEmpty() || $d['birthdays'] !== [] || $d['entries'] !== []))
             @include('kalender::partials.list-selection')
             @if($withEvents->isEmpty())
-                <p class="text-sm text-gray-500">In diesem Monat gibt es keine Termine.</p>
+                <p class="text-sm text-gray-500">{{ $span > 1 ? 'In diesem Zeitraum gibt es keine Termine.' : 'In diesem Monat gibt es keine Termine.' }}</p>
             @else
-                <div class="divide-y divide-gray-100">
-                    @foreach($withEvents as $day)
-                        <div class="py-2 sm:flex sm:gap-4">
+                {{-- Over several months each month has its heading --}}
+                @foreach($withEvents->groupBy(fn ($d) => $d['date']->format('Y-m')) as $yearMonth => $monthDays)
+                @if($span > 1)<h2 class="mt-4 border-b border-gray-200 pb-1 text-sm font-bold text-gray-900" wire:key="month-{{ $yearMonth }}">{{ $months[$monthDays->first()['date']->month] }} {{ $monthDays->first()['date']->year }}</h2>@endif
+                <div class="divide-y divide-gray-100" wire:key="days-{{ $yearMonth }}">
+                    @foreach($monthDays as $day)
+                        <div class="py-2 sm:flex sm:gap-4" wire:key="day-{{ $day['date']->toDateString() }}">
                             <p class="w-28 shrink-0 text-sm font-semibold {{ $day['isToday'] ? 'text-fw-red' : 'text-gray-700' }}">{{ $weekdays[$day['date']->dayOfWeekIso - 1] }}, {{ $day['date']->format('d.m.') }}</p>
                             <div class="flex-1 space-y-1">
                                 @foreach($day['birthdays'] as $name)
@@ -175,6 +187,7 @@
                         </div>
                     @endforeach
                 </div>
+                @endforeach
             @endif
         @endif
 

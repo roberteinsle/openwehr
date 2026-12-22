@@ -29,12 +29,19 @@ class CalendarView extends Component
 
     public const VIEWS = ['monat' => 'Monat', 'woche' => 'Woche', 'liste' => 'Liste'];
 
+    /** Months the list can show at once */
+    public const SPANS = [1, 3, 6, 12];
+
     #[Url(as: 'ansicht')]
     public string $view = '';
 
     /** Any day in the period shown, Y-m-d */
     #[Url(as: 'datum')]
     public string $date = '';
+
+    /** Length of the list in months, one of SPANS; month and week view ignore it */
+    #[Url(as: 'zeitraum', except: 1)]
+    public int $span = 1;
 
     /** Older links: ?monat=2027-06 */
     #[Url(as: 'monat')]
@@ -73,6 +80,8 @@ class CalendarView extends Component
             $this->view = self::FROM_PROFILE[auth()->user()->calendarView()] ?? 'monat';
         }
 
+        $this->setSpan($this->span);
+
         if (preg_match('/^\d{4}-\d{2}$/', $this->month)) {
             $this->date = $this->month.'-01';
             $this->month = '';
@@ -83,11 +92,12 @@ class CalendarView extends Component
         }
     }
 
-    /** One month, one week or (in the list) one month back or forth */
+    /** One month, one week or (in the list) the chosen number of months back or forth */
     public function shift(int $steps): void
     {
         $day = Carbon::createFromFormat('!Y-m-d', $this->date, 'Europe/Berlin');
-        $this->date = ($this->view === 'woche' ? $day->addWeeks($steps) : $day->startOfMonth()->addMonthsNoOverflow($steps))->toDateString();
+        $months = $this->view === 'liste' ? $steps * $this->span : $steps;
+        $this->date = ($this->view === 'woche' ? $day->addWeeks($steps) : $day->startOfMonth()->addMonthsNoOverflow($months))->toDateString();
     }
 
     public function today(): void
@@ -100,6 +110,18 @@ class CalendarView extends Component
         if (array_key_exists($view, self::VIEWS)) {
             $this->view = $view;
         }
+    }
+
+    /** Months shown in the list, from the month of $date on; an unknown length falls back to one month */
+    public function setSpan(int $months): void
+    {
+        $this->span = in_array($months, self::SPANS, true) ? $months : 1;
+    }
+
+    /** The property can be set from the browser, too */
+    public function updatedSpan(): void
+    {
+        $this->setSpan($this->span);
     }
 
     public function clearSearch(): void
@@ -117,7 +139,7 @@ class CalendarView extends Component
             return null;
         }
 
-        $back = route('kalender.index', array_filter(['ansicht' => $this->view, 'datum' => $this->date, 'art' => $this->type, 'zielgruppe' => $this->audience,
+        $back = route('kalender.index', array_filter(['ansicht' => $this->view, 'datum' => $this->date, 'zeitraum' => $this->span > 1 ? $this->span : null, 'art' => $this->type, 'zielgruppe' => $this->audience,
             'suche' => $this->search, 'vergangene' => $this->past ? '1' : null]), false);
 
         return redirect()->route('kalender.bulk', ['termine' => $ids->implode(','), 'zurueck' => $back]);
@@ -192,11 +214,11 @@ class CalendarView extends Component
         $user = auth()->user();
         $anchor = Carbon::createFromFormat('!Y-m-d', $this->date, 'Europe/Berlin');
 
-        // The period shown: whole weeks around the month, one week, or the month as a list
+        // The period shown: whole weeks around the month, one week, or one or more months as a list
         // $until is the midnight after the last day (exclusive)
         [$from, $until] = match ($this->view) {
             'woche' => [$from = $anchor->copy()->startOfWeek(Carbon::MONDAY), $from->copy()->addWeek()],
-            'liste' => [$anchor->copy()->startOfMonth(), $anchor->copy()->startOfMonth()->addMonthNoOverflow()],
+            'liste' => [$anchor->copy()->startOfMonth(), $anchor->copy()->startOfMonth()->addMonthsNoOverflow($this->span)],
             default => [$anchor->copy()->startOfMonth()->startOfWeek(Carbon::MONDAY), $anchor->copy()->endOfMonth()->endOfWeek(Carbon::SUNDAY)->startOfDay()->addDay()],
         };
 
@@ -219,16 +241,24 @@ class CalendarView extends Component
         // Entries of other modules with the Kamerad's state (Anmeldungen …), also only without a filter
         $entries = ! $filtered ? app(CalendarRegistry::class)->byDay($user, $from, $until) : [];
 
-        // Every day of the period with the events touching it (multi-day events appear on each day)
+        // Every day of the period with the events touching it (multi-day events appear on each day).
+        // Sorted into the days once, a list over 12 months would otherwise compare every day with every event.
+        $eventsByDay = [];
+        foreach ($events as $event) {
+            $ends = $event->ends_at;
+            for ($day = $event->starts_at->copy()->setTimezone('Europe/Berlin')->startOfDay()->max($from)->copy(); $day->lt($ends) && $day->lt($until); $day->addDay()) {
+                $eventsByDay[$day->toDateString()][] = $event;
+            }
+        }
+
         $days = [];
         for ($day = $from->copy(); $day->lt($until); $day->addDay()) {
             $dayStart = $day->copy();
-            $dayEnd = $day->copy()->addDay();
             $days[] = [
                 'date' => $dayStart,
                 'inMonth' => $dayStart->month === $anchor->month,
                 'isToday' => $dayStart->isSameDay(now('Europe/Berlin')),
-                'events' => $events->filter(fn (Event $e) => $e->starts_at->lt($dayEnd) && $e->ends_at->gt($dayStart))->values(),
+                'events' => collect($eventsByDay[$dayStart->toDateString()] ?? []),
                 'birthdays' => $birthdays->get($dayStart->toDateString(), []),
                 'entries' => $entries[$dayStart->toDateString()] ?? [],
             ];
@@ -248,8 +278,9 @@ class CalendarView extends Component
             'types' => Event::types(),
             'audiences' => $audiences,
             'views' => self::VIEWS,
+            'spans' => self::SPANS,
             'manager' => $user->canManageKalender(),
-            // What "Alle auswählen" ticks in the list: the month's own Termine, not external ones
+            // What "Alle auswählen" ticks in the list: the period's own Termine, not external ones
             'selectable' => $this->view === 'liste' ? $events->whereNull('source_id')->pluck('id')->map(fn ($id) => (string) $id)->values()->all() : [],
         ]);
     }
