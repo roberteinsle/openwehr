@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Collection;
 
 /**
  * What a member does ("Jugendwart"), as opposed to the Abteilung they belong to ("Jugendfeuerwehr").
@@ -116,5 +117,24 @@ class MemberFunction extends Model
     public function fullLabel(): string
     {
         return collect([$this->parent?->name, $this->name])->filter()->implode(' › ');
+    }
+
+    /**
+     * Someone's functions sorted for display: sub-functions under the name of their function, in the order the
+     * admin set. Functions without a parent come first, under an empty name. Needs `parent` loaded.
+     *
+     * @param  Collection<int, self>  $functions
+     * @return array<string, list<string>>
+     */
+    public static function byParent(Collection $functions): array
+    {
+        return $functions
+            ->sortBy([
+                fn (self $a, self $b) => [$a->parent !== null, $a->parent?->sort_order, $a->parent?->name, $a->sort_order, $a->name]
+                    <=> [$b->parent !== null, $b->parent?->sort_order, $b->parent?->name, $b->sort_order, $b->name],
+            ])
+            ->groupBy(fn (self $f) => (string) $f->parent?->name)
+            ->map(fn (Collection $group) => $group->map(fn (self $f) => (string) $f->name)->values()->all())
+            ->all();
     }
 }
