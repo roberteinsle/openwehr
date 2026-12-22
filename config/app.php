@@ -73,6 +73,10 @@ return [
     // domain in APP_URL), comma separated; page requests to them are redirected to APP_URL
     'alias_urls' => array_values(array_filter(array_map('trim', explode(',', (string) env('APP_ALIAS_URLS', ''))))),
 
+    // Behind a Cloudflare Tunnel: also believe Cloudflare's CF-Connecting-IP when the request reaches the reverse
+    // proxy from a private address. Requests from Cloudflare's own servers need no switch (ClientAddress)
+    'trust_cloudflare' => (bool) env('TRUST_CLOUDFLARE', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone
