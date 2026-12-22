@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
  *
  * @property int $id
  * @property string $name
+ * @property ?string $short_name
  * @property ?string $color
  * @property ?string $color_secondary
  * @property bool $is_youth
@@ -35,6 +36,7 @@ class Group extends Model
 
     protected $fillable = [
         'name',
+        'short_name',
         'sort_order',
         'color',
         'color_secondary',
@@ -79,6 +81,25 @@ class Group extends Model
             str_contains($name, 'jugend') => ['#F28C28', '#1D4ED8'],
             str_contains($name, 'aktiv'), str_contains($name, 'einsatz') => ['#ED2F12', '#1B2645'],
             default => [null, null],
+        };
+    }
+
+    /** The Kürzel in front of titles where no coloured label is possible (Kalender-Abo): "FF", "JF" */
+    public function shortName(): string
+    {
+        return filled($this->short_name) ? $this->short_name : self::suggestedShortName($this->name);
+    }
+
+    /** Without an own Kürzel: the usual ones by the name, else the name itself */
+    public static function suggestedShortName(string $name): string
+    {
+        $lower = mb_strtolower($name);
+
+        return match (true) {
+            str_contains($lower, 'jugend') => 'JF',
+            str_contains($lower, 'kinder') => 'KF',
+            str_contains($lower, 'aktiv'), str_contains($lower, 'einsatz') => 'FF',
+            default => $name,
         };
     }
 
