@@ -1,0 +1,289 @@
+<?php
+
+use App\Filament\Pages\YouthAccessPage;
+use App\Listeners\LogSentMail;
+use App\Models\AccessCode;
+use App\Models\AccessRequest;
+use App\Models\Group;
+use App\Models\Guardian;
+use App\Models\MemberFunction;
+use App\Models\Module;
+use App\Models\Setting;
+use App\Models\User;
+use App\Notifications\AccessAddressTakenNotification;
+use App\Notifications\AccessConfirmNotification;
+use App\Notifications\AccessRequestedNotification;
+use App\Services\YouthAccess;
+use Illuminate\Notifications\AnonymousNotifiable;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
+
+beforeEach(function () {
+    Notification::fake();
+    $this->youth = Group::create(['name' => 'Jugendfeuerwehr', 'is_youth' => true]);
+    $this->finn = User::factory()->create(['name' => 'Finn Fackel', 'email' => null, 'last_login_at' => null]);
+    $this->finn->groups()->attach($this->youth);
+    $this->admin = User::factory()->create(['name' => 'Hanna Hydrant', 'is_admin' => true]);
+    $this->access = app(YouthAccess::class);
+});
+
+function youthCode(User $child, string $kind = AccessCode::CHILD): string
+{
+    return app(YouthAccess::class)->codeFor($child, $kind)->token;
+}
+
+function enterAddress(string $code, string $email, array $more = [])
+{
+    return test()->from(route('youth-access.show', $code))
+        ->post(route('youth-access.store', $code), ['email' => $email, 'email_confirmation' => $email, 'consent' => '1', ...$more]);
+}
+
+/** The token in the last link mailed to this address */
+function confirmToken(string $email): string
+{
+    $token = null;
+    Notification::assertSentOnDemand(AccessConfirmNotification::class, function (AccessConfirmNotification $n, array $channels, AnonymousNotifiable $to) use ($email, &$token) {
+        if ($to->routes['mail'] === $email) {
+            $token = basename((string) parse_url($n->toMail($to)->actionUrl, PHP_URL_PATH));
+        }
+
+        return true;
+    });
+
+    return (string) $token;
+}
+
+test('a child scans, enters the address and signs in with the link from the mail', function () {
+    $code = youthCode($this->finn);
+    $this->get(route('youth-access.show', $code))->assertOk()->assertSee('Hallo Finn F.!')->assertDontSee('Fackel');
+
+    enterAddress($code, ' Finn@Example.com ')->assertRedirect(route('youth-access.show', $code))->assertSessionHasNoErrors();
+    expect($this->finn->fresh()->email)->toBeNull();
+
+    $token = confirmToken('finn@example.com');
+    // Opening the link alone (mail scanner) does nothing
+    $this->get(route('youth-access.confirm', $token))->assertOk()->assertSee('finn@example.com');
+    expect($this->finn->fresh()->email)->toBeNull();
+
+    $this->post(route('youth-access.consume', $token))->assertRedirect(route('welcome'));
+    expect($this->finn->fresh())->email->toBe('finn@example.com')->last_login_at->not->toBeNull()
+        ->and(Auth::guard('web')->id())->toBe($this->finn->id);
+
+    // Used once; and from now on the paper can't change the login any more
+    $this->post(route('youth-access.consume', $token))->assertStatus(422);
+    $this->get(route('youth-access.show', $code))->assertOk()->assertSee('schon eingerichtet');
+    enterAddress($code, 'dieb@example.com')->assertSessionHasErrors('email');
+    expect($this->finn->fresh()->email)->toBe('finn@example.com');
+});
+
+test('after a typo the same code is scanned again and the wrong link stops working', function () {
+    $code = youthCode($this->finn);
+    enterAddress($code, 'fin@example.com');
+    $wrong = confirmToken('fin@example.com');
+    enterAddress($code, 'finn@example.com')->assertSessionHasNoErrors();
+
+    $this->post(route('youth-access.consume', $wrong))->assertStatus(422);
+    expect($this->finn->fresh()->email)->toBeNull();
+    $this->post(route('youth-access.consume', confirmToken('finn@example.com')))->assertRedirect();
+    expect($this->finn->fresh()->email)->toBe('finn@example.com');
+});
+
+test('an address an admin typed in wrongly is replaced as long as the child never signed in', function () {
+    $this->finn->update(['email' => 'falsch@example.com']);
+    enterAddress(youthCode($this->finn), 'finn@example.com')->assertSessionHasNoErrors();
+    $this->post(route('youth-access.consume', confirmToken('finn@example.com')))->assertRedirect();
+    expect($this->finn->fresh()->email)->toBe('finn@example.com');
+});
+
+test('the admins get a mail for every address, with the one it replaces', function () {
+    $left = User::factory()->create(['is_admin' => true, 'is_active' => false]);
+    $code = youthCode($this->finn);
+    enterAddress($code, 'fin@example.com');
+    enterAddress($code, 'finn@example.com');
+
+    Notification::assertSentToTimes($this->admin, AccessRequestedNotification::class, 2);
+    Notification::assertNotSentTo($left, AccessRequestedNotification::class);
+    $texts = Notification::sent($this->admin, AccessRequestedNotification::class)->map(fn ($n) => implode(' ', $n->toMail($this->admin)->introLines));
+    expect($texts[1])->toContain('Finn Fackel')->toContain('finn@example.com')->toContain('fin@example.com');
+    expect(Notification::sent($this->admin, AccessRequestedNotification::class)[1]->toDatabase($this->admin)['url'])->toEndWith('/admin/kameraden/zugang-jugend');
+});
+
+test('mother and father both sign up with the parents\' code, up to four', function () {
+    $code = youthCode($this->finn, AccessCode::PARENT);
+    $this->get(route('youth-access.show', $code))->assertOk()->assertSee('Eltern-Zugang für Finn F.');
+    enterAddress($code, 'petra@example.com', ['name' => ''])->assertSessionHasErrors('name');
+
+    enterAddress($code, 'petra@example.com', ['name' => 'Petra Fackel'])->assertSessionHasNoErrors();
+    enterAddress($code, 'frank@example.com', ['name' => 'Frank Fackel'])->assertSessionHasNoErrors();
+    $this->post(route('youth-access.consume', confirmToken('petra@example.com')))->assertRedirect(route('parents.index'));
+    expect(Auth::guard('guardian')->user()->name)->toBe('Petra Fackel')->and(Auth::guard('web')->check())->toBeFalse();
+    $this->post(route('youth-access.consume', confirmToken('frank@example.com')))->assertRedirect(route('parents.index'));
+
+    // Scanned again with a known address: a login, no second row
+    enterAddress($code, 'Petra@example.com', ['name' => 'Petra Fackel']);
+    $this->post(route('youth-access.consume', confirmToken('petra@example.com')))->assertRedirect(route('parents.index'));
+    expect($this->finn->guardians()->count())->toBe(2)->and($this->finn->fresh()->email)->toBeNull();
+
+    foreach (['a', 'b'] as $n) {
+        Guardian::create(['user_id' => $this->finn->id, 'name' => $n, 'email' => $n.'@example.com']);
+    }
+    enterAddress($code, 'fremd@example.com', ['name' => 'Fremd'])->assertSessionHasErrors('email');
+});
+
+test('the limit of four parents also holds when the links are opened late', function () {
+    $code = youthCode($this->finn, AccessCode::PARENT);
+    enterAddress($code, 'petra@example.com', ['name' => 'Petra Fackel']);
+    foreach (range(1, 4) as $n) {
+        Guardian::create(['user_id' => $this->finn->id, 'name' => 'Elternteil '.$n, 'email' => 'e'.$n.'@example.com']);
+    }
+    $this->post(route('youth-access.consume', confirmToken('petra@example.com')))->assertStatus(422);
+    expect($this->finn->guardians()->count())->toBe(4);
+});
+
+test('a Kamerad who is a parent is added, but the link is no login to the own account', function () {
+    $member = User::factory()->create(['email' => 'bernd@example.com', 'is_admin' => true]);
+    enterAddress(youthCode($this->finn, AccessCode::PARENT), 'bernd@example.com', ['name' => 'Bernd Blaulicht']);
+    $this->post(route('youth-access.consume', confirmToken('bernd@example.com')))->assertOk()->assertSee('als Elternteil eingetragen');
+    expect(Auth::guard('web')->check())->toBeFalse()->and(Auth::guard('guardian')->check())->toBeFalse()
+        ->and($this->finn->guardians()->sole()->email)->toBe('bernd@example.com')->and($member->fresh()->last_login_at?->isToday() ?? false)->toBeFalse();
+});
+
+test('a taken address gets an explanation instead of a link, the page answers as always', function (string $kind, string $email) {
+    User::factory()->create(['email' => 'bernd@example.com']);
+    Guardian::create(['user_id' => $this->finn->id, 'name' => 'Petra Fackel', 'email' => 'Petra@example.com']);
+    $lena = User::factory()->create(['name' => 'Lena Leiter', 'email' => 'lena@example.com']);
+    $lena->groups()->attach($this->youth);
+
+    $code = youthCode($this->finn, $kind);
+    enterAddress($code, $email, ['name' => 'Wer Auch'])->assertRedirect(route('youth-access.show', $code))->assertSessionHasNoErrors()->assertSessionHas('youth_access_sent');
+    Notification::assertSentOnDemand(AccessAddressTakenNotification::class);
+    Notification::assertSentOnDemandTimes(AccessConfirmNotification::class, 0);
+    expect(AccessRequest::sole()->token_hash)->toBeNull();
+})->with([
+    'child with the login of a Kamerad' => [AccessCode::CHILD, 'bernd@example.com'],
+    'child with the address of a parent' => [AccessCode::CHILD, 'petra@example.com'],
+    'parent with the login of a child' => [AccessCode::PARENT, 'lena@example.com'],
+]);
+
+test('an address taken between mail and click is refused', function () {
+    enterAddress(youthCode($this->finn), 'finn@example.com');
+    User::factory()->create(['email' => 'finn@example.com']);
+    $this->post(route('youth-access.consume', confirmToken('finn@example.com')))->assertStatus(422);
+    expect($this->finn->fresh()->email)->toBeNull()->and(AccessRequest::sole()->confirmed_at)->toBeNull();
+});
+
+test('the form checks every field on the server', function () {
+    $code = youthCode($this->finn);
+    enterAddress($code, 'keine-adresse')->assertSessionHasErrors('email');
+    enterAddress($code, 'finn@example.com', ['email_confirmation' => 'fin@example.com'])->assertSessionHasErrors('email_confirmation');
+    enterAddress($code, 'finn@example.com', ['consent' => null])->assertSessionHasErrors('consent');
+    foreach (["' OR '1'='1", "admin'--", "'; DROP TABLE users; --"] as $payload) {
+        enterAddress($code, $payload)->assertSessionHasErrors('email');
+    }
+    expect(AccessRequest::count())->toBe(0);
+    Notification::assertNothingSent();
+});
+
+test('unknown, malformed, expired and replaced codes lead nowhere', function () {
+    $code = youthCode($this->finn);
+    enterAddress($code, 'finn@example.com');
+    $token = confirmToken('finn@example.com');
+
+    foreach (['/zugang/'.str_repeat('a', 64), '/zugang/kurz', '/zugang/'.rawurlencode("' OR 1=1 --"), '/zugang/bestaetigen/'.str_repeat('b', 64), '/zugang/bestaetigen/'.rawurlencode("1' UNION SELECT NULL--")] as $url) {
+        $this->get($url)->assertNotFound();
+    }
+    $this->post('/zugang/'.str_repeat('a', 64), ['email' => 'x@example.com'])->assertNotFound();
+
+    $this->travel(YouthAccess::CONFIRM_HOURS + 1)->hours();
+    $this->post(route('youth-access.consume', $token))->assertStatus(422);
+    $this->travel(YouthAccess::CODE_DAYS)->days();
+    $this->get(route('youth-access.show', $code))->assertNotFound();
+    // Printed again after it expired: a new code
+    expect(youthCode($this->finn))->not->toBe($code);
+});
+
+test('no code works for a child who has left, and none is a login for an admin', function () {
+    $code = youthCode($this->finn);
+    enterAddress($code, 'finn@example.com');
+    $token = confirmToken('finn@example.com');
+    $this->finn->update(['is_active' => false]);
+    $this->get(route('youth-access.show', $code))->assertNotFound();
+    $this->post(route('youth-access.consume', $token))->assertStatus(422);
+
+    $this->finn->update(['is_active' => true, 'is_admin' => true, 'email' => 'boss@example.com']);
+    $this->get(route('youth-access.show', $code))->assertNotFound();
+});
+
+test('mails are limited per code, not per IP: everyone shares the WLAN at an Elternabend', function () {
+    foreach (range(1, 25) as $i) {
+        $child = User::factory()->create(['email' => null, 'last_login_at' => null]);
+        $child->groups()->attach($this->youth);
+        enterAddress(youthCode($child), 'kind'.$i.'@example.com')->assertSessionHasNoErrors();
+    }
+    $code = youthCode($this->finn);
+    foreach (range(1, 10) as $i) {
+        enterAddress($code, 'finn'.$i.'@example.com')->assertSessionHasNoErrors();
+    }
+    enterAddress($code, 'finn11@example.com')->assertSessionHasErrors('email');
+});
+
+test('children of the Jugendabteilungen get a sheet, not adults or Betreuer', function () {
+    $grown = User::factory()->create(['birth_date' => now()->subYears(19)->toDateString()]);
+    $betreuer = User::factory()->create();
+    $betreuer->functions()->attach(MemberFunction::create(['name' => 'Betreuer']));
+    $this->youth->users()->attach([$grown->id, $betreuer->id, $this->admin->id]);
+    User::factory()->create();
+
+    expect($this->access->children()->pluck('id')->all())->toBe([$this->finn->id]);
+    foreach ([$grown, $betreuer, $this->admin] as $user) {
+        expect($this->access->eligible($user))->toBeFalse();
+    }
+    Guardian::create(['user_id' => $this->finn->id, 'name' => 'Petra', 'email' => 'petra@example.com'])->forceFill(['last_login_at' => now()])->save();
+    expect($this->access->children(openOnly: true))->toBeEmpty();
+});
+
+test('admins print the A4 sheets, a page per child, and reprinting keeps the codes', function () {
+    $lena = User::factory()->create(['name' => 'Lena Leiter', 'email' => null, 'last_login_at' => null]);
+    $lena->groups()->attach($this->youth);
+    $before = youthCode($this->finn);
+
+    $pdf = $this->actingAs($this->admin)->get(route('youth-access.sheets'))->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
+    expect($pdf)->toStartWith('%PDF')->and(preg_match_all('#/Type\s*/Page\b#', $pdf))->toBe(2)
+        ->and(youthCode($this->finn))->toBe($before)->and(AccessCode::count())->toBe(4);
+    // One page each, also with a long name of child and Wehr and every module's line
+    foreach (['kalender', 'mitteilungen', 'anmeldungen', 'kleiderkammer', 'aufgaben'] as $key) {
+        Module::updateOrCreate(['key' => $key], ['is_active' => true, 'auto_assign' => true]);
+    }
+    $lena->update(['name' => 'Maximiliane-Alexandra von Musterhausen-Einreißhaken']);
+    Setting::set('org_name', 'Freiwillige Feuerwehr der Verbandsgemeinde Musterstadt-Nachbarstadt an der Musterau');
+    $one = $this->get(route('youth-access.sheets', ['kind' => $lena->id]))->assertOk()->getContent();
+    expect(preg_match_all('#/Type\s*/Page\b#', $one))->toBe(1);
+    $this->get(route('youth-access.sheets', ['kind' => $this->admin->id]))->assertNotFound();
+
+    // The code is readable only with the app key
+    expect(DB::table('access_codes')->pluck('token')->contains($before))->toBeFalse();
+});
+
+test('only admins print sheets or see the page', function () {
+    $this->get(route('youth-access.sheets'))->assertRedirect();
+    $this->actingAs(User::factory()->create())->get(route('youth-access.sheets'))->assertForbidden();
+    expect(YouthAccessPage::canAccess())->toBeFalse();
+});
+
+test('the page shows who is how far and locks a lost sheet', function () {
+    $code = youthCode($this->finn);
+    enterAddress($code, 'finn@example.com');
+    $token = confirmToken('finn@example.com');
+
+    $this->actingAs($this->admin)->get('/admin/kameraden/zugang-jugend')->assertOk()->assertSee('Finn Fackel')->assertSee('wartet auf Bestätigung')->assertSee('Alle Blätter drucken');
+    Livewire::test(YouthAccessPage::class)->callAction('revoke', arguments: ['user' => $this->finn->id])->assertHasNoErrors();
+    Auth::logout();
+    $this->get(route('youth-access.show', $code))->assertNotFound();
+    $this->post(route('youth-access.consume', $token))->assertStatus(422);
+});
+
+test('the confirmation mail is logged without its link', function () {
+    expect(LogSentMail::SENSITIVE)->toContain(AccessConfirmNotification::class);
+});

@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\AccessRequest;
 use App\Models\ActivityLog;
 use App\Models\Alarm;
 use App\Models\AppError;
@@ -19,10 +20,10 @@ use Modules\Verbandbuch\src\Models\Entry as VerbandbuchEntry;
 // errors go to the container log instead, otherwise to storage/logs/schedule.log.
 $output = is_writable('/proc/1/fd/2') ? '/proc/1/fd/2' : storage_path('logs/schedule.log');
 
-// Prune expired login tokens, e-mail change requests, mail log and activity log after their retention (Analyse), notifications after 180 days, DIVERA requests after 90 days,
+// Prune expired login tokens, addresses entered from a Zugangsblatt, e-mail change requests, mail log and activity log after their retention (Analyse), notifications after 180 days, DIVERA requests after 90 days,
 // technical logs (errors, request figures, heartbeats) after their retention,
 // Verbandbuch entries after their retention time daily
-Schedule::command('model:prune', ['--model' => [LoginToken::class, EmailChangeRequest::class, MailLog::class, ActivityLog::class, DiveraRequest::class, Alarm::class, UserNotification::class, VerbandbuchEntry::class, Exposure::class,
+Schedule::command('model:prune', ['--model' => [LoginToken::class, AccessRequest::class, EmailChangeRequest::class, MailLog::class, ActivityLog::class, DiveraRequest::class, Alarm::class, UserNotification::class, VerbandbuchEntry::class, Exposure::class,
     AppError::class, RequestMetric::class, Heartbeat::class, CspReport::class]])->daily()->appendOutputTo($output);
 
 // Admin "Analyse": the app is up this minute; daily certificate, backup and job check with a mail to the admins

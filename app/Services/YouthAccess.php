@@ -1,0 +1,373 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\AccessCode;
+use App\Models\AccessRequest;
+use App\Models\Guardian;
+use App\Models\LoginToken;
+use App\Models\MemberFunction;
+use App\Models\User;
+use App\Notifications\AccessAddressTakenNotification;
+use App\Notifications\AccessConfirmNotification;
+use App\Notifications\AccessRequestedNotification;
+use App\Support\QrCode;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Throwable;
+
+use function Illuminate\Support\defer;
+
+/**
+ * Onboarding of the Jugendfeuerwehr with a printed sheet (Zugangsblatt) per child, e.g. at an Elternabend:
+ * one QR code for the child, one for the parents. Whoever scans it types in the own e-mail address and
+ * gets a link there; only opening that link stores the address (login of the child, or an
+ * Erziehungsberechtigte(r)) and signs in. A typo therefore changes nothing: scan again, type again.
+ *
+ * The sheet is paper and may get lost, so a code never touches a working login: once the child has signed
+ * in, its code only leads to the normal login. The parents' code adds parents (at most MAX_GUARDIANS),
+ * never changes one. The admins hear about every address, and can replace the codes of a child.
+ */
+class YouthAccess
+{
+    public const TOKEN_PATTERN = '[A-Za-z0-9]{64}';
+
+    /** Printing a sheet extends its codes to this many days */
+    public const CODE_DAYS = 90;
+
+    public const CONFIRM_HOURS = 48;
+
+    /** Like the Repeater "Erziehungsberechtigte" in the admin form */
+    public const MAX_GUARDIANS = 4;
+
+    /** Per sheet and per address, not per IP: at an Elternabend everyone shares the WLAN of the station */
+    private const PER_CODE_HOUR = 10;
+
+    private const PER_ADDRESS_HOUR = 5;
+
+    /**
+     * The children who get a sheet: active, in a Jugendabteilung, no admin, no Betreuer or Jugendwart, not of age.
+     *
+     * @return Collection<int, User>
+     */
+    public function children(?int $groupId = null, bool $openOnly = false): Collection
+    {
+        $staff = [...MemberFunction::betreuerIds(), ...MemberFunction::idsNamedLike(MemberFunction::JUGENDWART_PATTERNS)];
+
+        return User::active()->where('is_admin', false)
+            ->whereHas('groups', fn ($q) => $q->where('is_youth', true)->when($groupId, fn ($g) => $g->where('groups.id', $groupId)))
+            ->whereDoesntHave('functions', fn ($q) => $q->whereIn('member_functions.id', $staff))
+            ->where(fn ($q) => $q->whereNull('birth_date')->orWhere('birth_date', '>', now('Europe/Berlin')->subYears(18)->toDateString()))
+            // Still to do: neither the child nor a parent has ever signed in
+            ->when($openOnly, fn ($q) => $q->whereNull('last_login_at')->whereDoesntHave('guardians', fn ($g) => $g->whereNotNull('last_login_at')))
+            ->with(['groups', 'guardians'])->orderBy('name')->get();
+    }
+
+    public function eligible(User $user): bool
+    {
+        return $user->is_active && ! $user->is_admin && ! (($age = $user->age()) !== null && $age >= 18)
+            && $user->groups()->where('is_youth', true)->exists()
+            && ! $user->isBetreuer() && ! $user->isJugendwart();
+    }
+
+    /** The code of a child; made on first use and again once expired, otherwise the printed one stays valid */
+    public function codeFor(User $child, string $kind): AccessCode
+    {
+        $expires = now()->addDays(self::CODE_DAYS);
+
+        return DB::transaction(function () use ($child, $kind, $expires) {
+            // One at a time per child: two prints at once must not make two codes
+            User::whereKey($child->id)->lockForUpdate()->first();
+            $code = AccessCode::where('user_id', $child->id)->where('kind', $kind)->first();
+            if ($code && $code->expires_at->isFuture()) {
+                $code->update(['expires_at' => $expires]);
+
+                return $code;
+            }
+            $code?->delete();
+            $raw = Str::random(64);
+
+            return AccessCode::create(['user_id' => $child->id, 'kind' => $kind, 'token' => $raw, 'token_hash' => hash('sha256', $raw), 'expires_at' => $expires]);
+        });
+    }
+
+    /** A sheet got lost: its codes and every link not opened yet stop working; the next print has new ones */
+    public function revoke(User $child, User $by): void
+    {
+        AccessCode::where('user_id', $child->id)->delete();
+        app(ActivityRecorder::class)->record('youth_revoked', User::class, $child->id, $child->name, userId: $by->id);
+    }
+
+    /**
+     * The sheets as one A4 PDF, a page per child.
+     *
+     * @param  Collection<int, User>  $children
+     */
+    public function sheets(Collection $children, User $by): string
+    {
+        $org = app(OrganizationSettings::class);
+        $modules = app(ModuleRegistry::class);
+
+        $sheets = $children->map(function (User $child) use ($modules) {
+            $codes = [AccessCode::CHILD => $this->codeFor($child, AccessCode::CHILD), AccessCode::PARENT => $this->codeFor($child, AccessCode::PARENT)];
+
+            return [
+                'child' => $child,
+                'childQr' => QrCode::dataUri($codes[AccessCode::CHILD]->url(), 300, 0),
+                'parentQr' => QrCode::dataUri($codes[AccessCode::PARENT]->url(), 300, 0),
+                'childCan' => collect(self::CHILD_CAN)->filter(fn (string $text, string $key) => $child->canUseModule($key))->values(),
+                'parentCan' => collect(self::PARENT_CAN)->filter(fn (string $text, string $key) => $modules->isActive($key))->values(),
+                'until' => $codes[AccessCode::PARENT]->expires_at->timezone('Europe/Berlin')->format('d.m.Y'),
+            ];
+        });
+
+        $pdf = Pdf::loadView('pdf.youth-access', [
+            'sheets' => $sheets,
+            'org' => $org->name(),
+            'shortName' => $org->shortName(),
+            'orgLogo' => $org->logoData() ? 'data:'.($org->logoMime() ?? 'image/webp').';base64,'.$org->logoData() : null,
+            'appLogo' => 'data:image/svg+xml;base64,'.base64_encode((string) file_get_contents(public_path('images/openwehr-logo.svg'))),
+            'loginUrl' => preg_replace('#^https?://#', '', route('auth.magic-link.form')),
+        ])->setPaper('a4')->output();
+
+        app(ActivityRecorder::class)->record('youth_printed', User::class, $children->count() === 1 ? $children->first()->id : null,
+            $children->count() === 1 ? $children->first()->name : $children->count().' Kinder', userId: $by->id);
+
+        return $pdf;
+    }
+
+    /** What the sheet promises, only for modules that are switched on (for the child: that it may use) */
+    private const CHILD_CAN = [
+        'kalender' => 'Dienste und Termine sehen und zu- oder absagen',
+        'mitteilungen' => 'Mitteilungen direkt aufs Handy bekommen',
+        'anmeldungen' => 'bei Fahrten und Zeltlagern sehen, ob du angemeldet bist',
+        'kleiderkammer' => 'nachsehen, welche Kleidung du bekommen hast',
+        'aufgaben' => 'deine Aufgaben sehen und abhaken',
+    ];
+
+    private const PARENT_CAN = [
+        'kalender' => 'Termine sehen und euer Kind an- oder abmelden, auch als Abo im Handy-Kalender',
+        'mitteilungen' => 'Mitteilungen für Eltern lesen',
+        'anmeldungen' => 'Anmeldungen für Fahrten und Zeltlager ausfüllen und unterschreiben',
+        'kleiderkammer' => 'die ausgegebene Kleidung sehen und Mängel melden',
+    ];
+
+    /** The code behind a scanned link, or null if unknown, expired, replaced or the child has left */
+    public function find(string $raw): ?AccessCode
+    {
+        if (! preg_match('/^'.self::TOKEN_PATTERN.'$/', $raw)) {
+            return null;
+        }
+        $code = AccessCode::with('user')->where('token_hash', hash('sha256', $raw))->where('expires_at', '>', now())->first();
+
+        return $code && $code->user && $this->eligible($code->user) ? $code : null;
+    }
+
+    /** The child's code has done its job once the child has signed in: it must not change a working login */
+    public function isDone(AccessCode $code): bool
+    {
+        return ! $code->isForParents() && $code->user->hasLogin() && $code->user->last_login_at !== null;
+    }
+
+    /** Stores the address as "to be confirmed", mails the link there and tells the admins (after the response) */
+    public function request(AccessCode $code, string $email, ?string $name = null): void
+    {
+        $email = MagicLinkService::normalize($email);
+        $child = $code->user;
+        if ($this->isDone($code)) {
+            throw ValidationException::withMessages(['email' => 'Dieser Zugang ist schon eingerichtet. Melde dich mit deiner E-Mail-Adresse an.']);
+        }
+        if ($code->isForParents()) {
+            $this->assertRoomForParent($child, $email);
+        }
+        $this->checkRateLimits($code, $email);
+
+        $previous = $this->pending($code, $email, $name)->pluck('email')->reject(fn (string $e) => $e === $email)->unique()->values()->all();
+        $taken = $this->isTaken($code, $email);
+        $raw = Str::random(64);
+
+        $request = DB::transaction(function () use ($code, $child, $email, $name, $taken, $raw) {
+            // A corrected address replaces the wrong one: the link that went there must not work any more
+            $this->pending($code, $email, $name)->each->delete();
+
+            return AccessRequest::create(['access_code_id' => $code->id, 'user_id' => $child->id, 'name' => $name, 'email' => $email,
+                'token_hash' => $taken ? null : hash('sha256', $raw), 'expires_at' => now()->addHours(self::CONFIRM_HOURS), 'created_at' => now()]);
+        });
+
+        defer(function () use ($request, $code, $taken, $raw, $previous) {
+            $sent = true;
+            try {
+                Notification::route('mail', $request->email)->notify($taken
+                    ? new AccessAddressTakenNotification(self::shortName($code->user), $code->isForParents())
+                    : new AccessConfirmNotification(self::shortName($code->user), $request->name, $raw, $request->expires_at));
+            } catch (Throwable $e) {
+                report($e);
+                $sent = false;
+            }
+            $this->tellAdmins(new AccessRequestedNotification($code->user, $code->isForParents(), $request->name, $request->email, $taken, $sent, $previous));
+        });
+    }
+
+    /** The open request behind a link from the mail, or null if unknown, expired, replaced or used */
+    public function findRequest(string $raw): ?AccessRequest
+    {
+        if (! preg_match('/^'.self::TOKEN_PATTERN.'$/', $raw)) {
+            return null;
+        }
+        $request = AccessRequest::with('code.user')->where('token_hash', hash('sha256', $raw))
+            ->whereNull('confirmed_at')->where('expires_at', '>', now())->first();
+
+        return $request && $request->code && $this->eligible($request->code->user) ? $request : null;
+    }
+
+    /**
+     * The owner of the address opened the link: the address is stored and signs in. A Kamerad of the Wehr
+     * who enters themself as parent keeps the own login: the link is no login there, null is returned.
+     */
+    public function confirm(string $raw, Request $http): User|Guardian|null
+    {
+        $invalid = fn () => throw ValidationException::withMessages(['token' => 'Dieser Link ist ungültig, abgelaufen oder schon benutzt. Scanne den QR-Code auf deinem Blatt noch einmal – oder melde dich an, wenn du den Zugang schon bestätigt hast.']);
+        $request = $this->findRequest($raw) ?? $invalid();
+
+        $account = DB::transaction(function () use ($request, $invalid) {
+            // Per child one after the other: address, number of parents and the claim are checked under the lock
+            $child = User::whereKey($request->user_id)->lockForUpdate()->firstOrFail();
+            $code = $request->code->setRelation('user', $child);
+            if (AccessRequest::whereKey($request->id)->whereNull('confirmed_at')->update(['confirmed_at' => now()]) === 0) {
+                $invalid();
+            }
+            if ($this->isDone($code)) {
+                $invalid();
+            }
+            if ($this->isTaken($code, $request->email)) {
+                throw ValidationException::withMessages(['token' => 'Diese E-Mail-Adresse wird inzwischen schon verwendet. Scanne den QR-Code noch einmal und nimm eine andere Adresse.']);
+            }
+
+            if (! $code->isForParents()) {
+                $child->update(['email' => $request->email]);
+                LoginToken::where('user_id', $child->id)->whereNull('used_at')->delete();
+
+                return $child;
+            }
+
+            $this->assertRoomForParent($child, $request->email, 'token');
+            $guardian = $this->guardian($child, $request->email)
+                ?? Guardian::create(['user_id' => $child->id, 'name' => (string) $request->name, 'email' => $request->email]);
+
+            return User::active()->whereRaw('lower(email) = ?', [$request->email])->exists() ? null : $guardian;
+        });
+
+        app(ActivityRecorder::class)->record('youth_confirmed', User::class, $request->user_id,
+            $request->code->user->name.($request->code->isForParents() ? ' (Eltern-Zugang)' : ''));
+
+        return $account ? $this->signIn($account, $http) : null;
+    }
+
+    /** Through the ordinary magic link, so everything a login does happens here too (checks, log, first login) */
+    private function signIn(User|Guardian $account, Request $http): User|Guardian
+    {
+        $raw = Str::random(64);
+        LoginToken::create([$account instanceof User ? 'user_id' : 'guardian_id' => $account->id, 'token_hash' => hash('sha256', $raw), 'expires_at' => now()->addMinute(), 'created_at' => now()]);
+
+        return app(MagicLinkService::class)->consumeToken($raw, $http);
+    }
+
+    /**
+     * For the admin page: the latest address per child and code that was not confirmed yet.
+     *
+     * @param  Collection<int, User>  $children
+     * @return Collection<array-key, \Illuminate\Database\Eloquent\Collection<int, AccessRequest>> keyed "<user id>.<kind>", newest first
+     */
+    public function openRequests(Collection $children): Collection
+    {
+        return AccessRequest::with('code')->whereIn('user_id', $children->pluck('id'))->whereNull('confirmed_at')
+            ->orderByDesc('id')->get()->groupBy(fn (AccessRequest $r) => $r->user_id.'.'.$r->code->kind)->toBase();
+    }
+
+    /**
+     * An address that can't be used here. Child: anyone else's login or a parent's address – the child would
+     * act as that parent. Parent: the login of a child, who would become its own (or a friend's) parent.
+     */
+    private function isTaken(AccessCode $code, string $email): bool
+    {
+        $user = User::whereRaw('lower(email) = ?', [$email])->first();
+        if ($code->isForParents()) {
+            return $user !== null && ($user->id === $code->user_id || $this->eligible($user));
+        }
+
+        return ($user !== null && $user->id !== $code->user_id) || Guardian::whereRaw('lower(email) = ?', [$email])->exists();
+    }
+
+    /**
+     * Open requests a new one replaces: of the child's code all; of the parents' code only those of the same
+     * parent (same address or name), because mother and father may both be at it.
+     *
+     * @return Collection<int, AccessRequest>
+     */
+    private function pending(AccessCode $code, string $email, ?string $name): Collection
+    {
+        return $code->requests()->whereNull('confirmed_at')->get()->toBase()
+            ->filter(fn (AccessRequest $r) => ! $code->isForParents() || $r->email === $email || mb_strtolower((string) $r->name) === mb_strtolower((string) $name))->values();
+    }
+
+    private function guardian(User $child, string $email): ?Guardian
+    {
+        return Guardian::where('user_id', $child->id)->whereRaw('lower(email) = ?', [$email])->first();
+    }
+
+    private function assertRoomForParent(User $child, string $email, string $field = 'email'): void
+    {
+        if (! $this->guardian($child, $email) && Guardian::where('user_id', $child->id)->count() >= self::MAX_GUARDIANS) {
+            throw ValidationException::withMessages([$field => 'Für dieses Kind sind schon '.self::MAX_GUARDIANS.' Erziehungsberechtigte eingetragen. Bitte wende dich an die Jugendfeuerwehr.']);
+        }
+    }
+
+    private function checkRateLimits(AccessCode $code, string $email): void
+    {
+        $limits = ['youth-access:code:'.$code->id => self::PER_CODE_HOUR, 'youth-access:email:'.hash('sha256', $email) => self::PER_ADDRESS_HOUR];
+        foreach ($limits as $key => $limit) {
+            if (RateLimiter::tooManyAttempts($key, $limit)) {
+                throw ValidationException::withMessages(['email' => 'Zu viele Versuche. Bitte warte eine Stunde oder sprich die Jugendfeuerwehr an.']);
+            }
+        }
+        foreach (array_keys($limits) as $key) {
+            RateLimiter::hit($key, 3600);
+        }
+    }
+
+    private function tellAdmins(AccessRequestedNotification $notification): void
+    {
+        foreach (User::active()->where('is_admin', true)->whereNotNull('email')->get() as $admin) {
+            try {
+                $admin->notify($notification);
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
+    }
+
+    /** "Finn Fackel" → "Finn F.": what a page shows that anyone with the sheet can open */
+    public static function shortName(User $child): string
+    {
+        $parts = preg_split('/\s+/', trim($child->name)) ?: [];
+
+        return count($parts) > 1 ? $parts[0].' '.mb_substr((string) end($parts), 0, 1).'.' : $child->name;
+    }
+
+    /** How far a child and its parents are, for the admin page */
+    public static function stateLabel(?Carbon $lastLogin, bool $hasAddress): string
+    {
+        return match (true) {
+            $lastLogin !== null => 'eingerichtet',
+            $hasAddress => 'Adresse eingetragen, noch nie angemeldet',
+            default => 'noch kein Zugang',
+        };
+    }
+}

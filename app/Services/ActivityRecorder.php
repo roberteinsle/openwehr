@@ -2,6 +2,8 @@
 
 namespace App\Services;
 
+use App\Models\AccessCode;
+use App\Models\AccessRequest;
 use App\Models\ActivityLog;
 use App\Models\Alarm;
 use App\Models\EmailChangeRequest;
@@ -49,7 +51,7 @@ class ActivityRecorder
      * its own access log, so its health data never lands here.
      */
     private const SKIP = [
-        ActivityLog::class, MailLog::class, LoginToken::class, PushSubscription::class, EmailChangeRequest::class, UserModulePreference::class,
+        ActivityLog::class, MailLog::class, LoginToken::class, AccessCode::class, AccessRequest::class, PushSubscription::class, EmailChangeRequest::class, UserModulePreference::class,
         FeedToken::class, BookingCommentRevision::class, DefectEvent::class, EquipmentEvent::class, DiveraRequest::class,
         VerbandbuchEntry::class, VerbandbuchSignature::class, VerbandbuchAmendment::class, VerbandbuchAccessLog::class,
         AtemschutzReading::class, AtemschutzWarning::class, Exposure::class, ExposureEvent::class, ExposureDismissal::class, LicensePhoto::class, FahrzeugStatusEvent::class, FahrtenbuchRevision::class, WasserkarteStatusEvent::class,

@@ -4,6 +4,8 @@ use App\Http\Controllers\Auth\DemoLoginController;
 use App\Http\Controllers\Auth\EmailChangeController;
 use App\Http\Controllers\Auth\MagicLinkController;
 use App\Http\Controllers\ScanController;
+use App\Http\Controllers\YouthAccessController;
+use App\Http\Controllers\YouthAccessSheetController;
 use App\Livewire\Parents\Overview;
 use App\Livewire\Profile\Hours;
 use App\Models\Contact;
@@ -15,6 +17,7 @@ use App\Services\HoursRegistry;
 use App\Services\Impersonation;
 use App\Services\MagicLinkService;
 use App\Services\OrganizationSettings;
+use App\Services\YouthAccess;
 use App\Support\DisplayToken;
 use App\Support\HoursCsv;
 use App\Support\QrCode;
@@ -67,6 +70,15 @@ Route::name('auth.')->group(function () {
     });
 });
 
+// Zugangsblatt of the Jugendfeuerwehr: the scanned code asks for the e-mail address, the link in the mail
+// confirms it (GET shows a button, POST acts). Tokens of the wrong shape are a 404
+Route::middleware('throttle:youth-access')->name('youth-access.')->group(function () {
+    Route::get('/zugang/{code}', [YouthAccessController::class, 'show'])->where('code', YouthAccess::TOKEN_PATTERN)->name('show');
+    Route::post('/zugang/{code}', [YouthAccessController::class, 'store'])->where('code', YouthAccess::TOKEN_PATTERN)->name('store');
+    Route::get('/zugang/bestaetigen/{token}', [YouthAccessController::class, 'showConfirm'])->where('token', YouthAccess::TOKEN_PATTERN)->name('confirm');
+    Route::post('/zugang/bestaetigen/{token}', [YouthAccessController::class, 'confirm'])->where('token', YouthAccess::TOKEN_PATTERN)->name('consume');
+});
+
 // -----------------------------------------------------------------------
 // Authenticated routes
 // -----------------------------------------------------------------------
@@ -90,6 +102,8 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         return view('pages.push-poster', ['org' => $org->name(), 'url' => $url, 'qr' => QrCode::dataUri($url, 480, 8)]);
     })->name('push.poster');
+    // The Zugangsblätter of the Jugendfeuerwehr as A4 PDF: one child, one Abteilung or everyone
+    Route::get('/admin/zugangsblaetter', YouthAccessSheetController::class)->middleware('throttle:20,1')->name('youth-access.sheets');
     // After the first login: the steps that make the app useful
     Route::get('/willkommen', fn () => view('pages.welcome'))->name('welcome');
     // The Bestand across modules: one search and scan field (barcode, QR, RFID, NFC) and the Ersatzbeschaffung
