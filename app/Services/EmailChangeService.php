@@ -78,7 +78,9 @@ class EmailChangeService
         $oldEmail = $user->email;
 
         DB::transaction(function () use ($user, $request) {
+            $user->ownAddressChange = true;
             $user->update(['email' => $request->new_email]);
+            $user->ownAddressChange = false;
             $request->delete();
             // Login links already sent to the old address must not work any more
             LoginToken::where('user_id', $user->id)->whereNull('used_at')->delete();

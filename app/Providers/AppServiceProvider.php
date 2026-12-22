@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureModuleAccess;
 use App\Http\Middleware\EnsureParent;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\Contact;
+use App\Models\Guardian;
 use App\Models\User;
 use App\Services\ActivityRecorder;
 use App\Services\AlarmRegistry;
@@ -21,6 +22,7 @@ use App\Services\ModuleRegistry;
 use App\Services\MonitorRegistry;
 use App\Services\OccasionRegistry;
 use App\Services\OrganizationSettings;
+use App\Services\ParentAccess;
 use App\Services\ParentRegistry;
 use App\Services\PersonnelFileRegistry;
 use App\Services\PushService;
@@ -34,6 +36,7 @@ use App\Services\VehicleBookingRegistry;
 use App\Support\Demo;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
@@ -133,6 +136,13 @@ class AppServiceProvider extends ServiceProvider
         foreach (['created', 'updated', 'deleted'] as $event) {
             Event::listen("eloquent.{$event}: *", fn (string $name, array $payload) => app(ActivityRecorder::class)->handle($name, $payload));
         }
+
+        // The Eltern-Login belongs to the address it was made with
+        Event::listen(Login::class, function (Login $event) {
+            if ($event->guard === 'guardian' && $event->user instanceof Guardian) {
+                ParentAccess::rememberAddress($event->user);
+            }
+        });
 
         // Every entry under the bell also goes as push to the Kamerad's devices
         // Admin "Analyse": last run and failures of every scheduled command

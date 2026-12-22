@@ -4,12 +4,16 @@ use App\Filament\Resources\UserResource\Pages\EditUser;
 use App\Livewire\Profile\Devices;
 use App\Livewire\Profile\PushSettings;
 use App\Models\ActivityLog;
+use App\Models\LoginToken;
 use App\Models\PushSubscription;
 use App\Models\User;
+use App\Notifications\EmailChangeConfirmNotification;
 use App\Services\DeviceSessions;
+use App\Services\EmailChangeService;
 use App\Services\Impersonation;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 const DEVICE_TEST_IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -152,4 +156,41 @@ test('a push device remembers the session it was switched on in', function () {
         ->call('subscribe', ['endpoint' => 'https://push.example.com/new', 'keys' => ['p256dh' => 'BPublicKeyOfTheBrowser', 'auth' => 'authsecret']], DEVICE_TEST_IPHONE);
 
     expect(PushSubscription::where('user_id', $this->hanna->id)->value('session_id'))->not->toBeNull();
+});
+
+test('an admin gives a Kamerad another address: sessions, passkeys and open links of the old login end', function () {
+    deviceSession($this->hanna, str_repeat('a', 40));
+    deviceSession($this->bernd, str_repeat('b', 40));
+    devicePush($this->hanna, null, 'https://push.example.com/a');
+    LoginToken::create(['user_id' => $this->hanna->id, 'token_hash' => str_repeat('0', 64), 'expires_at' => now()->addHour(), 'created_at' => now()]);
+    $this->hanna->passkeys()->create(['name' => 'Handy', 'credential_id' => 'abc', 'credential' => ['x' => 'y']]);
+
+    Livewire::actingAs(User::factory()->create(['is_admin' => true]))->test(EditUser::class, ['record' => $this->hanna->getRouteKey()])
+        ->fillForm(['email' => 'hanna@example.org'])->call('save')->assertHasNoFormErrors();
+
+    expect(DB::table('sessions')->pluck('user_id')->all())->toBe([$this->bernd->id])
+        ->and(PushSubscription::count())->toBe(0)->and(LoginToken::count())->toBe(0)
+        ->and($this->hanna->passkeys()->count())->toBe(0)
+        ->and($this->hanna->fresh()->remember_token)->not->toBe('old-token')
+        ->and(ActivityLog::where('event', 'logout_all')->sole()->subject_id)->toBe($this->hanna->id);
+});
+
+test('other changes, upper case and the own confirmed address keep the devices', function () {
+    deviceSession($this->hanna, str_repeat('a', 40));
+    $this->hanna->update(['name' => 'Hanna H. Hydrant']);
+    $this->hanna->update(['email' => mb_strtoupper($this->hanna->email)]);
+
+    Notification::fake();
+    app(EmailChangeService::class)->request($this->hanna, 'hanna@example.org');
+    $token = null;
+    Notification::assertSentOnDemand(EmailChangeConfirmNotification::class, function ($n) use (&$token) {
+        $token = (new ReflectionProperty($n, 'rawToken'))->getValue($n);
+
+        return true;
+    });
+    $this->post(route('auth.email-change.consume', $token))->assertOk();
+
+    expect($this->hanna->fresh()->email)->toBe('hanna@example.org')
+        ->and(DB::table('sessions')->where('user_id', $this->hanna->id)->count())->toBe(1)
+        ->and($this->hanna->fresh()->remember_token)->toBe('old-token');
 });

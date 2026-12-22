@@ -197,3 +197,23 @@ test('Termine are in the main column, Ausrüstung and Ansprechpartner beside the
     $this->get(route('parents.child', $this->pia))->assertOk()->assertSee('data-parent-main', false)
         ->assertDontSee('data-parent-aside', false)->assertDontSee('lg:grid-cols-5', false);
 });
+
+test('an admin corrects the address of a parent: the login with the old one ends, the new one needs its own', function () {
+    LoginToken::create(['guardian_id' => $this->mum->id, 'token_hash' => str_repeat('0', 64), 'expires_at' => now()->addHour(), 'created_at' => now()]);
+    Auth::guard('guardian')->login($this->mum, remember: true);
+    $remember = $this->mum->fresh()->remember_token;
+    $this->get(route('parents.index'))->assertOk();
+
+    // The same address written differently, or another phone number, changes nothing
+    Guardian::find($this->mum->id)->update(['email' => 'Petra@example.com', 'phone' => '0170 1234567']);
+    Auth::forgetGuards();
+    $this->get(route('parents.child', $this->paul))->assertOk();
+    expect(LoginToken::count())->toBe(1);
+
+    Guardian::find($this->mum->id)->update(['email' => 'paula@example.com']);
+    Auth::forgetGuards();
+    $this->get(route('parents.child', $this->paul))->assertRedirect(route('auth.magic-link.form'));
+    expect(Auth::guard('guardian')->check())->toBeFalse()
+        ->and(LoginToken::count())->toBe(0)
+        ->and($this->mum->fresh()->remember_token)->not->toBe($remember);
+});

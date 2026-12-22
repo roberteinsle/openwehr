@@ -533,3 +533,17 @@ test('an upload probe against the login form is a bad request, not an error for 
     expect(fn () => Livewire::test(LoginForm::class)->call('_startUpload', 'email', [['name' => 'x.php', 'size' => 1, 'type' => 'text/plain']], false))
         ->toThrow(MissingFileUploadsTraitException::class);
 });
+
+test('codes sent at the same moment count too: the counter decides, not the look before', function () {
+    Notification::fake();
+    $user = User::factory()->create(['email' => 'hanna@example.com']);
+    Livewire::test(LoginForm::class)->set('email', 'hanna@example.com')->call('submit');
+    $code = loginCode($user);
+
+    // Ten others were counted between the look at the limit and the own count
+    RateLimiter::shouldReceive('tooManyAttempts')->andReturn(false);
+    RateLimiter::shouldReceive('hit')->andReturn(11);
+    expect(fn () => app(MagicLinkService::class)->consumeCode('hanna@example.com', $code, Request::create('/')))
+        ->toThrow(ValidationException::class, 'Zu viele Versuche');
+    $this->assertGuest();
+});

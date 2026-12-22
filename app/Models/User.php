@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\MemberGender;
 use App\Enums\MemberStatus;
 use App\Filament\ModuleAreas;
+use App\Services\DeviceSessions;
+use App\Services\MagicLinkService;
 use App\Services\ModuleAccess;
 use App\Services\ModuleRegistry;
 use Database\Factories\UserFactory;
@@ -18,6 +20,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\PasskeyAuthenticatable;
@@ -87,6 +90,9 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
 
     // status is the source of truth; is_active (login allowed) follows it. Writes to is_active
     // alone (factories, app:ensure-admins) are mapped back onto the status.
+    /** Set while the Kamerad's own, confirmed change of address is saved (EmailChangeService); not a column */
+    public bool $ownAddressChange = false;
+
     protected static function booted(): void
     {
         static::saving(function (User $user) {
@@ -99,6 +105,15 @@ class User extends Authenticatable implements FilamentUser, HasAvatar, PasskeyUs
                     default => MemberStatus::Inactive,
                 };
                 $user->is_active ??= true;
+            }
+        });
+
+        // Another address from someone else means another login; the own change (confirmed by mail) keeps the devices
+        static::updated(function (User $user) {
+            $normalize = fn (mixed $email) => MagicLinkService::normalize((string) $email);
+            if ($user->wasChanged('email') && $normalize($user->getOriginal('email')) !== $normalize($user->email)
+                && ! $user->ownAddressChange && Auth::guard('web')->id() !== $user->id) {
+                app(DeviceSessions::class)->addressReplaced($user);
             }
         });
     }

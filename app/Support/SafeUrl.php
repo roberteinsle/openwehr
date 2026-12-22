@@ -9,7 +9,7 @@ use RuntimeException;
 
 /**
  * Outbound requests to addresses a user typed in (e.g. external calendars): only http(s) on the
- * standard ports, only to public IP addresses, the resolved address pinned for the request (no DNS
+ * standard ports, only to public IP addresses (no private, reserved or shared VPN ranges), the resolved address pinned for the request (no DNS
  * rebinding) and every redirect checked again – so nobody can make the server reach its database,
  * the cloud metadata service or other internal hosts (SSRF). Errors say "not reachable", nothing more.
  */
@@ -54,7 +54,7 @@ class SafeUrl
         }
         $ips = filter_var(trim($host, '[]'), FILTER_VALIDATE_IP) !== false ? [trim($host, '[]')]
             : (self::$resolver ? (self::$resolver)($host) : self::resolve($host));
-        $public = array_values(array_filter($ips, fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false));
+        $public = array_values(array_filter($ips, fn ($ip) => filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) !== false));
         if ($ips === [] || count($public) !== count($ips)) {
             throw new RuntimeException('Die Adresse ist nicht erreichbar.');
         }
