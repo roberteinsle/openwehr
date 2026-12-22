@@ -11,7 +11,9 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Validation\Rules\Unique;
 use Modules\Kleiderkammer\src\Models\ItemGroup;
+use Modules\Kleiderkammer\src\Models\ItemType;
 
+/** @method ItemType getOwnerRecord() */
 class GroupsRelationManager extends RelationManager
 {
     protected static string $relationship = 'groups';

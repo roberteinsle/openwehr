@@ -371,7 +371,11 @@ class RegistrationService
         return $sent;
     }
 
-    /** Ausbildungsleiter, or the admins if nobody holds the role */
+    /**
+     * Ausbildungsleiter, or the admins if nobody holds the role
+     *
+     * @return EloquentCollection<int, User>
+     */
     public function managers(): EloquentCollection
     {
         $managers = User::active()

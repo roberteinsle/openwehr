@@ -52,8 +52,8 @@ class KleiderkammerServiceProvider extends ServiceProvider
     {
         // The core User model doesn't know this module; attach the equipment relations here.
         User::resolveRelationUsing('kleiderkammerIssuances', fn (User $user) => $user->hasMany(IssuedItem::class));
-        User::resolveRelationUsing('kleiderkammerItems', fn (User $user) => $user->hasMany(IssuedItem::class)->whereNull('returned_at'));
-        User::resolveRelationUsing('kleiderkammerSizes', fn (User $user) => $user->hasMany(MemberSize::class));
+        User::resolveRelationUsing('kleiderkammerItems', fn (User $user) => IssuedItem::openOf($user));
+        User::resolveRelationUsing('kleiderkammerSizes', fn (User $user) => MemberSize::of($user));
 
         $base = __DIR__;
 

@@ -7,6 +7,7 @@ use App\Services\OrganizationSettings;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\URL;
+use LogicException;
 use Modules\Kalender\src\Models\Event;
 
 /**
@@ -25,6 +26,10 @@ class GuardianCopyNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        if (! method_exists($this->original, 'toMail')) {
+            throw new LogicException($this->original::class.' has no mail to copy.');
+        }
+
         /** @var MailMessage $original */
         $original = $this->original->toMail($this->child);
         $mail = (new MailMessage)

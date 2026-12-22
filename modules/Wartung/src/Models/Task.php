@@ -48,6 +48,7 @@ class Task extends Model
         return $query->where('status', 'open');
     }
 
+    /** @param  Builder<self>  $query */
     public function scopeOverdue(Builder $query): Builder
     {
         return $query->open()->where('due_on', '<', now('Europe/Berlin')->toDateString());

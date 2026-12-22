@@ -10,8 +10,13 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Modules\Ausruestung\src\Models\Category;
 use Modules\Ausruestung\src\Models\Compartment;
+use Modules\Ausruestung\src\Models\Location;
 
-/** Geräteräume of a vehicle (G1, G2, Dach …) with their Soll-Beladung */
+/**
+ * Geräteräume of a vehicle (G1, G2, Dach …) with their Soll-Beladung
+ *
+ * @method Location getOwnerRecord()
+ */
 class CompartmentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'compartments';

@@ -16,6 +16,16 @@ class IssuedItem extends Model
 
     protected $table = 'kk_issued_items';
 
+    /**
+     * What $user has right now; also the relation kleiderkammerItems on the core User (service provider)
+     *
+     * @return HasMany<self, User>
+     */
+    public static function openOf(User $user): HasMany
+    {
+        return $user->hasMany(self::class)->whereNull('returned_at');
+    }
+
     protected $fillable = [
         'store_id',
         'user_id',

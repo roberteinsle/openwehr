@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use Modules\Kleiderkammer\src\Models\IssuedItem;
 use Modules\Kleiderkammer\src\Services\EquipmentMessageService;
 
 Route::prefix('kleiderkammer')->name('kleiderkammer.')
@@ -10,7 +11,7 @@ Route::prefix('kleiderkammer')->name('kleiderkammer.')
         Route::get('/', function () {
             /** @var User $user */
             $user = auth()->user();
-            $items = $user->kleiderkammerItems()
+            $items = IssuedItem::openOf($user)
                 ->with(['item.itemType', 'item.size', 'item.group', 'itemType', 'size', 'group', 'messages'])
                 ->orderByDesc('issued_at')
                 ->get();

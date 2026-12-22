@@ -162,6 +162,7 @@ class Announcement extends Model
         return $query->whereHas('parentGroups', fn ($g) => $g->whereIn('groups.id', $child->groups()->pluck('groups.id')));
     }
 
+    /** @param  Builder<self>  $query */
     public function scopeVisibleTo(Builder $query, User $user): Builder
     {
         return $query->current()->for($user)

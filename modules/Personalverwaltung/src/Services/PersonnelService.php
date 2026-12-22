@@ -80,7 +80,11 @@ class PersonnelService
         return DB::table('pm_scopes')->where('user_id', $user->id)->pluck('group_id')->map(fn ($id) => (int) $id)->all();
     }
 
-    /** The Kameraden whose file $manager may open */
+    /**
+     * The Kameraden whose file $manager may open
+     *
+     * @return Builder<User>
+     */
     public static function visibleMembers(User $manager): Builder
     {
         $scope = self::scopeOf($manager);
@@ -582,20 +586,24 @@ class PersonnelService
                     'date' => ($d = $since('function', $f->id, $u->id)) ? Carbon::parse($d) : null]))->values()->all(),
             'dienstgrade' => User::whereIn('id', $active)->whereNotNull('rank')->orderBy('name')->get()
                 ->sortBy(fn (User $u) => [...FireRanks::sortKey($u->rank), $u->name])
-                ->map(fn (User $u) => ['group' => $u->rank, 'name' => $u->name, 'detail' => $u->groups()->pluck('name')->implode(', '), 'date' => $u->rank_since])->values()->all(),
+                ->map(fn (User $u) => ['group' => (string) $u->rank, 'name' => $u->name, 'detail' => $u->groups()->pluck('name')->implode(', '), 'date' => $u->rank_since])->values()->all(),
             'befoerderungen' => HistoryEntry::with('user')->where('kind', 'rank')->whereIn('user_id', $ids)
                 ->whereNotIn('id', HistoryEntry::where('kind', 'rank')->selectRaw('min(id)')->groupBy('user_id'))
                 ->whereBetween('since', [$from->toDateString(), $to->toDateString()])->orderBy('since')->get()
-                ->map(fn (HistoryEntry $e) => ['group' => $e->since->format('Y'), 'name' => $e->user?->name ?? '', 'detail' => $e->label, 'date' => $e->since])->all(),
+                ->map(fn (HistoryEntry $e) => ['group' => $e->since->format('Y'), 'name' => $e->user?->name ?? '', 'detail' => $e->label, 'date' => $e->since])->values()->all(),
             'ehrungen' => Honor::with('user')->whereIn('user_id', $ids)->whereBetween('awarded_on', [$from->toDateString(), $to->toDateString()])->orderBy('awarded_on')->get()
-                ->map(fn (Honor $h) => ['group' => $h->title, 'name' => $h->user?->name ?? '', 'detail' => (string) $h->awarded_by, 'date' => $h->awarded_on])->all(),
+                ->map(fn (Honor $h) => ['group' => $h->title, 'name' => $h->user?->name ?? '', 'detail' => (string) $h->awarded_by, 'date' => $h->awarded_on])->values()->all(),
             default => throw ValidationException::withMessages(['report' => 'Unbekannte Auswertung.']),
         };
     }
 
     // ─── Sammelverarbeitung ──────────────────────────────────────────────────
 
-    /** The Kameraden of $ids this Personalverwalter may edit */
+    /**
+     * The Kameraden of $ids this Personalverwalter may edit
+     *
+     * @return EloquentCollection<int, User>
+     */
     private function editable(User $by, array $ids): EloquentCollection
     {
         $this->assertManager($by);

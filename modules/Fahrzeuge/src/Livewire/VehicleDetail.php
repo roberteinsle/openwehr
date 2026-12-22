@@ -45,7 +45,7 @@ class VehicleDetail extends Component
 
     public bool $recording = false;
 
-    /** @var array{deadline_id: string, kind: string, title: string, done_on: string, mileage_km: string, cost: string, provider: string, notes: string} */
+    /** @var array{}|array{deadline_id: string, kind: string, title: string, done_on: string, mileage_km: string, cost: string, provider: string, notes: string, invoice_number: string, result: string} */
     public array $record = [];
 
     /** @var array<int, TemporaryUploadedFile> */

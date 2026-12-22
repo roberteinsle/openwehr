@@ -145,7 +145,7 @@ class CatalogImporter
             $link = $xpath->query('.//a[contains(@href, "lehrgangx=")]', $tr)->item(0);
             $bold = $cells->count() > 1 ? $cells[1]->getElementsByTagName('b')->item(0) : null;
 
-            if (! $link || ! $bold || ($courseName = $this->text($bold)) === '') {
+            if (! $link instanceof DOMElement || ! $bold || ($courseName = $this->text($bold)) === '') {
                 continue;
             }
 

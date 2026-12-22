@@ -7,10 +7,13 @@ use App\Support\Terms;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * One entry of the Diensthistorie: a stage (Dienstgrad, Abteilung, Funktion, Status) from – until, an Ereignis
  * on one day (Verpflichtung, Ernennung, Versetzung …) or a Dienstzeit in another Wehr, which counts as Dienstzeit.
+ *
+ * @property ?Carbon $since
  */
 class HistoryEntry extends Model
 {

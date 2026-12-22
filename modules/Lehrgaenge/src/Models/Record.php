@@ -13,6 +13,8 @@ use Modules\Lehrgaenge\src\Services\RegistrationService;
  * A Kamerad and one Lehrgang: Interesse gemeldet → bestätigt (the Ausbildungsleiter has entered the
  * days) → absolviert. Until then the Kamerad can cancel; the cancellation is kept with its reason.
  * An Interesse the Ausbildungsleiter has registered in fox112 stays 'requested' with waitlisted_at (Warteliste).
+ *
+ * @property ?Carbon $completed_on
  */
 class Record extends Model
 {

@@ -5,9 +5,14 @@ namespace Modules\Einsatzbericht\src\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 use Modules\Fahrzeugbuchung\src\Models\Vehicle;
 
-/** A vehicle on the Einsatz with its times; or the Bereitschaft at the Gerätehaus */
+/**
+ * A vehicle on the Einsatz with its times; or the Bereitschaft at the Gerätehaus
+ *
+ * @property ?Carbon $departed_at
+ */
 class ReportVehicle extends Model
 {
     public const TIMES = ['departed_at' => 'Ausgerückt', 'arrived_at' => 'An Einsatzstelle', 'left_at' => 'Ab Einsatzstelle', 'returned_at' => 'Wieder im Gerätehaus'];

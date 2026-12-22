@@ -5,11 +5,22 @@ namespace Modules\Kleiderkammer\src\Models;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** A member's clothing size for one item type ("Konfektionsgröße"). */
 class MemberSize extends Model
 {
     protected $table = 'kk_member_sizes';
+
+    /**
+     * The sizes of $user; also the relation kleiderkammerSizes on the core User (service provider)
+     *
+     * @return HasMany<self, User>
+     */
+    public static function of(User $user): HasMany
+    {
+        return $user->hasMany(self::class);
+    }
 
     protected $fillable = [
         'user_id',

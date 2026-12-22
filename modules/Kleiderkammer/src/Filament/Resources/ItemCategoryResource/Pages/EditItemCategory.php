@@ -6,7 +6,9 @@ use Filament\Actions;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Modules\Kleiderkammer\src\Filament\Resources\ItemCategoryResource;
+use Modules\Kleiderkammer\src\Models\ItemCategory;
 
+/** @property ItemCategory $record */
 class EditItemCategory extends EditRecord
 {
     protected static string $resource = ItemCategoryResource::class;

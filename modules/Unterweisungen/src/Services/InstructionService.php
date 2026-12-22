@@ -202,7 +202,7 @@ class InstructionService
             ->filter(fn ($row) => $row['required'] || $row['last'])->values();
     }
 
-    /** @return array{users: EloquentCollection, topics: EloquentCollection, cells: array} active Kameraden × active kinds */
+    /** @return array{users: EloquentCollection<int, User>, topics: EloquentCollection<int, Topic>, cells: array} active Kameraden × active kinds */
     public function matrix(?int $groupId = null): array
     {
         $users = User::active()->with(['groups', 'functions'])->when($groupId, fn ($q) => $q->whereHas('groups', fn ($g) => $g->whereKey($groupId)))->orderBy('name')->get();
