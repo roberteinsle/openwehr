@@ -55,6 +55,18 @@ test('changes are logged with who did what: created, changed fields, deleted', f
         ->and(ActivityLog::typeLabel(Group::class))->toBe('Abteilung');
 });
 
+test('the list shows what changed, old and new value', function () {
+    $this->actingAs($this->admin);
+    $group = Group::create(['name' => 'Jugendfeuerwehr', 'sort_order' => 1]);
+    $group->update(['name' => 'Jugendfeuerwehr Musterstadt']);
+
+    // Read again: a fresh record has no Eloquent changes of its own
+    $log = ActivityLog::where('event', 'updated')->firstOrFail();
+    expect($log->changesSummary())->toBe('name: Jugendfeuerwehr → Jugendfeuerwehr Musterstadt');
+
+    Livewire::test(ListLogs::class)->assertTableColumnStateSet('changes', 'name: Jugendfeuerwehr → Jugendfeuerwehr Musterstadt', $log);
+});
+
 test('changes of the Kameraden in modules are logged with the module name', function () {
     $this->actingAs($this->hanna);
     $booking = Booking::factory()->create(['user_id' => $this->hanna->id]);

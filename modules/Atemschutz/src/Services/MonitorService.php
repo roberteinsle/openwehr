@@ -126,7 +126,7 @@ class MonitorService
     /**
      * Register a Trupp. Members are pool Kameraden (user_id) or guests from another Wehr (name).
      *
-     * @param  list<array{user_id?: ?int, name?: ?string, start_pressure: int|string, is_leader?: bool, override?: bool}>  $members
+     * @param  list<array{user_id?: ?int, name?: ?string, start_pressure?: int|string|null, is_leader?: bool, override?: bool}>  $members
      */
     public function registerTeam(User $by, Operation $operation, string $name, ?string $task, array $members, bool $csa = false): Team
     {
@@ -156,7 +156,7 @@ class MonitorService
                 throw ValidationException::withMessages(["members.$i" => 'Bitte den Flaschendruck (bar) angeben.']);
             }
             $user = filled($m['user_id'] ?? null) ? User::find((int) $m['user_id']) : null;
-            $name = $user?->name ?? trim((string) ($m['name'] ?? ''));
+            $name = $user->name ?? trim((string) ($m['name'] ?? ''));
             if ($name === '') {
                 throw ValidationException::withMessages(["members.$i" => 'Bitte einen Geräteträger wählen oder den Namen angeben.']);
             }
@@ -219,7 +219,7 @@ class MonitorService
     /**
      * Pressures from the radio: a check, the target reached or the end (Atemschutz abgelegt).
      *
-     * @param  array<int, int|string>  $pressures  by team member id
+     * @param  array<int, int|string|null>  $pressures  by team member id
      */
     public function recordPressures(User $by, Team $team, array $pressures, string $kind = 'check'): void
     {
@@ -291,7 +291,7 @@ class MonitorService
         $elapsed = $team->started_at ? (int) floor($team->started_at->diffInSeconds($team->ended_at ?? $now) / 60) : null;
 
         $latest = $readings->groupBy('team_member_id')->map(fn ($r) => $r->last());
-        $current = $members->mapWithKeys(fn (TeamMember $m) => [$m->id => (int) ($latest[$m->id]?->pressure ?? $m->start_pressure)])->all();
+        $current = $members->mapWithKeys(fn (TeamMember $m) => [$m->id => (int) ($latest[$m->id]->pressure ?? $m->start_pressure)])->all();
         $lowest = $current ? min($current) : 0;
         $lastAt = $readings->max('recorded_at') ?? $team->started_at;
         $sinceReading = $lastAt && $team->isActive() ? $lastAt->diffInSeconds($now) / 60 : 0;

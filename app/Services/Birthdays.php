@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
@@ -21,12 +22,14 @@ class Birthdays
             ->when($onlyShown, fn ($q) => $q->where('show_birthday', true))
             ->get()
             ->map(function (User $user) use ($today) {
-                $next = $this->inYear($user->birth_date, $today->year);
+                /** @var CarbonInterface $birth never null, see the query */
+                $birth = $user->birth_date;
+                $next = $this->inYear($birth, $today->year);
                 if ($next->lt($today)) {
-                    $next = $this->inYear($user->birth_date, $today->year + 1);
+                    $next = $this->inYear($birth, $today->year + 1);
                 }
 
-                return ['user' => $user, 'date' => $next, 'age' => $next->year - $user->birth_date->year, 'days' => (int) $today->diffInDays($next)];
+                return ['user' => $user, 'date' => $next, 'age' => $next->year - $birth->year, 'days' => (int) $today->diffInDays($next)];
             })
             ->sortBy([['days', 'asc'], fn ($a, $b) => strcmp($a['user']->name, $b['user']->name)])
             ->take($limit)
@@ -41,7 +44,7 @@ class Birthdays
         return $all->isEmpty() ? $all : $all->where('days', $all->first()['days'])->values();
     }
 
-    private function inYear(Carbon $birth, int $year): Carbon
+    private function inYear(CarbonInterface $birth, int $year): Carbon
     {
         $day = $birth->month === 2 && $birth->day === 29 && ! Carbon::create($year)->isLeapYear() ? 28 : $birth->day;
 

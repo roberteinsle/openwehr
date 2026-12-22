@@ -7,6 +7,11 @@ parameters:
     level: 5
     # Read the casts() method of the models; otherwise Larastan sees only its native return type and every cast is lost
     parseModelCastsMethod: true
+    # Switches changed in the code: neither value makes the code behind it dead
+    dynamicConstantNames:
+        - App\Support\MemberFields::PHONE
+        - App\Support\MemberFields::BIRTH_DATE
+        - App\Support\MemberFields::ADDRESS
     paths:
         - app
         - modules

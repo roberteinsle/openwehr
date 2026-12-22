@@ -37,7 +37,7 @@ class ManageModules extends Page implements HasTable
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->is_admin ?? false;
+        return (bool) auth()->user()?->is_admin;
     }
 
     public function mount(): void

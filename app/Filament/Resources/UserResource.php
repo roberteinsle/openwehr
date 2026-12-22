@@ -262,7 +262,7 @@ class UserResource extends Resource
                                 if ($record) {
                                     $component->state(ModuleAccess::effective($record, $key));
                                 } else {
-                                    $component->state(Module::find($key)?->auto_assign ?? false);
+                                    $component->state((bool) Module::find($key)?->auto_assign);
                                 }
                             });
 
@@ -490,6 +490,7 @@ class UserResource extends Resource
 
                 Actions\DeleteBulkAction::make()
                     ->action(function (Collection $records): void {
+                        /** @var Collection<int, User> $records */
                         $kept = $records->reject(fn (User $user) => static::deleteIfUnreferenced($user));
 
                         $kept->isEmpty()
@@ -571,7 +572,7 @@ class UserResource extends Resource
         return checkdate($month, $day, $year);
     }
 
-    /** @param  class-string<\BackedEnum>  $enum */
+    /** @param  class-string<MemberStatus|MemberGender>  $enum */
     private static function enumOptions(string $enum): array
     {
         return collect($enum::cases())->mapWithKeys(fn ($case) => [$case->value => $case->label()])->all();

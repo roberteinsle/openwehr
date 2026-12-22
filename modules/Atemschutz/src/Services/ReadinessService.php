@@ -21,6 +21,12 @@ use Throwable;
  * Lehrgang "Atemschutzgeräteträger…" and Belastungsübungen recorded there count too; when the
  * Einsatzbericht is on, every Einsatz in which the Kamerad is marked "unter Atemschutz" counts as
  * Einsatz under Atemschutz, also without an Überwachung.
+ *
+ * csa is null for Kameraden who are no CSA-Träger.
+ *
+ * @phpstan-type Item array{ok: bool, until: ?Carbon, last: ?Carbon, source: ?string}
+ * @phpstan-type CsaState array{ready: bool, items: array{csa: Item, csa_uebung: Item}, reasons: list<string>, soon: bool}
+ * @phpstan-type State array{wearer: Wearer, ready: bool, soon: bool, reasons: list<string>, items: array<string, Item>, csa: ?CsaState}
  */
 class ReadinessService
 {
@@ -52,8 +58,7 @@ class ReadinessService
     }
 
     /**
-     * @return Collection<int, array{wearer: Wearer, ready: bool, soon: bool, reasons: list<string>, items: array<string, array{ok: bool, until: ?Carbon, last: ?Carbon, source: ?string}>}>
-     *                                                                                                                                                                                       keyed by user id
+     * @return Collection<int, State> keyed by user id
      */
     public function forWearers(Collection $wearers): Collection
     {
@@ -86,7 +91,7 @@ class ReadinessService
             collect([$csaTrainings[$w->user_id] ?? null, $csaTeams[$w->user_id] ?? null])->filter()->max())]);
     }
 
-    /** @return array{wearer: Wearer, ready: bool, soon: bool, reasons: list<string>, items: array<string, array{ok: bool, until: ?Carbon, last: ?Carbon, source: ?string}>} */
+    /** @return State */
     public function forWearer(Wearer $wearer): array
     {
         return $this->forWearers(collect([$wearer]))->first();
@@ -183,6 +188,7 @@ class ReadinessService
         return $digest->count();
     }
 
+    /** @return State */
     private function evaluate(Wearer $wearer, Collection $own, ?string $lastTeam, array $lq, ?string $lastCsa = null): array
     {
         $today = self::today();
