@@ -8,13 +8,19 @@ use Throwable;
 
 /**
  * Dienstgrade der Freiwilligen Feuerwehr in aufsteigender Reihenfolge, je Geschlecht, as one preset per
- * Bundesland. The Wehr chooses its Bundesland under Admin → Einstellungen (setting "org_state"); without
- * one Schleswig-Holstein applies (the list openwehr always had). Ranks are stored as text on the member, so switching the preset never changes
- * a stored value; a rank that is not on the new list stays until someone picks another.
+ * Bundesland (Germany and Austria). The Wehr chooses its Bundesland under Admin → Einstellungen (setting
+ * "org_state"); without one Schleswig-Holstein applies (the list openwehr always had). Ranks are stored as
+ * text on the member, so switching the preset never changes a stored value; a rank that is not on the new
+ * list stays until someone picks another.
  *
  * Each preset names its source. "checked" is false where only a secondary source or a brochure could be
  * read; the admin select marks those with "(bitte prüfen)". "candidates" is the number of Anwärter steps
- * at the start of the list (0 where the Land has none).
+ * at the start of the list (0 where the Land has none; in Austria the Probefeuerwehrmann).
+ *
+ * Austrian Länder have more than one ladder: "side" holds further ladders (Verwaltungsdienst, Fachdienst …),
+ * each ascending, "special" single ranks without an order (Feuerwehrarzt, Feuerwehrkurat …). They follow the
+ * main ladder in the lists, but "one step up" (next()) never leads from one ladder into another. Austrian
+ * sources mostly give the male form only; the female forms follow the official Upper Austrian table.
  */
 class FireRanks
 {
@@ -23,7 +29,7 @@ class FireRanks
     public const DEFAULT = 'sh';
 
     /**
-     * @var array<string, array{label: string, source: string, checked: bool, candidates: int, male: list<string>, female: list<string>}>
+     * @var array<string, array{label: string, source: string, checked: bool, candidates: int, male: list<string>, female: list<string>, side?: list<array{male: list<string>, female: list<string>}>, special?: array{male: list<string>, female: list<string>}}>
      */
     public const PRESETS = [
         'bw' => [
@@ -154,6 +160,101 @@ class FireRanks
             'male' => ['Feuerwehrmann-Anwärter', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister'],
             'female' => ['Feuerwehrfrau-Anwärterin', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin'],
         ],
+        'at-bgld' => [
+            'label' => 'Österreich: Burgenland',
+            'source' => 'Landesfeuerwehrkommando Burgenland, Dienstanweisung 1.3.3 „Dienstgrade und Beschreibung“ (2006); neuere Richtlinie nicht gelesen, Verwalter werden laut Sekundärquelle nicht mehr ernannt',
+            'checked' => false,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Brandinspektor', 'Oberbrandinspektor', 'Hauptbrandinspektor', 'Stadtbrandinspektor', 'Abschnittsbrandinspektor', 'Brandrat', 'Oberbrandrat', 'Landesbranddirektor-Stellvertreter', 'Landesbranddirektor'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Brandinspektorin', 'Oberbrandinspektorin', 'Hauptbrandinspektorin', 'Stadtbrandinspektorin', 'Abschnittsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin', 'Landesbranddirektor-Stellvertreterin', 'Landesbranddirektorin'],
+            'side' => [
+                ['male' => ['Verwalter', 'Oberverwalter', 'Hauptverwalter'], 'female' => ['Verwalterin', 'Oberverwalterin', 'Hauptverwalterin']],
+            ],
+            'special' => ['male' => ['Feuerwehrarzt', 'Bezirksfeuerwehrarzt', 'Landesfeuerwehrarzt', 'Feuerwehrkurat', 'Bezirksfeuerwehrkurat', 'Landesfeuerwehrkurat'], 'female' => ['Feuerwehrärztin', 'Bezirksfeuerwehrärztin', 'Landesfeuerwehrärztin', 'Feuerwehrkuratin', 'Bezirksfeuerwehrkuratin', 'Landesfeuerwehrkuratin']],
+        ],
+        'at-ktn' => [
+            'label' => 'Österreich: Kärnten',
+            'source' => 'Kärntner Landesfeuerwehrverband, Verordnungen und Richtlinien 2005, Abschnitt 16; älter als das Feuerwehrgesetz 2021',
+            'checked' => false,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Brandinspektor', 'Oberbrandinspektor', 'Hauptbrandinspektor', 'Abschnittsbrandinspektor', 'Brandrat', 'Oberbrandrat', 'Landesbranddirektor-Stellvertreter', 'Landesbranddirektor'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Brandinspektorin', 'Oberbrandinspektorin', 'Hauptbrandinspektorin', 'Abschnittsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin', 'Landesbranddirektor-Stellvertreterin', 'Landesbranddirektorin'],
+            'side' => [
+                ['male' => ['Verwalter', 'Oberverwalter', 'Hauptverwalter'], 'female' => ['Verwalterin', 'Oberverwalterin', 'Hauptverwalterin']],
+            ],
+            'special' => ['male' => ['Feuerwehrarzt', 'Bezirksfeuerwehrarzt', 'Landesfeuerwehrarzt', 'Feuerwehrkurat', 'Bezirksfeuerwehrkurat', 'Landesfeuerwehrkurat'], 'female' => ['Feuerwehrärztin', 'Bezirksfeuerwehrärztin', 'Landesfeuerwehrärztin', 'Feuerwehrkuratin', 'Bezirksfeuerwehrkuratin', 'Landesfeuerwehrkuratin']],
+        ],
+        'at-noe' => [
+            'label' => 'Österreich: Niederösterreich',
+            'source' => 'NÖ Landesfeuerwehrverband, Dienstanweisung 3.6.2, Dienstgradtafel (Jänner 2020)',
+            'checked' => true,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Brandinspektor', 'Oberbrandinspektor', 'Hauptbrandinspektor', 'Abschnittsbrandinspektor', 'Brandrat', 'Oberbrandrat', 'Landesfeuerwehrrat', 'Landesbranddirektor-Stellvertreter', 'Landesbranddirektor'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Brandinspektorin', 'Oberbrandinspektorin', 'Hauptbrandinspektorin', 'Abschnittsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin', 'Landesfeuerwehrrätin', 'Landesbranddirektor-Stellvertreterin', 'Landesbranddirektorin'],
+            'side' => [
+                ['male' => ['Verwaltungsmeister', 'Oberverwaltungsmeister', 'Hauptverwaltungsmeister', 'Verwalter', 'Oberverwalter', 'Hauptverwalter', 'Verwaltungsinspektor', 'Verwaltungsrat'], 'female' => ['Verwaltungsmeisterin', 'Oberverwaltungsmeisterin', 'Hauptverwaltungsmeisterin', 'Verwalterin', 'Oberverwalterin', 'Hauptverwalterin', 'Verwaltungsinspektorin', 'Verwaltungsrätin']],
+            ],
+            'special' => ['male' => ['Sachbearbeiter', 'Abschnittssachbearbeiter', 'Bezirkssachbearbeiter', 'Feuerwehrarzt', 'Bezirksfeuerwehrarzt', 'Landesfeuerwehrarzt', 'Feuerwehrjurist', 'Bezirksfeuerwehrjurist', 'Landesfeuerwehrjurist', 'Feuerwehrkurat', 'Bezirksfeuerwehrkurat', 'Landesfeuerwehrkurat', 'Feuerwehrtechniker'], 'female' => ['Sachbearbeiterin', 'Abschnittssachbearbeiterin', 'Bezirkssachbearbeiterin', 'Feuerwehrärztin', 'Bezirksfeuerwehrärztin', 'Landesfeuerwehrärztin', 'Feuerwehrjuristin', 'Bezirksfeuerwehrjuristin', 'Landesfeuerwehrjuristin', 'Feuerwehrkuratin', 'Bezirksfeuerwehrkuratin', 'Landesfeuerwehrkuratin', 'Feuerwehrtechnikerin']],
+        ],
+        'at-ooe' => [
+            'label' => 'Österreich: Oberösterreich',
+            'source' => 'Oö. Landes-Feuerwehrverband, Bekleidungsordnung (3. Ausgabe, April 2024), Anhang 1, und Dienstgradtafel 2023',
+            'checked' => true,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Brandinspektor', 'Oberbrandinspektor', 'Hauptbrandinspektor', 'Abschnittsbrandinspektor', 'Brandrat', 'Oberbrandrat', 'Landesfeuerwehrrat', 'Landesbranddirektor-Stellvertreter', 'Landesbranddirektor'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Brandinspektorin', 'Oberbrandinspektorin', 'Hauptbrandinspektorin', 'Abschnittsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin', 'Landesfeuerwehrrätin', 'Landesbranddirektor-Stellvertreterin', 'Landesbranddirektorin'],
+            'side' => [
+                ['male' => ['Amtswalter', 'Oberamtswalter', 'Hauptamtswalter'], 'female' => ['Amtswalterin', 'Oberamtswalterin', 'Hauptamtswalterin']],
+                ['male' => ['Oberbrandmeister des Fachdienstes', 'Hauptbrandmeister des Fachdienstes', 'Brandinspektor des Fachdienstes', 'Oberbrandinspektor des Fachdienstes', 'Hauptbrandinspektor des Fachdienstes', 'Abschnittsbrandinspektor des Fachdienstes', 'Brandrat des Fachdienstes'], 'female' => ['Oberbrandmeisterin des Fachdienstes', 'Hauptbrandmeisterin des Fachdienstes', 'Brandinspektorin des Fachdienstes', 'Oberbrandinspektorin des Fachdienstes', 'Hauptbrandinspektorin des Fachdienstes', 'Abschnittsbrandinspektorin des Fachdienstes', 'Brandrätin des Fachdienstes']],
+            ],
+            'special' => ['male' => ['Feuerwehrarzt', 'Bezirks-Feuerwehrarzt', 'Landes-Feuerwehrarzt', 'Feuerwehrseelsorger', 'Bezirks-Feuerwehrkurat', 'Landes-Feuerwehrkurat'], 'female' => ['Feuerwehrärztin', 'Bezirks-Feuerwehrärztin', 'Landes-Feuerwehrärztin', 'Feuerwehrseelsorgerin', 'Bezirks-Feuerwehrkuratin', 'Landes-Feuerwehrkuratin']],
+        ],
+        'at-sbg' => [
+            'label' => 'Österreich: Salzburg',
+            'source' => 'Salzburger Feuerwehrverordnung, §§ 6 und 7, und Dienstgradtafel des Landesfeuerwehrverbands',
+            'checked' => true,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Brandinspektor', 'Oberbrandinspektor', 'Hauptbrandinspektor', 'Abteilungsbrandinspektor', 'Brandrat', 'Oberbrandrat', 'Landesbranddirektor-Stellvertreter', 'Landesbranddirektor'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Brandinspektorin', 'Oberbrandinspektorin', 'Hauptbrandinspektorin', 'Abteilungsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin', 'Landesbranddirektor-Stellvertreterin', 'Landesbranddirektorin'],
+            'side' => [
+                ['male' => ['Verwalter', 'Oberverwalter', 'Hauptverwalter', 'Verwaltungsinspektor', 'Oberverwaltungsinspektor', 'Hauptverwaltungsinspektor'], 'female' => ['Verwalterin', 'Oberverwalterin', 'Hauptverwalterin', 'Verwaltungsinspektorin', 'Oberverwaltungsinspektorin', 'Hauptverwaltungsinspektorin']],
+            ],
+            'special' => ['male' => ['Feuerwehrarzt', 'Landesfeuerwehrarzt', 'Feuerwehrkurat', 'Landesfeuerwehrkurat', 'Feuerwehrtechniker B', 'Feuerwehrtechniker A'], 'female' => ['Feuerwehrärztin', 'Landesfeuerwehrärztin', 'Feuerwehrkuratin', 'Landesfeuerwehrkuratin', 'Feuerwehrtechnikerin B', 'Feuerwehrtechnikerin A']],
+        ],
+        'at-stmk' => [
+            'label' => 'Österreich: Steiermark',
+            'source' => 'Landesfeuerwehrverband Steiermark, Uniformierungsrichtlinie, § 5, nur in einer undatierten Kopie gelesen',
+            'checked' => false,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Brandinspektor', 'Oberbrandinspektor', 'Hauptbrandinspektor', 'Abschnittsbrandinspektor', 'Brandrat', 'Oberbrandrat', 'Landesfeuerwehrrat', 'Landesbranddirektor-Stellvertreter', 'Landesbranddirektor'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Brandinspektorin', 'Oberbrandinspektorin', 'Hauptbrandinspektorin', 'Abschnittsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin', 'Landesfeuerwehrrätin', 'Landesbranddirektor-Stellvertreterin', 'Landesbranddirektorin'],
+            'side' => [
+                ['male' => ['Löschmeister der Verwaltung', 'Oberlöschmeister der Verwaltung', 'Hauptlöschmeister der Verwaltung', 'Brandmeister der Verwaltung', 'Oberbrandmeister der Verwaltung', 'Hauptbrandmeister der Verwaltung', 'Brandinspektor der Verwaltung', 'Oberbrandinspektor der Verwaltung', 'Hauptbrandinspektor der Verwaltung', 'Abschnittsbrandinspektor der Verwaltung', 'Brandrat der Verwaltung'], 'female' => ['Löschmeisterin der Verwaltung', 'Oberlöschmeisterin der Verwaltung', 'Hauptlöschmeisterin der Verwaltung', 'Brandmeisterin der Verwaltung', 'Oberbrandmeisterin der Verwaltung', 'Hauptbrandmeisterin der Verwaltung', 'Brandinspektorin der Verwaltung', 'Oberbrandinspektorin der Verwaltung', 'Hauptbrandinspektorin der Verwaltung', 'Abschnittsbrandinspektorin der Verwaltung', 'Brandrätin der Verwaltung']],
+                ['male' => ['Löschmeister des Fachdienstes', 'Oberlöschmeister des Fachdienstes', 'Hauptlöschmeister des Fachdienstes', 'Brandmeister des Fachdienstes', 'Oberbrandmeister des Fachdienstes', 'Hauptbrandmeister des Fachdienstes', 'Brandinspektor des Fachdienstes', 'Oberbrandinspektor des Fachdienstes', 'Hauptbrandinspektor des Fachdienstes', 'Abschnittsbrandinspektor des Fachdienstes', 'Brandrat des Fachdienstes', 'Oberbrandrat des Fachdienstes'], 'female' => ['Löschmeisterin des Fachdienstes', 'Oberlöschmeisterin des Fachdienstes', 'Hauptlöschmeisterin des Fachdienstes', 'Brandmeisterin des Fachdienstes', 'Oberbrandmeisterin des Fachdienstes', 'Hauptbrandmeisterin des Fachdienstes', 'Brandinspektorin des Fachdienstes', 'Oberbrandinspektorin des Fachdienstes', 'Hauptbrandinspektorin des Fachdienstes', 'Abschnittsbrandinspektorin des Fachdienstes', 'Brandrätin des Fachdienstes', 'Oberbrandrätin des Fachdienstes']],
+                ['male' => ['Löschmeister des Sanitätsdienstes', 'Oberlöschmeister des Sanitätsdienstes', 'Hauptlöschmeister des Sanitätsdienstes', 'Brandmeister des Sanitätsdienstes', 'Oberbrandmeister des Sanitätsdienstes', 'Hauptbrandmeister des Sanitätsdienstes', 'Brandinspektor des Sanitätsdienstes', 'Oberbrandinspektor des Sanitätsdienstes', 'Hauptbrandinspektor des Sanitätsdienstes', 'Abschnittsbrandinspektor des Sanitätsdienstes', 'Brandrat des Sanitätsdienstes'], 'female' => ['Löschmeisterin des Sanitätsdienstes', 'Oberlöschmeisterin des Sanitätsdienstes', 'Hauptlöschmeisterin des Sanitätsdienstes', 'Brandmeisterin des Sanitätsdienstes', 'Oberbrandmeisterin des Sanitätsdienstes', 'Hauptbrandmeisterin des Sanitätsdienstes', 'Brandinspektorin des Sanitätsdienstes', 'Oberbrandinspektorin des Sanitätsdienstes', 'Hauptbrandinspektorin des Sanitätsdienstes', 'Abschnittsbrandinspektorin des Sanitätsdienstes', 'Brandrätin des Sanitätsdienstes']],
+            ],
+            'special' => ['male' => ['Feuerwehrarzt', 'Bereichsfeuerwehrarzt', 'Landesfeuerwehrarzt', 'Feuerwehrveterinär', 'Bereichsfeuerwehrveterinär', 'Landesfeuerwehrveterinär', 'Feuerwehrkurat', 'Bereichsfeuerwehrkurat', 'Landesfeuerwehrkurat'], 'female' => ['Feuerwehrärztin', 'Bereichsfeuerwehrärztin', 'Landesfeuerwehrärztin', 'Feuerwehrveterinärin', 'Bereichsfeuerwehrveterinärin', 'Landesfeuerwehrveterinärin', 'Feuerwehrkuratin', 'Bereichsfeuerwehrkuratin', 'Landesfeuerwehrkuratin']],
+        ],
+        'at-tirol' => [
+            'label' => 'Österreich: Tirol',
+            'source' => 'Landes-Feuerwehrverband Tirol, Richtlinie „Dienstgrade und Funktionsabzeichen“, V02_24 (Dezember 2024)',
+            'checked' => true,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Hauptlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Brandinspektor', 'Oberbrandinspektor', 'Hauptbrandinspektor', 'Abschnittsbrandinspektor', 'Brandrat', 'Oberbrandrat', 'Landesbranddirektor-Stellvertreter', 'Landesbranddirektor'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Hauptlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Brandinspektorin', 'Oberbrandinspektorin', 'Hauptbrandinspektorin', 'Abschnittsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin', 'Landesbranddirektor-Stellvertreterin', 'Landesbranddirektorin'],
+            'side' => [
+                ['male' => ['Oberverwalter', 'Hauptverwalter', 'Bezirksverwalter'], 'female' => ['Oberverwalterin', 'Hauptverwalterin', 'Bezirksverwalterin']],
+            ],
+            'special' => ['male' => ['Feuerwehrarzt', 'Landesfeuerwehrarzt', 'Feuerwehrkurat', 'Landesfeuerwehrkurat', 'Feuerwehrtechniker'], 'female' => ['Feuerwehrärztin', 'Landesfeuerwehrärztin', 'Feuerwehrkuratin', 'Landesfeuerwehrkuratin', 'Feuerwehrtechnikerin']],
+        ],
+        'at-vbg' => [
+            'label' => 'Österreich: Vorarlberg',
+            'source' => 'Keine amtliche Quelle gefunden, nur Übersichten einzelner Feuerwehren; Funktionen auf Landesebene fehlen',
+            'checked' => false,
+            'candidates' => 1,
+            'male' => ['Probefeuerwehrmann', 'Feuerwehrmann', 'Oberfeuerwehrmann', 'Hauptfeuerwehrmann', 'Löschmeister', 'Oberlöschmeister', 'Brandmeister', 'Oberbrandmeister', 'Hauptbrandmeister', 'Abschnittsbrandinspektor', 'Brandrat', 'Oberbrandrat'],
+            'female' => ['Probefeuerwehrfrau', 'Feuerwehrfrau', 'Oberfeuerwehrfrau', 'Hauptfeuerwehrfrau', 'Löschmeisterin', 'Oberlöschmeisterin', 'Brandmeisterin', 'Oberbrandmeisterin', 'Hauptbrandmeisterin', 'Abschnittsbrandinspektorin', 'Brandrätin', 'Oberbrandrätin'],
+        ],
     ];
 
     /** The key of the Wehr's preset */
@@ -195,10 +296,30 @@ class FireRanks
             ->all();
     }
 
-    /** @return array{label: string, source: string, checked: bool, candidates: int, male: list<string>, female: list<string>} */
+    /** @return array{label: string, source: string, checked: bool, candidates: int, male: list<string>, female: list<string>, side?: list<array{male: list<string>, female: list<string>}>, special?: array{male: list<string>, female: list<string>}} */
     private static function current(): array
     {
         return self::PRESETS[self::preset()];
+    }
+
+    /**
+     * All ranks of the Wehr's preset: the main ladder, then the side ladders and the special ranks
+     *
+     * @return list<string>
+     */
+    private static function ranks(string $gender): array
+    {
+        return self::ranksOf(self::current(), $gender === 'female' ? 'female' : 'male');
+    }
+
+    /**
+     * @param  array<string, mixed>  $preset
+     * @param  'male'|'female'  $gender
+     * @return list<string>
+     */
+    public static function ranksOf(array $preset, string $gender): array
+    {
+        return array_merge($preset[$gender], ...array_column($preset['side'] ?? [], $gender), ...[$preset['special'][$gender] ?? []]);
     }
 
     /** The fixed list for male or female; null for diverse or unknown, where the rank is free text */
@@ -207,8 +328,8 @@ class FireRanks
         $gender = $gender instanceof MemberGender ? $gender : MemberGender::tryFrom((string) $gender);
 
         return match ($gender) {
-            MemberGender::Male => self::current()['male'],
-            MemberGender::Female => self::current()['female'],
+            MemberGender::Male => self::ranks('male'),
+            MemberGender::Female => self::ranks('female'),
             default => null,
         };
     }
@@ -224,7 +345,7 @@ class FireRanks
     /** Position of a rank in the Wehr's lists (0 = lowest … maxStep()), whichever gender; null if not on them */
     public static function stepOf(?string $rank): ?int
     {
-        foreach ([self::current()['male'], self::current()['female']] as $list) {
+        foreach ([self::ranks('male'), self::ranks('female')] as $list) {
             $index = array_search($rank, $list, true);
             if ($index !== false) {
                 return $index;
@@ -236,15 +357,54 @@ class FireRanks
 
     public static function maxStep(): int
     {
-        return count(self::current()['male']) - 1;
+        return count(self::ranks('male')) - 1;
+    }
+
+    /** The step above within the same ladder; null at its top and for special ranks */
+    public static function next(int $step): ?int
+    {
+        return self::ladderOf($step) !== null && self::ladderOf($step) === self::ladderOf($step + 1) ? $step + 1 : null;
+    }
+
+    /** Whether a rank may follow another by Beförderung: higher on the same ladder, or on another one */
+    public static function mayFollow(int $target, int $current): bool
+    {
+        $ladder = self::ladderOf($current);
+
+        return $target !== $current && ($ladder === null || $ladder !== self::ladderOf($target) || $target > $current);
+    }
+
+    /**
+     * Sort key for lists from the highest rank down: main ladder, side ladders, special ranks, unknown ranks
+     *
+     * @return array{int, int}
+     */
+    public static function sortKey(?string $rank): array
+    {
+        $step = self::stepOf($rank);
+
+        return $step === null ? [PHP_INT_MAX, 0] : [self::ladderOf($step) ?? PHP_INT_MAX - 1, -$step];
+    }
+
+    /** 0 = main ladder, 1 … = side ladders, null = special rank or not on the list */
+    private static function ladderOf(int $step): ?int
+    {
+        foreach ([self::current()['male'], ...array_column(self::current()['side'] ?? [], 'male')] as $i => $ladder) {
+            if ($step < count($ladder)) {
+                return $i;
+            }
+            $step -= count($ladder);
+        }
+
+        return null;
     }
 
     /** "Oberfeuerwehrmann / Oberfeuerwehrfrau" for a step, or the form for the gender */
     public static function label(int $step, MemberGender|string|null $gender = null): ?string
     {
         $list = self::for($gender);
-        $male = self::current()['male'];
-        $female = self::current()['female'];
+        $male = self::ranks('male');
+        $female = self::ranks('female');
 
         return $list ? ($list[$step] ?? null) : (isset($male[$step]) ? $male[$step].' / '.$female[$step] : null);
     }

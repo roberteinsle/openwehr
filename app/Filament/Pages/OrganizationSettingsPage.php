@@ -113,7 +113,7 @@ class OrganizationSettingsPage extends Page implements HasForms
                                 $preset = FireRanks::PRESETS[$get('org_state')] ?? FireRanks::PRESETS[FireRanks::DEFAULT];
 
                                 return 'Bestimmt die Dienstgrade bei Kameraden und beim Befördern. Liste: '
-                                    .implode(', ', $preset['male']).'. Quelle: '.$preset['source']
+                                    .implode(', ', FireRanks::ranksOf($preset, 'male')).'. Quelle: '.$preset['source']
                                     .'. Gespeicherte Dienstgrade bleiben beim Wechsel erhalten.';
                             }),
                     ])
