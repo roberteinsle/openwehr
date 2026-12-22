@@ -1070,7 +1070,7 @@ Die Liste **Einrichtung** oben im Admin-Dashboard zeigt, welche dieser Schritte 
 
 ### 8. Updates einspielen
 
-Neue Versionen erscheinen unter [Releases](https://github.com/roberteinsle/openwehr/releases).
+Neue Versionen erscheinen unter [Releases](https://github.com/roberteinsle/openwehr/releases). Die Schritte gelten für Coolify; ohne Coolify siehe [Betrieb ohne Coolify](#12-betrieb-ohne-coolify-docker-synology).
 
 1. In Coolify bei der Datenbank **Backups → Backup Now** – vor jedem Update.
 2. Bei der App den **Tag** auf die neue Version setzen (z. B. `v0.8.2`), **Save**, dann **Redeploy**.
@@ -1079,6 +1079,14 @@ Neue Versionen erscheinen unter [Releases](https://github.com/roberteinsle/openw
 Versionen überspringen ist in Ordnung: Vor jeder neuen Version prüft die CI automatisch das Update von der letzten Version sowie von V.0.9.6.5 und V.0.9.0 mit Beispieldaten (Datenbank-Änderungen, Startseite, Admin-Bereich, alle Module). Wer noch eine ältere Version betreibt, aktualisiert am besten zuerst auf V.0.9.0 und von dort auf die neueste.
 
 **Wie oft?** Mindestens **monatlich**, und sofort, wenn ein Release als **Sicherheitsupdate** gekennzeichnet ist. Wer „Watch → Custom → Releases“ beim Repository einschaltet, bekommt jede neue Version per Mail.
+
+**Datenbank auf deutscher Zeit (alle Versionen bis V.0.9.20):** openwehr speichert Zeiten in UTC. Lief der PostgreSQL-Server mit einer anderen Zeitzone (z. B. ein Datenbank-Container mit `TZ=Europe/Berlin`), wurden bis V.0.9.20 viele Zeiten eine Stunde zu früh gespeichert, im Sommer zwei: Buchungen und Termine rutschten nach vorn, und die tägliche Prüfung meldete, der Scheduler stehe seit einer Stunde. Ob das zutrifft, zeigt dieser Befehl; bei `UTC` (Standard, auch in Coolify) ist nichts zu tun:
+
+```bash
+docker exec <Datenbank-Container> psql -U openwehr -d openwehr -c 'SHOW timezone;'
+```
+
+Ab der nächsten Version legt openwehr die Zeitzone der Verbindung selbst fest, und neue Einträge stimmen. **Schon gespeicherte Zeiten ändert das Update nicht.** Kommende Buchungen und Termine deshalb nach dem Update durchsehen und berichtigen.
 
 Zurück auf die vorige Version geht genauso über den alten Tag. Die Datenbank wird dabei nicht zurückgedreht; macht ein Update Probleme, das Backup aus Schritt 1 einspielen – wie das geht, steht unter [Aus dem Backup wiederherstellen](#10-aus-dem-backup-wiederherstellen).
 
@@ -1186,6 +1194,83 @@ Die öffentliche Demo des Projekts läuft unter [demo.openwehr.de](https://demo.
 Cloudflare Access gehört hier **nicht** davor – die Demo soll ja jeder ansehen können. Suchmaschinen sperrt openwehr wie immer aus (`noindex`). Alles, was Besucher eintragen, ist für alle anderen Besucher bis zum nächsten Zurücksetzen sichtbar.
 
 Auf dem eigenen Rechner gibt es dieselben Beispieldaten mit `php artisan migrate:fresh` und `php artisan db:seed --class="Database\Seeders\Demo\DemoSeeder"`; mit `DEMO_MODE=true` in der `.env` dazu die Anmeldung per Knopf.
+
+### 12. Betrieb ohne Coolify (Docker, Synology)
+
+openwehr läuft auch ohne Coolify, zum Beispiel mit Docker auf einem eigenen Server oder im Container Manager einer Synology. Es braucht dieselben zwei Container: eine PostgreSQL-Datenbank (Schritt 5) und die App (Schritt 6) mit denselben Umgebungsvariablen. HTTPS übernimmt dann ein eigener Reverse Proxy, der auf Port `8080` der App weiterleitet. Um Sicherungen und Updates kümmert man sich selbst.
+
+Die Beispiele gehen von diesen Namen aus, bitte durch die eigenen ersetzen (`docker ps` zeigt sie an):
+
+| Was | Beispiel |
+|---|---|
+| Datenbank-Container | `openwehr-db` |
+| App-Container | `openwehr-app` |
+| Datenbank und Benutzer | `openwehr` |
+| Ordner für Sicherungen | `/volume1/backup/openwehr` |
+
+Die Befehle brauchen Administrator-Rechte (`root` oder `sudo`). Auf der Synology geht das per SSH oder über den Aufgabenplaner. Die Datenbank-Befehle sind mit PostgreSQL 18 in Docker geprüft, auf einer Synology selbst noch nicht.
+
+**Datenbank täglich sichern**
+
+1. Dieses Skript auf dem Server speichern, z. B. als `/volume1/backup/openwehr-backup.sh`, und die vier Werte oben anpassen:
+   ```bash
+   #!/bin/sh
+   set -eu
+   PATH="$PATH:/usr/local/bin"
+
+   CONTAINER=openwehr-db
+   DATENBANK=openwehr
+   BENUTZER=openwehr
+   ZIEL=/volume1/backup/openwehr
+
+   umask 077
+   mkdir -p "$ZIEL"
+   DATEI="$ZIEL/openwehr-$(date +%Y-%m-%d-%H%M).dmp"
+
+   # Erst unter anderem Namen schreiben: Eine .dmp-Datei ist immer eine vollständige Sicherung
+   docker exec "$CONTAINER" pg_dump -U "$BENUTZER" -d "$DATENBANK" -Fc > "$DATEI.unfertig"
+   mv "$DATEI.unfertig" "$DATEI"
+
+   # Sicherungen löschen, die älter als 30 Tage sind
+   find "$ZIEL" -name 'openwehr-*.dmp' -mtime +30 -delete
+   echo "Gesichert: $DATEI"
+   ```
+2. Das Skript einmal von Hand starten: `sh /volume1/backup/openwehr-backup.sh`. Am Ende muss „Gesichert: …“ stehen.
+3. Prüfen, ob sich die Datei lesen lässt. Der Befehl zeigt eine lange Liste von Tabellen:
+   ```bash
+   docker exec -i openwehr-db pg_restore --list < /volume1/backup/openwehr/<Datei>.dmp
+   ```
+4. Den täglichen Lauf einrichten. **Synology:** Systemsteuerung → Aufgabenplaner → geplante Aufgabe mit benutzerdefiniertem Skript, Benutzer `root`, täglich nachts, als Befehl `sh /volume1/backup/openwehr-backup.sh`. **Anderer Server:** mit `crontab -e` als `root` die Zeile `0 3 * * * sh /pfad/zum/openwehr-backup.sh` eintragen.
+
+Die Sicherungen enthalten alle Daten der Wehr. Der Ordner darf deshalb nicht für alle freigegeben sein. Mindestens eine Kopie gehört auf ein anderes Gerät, denn eine Sicherung nur auf demselben Server hilft nicht, wenn er ausfällt. Der **`APP_KEY`** steckt nicht in der Sicherung und wird getrennt aufbewahrt. Damit openwehr bei ausbleibenden Sicherungen warnt, kann das Skript am Ende die Webhook-Adresse aus [Schritt 9](#9-sicherungen-im-blick-behalten) aufrufen.
+
+**Update einspielen**
+
+1. Das Sicherungsskript von Hand starten und auf „Gesichert: …“ warten.
+2. Nur den App-Container mit der neuen Version neu anlegen. Der Datenbank-Container und sein Datenordner bleiben, wie sie sind.
+   - **Mit einer Compose-Datei** (auf der Synology ein „Projekt“): beim App-Dienst den Tag ändern, z. B. `image: ghcr.io/roberteinsle/openwehr:v0.9.20`, und im Ordner der Datei ausführen (`app` ist der Name des App-Dienstes in der Datei):
+     ```bash
+     docker compose pull app
+     docker compose up -d app
+     ```
+   - **Ohne Compose-Datei:** zuerst alle Umgebungsvariablen, Ports, Volumes und das Netzwerk des App-Containers notieren, vor allem den `APP_KEY`. Dann den alten Container anhalten und umbenennen, damit er als Rückweg bleibt:
+     ```bash
+     docker stop openwehr-app
+     docker rename openwehr-app openwehr-app-alt
+     ```
+     Danach aus dem Image mit dem neuen Tag einen Container `openwehr-app` mit denselben Einstellungen anlegen und starten. Läuft alles, den alten mit `docker rm openwehr-app-alt` löschen. Beide dürfen nie gleichzeitig laufen.
+3. Datenbank-Änderungen laufen beim Start automatisch. `docker logs openwehr-app` zeigt, ob dabei ein Fehler auftrat.
+4. Anmelden und im Admin-Bereich die Version oben hinter dem Titel ansehen.
+
+Welche Versionen man überspringen darf und wie oft ein Update nötig ist, steht in [Schritt 8](#8-updates-einspielen). Bei der Datenbank nie einfach die Hauptversion im Image ändern (z. B. von `postgres:17` auf `postgres:18`): Die neue Version startet mit den alten Dateien nicht.
+
+**Wiederherstellen**
+
+Es gilt [Schritt 10](#10-aus-dem-backup-wiederherstellen) mit diesen Unterschieden:
+
+- App anhalten mit `docker stop openwehr-app` statt über Coolify.
+- Die Sicherung liegt schon auf dem Server, das Herunterladen und Kopieren (Punkte 2 und 3) entfällt. In Punkt 6 steht dann ihr Pfad statt `/root/openwehr-backup.dmp`.
+- Bei einem Rollback den App-Container wieder mit der alten Version anlegen, sonst genügt `docker start openwehr-app`.
 
 ## Konfiguration
 

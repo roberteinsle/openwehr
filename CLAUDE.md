@@ -99,6 +99,7 @@ Per-booking chat (`BookingComment`, Livewire `Booking/BookingComments`, embedded
 Member-to-admin threads (`FeedbackThread` / `FeedbackMessage`, Livewire `Feedback/*`, Filament "Feedback"), owned by `FeedbackService`. `unread_for_user` / `unread_for_admin` drive the red dot on "Profil" and the admin counter. A member reply reopens a closed thread. Mail failures are reported but not thrown, like in `DecisionService::notify`.
 
 ### Time zones
+The `pgsql` connection sets the session time zone to UTC (`config/database.php`), because times are written without an offset; never remove it, database servers may run in Europe/Berlin (`tests/Feature/DatabaseTimezoneTest.php`).
 UTC/`timestamptz`, shown in `Europe/Berlin` (standards): explicit `setTimezone('Europe/Berlin')` in notifications, `->timezone('Europe/Berlin')` on Filament fields and columns, and the FullCalendar setup in `resources/js/calendar.js`. Keep this explicit when adding new time output.
 
 ### Auth and access
