@@ -223,6 +223,31 @@ class Event extends Model
         return $names === [] ? null : implode(', ', $names);
     }
 
+    /**
+     * The Kürzel of the target Abteilungen for calendar apps, which show no labels: "FF", "FF/JF", or "Alle" for the
+     * whole Wehr. Null for Termine of external calendars, only for Funktionen, a Qualifikation or invited Kameraden.
+     */
+    public function audiencePrefix(): ?string
+    {
+        $groups = $this->groups->concat($this->parentGroups)->sortBy([['sort_order', 'asc'], ['id', 'asc']]);
+        if ($groups->isNotEmpty()) {
+            return $groups->map(fn (Group $group) => $group->shortName())->unique()->implode('/');
+        }
+
+        $everyone = ! $this->isExternal() && $this->functions->isEmpty() && $this->invitees->isEmpty() && ! $this->qualifications;
+
+        return $everyone ? 'Alle' : null;
+    }
+
+    /** The title with that prefix ("JF · Übungsdienst"), unless the title already names it ("Übungsdienst JF") */
+    public function prefixedTitle(): string
+    {
+        $prefix = $this->audiencePrefix();
+        $named = $prefix === null || preg_match('/(?<![\p{L}\p{N}])'.preg_quote($prefix, '/').'(?![\p{L}\p{N}])/u', $this->title);
+
+        return $named ? $this->title : $prefix.' · '.$this->title;
+    }
+
     /** @return list<int> the Jugendabteilungen (groups.is_youth) among the target groups */
     public function youthGroupIds(): array
     {

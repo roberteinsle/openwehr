@@ -143,6 +143,41 @@ test('the subscription link leaves out declined Termine, but the app keeps them'
     $this->get($url)->assertSee('SUMMARY:Abgesagter Dienst');
 });
 
+test('the subscription link puts the Kürzel of the Abteilung before the title', function () {
+    $ff = Group::create(['name' => 'Einsatzabteilung', 'sort_order' => 1]);
+    $jf = Group::create(['name' => 'Jugendfeuerwehr', 'sort_order' => 2]);
+    $band = Group::create(['name' => 'Musikzug', 'sort_order' => 3, 'short_name' => 'MZ']);
+    $member = kalenderUser();
+    $member->groups()->attach([$ff->id, $jf->id, $band->id]);
+
+    kalenderEvent('2027-06-14 19:00', groups: [$ff->id]);
+    kalenderEvent('2027-06-15 18:00', groups: [$jf->id]);
+    kalenderEvent('2027-06-16 18:00', attributes: ['title' => 'Zeltlager'], groups: [$jf->id, $ff->id]);
+    kalenderEvent('2027-06-17 18:00', attributes: ['title' => 'Probe'], groups: [$band->id]);
+    kalenderEvent('2027-06-18 18:00', attributes: ['title' => 'Sommerfest']);
+    kalenderEvent('2027-06-19 18:00', attributes: ['title' => 'Wettkampf JF'], groups: [$jf->id]);
+    kalenderEvent('2027-06-20 18:00', attributes: ['title' => 'JFK-Planspiel'], groups: [$jf->id]);
+    kalenderEvent('2027-06-21 18:00', attributes: ['title' => 'Gespräch'])->invitees()->attach($member);
+    $source = Source::create(['name' => 'Gemeinde', 'url' => 'https://gemeinde.example.com/k.ics']);
+    Event::create(['title' => 'Dorffest', 'type' => 'veranstaltung', 'starts_at' => now()->addDay(), 'ends_at' => now()->addDay()->addHour(), 'source_id' => $source->id, 'external_uid' => 'x']);
+    kalenderEvent('2027-06-22 18:00', attributes: ['title' => 'Funkübung'], groups: [$ff->id])->forceFill(['cancelled_at' => now()])->save();
+
+    $ics = $this->get(app(FeedService::class)->url($member))->assertOk()->getContent();
+    preg_match_all('/^SUMMARY:(.*?)\r$/m', $ics, $titles);
+
+    expect($titles[1])->toBe(['Dorffest', 'FF · Übungsdienst', 'JF · Übungsdienst', 'FF/JF · Zeltlager', 'MZ · Probe',
+        'Alle · Sommerfest', 'Wettkampf JF', 'JF · JFK-Planspiel', 'Gespräch', 'ABGESAGT: FF · Funkübung']);
+});
+
+test('with a single Abteilung the subscription keeps the plain titles', function () {
+    $group = Group::create(['name' => 'Einsatzabteilung']);
+    $member = kalenderUser();
+    $member->groups()->attach($group);
+    kalenderEvent('2027-06-14 19:00', groups: [$group->id]);
+
+    $this->get(app(FeedService::class)->url($member))->assertOk()->assertSee('SUMMARY:Übungsdienst');
+});
+
 test('external calendars can not reach internal addresses (SSRF)', function () {
     Http::fake();
     foreach (['http://localhost/k.ics', 'https://intern.example.com/k.ics', 'http://169.254.169.254/latest/meta-data', 'https://kfv.example.com:5432/x', 'ftp://kfv.example.com/k.ics'] as $url) {

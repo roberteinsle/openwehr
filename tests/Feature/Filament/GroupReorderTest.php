@@ -1,5 +1,6 @@
 <?php
 
+use App\Filament\Resources\GroupResource\Pages\EditGroup;
 use App\Filament\Resources\GroupResource\Pages\ListGroups;
 use App\Models\Group;
 use App\Models\User;
@@ -29,4 +30,18 @@ test('the group list shows a labelled reorder button', function () {
         ->assertSee('Reihenfolge ändern')
         ->call('toggleTableReordering')
         ->assertSee('Fertig');
+});
+
+test('an admin sets the Kürzel for the Kalender-Abo; empty means the suggestion by the name', function () {
+    $group = Group::create(['name' => 'Löschzug Nord']);
+    expect($group->shortName())->toBe('Löschzug Nord')
+        ->and(Group::suggestedShortName('Kinderfeuerwehr'))->toBe('KF');
+
+    Livewire::test(EditGroup::class, ['record' => $group->id])
+        ->fillForm(['short_name' => 'Viel zu langes Kürzel'])->call('save')->assertHasFormErrors(['short_name'])
+        ->fillForm(['short_name' => 'LZN'])->call('save')->assertHasNoFormErrors();
+    expect($group->refresh()->shortName())->toBe('LZN');
+
+    Livewire::test(EditGroup::class, ['record' => $group->id])->fillForm(['name' => 'Jugendfeuerwehr', 'short_name' => ''])->call('save');
+    expect($group->refresh()->shortName())->toBe('JF');
 });

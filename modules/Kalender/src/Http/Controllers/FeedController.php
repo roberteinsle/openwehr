@@ -13,7 +13,7 @@ use Modules\Kalender\src\Services\IcsExporter;
  * Subscription link for phone calendars: no login, the secret token identifies the Kamerad – or a parent
  * (Eltern-Bereich), whose link has the Termine of all their children, each titled with the child's name.
  * Declined Termine are left out (Zugesagt, Vielleicht, no answer yet and Termine without Rückmeldung stay),
- * so a calendar app drops them at its next refresh.
+ * so a calendar app drops them at its next refresh. The Kürzel of the Abteilung stands before each title ("JF · …").
  */
 class FeedController extends Controller
 {
@@ -25,7 +25,7 @@ class FeedController extends Controller
         if ($user) {
             abort_unless($user->is_active && $user->canUseModule('kalender'), 404);
             $events = $this->eventsFor($user);
-            $body = $exporter->render($events);
+            $body = $exporter->render($events, withAudience: true);
         } else {
             $children = $feeds->childrenFor($token);
             abort_if($children === null || $children->isEmpty(), 404);
@@ -44,7 +44,7 @@ class FeedController extends Controller
                 ->concat($children->flatMap(fn (User $child) => Event::forParentsOf($child)->notDeclinedByParent($parentHash)->where('ends_at', '>', now()->subDays(90))->where('starts_at', '<', now()->addYear())->get()))
                 ->unique('id')->sortBy('starts_at')->values();
             // Parents can't open the Termin pages of the app: no links in the entries
-            $body = $exporter->render($events, withLinks: false);
+            $body = $exporter->render($events, withLinks: false, withAudience: true);
         }
 
         return response($body, 200, [

@@ -3,16 +3,24 @@
 namespace Modules\Kalender\src\Services;
 
 use App\Models\DressCode;
+use App\Models\Group;
 use App\Services\OrganizationSettings;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Modules\Kalender\src\Models\Event;
 
 /** Writes events as an iCalendar feed for phone and desktop calendars */
 class IcsExporter
 {
-    /** $withLinks adds the link into the app, which only makes sense for Kameraden */
-    public function render(Collection $events, bool $withLinks = true): string
+    /**
+     * $withLinks adds the link into the app, which only makes sense for Kameraden; $withAudience puts the Kürzel of
+     * the Abteilung in front of the titles (personal subscriptions), once the Wehr has more than one.
+     */
+    public function render(Collection $events, bool $withLinks = true, bool $withAudience = false): string
     {
+        if ($withAudience = $withAudience && Group::count() > 1) {
+            EloquentCollection::make($events->all())->loadMissing(['groups', 'parentGroups', 'functions', 'invitees:users.id']);
+        }
         $host = parse_url(config('app.url'), PHP_URL_HOST) ?: 'openwehr';
         $lines = [
             'BEGIN:VCALENDAR',
@@ -38,7 +46,7 @@ class IcsExporter
                 $lines[] = 'DTEND:'.$event->ends_at->copy()->utc()->format('Ymd\THis\Z');
             }
 
-            $lines[] = 'SUMMARY:'.$this->escape(($event->isCancelled() ? 'ABGESAGT: ' : '').$event->title);
+            $lines[] = 'SUMMARY:'.$this->escape(($event->isCancelled() ? 'ABGESAGT: ' : '').($withAudience ? $event->prefixedTitle() : $event->title));
             $lines[] = 'CATEGORIES:'.$this->escape($event->typeLabel());
             if ($event->place || $event->location) {
                 $lines[] = 'LOCATION:'.$this->escape($event->place?->label() ?? $event->location);

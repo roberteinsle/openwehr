@@ -60,7 +60,14 @@ class GroupResource extends Resource
             Forms\Components\TextInput::make('name')
                 ->label('Name')
                 ->required()
+                ->live(onBlur: true)
                 ->maxLength(255),
+
+            Forms\Components\TextInput::make('short_name')
+                ->label('Kürzel')
+                ->placeholder(fn (Get $get) => Group::suggestedShortName((string) $get('name')))
+                ->helperText('Steht im Kalender-Abo vor den Terminen, z. B. „JF · Übungsdienst“. Leer = Vorschlag nach dem Namen.')
+                ->maxLength(10),
 
             Forms\Components\TextInput::make('sort_order')
                 ->label('Reihenfolge')
