@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ClientAddress;
 use App\Http\Middleware\EnsureModuleAccess;
 use App\Http\Middleware\EnsureParent;
 use App\Http\Middleware\EnsureUserIsActive;
@@ -23,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        // The visitor's own address, also behind Cloudflare; runs before the proxies are evaluated
+        $middleware->prepend(ClientAddress::class);
         // No search engine or AI crawler may take up anything of the app
         $middleware->append(NoIndex::class);
         $middleware->append(SecurityHeaders::class);
