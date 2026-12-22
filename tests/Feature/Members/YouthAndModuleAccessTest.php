@@ -1,6 +1,7 @@
 <?php
 
 use App\Filament\Pages\AgeTransitionsPage;
+use App\Filament\Resources\GroupResource\Pages\CreateGroup;
 use App\Filament\Resources\GroupResource\Pages\EditGroup;
 use App\Filament\Resources\GuardianResource\Pages\ListGuardians;
 use App\Filament\Resources\UserResource;
@@ -48,6 +49,42 @@ test('new Abteilungen get their colours by name and the Jugendfeuerwehr is a Jug
 
     // The list of Kameraden shows the Abteilung in its colour
     Livewire::test(ListUsers::class)->assertSee('Jugendfeuerwehr')->assertSee('border-left: 4px solid #FFAA00', false);
+});
+
+test('a Kinderfeuerwehr is a Jugendabteilung too, and the switch works for any Abteilung', function () {
+    expect(Group::create(['name' => 'Kinderfeuerwehr'])->is_youth)->toBeTrue();
+
+    $this->actingAs($this->admin);
+    Livewire::test(CreateGroup::class)->fillForm(['name' => 'Kinderabteilung'])->call('create')->assertHasNoFormErrors();
+    expect(Group::firstWhere('name', 'Kinderabteilung')->is_youth)->toBeTrue();
+
+    // Another name: the switch is there although it is off, the rest follows it
+    $loewen = Group::create(['name' => 'Löschlöwen']);
+    expect($loewen->is_youth)->toBeFalse();
+    Livewire::test(EditGroup::class, ['record' => $loewen->getRouteKey()])
+        ->assertFormFieldVisible('is_youth')->assertFormFieldHidden('transfer_age')
+        ->fillForm(['is_youth' => true])->assertFormFieldVisible('transfer_age')
+        ->fillForm(['transfer_group_id' => $this->jf->id, 'transfer_age' => 10])->call('save')->assertHasNoFormErrors();
+    expect($loewen->fresh())->is_youth->toBeTrue()->transfer_age->toBe(10);
+
+    Livewire::test(EditGroup::class, ['record' => $loewen->getRouteKey()])->fillForm(['is_youth' => false])->call('save')->assertHasNoFormErrors();
+    expect($loewen->fresh()->is_youth)->toBeFalse();
+});
+
+test('Kinderfeuerwehr → Jugendfeuerwehr → Einsatzabteilung are two Übertritte', function () {
+    $kf = Group::create(['name' => 'Kinderfeuerwehr', 'transfer_group_id' => $this->jf->id, 'transfer_age' => 10]);
+    $this->jf->update(['transfer_group_id' => $this->aktive->id, 'transfer_age' => 18]);
+    $child = User::factory()->create(['birth_date' => '2017-04-01']);   // 10
+    $young = User::factory()->create(['birth_date' => '2018-04-01']);   // 9
+    $kf->users()->attach([$child->id, $young->id]);
+
+    $s = app(AgeTransitions::class);
+    expect($s->transferCandidates())->toHaveCount(1)->and($s->transferCandidates()[0])->to->id->toBe($this->jf->id)->user->id->toBe($child->id);
+    $s->transfer($child, $kf, $this->jf, $this->admin);
+    expect($child->fresh()->groups->pluck('id')->all())->toBe([$this->jf->id])->and($s->transferCandidates())->toHaveCount(0);
+
+    $this->travelTo(Carbon::parse('2035-04-02 12:00', 'Europe/Berlin'));
+    expect($s->transferCandidates()->firstWhere('user.id', $child->id)['to']->id)->toBe($this->aktive->id);
 });
 
 test('a module switched off at a Kamerad stays off although it is given automatically', function () {

@@ -31,12 +31,13 @@ class SettingsPage extends Page implements ModuleArea
 
     public ?string $flash = null;
 
-    /** How Jugendfeuerwehr time counts towards the Dienstzeit */
-    public string $youthGroupId = '';
-
-    public string $youthRule = 'full';
-
-    public int $youthAge = 16;
+    /**
+     * How the time in an Abteilung counts towards the Dienstzeit, one row per Abteilung. The keys ("r0", "r1" …)
+     * stay with their row, so removing one doesn't mix up the fields of the others.
+     *
+     * @var array<string, array{group_id: string, rule: string, age: int|string|null}>
+     */
+    public array $serviceRules = [];
 
     public static function allows(User $user): bool
     {
@@ -46,15 +47,27 @@ class SettingsPage extends Page implements ModuleArea
     public function mount(): void
     {
         $this->fields = PersonnelService::settings();
-        $rules = PersonnelService::serviceRules();
-        [$this->youthGroupId, $this->youthRule, $this->youthAge] = [(string) ($rules['youth_group_id'] ?? ''), $rules['youth_rule'], $rules['youth_age']];
+        foreach (PersonnelService::serviceRules() as $i => $rule) {
+            $this->serviceRules['r'.$i] = [...$rule, 'group_id' => (string) $rule['group_id']];
+        }
+    }
+
+    public function addRule(): void
+    {
+        $last = array_map(fn ($key) => (int) substr((string) $key, 1), array_keys($this->serviceRules));
+        $this->serviceRules['r'.($last === [] ? 0 : max($last) + 1)] = ['group_id' => '', 'rule' => 'none', 'age' => 16];
+    }
+
+    public function removeRule(string $key): void
+    {
+        unset($this->serviceRules[$key]);
     }
 
     public function saveRules(PersonnelService $personnel): void
     {
         $this->resetErrorBag();
         try {
-            $personnel->saveServiceRules(auth()->user(), $this->youthGroupId !== '' ? (int) $this->youthGroupId : null, $this->youthRule, $this->youthAge);
+            $personnel->saveServiceRules(auth()->user(), $this->serviceRules);
         } catch (ValidationException $e) {
             $this->addError('rules', collect($e->errors())->flatten()->first());
 

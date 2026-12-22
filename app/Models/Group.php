@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Str;
 
 /**
  * An Abteilung (Einsatzabteilung, Jugendfeuerwehr, Musikzug …) with its colours. A Jugendabteilung
@@ -67,7 +68,7 @@ class Group extends Model
                 [$group->color, $group->color_secondary] = self::suggestedColors($group->name);
             }
             if ($group->getAttribute('is_youth') === null) {
-                $group->is_youth = str_contains(mb_strtolower($group->name), 'jugend');
+                $group->is_youth = Str::contains($group->name, ['jugend', 'kinder'], ignoreCase: true);
             }
         });
     }
