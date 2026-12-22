@@ -100,7 +100,7 @@ class AnmeldungenServiceProvider extends ServiceProvider
             visible: fn (User $child) => app(RegistrationService::class)->currentFor($child, asHelper: false)->isNotEmpty());
 
         // Eltern-Bereich: the child's open Anmeldungen, filled in and signed by the parent
-        app(ParentRegistry::class)->section('anmeldungen', 'Anmeldungen', 'anmeldungen.parent-forms', order: 20,
+        app(ParentRegistry::class)->section('anmeldungen', 'Anmeldungen', 'anmeldungen.parent-forms', order: 20, aside: true,
             visible: fn (User $child) => app(RegistrationService::class)->openFor($child)->isNotEmpty()
                 || Registration::where('user_id', $child->id)->where('status', 'registered')->whereHas('form', fn ($q) => $q->where('status', '!=', 'draft'))->exists());
 
