@@ -334,18 +334,17 @@ class UserResource extends Resource
                     ->badge()
                     ->color(fn (string $state) => Color::hex(static::groupColors()[$state] ?? Group::DEFAULT_COLOR))
                     ->separator(', ')
+                    ->wrap()
                     // By the first Abteilung in the configured order; Kameraden without one last
                     ->sortable(query: fn ($query, string $direction) => $query->orderByRaw(
                         '(select min(groups.sort_order) from groups join group_user on group_user.group_id = groups.id where group_user.user_id = users.id) '.($direction === 'desc' ? 'desc' : 'asc').' nulls last'
                     )),
 
-                Tables\Columns\TextColumn::make('functions')
+                // One line per function with its sub-functions, wrapping instead of widening the table
+                Tables\Columns\ViewColumn::make('functions')
                     ->label('Funktionen')
-                    ->badge()
-                    ->color('gray')
-                    // "Maschinist › HLF" for sub-functions, like in the form
-                    ->state(fn (User $record) => $record->functions->map(fn (MemberFunction $f) => $f->fullLabel())->sort()->values()->all())
-                    ->placeholder('–')
+                    ->view('filament.member-functions')
+                    ->state(fn (User $record) => MemberFunction::byParent($record->functions))
                     ->toggleable(),
 
                 Tables\Columns\IconColumn::make('is_admin')
