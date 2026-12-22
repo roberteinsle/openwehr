@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Auth\LoginForm;
+use App\Models\Contact;
 use App\Models\Group;
 use App\Models\Guardian;
 use App\Models\LoginToken;
@@ -177,4 +178,22 @@ test('parents see the Ausrüstung of their child and report a Mangel that names 
     expect(EquipmentMessage::count())->toBe(1);
     Auth::guard('guardian')->logout();
     Livewire::test(ParentEquipment::class, ['childId' => $this->paul->id])->assertNotFound();
+});
+
+test('Termine are in the main column, Ausrüstung and Ansprechpartner beside them', function () {
+    Module::where('key', 'kleiderkammer')->update(['is_active' => true]);
+    Cache::forget('modules_active_keys');
+    $type = ItemType::create(['name' => 'JF-Pullover', 'is_tracked' => true]);
+    $item = Item::create(['code' => 'JFPU0001', 'item_type_id' => $type->id, 'status' => ItemStatus::Issued]);
+    IssuedItem::create(['user_id' => $this->paul->id, 'item_id' => $item->id, 'issued_at' => now()]);
+    Contact::create(['name' => 'Hanna Hydrant', 'role' => 'Jugendwartin', 'phone' => '0123 4567890']);
+
+    $this->actingAs($this->mum, 'guardian')->get(route('parents.child', $this->paul))->assertOk()
+        ->assertSeeInOrder(['data-parent-main', 'Termine', 'data-parent-aside', 'Ausrüstung', 'JF-Pullover', 'Ansprechpartner', 'Hanna Hydrant'], false)
+        ->assertSee('lg:grid-cols-5', false);
+
+    // Nothing beside the Termine: they keep the whole width
+    Contact::query()->delete();
+    $this->get(route('parents.child', $this->pia))->assertOk()->assertSee('data-parent-main', false)
+        ->assertDontSee('data-parent-aside', false)->assertDontSee('lg:grid-cols-5', false);
 });

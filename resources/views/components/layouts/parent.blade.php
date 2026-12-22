@@ -23,7 +23,7 @@
         @include('partials.demo-banner')
         @include('partials.impersonation-banner')
         <header class="bg-fw-navy text-white shadow-sm">
-            <div class="max-w-3xl mx-auto px-4 flex items-center justify-between h-12 sm:h-14">
+            <div class="max-w-3xl lg:max-w-7xl mx-auto px-4 lg:px-8 flex items-center justify-between h-12 sm:h-14">
                 <a href="{{ route('parents.index') }}" class="flex items-center gap-2.5 min-w-0">
                     <x-org-logo :alt="$org->shortName()" class="h-6 sm:h-8 w-auto max-w-32" />
                     <span class="font-semibold text-sm truncate">{{ $org->shortName() }} · Eltern</span>
@@ -34,7 +34,7 @@
                 </form>
             </div>
         </header>
-        <main class="flex-1 px-4 py-4 max-w-3xl mx-auto w-full">
+        <main class="flex-1 px-4 lg:px-8 py-4 max-w-3xl lg:max-w-7xl mx-auto w-full">
             {{ $slot }}
         </main>
     </div>

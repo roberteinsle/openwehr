@@ -1,7 +1,7 @@
 @php($input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red')
 <div class="mb-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm" x-data="{ open: @js($errors->any()) }">
     @if($flash)<p class="mb-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
-    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="flex w-full items-center justify-between text-left">
+    <button type="button" x-on:click="open = ! open" x-bind:aria-expanded="open" class="flex w-full items-center justify-between gap-3 text-left">
         <span><span class="block font-semibold text-gray-900">Wäsche anfordern</span>
             <span class="block text-sm text-gray-500">Teile wählen, Grund angeben – der Kleiderwart bekommt Bescheid.</span></span>
         <span class="text-sm text-fw-navy underline" x-text="open ? 'Schließen' : 'Anfordern'"></span>
