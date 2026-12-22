@@ -8,7 +8,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * One of the two QR codes on the Zugangsblatt of a child in the Jugendfeuerwehr (App\Services\YouthAccess).
+ * A QR code on a Zugangsblatt (App\Services\YouthAccess): two for a child in the Jugendfeuerwehr (own login and
+ * parents), one for any other Kamerad.
  *
  * @property int $id
  * @property int $user_id
@@ -21,6 +22,8 @@ class AccessCode extends Model
     public const CHILD = 'child';
 
     public const PARENT = 'parent';
+
+    public const MEMBER = 'member';
 
     protected $fillable = ['user_id', 'kind', 'token', 'token_hash', 'expires_at'];
 
@@ -46,6 +49,11 @@ class AccessCode extends Model
     public function isForParents(): bool
     {
         return $this->kind === self::PARENT;
+    }
+
+    public function isForMember(): bool
+    {
+        return $this->kind === self::MEMBER;
     }
 
     public function url(): string

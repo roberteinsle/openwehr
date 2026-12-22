@@ -70,7 +70,7 @@ Route::name('auth.')->group(function () {
     });
 });
 
-// Zugangsblatt of the Jugendfeuerwehr: the scanned code asks for the e-mail address, the link in the mail
+// Zugangsblatt (Jugendfeuerwehr and Kameraden): the scanned code asks for the e-mail address, the link in the mail
 // confirms it (GET shows a button, POST acts). Tokens of the wrong shape are a 404
 Route::middleware('throttle:youth-access')->name('youth-access.')->group(function () {
     Route::get('/zugang/{code}', [YouthAccessController::class, 'show'])->where('code', YouthAccess::TOKEN_PATTERN)->name('show');
@@ -102,7 +102,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
         return view('pages.push-poster', ['org' => $org->name(), 'url' => $url, 'qr' => QrCode::dataUri($url, 480, 8)]);
     })->name('push.poster');
-    // The Zugangsblätter of the Jugendfeuerwehr as A4 PDF: one child, one Abteilung or everyone
+    // The Zugangsblätter as A4 PDF, Jugendfeuerwehr or Kameraden: one person, one Abteilung or everyone
     Route::get('/admin/zugangsblaetter', YouthAccessSheetController::class)->middleware('throttle:20,1')->name('youth-access.sheets');
     // After the first login: the steps that make the app useful
     Route::get('/willkommen', fn () => view('pages.welcome'))->name('welcome');

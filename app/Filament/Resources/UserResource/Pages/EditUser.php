@@ -48,13 +48,13 @@ class EditUser extends EditRecord
 
                     return redirect()->route('parents.index');
                 }),
-            // Onboarding of the Jugendfeuerwehr: A4 sheet with a QR code for the child and one for the parents
+            // Onboarding: A4 sheet with a QR code – for the Jugendfeuerwehr with a second one for the parents
             Actions\Action::make('youth_access')
                 ->label('Zugangsblatt (A4)')
                 ->icon('heroicon-o-qr-code')
                 ->color('gray')
-                ->visible(fn (User $record) => app(YouthAccess::class)->eligible($record))
-                ->url(fn (User $record) => route('youth-access.sheets', ['kind' => $record->id]), shouldOpenInNewTab: true),
+                ->visible(fn (User $record) => app(YouthAccess::class)->eligible($record) || app(YouthAccess::class)->eligibleMember($record))
+                ->url(fn (User $record) => route('youth-access.sheets', [app(YouthAccess::class)->eligible($record) ? 'kind' : 'kamerad' => $record->id]), shouldOpenInNewTab: true),
             Actions\DeleteAction::make()
                 ->label('Löschen')
                 ->action(function (User $record, Actions\DeleteAction $action) {

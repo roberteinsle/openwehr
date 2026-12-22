@@ -2,7 +2,9 @@
 
 namespace App\Notifications;
 
+use App\Filament\Pages\MemberAccessPage;
 use App\Filament\Pages\YouthAccessPage;
+use App\Models\AccessCode;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
@@ -16,8 +18,8 @@ class AccessRequestedNotification extends Notification
 
     /** @param  list<string>  $previous  addresses entered before and now replaced */
     public function __construct(
-        private readonly User $child,
-        private readonly bool $forParents,
+        private readonly User $person,
+        private readonly string $kind,
         private readonly ?string $parent,
         private readonly string $email,
         private readonly bool $taken,
@@ -27,12 +29,13 @@ class AccessRequestedNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
+        $forParents = $this->kind === AccessCode::PARENT;
         $mail = (new MailMessage)
-            ->subject(($this->forParents ? 'Eltern-Zugang für ' : 'Zugang für ').$this->child->name.': E-Mail-Adresse eingetragen')
+            ->subject(($forParents ? 'Eltern-Zugang für ' : 'Zugang für ').$this->person->name.': E-Mail-Adresse eingetragen')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line($this->forParents
-                ? $this->parent.' hat sich über das Zugangsblatt als Elternteil von '.$this->child->name.' eingetragen: '.$this->email
-                : $this->child->name.' hat über das Zugangsblatt diese Adresse eingetragen: '.$this->email);
+            ->line($forParents
+                ? $this->parent.' hat sich über das Zugangsblatt als Elternteil von '.$this->person->name.' eingetragen: '.$this->email
+                : $this->person->name.' hat über das Zugangsblatt diese Adresse eingetragen: '.$this->email);
         if ($this->previous !== []) {
             $mail->line('Sie ersetzt die vorher eingetragene, nie bestätigte Adresse: '.implode(', ', $this->previous));
         }
@@ -44,7 +47,7 @@ class AccessRequestedNotification extends Notification
                 default => 'Der Zugang gilt erst, wenn der Link in der Mail an diese Adresse geöffnet wurde. Bei einem Tippfehler einfach den QR-Code noch einmal scannen.',
             })
             ->line('Kommt dir der Eintrag fremd vor, sperre dort das Blatt.')
-            ->action('Zugänge ansehen', YouthAccessPage::getUrl(panel: 'admin'))
+            ->action('Zugänge ansehen', $this->kind === AccessCode::MEMBER ? MemberAccessPage::getUrl(panel: 'admin') : YouthAccessPage::getUrl(panel: 'admin'))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }
 }
