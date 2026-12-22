@@ -524,7 +524,8 @@ test('an Anmeldung has its own page in the Eltern-Bereich, only for the own chil
     // The list only links to the page; the form itself is there, with the way back to the child
     $this->get(route('parents.child', $this->paul))->assertOk()->assertSee($page)->assertSee('Noch nicht angemeldet')->assertDontSee('Verbindlich anmelden');
     $this->get($page)->assertOk()->assertSee('Verbindlich anmelden')->assertSee('Unterschrift Erziehungsberechtigte')
-        ->assertSee(route('parents.child', $this->paul))->assertSee('Zurück zu Paul Pumpe');
+        ->assertSee(route('parents.child', $this->paul))->assertSee('Zurück zu Paul Pumpe')
+        ->assertSee('Gesundheitsangaben werden verschlüsselt gespeichert und am 26.12.2027 gelöscht');
     $this->get(route('anmeldungen.parent-form', [$this->paul, $draft]))->assertNotFound();
     $this->get(route('anmeldungen.parent-form', [$this->paul, $foreign]))->assertNotFound();
     $this->get(route('anmeldungen.parent-form', [$this->lena, $form]))->assertNotFound();

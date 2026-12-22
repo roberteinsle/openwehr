@@ -9,6 +9,9 @@
         @include('anmeldungen::partials.event-facts', ['form' => $form])
         @if($form->deadline)<p class="text-sm text-gray-600">Anmeldeschluss: {{ $form->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr</p>@endif
         @if($form->description)<div class="md text-sm text-gray-800">{!! \App\Support\Markdown::html($form->description) !!}</div>@endif
+        @if($form->healthFields() !== [])
+            <p class="text-xs text-gray-500">Gesundheitsangaben werden verschlüsselt gespeichert und {{ $form->purgeDate() ? 'am '.$form->purgeDate()->format('d.m.Y') : $form->purge_days.' Tage nach der Veranstaltung' }} gelöscht.@if($form->health_purged_at) Sie sind bereits gelöscht.@endif</p>
+        @endif
         @if($files->isNotEmpty())
             <div class="text-sm">
                 <p class="font-medium text-gray-700">Unterlagen</p>
