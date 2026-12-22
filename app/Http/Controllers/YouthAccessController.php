@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AccessCode;
 use App\Models\Guardian;
 use App\Services\YouthAccess;
 use Illuminate\Contracts\View\View;
@@ -10,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Validation\ValidationException;
 
-/** What a child or parent sees after scanning the Zugangsblatt, and the link in the mail that confirms the address */
+/** What a child, parent or Kamerad sees after scanning the Zugangsblatt, and the link in the mail that confirms the address */
 class YouthAccessController extends Controller
 {
     public function __construct(private readonly YouthAccess $access) {}
@@ -19,13 +20,15 @@ class YouthAccessController extends Controller
     {
         $found = $this->access->find($code);
         if (! $found) {
-            return response()->view('youth-access.invalid', ['message' => 'Dieser QR-Code gilt nicht mehr. Bitte lass dir von der Jugendfeuerwehr ein neues Blatt geben.'], 404);
+            return response()->view('youth-access.invalid', ['message' => 'Dieser QR-Code gilt nicht mehr. Bitte lass dir von deiner Feuerwehr ein neues Blatt geben.'], 404);
         }
 
         return view('youth-access.form', [
             'code' => $code,
             'forParents' => $found->isForParents(),
+            'forMember' => $found->isForMember(),
             'child' => YouthAccess::shortName($found->user),
+            'known' => ($known = $this->access->knownAddress($found)) !== null ? YouthAccess::maskAddress($known) : null,
             'done' => $this->access->isDone($found),
         ]);
     }
@@ -37,6 +40,11 @@ class YouthAccessController extends Controller
             return $this->show($code);
         }
 
+        // The address is on file: nothing to type in, and nothing else is accepted
+        if (($known = $this->access->knownAddress($found)) !== null) {
+            return $this->send($found, $code, $known, null, YouthAccess::maskAddress($known));
+        }
+
         $data = $request->validate([
             'name' => [$found->isForParents() ? 'required' : 'exclude', 'string', 'max:150'],
             'email' => ['required', 'string', 'max:254', 'email'],
@@ -45,7 +53,7 @@ class YouthAccessController extends Controller
                     $fail('Die beiden E-Mail-Adressen sind nicht gleich.');
                 }
             }],
-            'consent' => [$found->isForParents() ? 'exclude' : 'accepted'],
+            'consent' => [$found->isForParents() || $found->isForMember() ? 'exclude' : 'accepted'],
         ], [
             'name.*' => 'Bitte gib deinen Vor- und Nachnamen ein.',
             'email.required' => 'Bitte gib deine E-Mail-Adresse ein.',
@@ -54,13 +62,19 @@ class YouthAccessController extends Controller
             'consent.accepted' => 'Bitte frag erst deine Eltern und setze dann den Haken.',
         ]);
 
+        return $this->send($found, $code, $data['email'], $data['name'] ?? null, $data['email']);
+    }
+
+    /** @param  string  $shown  the address as the page may show it */
+    private function send(AccessCode $found, string $code, string $email, ?string $name, string $shown): RedirectResponse
+    {
         try {
-            $this->access->request($found, $data['email'], $data['name'] ?? null);
+            $this->access->request($found, $email, $name);
         } catch (ValidationException $e) {
             return back()->withErrors($e->errors())->withInput();
         }
 
-        return redirect()->route('youth-access.show', ['code' => $code])->with('youth_access_sent', $data['email']);
+        return redirect()->route('youth-access.show', ['code' => $code])->with('youth_access_sent', $shown);
     }
 
     /** Only shows the button: mail scanners open links */

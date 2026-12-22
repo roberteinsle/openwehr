@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Models\AccessCode;
 use App\Services\OrganizationSettings;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -12,7 +13,7 @@ use Illuminate\Notifications\Notification;
  */
 class AccessAddressTakenNotification extends Notification
 {
-    public function __construct(private readonly string $child, private readonly bool $forParents) {}
+    public function __construct(private readonly string $person, private readonly string $kind) {}
 
     public function via(object $notifiable): array
     {
@@ -26,10 +27,12 @@ class AccessAddressTakenNotification extends Notification
         return (new MailMessage)
             ->subject('Diese E-Mail-Adresse hat schon einen Zugang')
             ->greeting('Hallo,')
-            ->line('diese E-Mail-Adresse wurde gerade für '.($this->forParents ? 'den Eltern-Zugang zu '.$this->child : 'den Zugang von '.$this->child).' eingetragen. Sie wird bei '.$org->shortName().' aber schon verwendet.')
-            ->line($this->forParents
-                ? 'Eltern brauchen eine andere Adresse als ihr Kind. Bitte scannt den QR-Code „Für Eltern“ noch einmal und tragt eure eigene Adresse ein.'
-                : 'Jedes Kind braucht eine eigene Adresse. Ohne eigene Adresse reicht der Zugang der Eltern: Dafür ist der QR-Code „Für Eltern“ auf dem Blatt.')
+            ->line('diese E-Mail-Adresse wurde gerade für '.($this->kind === AccessCode::PARENT ? 'den Eltern-Zugang zu ' : 'den Zugang von ').$this->person.' eingetragen. Sie wird bei '.$org->shortName().' aber schon verwendet.')
+            ->line(match ($this->kind) {
+                AccessCode::PARENT => 'Eltern brauchen eine andere Adresse als ihr Kind. Bitte scannt den QR-Code „Für Eltern“ noch einmal und tragt eure eigene Adresse ein.',
+                AccessCode::MEMBER => 'Jeder Kamerad braucht eine eigene Adresse. Bitte scanne den QR-Code auf deinem Blatt noch einmal und trag eine andere ein. Hast du dich mit dieser Adresse schon einmal angemeldet, melde dich einfach wieder damit an.',
+                default => 'Jedes Kind braucht eine eigene Adresse. Ohne eigene Adresse reicht der Zugang der Eltern: Dafür ist der QR-Code „Für Eltern“ auf dem Blatt.',
+            })
             ->action('Zur Anmeldung', route('auth.magic-link.form'))
             ->salutation($org->salutation());
     }

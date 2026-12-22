@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Filament\Resources\UserResource;
 use App\Models\User;
 use App\Services\PushReach;
+use App\Services\YouthAccess;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -75,6 +76,8 @@ class PushReachPage extends Page
         return [
             'summary' => $reach->summary(),
             'unreachable' => $reach->unreachable(),
+            // Admins get no Zugangsblatt
+            'sheetUrls' => app(YouthAccess::class)->sheetUrls(),
             'mayRemind' => fn (User $u) => $reach->mayRemind($u),
             'editUrl' => fn (User $u) => UserResource::getUrl('edit', ['record' => $u]),
         ];

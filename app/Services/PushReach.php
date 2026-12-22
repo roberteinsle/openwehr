@@ -35,10 +35,10 @@ class PushReach
         return ['reachable' => $reachable, 'total' => $total];
     }
 
-    /** @return Collection<int, User> the Kameraden without a push device, A–Z */
+    /** @return Collection<int, User> the Kameraden without a push device: who has never signed in first, then A–Z */
     public function unreachable(): Collection
     {
-        return $this->audience()->whereNotIn('id', PushSubscription::select('user_id'))->orderBy('name')->get();
+        return $this->audience()->whereNotIn('id', PushSubscription::select('user_id'))->orderByRaw('last_login_at IS NOT NULL')->orderBy('name')->get();
     }
 
     public function mayRemind(User $user): bool
