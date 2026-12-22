@@ -2,6 +2,7 @@
 
 namespace Modules\Uebungsdienste\src\Livewire;
 
+use App\Models\Group;
 use App\Models\User;
 use App\Services\RsvpRegistry;
 use App\Services\VehicleBookingRegistry;
@@ -21,6 +22,7 @@ use Modules\Uebungsdienste\src\Services\ServicePlan;
  * date, time, place on their own page); everyone else with access swaps their Dienst with another
  * responsible Kamerad, who has to agree. Waiting swaps are shown to everyone. Planners, Vorstand, admins and
  * Betreuer see who answered to a Dienst's Termin (Rückmeldungen, via the core RsvpRegistry).
+ * The filter by Abteilung narrows the list, the next Dienst, the print view and the collected announcement.
  */
 class Planner extends Component
 {
@@ -29,6 +31,10 @@ class Planner extends Component
 
     #[Url(as: 'vergangene', except: false)]
     public bool $showPast = false;
+
+    /** Filter by Abteilung, see Service::matchesGroup */
+    #[Url(as: 'abteilung', except: '')]
+    public string $group = '';
 
     public ?string $flash = null;
 
@@ -135,16 +141,18 @@ class Planner extends Component
     {
         $this->attempt(function () use ($announcements) {
             $user = auth()->user();
+            // With a filter only the Dienste of that Abteilung, as the box says
+            $label = $this->group !== '' ? (ServicePlan::groupOptions($user)[$this->group] ?? '').': ' : '';
             if ($this->announceWhen === 'later') {
                 $at = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $this->announceAt) ? (Carbon::createFromFormat('!Y-m-d\TH:i', $this->announceAt, 'Europe/Berlin') ?: null) : null;
                 if (! $at) {
                     throw ValidationException::withMessages(['announce' => 'Bitte einen Zeitpunkt wählen.']);
                 }
-                $count = $announcements->schedule($user, $at, $this->announceMail === '1');
-                $this->flash = ($count === 1 ? '1 Dienst wird' : $count.' Dienste werden').' am '.$at->format('d.m.Y').' um '.$at->format('H:i').' Uhr angekündigt.';
+                $count = $announcements->schedule($user, $at, $this->announceMail === '1', $this->group);
+                $this->flash = $label.($count === 1 ? '1 Dienst wird' : $count.' Dienste werden').' am '.$at->format('d.m.Y').' um '.$at->format('H:i').' Uhr angekündigt.';
             } else {
-                $count = $announcements->announceNow($user, $this->announceMail === '1');
-                $this->flash = ($count === 1 ? '1 Dienst' : $count.' Dienste').' angekündigt – die Kameraden sind benachrichtigt.';
+                $count = $announcements->announceNow($user, $this->announceMail === '1', $this->group);
+                $this->flash = $label.($count === 1 ? '1 Dienst' : $count.' Dienste').' angekündigt – die Kameraden sind benachrichtigt.';
             }
             $this->reset('announceWhen', 'announceAt');
         });
@@ -153,7 +161,7 @@ class Planner extends Component
     public function cancelAnnouncement(Announcements $announcements): void
     {
         $this->attempt(function () use ($announcements) {
-            $announcements->unschedule(auth()->user());
+            $announcements->unschedule(auth()->user(), $this->group);
             $this->flash = 'Geplante Ankündigung aufgehoben – die Dienste bleiben „noch nicht angekündigt“.';
         });
     }
@@ -164,24 +172,35 @@ class Planner extends Component
         $today = ServicePlan::today();
         $visible = ServicePlan::visibleTo($user);
         $all = (clone $visible)->with(['responsible', 'ownerGroup', 'vehicles', 'files'])->whereYear('date', $this->year)->orderBy('date')->orderBy('starts_at')->get();
-        $past = $all->filter(fn (Service $s) => $s->date->lt($today));
+        // An Abteilung from an old link, or whose last Dienst is gone: show the whole plan
+        $groupOptions = ServicePlan::groupOptions($user);
+        if (! array_key_exists($this->group, $groupOptions)) {
+            $this->group = '';
+        }
+        $filtered = $all->filter(fn (Service $s) => $s->matchesGroup($this->group))->values();
+        $past = $filtered->filter(fn (Service $s) => $s->date->lt($today));
         $years = (clone $visible)->selectRaw('distinct extract(year from date)::int as y')->pluck('y')->push($today->year)->push($this->year)->unique()->sort()->values();
         $swaps = Swap::with(['requester', 'targetUser', 'service', 'targetService'])->where('status', 'pending')
             ->where(fn ($q) => $q->whereIn('service_id', $all->pluck('id'))->orWhereIn('target_service_id', $all->pluck('id')))->get();
 
-        $services = $this->showPast ? $all : $all->diff($past)->values();
+        $services = $this->showPast ? $filtered : $filtered->diff($past)->values();
         $rsvp = app(RsvpRegistry::class);
         $announcements = app(Announcements::class);
-        $pending = $announcements->pendingFor($user);
+        $allPending = $announcements->pendingFor($user);
+        $pending = $allPending->filter(fn (Service $s) => $s->matchesGroup($this->group))->values();
 
         return view('uebungsdienste::livewire.planner', [
             'services' => $services,
+            'groupOptions' => $groupOptions,
+            // A Betreuer function without a Jugendabteilung in the member data shows (almost) nothing: say why
+            'betreuerWithoutGroup' => ServicePlan::isOnlyBetreuer($user) && ServicePlan::betreuerGroups($user) === [],
+            'groups' => Group::orderBy('sort_order')->orderBy('name')->get(),
             // Who answered to the Dienst's Termin, for planners, Vorstand, admins and the Betreuer of its Abteilung
             'responses' => $services->filter(fn (Service $s) => $s->rsvp && $s->event_id && ServicePlan::mayViewResponses($user, $s))
                 ->mapWithKeys(fn (Service $s) => [$s->id => $rsvp->responses($s->event_id)])->filter()->all(),
             'pastCount' => $past->count(),
             'years' => $years,
-            'next' => $plan->next($user),
+            'next' => $plan->next($user, $this->group),
             'today' => $today,
             'people' => User::active()->orderBy('name')->pluck('name', 'id'),
             'planner' => ServicePlan::canPlan($user),
@@ -197,9 +216,13 @@ class Planner extends Component
                 ->orderBy('date')->orderBy('starts_at')->get()->reject(fn (Service $s) => $s->responsible->contains('id', $user->id))
                 ->flatMap(fn (Service $s) => $s->responsible->mapWithKeys(fn (User $u) => [$s->id.':'.$u->id => $s->dateLabel().' – '.$u->name])) : collect(),
             'vehicleNames' => app(VehicleBookingRegistry::class)->vehicles(),
-            // Coming Dienste of the planner's Abteilungen nobody was told about yet, and a planned send
+            // Coming Dienste of the planner's Abteilungen nobody was told about yet, whom a message reaches, and planned sends
             'pending' => $pending,
-            'planned' => $pending->isNotEmpty() ? $announcements->plannedFor($user) : null,
+            'pendingElsewhere' => $allPending->count() - $pending->count(),
+            'pendingAudience' => $announcements->audienceNames($pending),
+            // Filtered by an Abteilung: Dienste that are for others too, who get the message as well
+            'pendingShared' => str_starts_with($this->group, 'g') ? $pending->filter(fn (Service $s) => array_diff($s->group_ids ?? [], [(int) substr($this->group, 1)]) !== []) : collect(),
+            'planned' => $announcements->planned($pending),
         ]);
     }
 

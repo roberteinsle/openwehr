@@ -67,6 +67,37 @@ class Service extends Model
         return $this->belongsTo(Group::class, 'owner_group_id');
     }
 
+    /** Filter value for the Dienste of no Abteilung (ServicePlan::groupOptions) */
+    public const WHOLE_WEHR = 'wehr';
+
+    /** @return list<int> the Abteilungen the Dienst concerns: the one planning it and those it is for */
+    public function groupIds(): array
+    {
+        return array_values(array_unique(array_map('intval', array_filter([$this->owner_group_id, ...($this->group_ids ?? [])]))));
+    }
+
+    /** Of no Abteilung and without a narrower target group */
+    public function isForEveryone(): bool
+    {
+        return $this->groupIds() === [] && ! $this->function_ids && ! $this->user_ids && ! $this->qualifications;
+    }
+
+    /** Whether the target group says more than the Abteilungen of groupIds(), which the plan shows as labels */
+    public function showsAudience(): bool
+    {
+        return $this->function_ids || $this->user_ids || $this->qualifications || array_diff($this->groupIds(), $this->group_ids ?? []) !== [];
+    }
+
+    /** The filter of the plan: '' = all, "g<id>" = an Abteilung, WHOLE_WEHR = Dienste of no Abteilung; anything else matches nothing */
+    public function matchesGroup(string $filter): bool
+    {
+        return match ($filter) {
+            '' => true,
+            self::WHOLE_WEHR => $this->groupIds() === [],
+            default => in_array($filter, array_map(fn (int $id) => 'g'.$id, $this->groupIds()), true),
+        };
+    }
+
     /** Vehicles the Dienst needs, with their booking */
     /** @return HasMany<ServiceVehicle, $this> */
     public function vehicles(): HasMany

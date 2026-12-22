@@ -8,7 +8,13 @@
             <p class="text-sm text-gray-500">{{ $planner ? 'Dienste anlegen, ändern und löschen, Thema und Verantwortliche eintragen und tauschen.' : ($exchanger ? 'Als Vorstand tauschst du Thema und Verantwortliche zweier Dienste mit „Tauschen“ – die Verantwortlichen werden benachrichtigt.' : 'Thema und Verantwortliche tragen die Übungsdienstplaner ein. Für deinen eigenen Dienst kannst du einen Tausch anfragen – der andere muss zustimmen.') }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('uebungsdienste.print', ['jahr' => $year]) }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Drucken / PDF</a>
+            @if(count($groupOptions) > 1 || $group !== '')
+                <select wire:model.live="group" aria-label="{{ \App\Support\Terms::word('abteilung') }}" class="{{ $input }} max-w-[16rem] {{ $group !== '' ? 'border-fw-navy font-semibold text-fw-navy' : '' }}">
+                    <option value="">Alle {{ \App\Support\Terms::word('abteilungen') }}</option>
+                    @foreach($groupOptions as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
+                </select>
+            @endif
+            <a href="{{ route('uebungsdienste.print', array_filter(['jahr' => $year, 'abteilung' => $group])) }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Drucken / PDF</a>
             @if($planner)
                 <x-page-action :href="route('uebungsdienste.create')">Übungsdienst anlegen</x-page-action>
             @endif
@@ -16,19 +22,29 @@
     </div>
 
     @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    @if($betreuerWithoutGroup)<p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Als Betreuer siehst du die Dienste deiner Jugendabteilung. In deinen Mitgliedsdaten steht noch keine – bitte einen Admin, sie bei dir einzutragen.</p>@endif
     @error('plan')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     {{-- Planners: Dienste created without a notification, announced in one message now or at a chosen time --}}
     @if($pending->isNotEmpty())
         <section class="space-y-3 rounded-2xl border-2 border-sky-300 bg-sky-50 p-4" wire:key="announce">
             <div>
-                <p class="text-sm font-semibold text-sky-900">{{ $pending->count() === 1 ? '1 Dienst ist noch nicht angekündigt' : $pending->count().' Dienste sind noch nicht angekündigt' }}</p>
+                <p class="text-sm font-semibold text-sky-900">{{ $group !== '' ? $groupOptions[$group].': ' : '' }}{{ $pending->count() === 1 ? '1 Dienst ist noch nicht angekündigt' : $pending->count().' Dienste sind noch nicht angekündigt' }}</p>
                 <p class="text-sm text-sky-900">{{ $pending->map(fn ($s) => $s->dateLabel())->implode(', ') }}</p>
+                <p class="mt-1 text-sm text-sky-900">Benachrichtigt wird: <strong>{{ implode(', ', $pendingAudience) }}</strong></p>
+                @if($pendingShared->isNotEmpty())
+                    <p class="text-sm text-sky-900">Auch für andere {{ \App\Support\Terms::word('abteilungen') }}: {{ $pendingShared->map(fn ($s) => $s->dateLabel())->implode(', ') }}. Sie bekommen dazu ebenfalls eine Nachricht.</p>
+                @endif
+                @if($pendingElsewhere > 0)
+                    <p class="text-sm text-sky-900">{{ $pendingElsewhere === 1 ? '1 weiterer Dienst außerhalb des Filters ist' : $pendingElsewhere.' weitere Dienste außerhalb des Filters sind' }} auch noch nicht angekündigt und {{ $pendingElsewhere === 1 ? 'bleibt' : 'bleiben' }} es.</p>
+                @endif
                 <p class="mt-1 text-xs text-sky-800">Im Kalender stehen sie schon, nur wurde noch niemand benachrichtigt. Jeder Kamerad bekommt eine Nachricht mit allen neuen Diensten seiner Zielgruppe.</p>
             </div>
             @if($planned)
                 <p class="flex flex-wrap items-center gap-2 text-sm text-sky-900">
-                    <span>Geplant: <strong>{{ $planned[0]->copy()->timezone('Europe/Berlin')->format('d.m.Y, H:i') }} Uhr</strong> ({{ $planned[1] ? 'Glocke, Push und E-Mail' : 'nur Glocke und Push' }})</span>
+                    @foreach($planned as $send)
+                        <span>Geplant: <strong>{{ $send['at']->copy()->timezone('Europe/Berlin')->format('d.m.Y, H:i') }} Uhr</strong> ({{ $send['mail'] ? 'Glocke, Push und E-Mail' : 'nur Glocke und Push' }}{{ $send['count'] < $pending->count() ? ', '.$send['count'].' von '.$pending->count().' Diensten' : '' }})</span>
+                    @endforeach
                     <button type="button" wire:click="cancelAnnouncement" class="text-sky-900 underline">Planung aufheben</button>
                 </p>
             @endif
@@ -44,7 +60,7 @@
                     <label class="flex items-center gap-2"><input type="radio" value="later" wire:model.live="announceWhen" class="border-gray-300 text-fw-red focus:ring-fw-red"> Später:
                         <input type="datetime-local" wire:model="announceAt" @disabled($announceWhen !== 'later') class="{{ $input }}"></label>
                 </fieldset>
-                <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 font-semibold text-white hover:bg-red-700">{{ $announceWhen === 'later' ? 'Ankündigung planen' : 'Neue Dienste ankündigen' }}</button>
+                <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 font-semibold text-white hover:bg-red-700">{{ $announceWhen === 'later' ? 'Ankündigung planen' : 'Neue Dienste ankündigen' }}{{ $group !== '' ? ' ('.$groupOptions[$group].')' : '' }}</button>
             </form>
         </section>
     @endif
@@ -73,6 +89,7 @@
     @if($next)
         <section class="rounded-2xl border-2 border-fw-orange bg-orange-50 p-4">
             <p class="text-xs font-bold uppercase tracking-wide text-fw-orange">Nächster Übungsdienst</p>
+            <p class="mt-1 flex flex-wrap gap-1">@include('uebungsdienste::partials.group-badges', ['service' => $next])</p>
             <p class="mt-1 text-lg font-bold text-gray-900">{{ $next->dateLabel() }}{{ $next->starts_at ? ' · '.$next->starts_at.' Uhr' : '' }}</p>
             @if($next->location)<p class="text-sm text-gray-600">{{ $next->location }}</p>@endif
             <p class="mt-2 text-base text-gray-900 whitespace-pre-line">{{ $next->topic ?: 'Thema noch offen' }}</p>
@@ -101,13 +118,15 @@
             @forelse($services as $service)
                 @php($past = $service->date->lt($today))
                 <div wire:key="s-{{ $service->id }}" class="px-4 py-3 {{ $cols }} {{ $service->id === $next?->id ? 'bg-orange-50/60' : '' }} {{ $past ? 'opacity-60' : '' }}">
+                    <div>
+                    <p class="mb-1 flex flex-wrap gap-1">@include('uebungsdienste::partials.group-badges')</p>
                     {{-- Date, time, place: one line on phones, own columns on wide screens --}}
                     <div class="flex items-start justify-between gap-2 md:block">
                         <p class="font-semibold text-gray-900">@if(! $past && $service->isPending() && in_array($service->id, $editable, true))<span class="mr-1 inline-block rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">noch nicht angekündigt</span>@endif{{ $service->dateLabel() }}<span class="font-normal text-gray-600 md:hidden">{{ $service->timeLabel() ? ' · '.$service->timeLabel() : '' }}{{ $service->location ? ' · '.$service->location : '' }}</span></p>
                         @php($canEdit = in_array($service->id, $editable, true))
                         @if($canEdit)<a href="{{ route('uebungsdienste.edit', $service) }}" class="shrink-0 text-sm text-fw-navy underline md:mt-1 md:inline-block md:text-xs">Ändern</a>@endif
-                        @php($extras = array_filter([$service->ownerGroup ? \App\Support\Terms::word('abteilung').': '.$service->ownerGroup->name : null, $service->organizer ? 'Ausführend: '.$service->organizer : null,
-                            \App\Models\DressCode::names($service->dress_code_ids) ? 'Kleidung: '.implode(', ', \App\Models\DressCode::names($service->dress_code_ids)) : null, $service->audienceLabel() ? 'Für: '.$service->audienceLabel() : null,
+                        @php($extras = array_filter([$service->ownerGroup && count($service->groupIds()) > 1 ? 'Geplant von: '.$service->ownerGroup->name : null, $service->organizer ? 'Ausführend: '.$service->organizer : null,
+                            \App\Models\DressCode::names($service->dress_code_ids) ? 'Kleidung: '.implode(', ', \App\Models\DressCode::names($service->dress_code_ids)) : null, $service->showsAudience() && $service->audienceLabel() ? 'Für: '.$service->audienceLabel() : null,
                             $service->vehicles->isNotEmpty() ? 'Fahrzeuge: '.$service->vehicles->map(fn ($v) => ($vehicleNames[$v->vehicle_id] ?? 'Fahrzeug').($v->booking_id ? '' : ' (nicht gebucht)'))->implode(', ') : null]))
                         @if($extras)<p class="text-xs text-gray-500">{{ implode(' · ', $extras) }}</p>@endif
                         @if($service->hints || $service->files->isNotEmpty())
@@ -116,6 +135,7 @@
                                 @foreach($service->files as $file)<p><a href="{{ route('uebungsdienste.file', $file) }}" target="_blank" rel="noopener" class="text-fw-navy underline">📎 {{ $file->filename }}</a></p>@endforeach
                             </details>
                         @endif
+                    </div>
                     </div>
                     <p class="hidden md:block text-gray-700">{{ $service->timeLabel() ?? '–' }}</p>
                     <div class="mt-2 md:mt-0">
@@ -203,7 +223,10 @@
                 </div>
             @empty
                 <p class="px-4 py-6 text-sm text-gray-500">
-                    @if($pastCount > 0 && ! $showPast)
+                    @if($group !== '')
+                        Für {{ $year }} {{ $pastCount > 0 ? 'stehen keine Dienste mehr an' : 'sind keine Dienste geplant' }}: {{ $groupOptions[$group] }}.
+                        <button type="button" wire:click="$set('group', '')" class="text-fw-navy underline">Alle {{ \App\Support\Terms::word('abteilungen') }} anzeigen</button>
+                    @elseif($pastCount > 0 && ! $showPast)
                         Für {{ $year }} stehen keine Dienste mehr an.
                     @else
                         Für {{ $year }} sind noch keine Dienste geplant.{{ $planner ? ' Mit „Übungsdienst anlegen“ oben anlegen.' : '' }}

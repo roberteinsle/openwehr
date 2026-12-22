@@ -2,7 +2,9 @@
 
 namespace Modules\Uebungsdienste\src\Services;
 
+use App\Models\Group;
 use App\Models\Guardian;
+use App\Models\MemberFunction;
 use App\Models\User;
 use App\Support\Audience;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +20,8 @@ use Throwable;
  * Collected announcements: Dienste created without a notification are "noch nicht angekündigt"
  * (announced_at null; their Kalender Termin is already there, only nobody was told). A planner announces
  * the pending Dienste of their Abteilungen in one message per Kamerad (bell and push, optionally mail),
- * now or at a chosen time (announce_at, sent by uebungsdienste:announce). Every send claims its Dienste
+ * now or at a chosen time (announce_at, sent by uebungsdienste:announce). $group narrows all of this to one
+ * Abteilung (the filter of the plan, Service::matchesGroup). Every send claims its Dienste
  * atomically, so nothing goes out twice.
  */
 class Announcements
@@ -27,20 +30,42 @@ class Announcements
     public const MAX_DAYS_AHEAD = 60;
 
     /** Coming Dienste nobody was told about yet, of those $user may change */
-    public function pendingFor(User $user): Collection
+    /** @return Collection<int, Service> */
+    public function pendingFor(User $user, string $group = ''): Collection
     {
         if (! ServicePlan::canPlan($user)) {
             return collect();
         }
 
         return $this->pending()->with('place')->orderBy('date')->orderBy('starts_at')->get()
-            ->filter(fn (Service $s) => ServicePlan::mayEdit($user, $s))->values();
+            ->filter(fn (Service $s) => $s->matchesGroup($group) && ServicePlan::mayEdit($user, $s))->values();
+    }
+
+    /**
+     * Whom a message about these Dienste reaches: the names of their target groups.
+     *
+     * @param  Collection<int, Service>  $services
+     * @return list<string>
+     */
+    public function audienceNames(Collection $services): array
+    {
+        $ids = fn (string $field) => $services->flatMap(fn (Service $s) => $s->{$field} ?? [])->unique();
+        // Without a target (or only with Qualifikationen) a Dienst is for everyone
+        $everyone = $services->contains(fn (Service $s) => ! $s->group_ids && ! $s->function_ids && (! $s->user_ids || $s->qualifications));
+        $people = $ids('user_ids')->count();
+
+        return array_values(array_filter([
+            $everyone ? 'ganze Wehr' : null,
+            ...Group::whereIn('id', $ids('group_ids'))->orderBy('sort_order')->orderBy('name')->pluck('name')->all(),
+            ...MemberFunction::whereIn('id', $ids('function_ids'))->orderBy('name')->pluck('name')->all(),
+            $people > 0 ? ($people === 1 ? '1 einzeln gewählter Kamerad' : $people.' einzeln gewählte Kameraden') : null,
+        ]));
     }
 
     /** Announces the pending Dienste of $by's Abteilungen now; returns how many */
-    public function announceNow(User $by, bool $mail): int
+    public function announceNow(User $by, bool $mail, string $group = ''): int
     {
-        $ids = $this->pendingFor($by)->pluck('id')->all();
+        $ids = $this->pendingFor($by, $group)->pluck('id')->all();
         if ($ids === []) {
             throw ValidationException::withMessages(['announce' => 'Es gibt keine Dienste, die noch nicht angekündigt sind.']);
         }
@@ -51,12 +76,12 @@ class Announcements
     }
 
     /** Plans the announcement of the pending Dienste of $by's Abteilungen for $at; returns how many */
-    public function schedule(User $by, Carbon $at, bool $mail): int
+    public function schedule(User $by, Carbon $at, bool $mail, string $group = ''): int
     {
         if ($at->lte(now()) || $at->gt(now()->addDays(self::MAX_DAYS_AHEAD))) {
             throw ValidationException::withMessages(['announce' => 'Bitte einen Zeitpunkt in der Zukunft wählen (höchstens '.self::MAX_DAYS_AHEAD.' Tage).']);
         }
-        $ids = $this->pendingFor($by)->pluck('id')->all();
+        $ids = $this->pendingFor($by, $group)->pluck('id')->all();
         if ($ids === []) {
             throw ValidationException::withMessages(['announce' => 'Es gibt keine Dienste, die noch nicht angekündigt sind.']);
         }
@@ -66,19 +91,25 @@ class Announcements
     }
 
     /** Takes back a planned announcement: the Dienste stay pending */
-    public function unschedule(User $by): int
+    public function unschedule(User $by, string $group = ''): int
     {
-        $ids = $this->pendingFor($by)->pluck('id')->all();
+        $ids = $this->pendingFor($by, $group)->pluck('id')->all();
 
         return Service::whereIn('id', $ids)->whereNull('announced_at')->update(['announce_at' => null]);
     }
 
-    /** The planned send of $by's pending Dienste, if any: [time, mail] */
-    public function plannedFor(User $by): ?array
+    /**
+     * The planned sends among these pending Dienste, the earliest first.
+     *
+     * @param  Collection<int, Service>  $pending
+     * @return list<array{at: Carbon, mail: bool, count: int}>
+     */
+    public function planned(Collection $pending): array
     {
-        $planned = $this->pendingFor($by)->filter(fn (Service $s) => $s->announce_at !== null)->sortBy('announce_at')->first();
-
-        return $planned ? [$planned->announce_at, (bool) $planned->announce_mail] : null;
+        return $pending->filter(fn (Service $s) => $s->announce_at !== null)
+            ->groupBy(fn (Service $s) => $s->announce_at->getTimestamp().($s->announce_mail ? '-mail' : ''))->sortKeys(SORT_NATURAL)
+            ->map(fn (Collection $group) => ['at' => $group->first()->announce_at, 'mail' => (bool) $group->first()->announce_mail, 'count' => $group->count()])
+            ->values()->all();
     }
 
     /** Scheduler: sends the announcements whose time has come; returns the number of Dienste */

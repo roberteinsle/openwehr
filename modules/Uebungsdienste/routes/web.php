@@ -36,13 +36,20 @@ Route::prefix('uebungsdienste')->name('uebungsdienste.')
         Route::get('/druck', function () {
             $year = request()->integer('jahr') ?: ServicePlan::today()->year;
             $upcoming = request()->boolean('kommende');
+            // The filter of the plan; an unknown Abteilung prints the whole plan, like the list
+            $options = ServicePlan::groupOptions(auth()->user());
+            $wanted = request()->query('abteilung');
+            $group = is_string($wanted) && array_key_exists($wanted, $options) ? $wanted : '';
 
             return view('uebungsdienste::pages.print', [
                 'year' => $year,
                 'upcoming' => $upcoming,
+                'group' => $group,
+                'groupLabel' => $options[$group] ?? null,
                 'services' => ServicePlan::visibleTo(auth()->user())->with('responsible')->whereYear('date', $year)
                     ->when($upcoming, fn ($q) => $q->whereDate('date', '>=', ServicePlan::today()))
-                    ->orderBy('date')->orderBy('starts_at')->get(),
+                    ->orderBy('date')->orderBy('starts_at')->get()
+                    ->filter(fn (Service $s) => $s->matchesGroup($group)),
             ]);
         })->name('print');
 
