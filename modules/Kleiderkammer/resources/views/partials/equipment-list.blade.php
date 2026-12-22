@@ -28,8 +28,8 @@
                                 @if($issued->item)<span class="font-mono">{{ $issued->item->code }}</span>@endif
                             </span>
                         </span>
-                        <span class="text-right text-sm text-gray-500 whitespace-nowrap">
-                            seit {{ $issued->issued_at->setTimezone('Europe/Berlin')->format('d.m.Y') }}
+                        <span class="shrink-0 text-right text-sm text-gray-500 whitespace-nowrap">
+                            <span class="block">seit {{ $issued->issued_at->setTimezone('Europe/Berlin')->format('d.m.Y') }}</span>
                             @if($issued->messages->contains(fn ($m) => $m->isWashOrder() && ! $m->isHandled()))<span class="block text-xs font-semibold text-amber-700">Bitte waschen</span>
                             @elseif($issued->messages->contains(fn ($m) => $m->isWashing() && ! $m->isHandled()))<span class="block text-xs text-amber-700">Wäsche angefordert</span>@endif
                             <span class="mt-1 inline-flex items-center gap-1 rounded-lg border border-fw-red px-2 py-1 text-xs font-semibold text-fw-red">
