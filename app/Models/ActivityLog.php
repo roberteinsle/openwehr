@@ -103,9 +103,12 @@ class ActivityLog extends Model
     /** "Name: alt → neu · …" */
     public function changesSummary(int $limit = 3): string
     {
-        return collect($this->changes ?? [])->take($limit)
+        // Not $this->changes: inside the model that is Eloquent's own list of changed attributes
+        $changes = $this->getAttribute('changes') ?? [];
+
+        return collect($changes)->take($limit)
             ->map(fn ($pair, $field) => $field.': '.self::show($pair[0] ?? null).' → '.self::show($pair[1] ?? null))
-            ->implode(' · ').(count($this->changes ?? []) > $limit ? ' …' : '');
+            ->implode(' · ').(count($changes) > $limit ? ' …' : '');
     }
 
     public static function show(mixed $value): string

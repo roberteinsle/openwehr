@@ -10,6 +10,7 @@ use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 
+/** @property FeedbackThread $record */
 class ViewFeedbackThread extends ViewRecord
 {
     protected static string $resource = FeedbackThreadResource::class;

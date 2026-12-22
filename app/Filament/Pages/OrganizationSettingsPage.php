@@ -17,6 +17,10 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
+/**
+ * @property-read Schema $form
+ * @property-read Schema $servicesForm
+ */
 class OrganizationSettingsPage extends Page implements HasForms
 {
     use InteractsWithForms;
@@ -55,7 +59,7 @@ class OrganizationSettingsPage extends Page implements HasForms
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->is_admin ?? false;
+        return (bool) auth()->user()?->is_admin;
     }
 
     public function mount(): void

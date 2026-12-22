@@ -76,7 +76,6 @@ class ActivityRecorder
             return;
         }
 
-        /** @var Model $model */
         $model = $payload[0] ?? null;
         if (! $model instanceof Model || in_array($m[2], self::SKIP, true) || ! str_starts_with($m[2], 'App\\') && ! str_starts_with($m[2], 'Modules\\')) {
             return;

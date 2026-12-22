@@ -9,10 +9,12 @@ use Illuminate\Support\Collection;
 /**
  * The Stundennachweis: modules tell how many minutes a Kamerad spent where (attended Dienste and Termine,
  * Einsätze, Lehrgangstage, Schichten). Nothing is entered twice – the hours come from what is there anyway.
+ *
+ * @phpstan-type HourSource array{module: string, source: string, rows: callable(list<int>, Carbon, Carbon): iterable<array{user_id: int, date: Carbon, title: string, minutes: int}>}
  */
 class HoursRegistry
 {
-    /** @var array<string, array{module: string, source: string, rows: callable}> */
+    /** @var array<string, HourSource> */
     private array $sources = [];
 
     /**
@@ -33,7 +35,7 @@ class HoursRegistry
      * Every row of the Kameraden in the period, newest first.
      *
      * @param  list<int>  $userIds
-     * @return Collection<int, array{user_id: int, date: Carbon, title: string, minutes: int, source: string}>
+     * @return Collection<int, array{user_id: int, date: Carbon, title: string, minutes: positive-int, source: string}>
      */
     public function rows(array $userIds, Carbon $from, Carbon $to): Collection
     {
@@ -47,7 +49,7 @@ class HoursRegistry
             ->sortByDesc(fn ($row) => $row['date']->timestamp)->values();
     }
 
-    /** @return Collection<int, array{user_id: int, date: Carbon, title: string, minutes: int, source: string}> */
+    /** @return Collection<int, array{user_id: int, date: Carbon, title: string, minutes: positive-int, source: string}> */
     public function forUser(User $user, Carbon $from, Carbon $to): Collection
     {
         return $this->rows([$user->id], $from, $to);
@@ -59,6 +61,7 @@ class HoursRegistry
         return str_replace('.', ',', (string) round($minutes / 60, 1)).' h';
     }
 
+    /** @return array<string, HourSource> */
     private function active(): array
     {
         $registry = app(ModuleRegistry::class);
