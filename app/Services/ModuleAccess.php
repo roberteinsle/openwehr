@@ -36,7 +36,7 @@ class ModuleAccess
     {
         $groups = $user->relationLoaded('groups') ? $user->groups : $user->groups()->get();
 
-        return $groups->isNotEmpty() && $groups->every(fn ($g) => in_array($key, $g->excluded_modules ?? [], true));
+        return $groups->isNotEmpty() && $groups->every(fn ($g) => $g->is_youth && in_array($key, $g->excluded_modules ?? [], true));
     }
 
     /** What "automatisch freischalten" gives this Kamerad */

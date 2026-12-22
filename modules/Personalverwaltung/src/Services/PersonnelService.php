@@ -54,6 +54,9 @@ class PersonnelService
     /** How the Dienstzeit is counted (Jugendfeuerwehr) */
     private const RULES_KEY = 'personalverwaltung.service_rules';
 
+    /** Counts fully, only from an age, not at all */
+    private const SERVICE_RULES = ['full', 'age', 'none'];
+
     public static function today(): Carbon
     {
         return Carbon::parse(now('Europe/Berlin')->toDateString());
@@ -767,30 +770,51 @@ class PersonnelService
     }
 
     /**
-     * How Jugendfeuerwehr time counts: fully, only from an age, or not at all – for the Abteilung chosen as
-     * Jugendfeuerwehr (without one, nothing is deducted).
+     * How the time in an Abteilung counts towards the Dienstzeit: fully, only from an age, or not at all. One
+     * rule per Abteilung (Jugendfeuerwehr, Kinderfeuerwehr …); an Abteilung without a rule counts fully.
      *
-     * @return array{youth_group_id: ?int, youth_rule: string, youth_age: int}
+     * @return list<array{group_id: int, rule: string, age: int}>
      */
     public static function serviceRules(): array
     {
         $stored = json_decode((string) Setting::get(self::RULES_KEY, ''), true) ?: [];
-        $rule = in_array($stored['youth_rule'] ?? null, ['full', 'age', 'none'], true) ? $stored['youth_rule'] : 'full';
+        if (array_key_exists('youth_group_id', $stored)) {
+            // Until V.0.9.18 there was a single rule for the Jugendfeuerwehr
+            $stored = [['group_id' => $stored['youth_group_id'], 'rule' => $stored['youth_rule'] ?? null, 'age' => $stored['youth_age'] ?? null]];
+        }
 
-        return ['youth_group_id' => filled($stored['youth_group_id'] ?? null) ? (int) $stored['youth_group_id'] : null, 'youth_rule' => $rule,
-            'youth_age' => max(6, min(27, (int) ($stored['youth_age'] ?? 16)))];
+        return array_values(array_map(fn (array $r) => [
+            'group_id' => (int) $r['group_id'],
+            'rule' => in_array($r['rule'] ?? null, self::SERVICE_RULES, true) ? $r['rule'] : 'full',
+            'age' => max(6, min(27, (int) ($r['age'] ?? 16))),
+        ], array_filter($stored, fn ($r) => is_array($r) && filled($r['group_id'] ?? null))));
     }
 
-    public function saveServiceRules(User $by, ?int $groupId, string $rule, int $age): void
+    /** @param array<array-key, mixed> $rules rows of group_id, rule and age as typed */
+    public function saveServiceRules(User $by, array $rules): void
     {
         $this->assertManager($by);
-        if ($groupId !== null && ! Group::whereKey($groupId)->exists()) {
-            throw ValidationException::withMessages(['rules' => 'Diese Auswahl gibt es nicht.']);
+        // A rule for an Abteilung deleted since may stay: the Diensthistorie still holds the time there
+        $known = [...Group::pluck('id')->all(), ...array_column(self::serviceRules(), 'group_id')];
+        $clean = [];
+        foreach ($rules as $row) {
+            $row = is_array($row) ? $row : [];
+            $groupId = filter_var($row['group_id'] ?? null, FILTER_VALIDATE_INT);
+            $rule = $row['rule'] ?? null;
+            // The age only matters for "ab einem Alter"; the field is hidden otherwise
+            $age = $rule === 'age' ? filter_var($row['age'] ?? null, FILTER_VALIDATE_INT) : 16;
+            if ($groupId === false || ! in_array($groupId, $known, true)) {
+                throw ValidationException::withMessages(['rules' => 'Bitte in jeder Zeile wählen: '.Terms::word('abteilung').'.']);
+            }
+            if (isset($clean[$groupId])) {
+                throw ValidationException::withMessages(['rules' => 'Bitte nur eine Regel je '.Terms::word('abteilung').'.']);
+            }
+            if (! in_array($rule, self::SERVICE_RULES, true) || $age === false || $age < 6 || $age > 27) {
+                throw ValidationException::withMessages(['rules' => 'Bitte eine Regel und ein Alter zwischen 6 und 27 wählen.']);
+            }
+            $clean[$groupId] = ['group_id' => $groupId, 'rule' => $rule, 'age' => $age];
         }
-        if (! in_array($rule, ['full', 'age', 'none'], true) || $age < 6 || $age > 27) {
-            throw ValidationException::withMessages(['rules' => 'Bitte eine Regel und ein Alter zwischen 6 und 27 wählen.']);
-        }
-        Setting::set(self::RULES_KEY, json_encode(['youth_group_id' => $groupId, 'youth_rule' => $rule, 'youth_age' => $age]));
+        Setting::set(self::RULES_KEY, json_encode(array_values($clean)));
     }
 
     /**

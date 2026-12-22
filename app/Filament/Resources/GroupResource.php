@@ -86,26 +86,32 @@ class GroupResource extends Resource
                 ->columnSpanFull(),
 
             Section::make('Jugendabteilung')
-                ->description('Für die Jugendfeuerwehr (10 bis 18 Jahre): Module, die für Kinder keinen Sinn machen, werden ihnen nicht automatisch freigeschaltet. Ab einem Alter dürfen sie als Gäste bei anderen Übungsdiensten mitmachen; mit dem Übertrittsalter erscheinen sie unter Kameraden → Altersübergänge.')
+                ->description('Für Jugendfeuerwehr und Kinderfeuerwehr: Module, die für Kinder keinen Sinn machen, werden ihnen nicht automatisch freigeschaltet. Ab einem Alter dürfen sie als Gäste bei anderen Übungsdiensten mitmachen; mit dem Übertrittsalter erscheinen sie unter Kameraden → Altersübergänge.')
                 ->schema([
-                    Forms\Components\Toggle::make('is_youth')->label('Jugendabteilung')->live()->columnSpanFull(),
+                    Forms\Components\Toggle::make('is_youth')->label('Jugendabteilung')->live()->columnSpanFull()
+                        // Left off when creating, the name decides (Group::booted)
+                        ->dehydrated(fn (?bool $state, string $operation) => $operation !== 'create' || $state),
                     Forms\Components\CheckboxList::make('excluded_modules')
                         ->label('Nicht automatisch freischalten')
                         ->helperText('Gilt für Kameraden, deren '.Terms::word('abteilungen').' alle diesen Haken haben. Einzeln freischalten geht weiter (Kamerad bearbeiten → Modul-Zugriff).')
                         ->options(fn () => collect(app(ModuleRegistry::class)->all())->map(fn ($d) => $d['name'])->sort()->all())
                         ->columns(['default' => 1, 'md' => 3])
-                        ->columnSpanFull(),
+                        ->columnSpanFull()
+                        ->visible(fn (Get $get) => (bool) $get('is_youth')),
                     Forms\Components\Select::make('guest_group_id')
                         ->label('Ab dem Alter bei Übungsdiensten mitmachen in')
-                        ->options(fn (?Group $record) => Group::when($record, fn ($q) => $q->whereKeyNot($record->id))->orderBy('sort_order')->pluck('name', 'id')),
-                    Forms\Components\TextInput::make('guest_from_age')->label('ab Alter')->numeric()->minValue(10)->maxValue(25)->placeholder('16'),
+                        ->options(fn (?Group $record) => Group::when($record, fn ($q) => $q->whereKeyNot($record->id))->orderBy('sort_order')->pluck('name', 'id'))
+                        ->visible(fn (Get $get) => (bool) $get('is_youth')),
+                    Forms\Components\TextInput::make('guest_from_age')->label('ab Alter')->numeric()->minValue(10)->maxValue(25)->placeholder('16')
+                        ->visible(fn (Get $get) => (bool) $get('is_youth')),
                     Forms\Components\Select::make('transfer_group_id')
                         ->label('Übertritt in')
-                        ->options(fn (?Group $record) => Group::when($record, fn ($q) => $q->whereKeyNot($record->id))->orderBy('sort_order')->pluck('name', 'id')),
-                    Forms\Components\TextInput::make('transfer_age')->label('mit Alter')->numeric()->minValue(10)->maxValue(30)->placeholder('18'),
+                        ->options(fn (?Group $record) => Group::when($record, fn ($q) => $q->whereKeyNot($record->id))->orderBy('sort_order')->pluck('name', 'id'))
+                        ->visible(fn (Get $get) => (bool) $get('is_youth')),
+                    Forms\Components\TextInput::make('transfer_age')->label('mit Alter')->numeric()->minValue(10)->maxValue(30)->placeholder('18')
+                        ->visible(fn (Get $get) => (bool) $get('is_youth')),
                 ])
                 ->columns(['default' => 1, 'md' => 2])
-                ->visible(fn (Get $get) => (bool) $get('is_youth'))
                 ->columnSpanFull(),
         ]);
     }
