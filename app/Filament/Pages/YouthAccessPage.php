@@ -7,8 +7,11 @@ use App\Models\AccessRequest;
 use App\Models\Group;
 use App\Models\User;
 use App\Services\YouthAccess;
+use App\Support\SupportContact;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
@@ -64,7 +67,37 @@ class YouthAccessPage extends Page
         return [
             $sheet('printAll', 'Alle Blätter drucken', []),
             ActionGroup::make($more)->label('Auswahl drucken')->icon('heroicon-o-funnel')->color('gray')->button(),
+            $this->supportAction(),
         ];
+    }
+
+    /** Whom parents and children can ask: printed at the bottom of every sheet */
+    private function supportAction(): Action
+    {
+        return Action::make('support')->label('Support-Kontakt')->icon('heroicon-o-lifebuoy')->color('gray')
+            ->modalHeading('Support-Kontakt auf dem Blatt')
+            ->modalDescription('Steht ganz unten auf jedem Zugangsblatt. Alle Felder sind freiwillig, ohne Angaben entfällt der Abschnitt.')
+            ->modalSubmitActionLabel('Speichern')
+            ->fillForm(fn () => SupportContact::get())
+            ->schema([
+                TextInput::make('name')->label('Name')->maxLength(60)->placeholder('Hanna Hydrant'),
+                TextInput::make('email')->label('E-Mail-Adresse')->email()->maxLength(60)->placeholder('support@example.com'),
+                TextInput::make('email_2')->label('Weitere E-Mail-Adresse')->email()->maxLength(60),
+                TextInput::make('phone')->label('Telefon')->tel()->maxLength(30),
+                TextInput::make('whatsapp')->label('WhatsApp-Nummer')->tel()->maxLength(30)
+                    ->helperText('Daraus wird ein QR-Code, der den Chat öffnet. Nummern ohne Ländervorwahl gelten als deutsche, sonst z. B. mit +43 beginnen.')
+                    ->rule(fn () => function (string $attribute, mixed $value, Closure $fail) {
+                        if (filled($value) && SupportContact::whatsappUrl((string) $value) === null) {
+                            $fail('Bitte gib eine vollständige Handynummer ein, z. B. mit +49 am Anfang.');
+                        }
+                    }),
+            ])
+            ->action(function (array $data) {
+                $admin = auth()->user();
+                abort_unless($admin instanceof User && $admin->is_admin, 403);
+                SupportContact::save($data);
+                Notification::make()->title('Support-Kontakt gespeichert')->body('Er steht auf allen Blättern, die du ab jetzt druckst.')->success()->send();
+            });
     }
 
     /** The sheet got lost or into the wrong hands */
