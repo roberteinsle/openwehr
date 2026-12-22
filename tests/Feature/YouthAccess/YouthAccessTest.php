@@ -253,16 +253,16 @@ test('admins print the A4 sheets, a page per child, and reprinting keeps the cod
     $pdf = $this->actingAs($this->admin)->get(route('youth-access.sheets'))->assertOk()->assertHeader('Content-Type', 'application/pdf')->getContent();
     expect($pdf)->toStartWith('%PDF')->and(preg_match_all('#/Type\s*/Page\b#', $pdf))->toBe(2)
         ->and(youthCode($this->finn))->toBe($before)->and(AccessCode::count())->toBe(4);
-    // One page each, also with a long name of child and Wehr and every module's line
+    // One page each plus the support page, also with a long name of child and Wehr and every module's line
     foreach (['kalender', 'mitteilungen', 'anmeldungen', 'kleiderkammer', 'aufgaben'] as $key) {
         Module::updateOrCreate(['key' => $key], ['is_active' => true, 'auto_assign' => true]);
     }
     $lena->update(['name' => 'Maximiliane-Alexandra von Musterhausen-Einreißhaken']);
     Setting::set('org_name', 'Freiwillige Feuerwehr der Verbandsgemeinde Musterstadt-Nachbarstadt an der Musterau');
     SupportContact::save(['name' => str_repeat('Hanna Hydrant ', 4), 'email' => str_repeat('hydrant', 6).'hydra@example.com', 'email_2' => str_repeat('support', 6).'suppo@example.com',
-        'phone' => '+49 (0) 171 000 00 00', 'whatsapp' => '0171 0000000']);
+        'phone' => '+49 (0) 171 000 00 00', 'whatsapp' => '0171 0000000', 'note' => str_repeat('Meldet euch gern bei uns. ', 15)]);
     $one = $this->get(route('youth-access.sheets', ['kind' => $lena->id]))->assertOk()->getContent();
-    expect(preg_match_all('#/Type\s*/Page\b#', $one))->toBe(1);
+    expect(preg_match_all('#/Type\s*/Page\b#', $one))->toBe(2);
     $this->get(route('youth-access.sheets', ['kind' => $this->admin->id]))->assertNotFound();
 
     // The code is readable only with the app key
@@ -291,22 +291,25 @@ test('the confirmation mail is logged without its link', function () {
     expect(LogSentMail::SENSITIVE)->toContain(AccessConfirmNotification::class);
 });
 
-test('admins enter the support contact for the bottom of the sheets', function () {
+test('admins enter the support contact for the second page of the sheets', function () {
     $this->actingAs($this->admin);
     Livewire::test(YouthAccessPage::class)->callAction('support', ['email' => 'keine-adresse', 'whatsapp' => '12345'])->assertHasActionErrors(['email', 'whatsapp']);
     expect(array_filter(SupportContact::get()))->toBe([]);
 
     $page = Livewire::test(YouthAccessPage::class);
     $page->callAction('support', ['name' => 'Hanna Hydrant', 'email' => 'support@example.com', 'phone' => '0171 0000000', 'whatsapp' => '0171 0000000'])->assertHasNoActionErrors();
-    expect(SupportContact::get())->toBe(['name' => 'Hanna Hydrant', 'email' => 'support@example.com', 'email_2' => '', 'phone' => '0171 0000000', 'whatsapp' => '0171 0000000']);
+    expect(SupportContact::get())->toBe(['name' => 'Hanna Hydrant', 'email' => 'support@example.com', 'email_2' => '', 'phone' => '0171 0000000', 'whatsapp' => '0171 0000000', 'note' => '']);
 
     $view = fn () => view('pdf.youth-access', ['sheets' => collect([['child' => $this->finn, 'childQr' => '', 'parentQr' => '', 'childCan' => collect(), 'parentCan' => collect(), 'until' => '']]),
-        'org' => '', 'shortName' => '', 'orgLogo' => null, 'appLogo' => '', 'guides' => [], 'loginUrl' => '', 'support' => SupportContact::get(), 'whatsappQr' => 'data:qr'])->render();
-    expect($view())->toContain('Fragen? Wir helfen gern.', 'Hanna Hydrant', 'support@example.com', '0171 0000000', 'data:qr');
+        'org' => '', 'shortName' => '', 'orgLogo' => null, 'appLogo' => '', 'guides' => [], 'loginUrl' => '', 'support' => SupportContact::isReachable(SupportContact::get()) ? SupportContact::get() : null, 'whatsappQr' => 'data:qr'])->render();
+    expect($view())->toContain('Hilfe und Support für Eltern', SupportContact::DEFAULT_NOTE, 'Hanna Hydrant', 'support@example.com', '0171 0000000', 'data:qr');
 
-    // Emptied again: no section
-    $page->callAction('support', ['name' => '', 'email' => '', 'email_2' => '', 'phone' => '', 'whatsapp' => ''])->assertHasNoActionErrors();
-    expect($view())->not->toContain('Fragen?');
+    $page->callAction('support', ['note' => 'Meldet euch <b>gern</b>.'])->assertHasNoActionErrors();
+    expect($view())->toContain('Meldet euch &lt;b&gt;gern&lt;/b&gt;.')->not->toContain(SupportContact::DEFAULT_NOTE);
+
+    // A name alone is no way to get in touch: no second page
+    $page->callAction('support', ['name' => 'Hanna Hydrant', 'email' => '', 'email_2' => '', 'phone' => '', 'whatsapp' => ''])->assertHasNoActionErrors();
+    expect($view())->not->toContain('Hilfe und Support', 'Seite 2');
 });
 
 test('the WhatsApp link is international, a number without country code is German', function (string $number, ?string $url) {

@@ -24,7 +24,7 @@
         h2 { font-size: 12pt; margin: 0 0 1pt; color: #1b2645; }
         .for { color: #4b5563; margin: 0 0 7pt; height: 21pt; }
         .qr { text-align: center; margin: 0 0 5pt; }
-        .qr img { width: 3.7cm; height: 3.7cm; }
+        .qr img { width: 4.2cm; height: 4.2cm; }
         h3 { font-size: 9pt; margin: 0 0 2pt; }
         ul { margin: 0; padding-left: 12pt; }
         li { margin-bottom: 1pt; }
@@ -36,18 +36,23 @@
         .app .icon { width: 21pt; }
         .app .icon img { width: 15pt; height: 15pt; }
         .app .note { margin: 0; padding: 0 10pt 6pt; }
-        .support { margin: 5pt 0 0; border: 1.2pt solid #1b2645; }
-        .support td { padding: 4pt 10pt; vertical-align: middle; }
-        .support h2 { font-size: 10pt; margin: 0 0 1pt; }
-        .support .wa { width: 5.6cm; }
-        .support .wa table td { padding: 0; }
-        .support .wa img { width: 1.6cm; height: 1.6cm; }
+        .back { font-size: 9.5pt; line-height: 1.2; }
+        .back h1 { font-size: 20pt; margin: 14pt 0 8pt; }
+        .back h2 { font-size: 13pt; margin: 0 0 5pt; }
+        .back .lead { font-size: 10.5pt; margin: 0 0 12pt; }
+        .back .box { padding: 12pt 14pt; vertical-align: middle; }
+        .back .contact { font-size: 11pt; line-height: 1.35; }
+        .back .long { font-size: 8.5pt; }
+        .back .wa { width: 4.4cm; padding-left: 0; text-align: center; border-left: 0; }
+        .back .wa img { width: 3.8cm; height: 3.8cm; }
+        .back .tips { margin: 13pt 0 0; background: #f3f4f6; padding: 10pt 14pt; }
+        .back li { margin-bottom: 4pt; }
         .foot { margin: 5pt 0 0; font-size: 7pt; color: #4b5563; }
     </style>
 </head>
 <body>
 @foreach($sheets as $sheet)
-    <div class="sheet {{ $loop->last ? 'last' : '' }}">
+    <div class="sheet {{ $loop->last && ! $support ? 'last' : '' }}">
         <table class="head">
             <tr>
                 <td style="width: 27%">@if($orgLogo)<img class="logo" src="{{ $orgLogo }}" alt="">@endif</td>
@@ -92,7 +97,7 @@
         </table>
 
         <p class="which"><b>Welcher Code?</b> Hat das Kind keine E-Mail-Adresse oder soll es keinen eigenen Zugang bekommen, reicht der Code für Eltern. Sonst scannt jeder seinen Code. Eltern von Geschwistern scannen jedes Blatt und nehmen immer dieselbe Adresse.</p>
-        <p><b>Keine E-Mail bekommen?</b> Im Spam-Ordner nachsehen. Adresse falsch? Einfach noch einmal scannen.</p>
+        <p><b>Keine E-Mail bekommen?</b> Im Spam-Ordner nachsehen. Adresse falsch? Einfach noch einmal scannen.@if($support) <b>Etwas klappt nicht?</b> Hilfe steht auf Seite 2.@endif</p>
         <div class="app">
             <h2>Als App aufs Handy, mit Push-Nachrichten</h2>
             <table>
@@ -113,24 +118,60 @@
         </div>
 
         <p class="foot">Die QR-Codes gehören nur zu {{ $sheet['child']->name }} und gelten bis {{ $sheet['until'] }}. Bitte nicht weitergeben und nicht fotografiert teilen. Ist das Blatt weg, sagt uns Bescheid, dann sperren wir es. Später anmelden: {{ $loginUrl }}</p>
-
-        @if(array_filter($support))
-            <table class="support">
+    </div>
+    @if($support)
+        <div class="sheet back {{ $loop->last ? 'last' : '' }}">
+            <table class="head">
                 <tr>
-                    <td>
-                        <h2>Fragen? Wir helfen gern.</h2>
+                    <td style="width: 27%">@if($orgLogo)<img class="logo" src="{{ $orgLogo }}" alt="">@endif</td>
+                    <td class="org">{{ $org }}</td>
+                    <td style="width: 27%; text-align: right"><img style="height: 1.1cm" src="{{ $appLogo }}" alt=""><br><span class="brand">openwehr</span></td>
+                </tr>
+            </table>
+
+            <h1>Hilfe und Support für Eltern</h1>
+            <p class="lead">{{ $support['note'] ?: \App\Support\SupportContact::DEFAULT_NOTE }}</p>
+
+            <table>
+                <tr>
+                    <td class="box contact" @if($whatsappQr) style="border-right: 0" @endif>
+                        <h2>So erreicht ihr uns</h2>
                         @if($support['name'])<b>{{ $support['name'] }}</b><br>@endif
-                        @if($support['email'] || $support['email_2'])E-Mail: {{ implode(' oder ', array_filter([$support['email'], $support['email_2']])) }}<br>@endif
-                        @if($support['phone'])Telefon: {{ $support['phone'] }}@endif
-                        @if($support['whatsapp'] && $support['whatsapp'] !== $support['phone'])<br>WhatsApp: {{ $support['whatsapp'] }}@endif
+                        @if($support['phone'])Telefon: {{ $support['phone'] }}<br>@endif
+                        @if($support['whatsapp'])WhatsApp: {{ $support['whatsapp'] }}<br>@endif
+                        @foreach(array_filter([$support['email'], $support['email_2']]) as $email)
+                            <span class="{{ mb_strlen($email) > 36 ? 'long' : '' }}">E-Mail: {{ $email }}</span><br>
+                        @endforeach
                     </td>
                     @if($whatsappQr)
-                        <td class="wa"><table><tr><td style="text-align: right; padding-right: 8pt"><b>WhatsApp</b><br>Scannen und schreiben</td><td style="width: 1.7cm"><img src="{{ $whatsappQr }}" alt=""></td></tr></table></td>
+                        <td class="box wa"><img src="{{ $whatsappQr }}" alt=""><br><b>WhatsApp</b><br>Scannen und schreiben</td>
                     @endif
                 </tr>
             </table>
-        @endif
-    </div>
+
+            <div class="tips">
+                <h2>Das hilft uns, den Fehler schnell zu finden</h2>
+                <ul>
+                    <li>Was wolltet ihr tun und was ist stattdessen passiert?</li>
+                    <li>Ein Screenshot der Seite oder der Fehlermeldung</li>
+                    <li>iPhone oder Android, und ob ihr openwehr im Browser oder über das Symbol auf dem Startbildschirm geöffnet habt</li>
+                    <li>Bitte schickt keine Gesundheitsangaben und keine Anmelde-Links oder Codes mit.</li>
+                </ul>
+            </div>
+
+            <div class="tips">
+                <h2>Das könnt ihr zuerst selbst probieren</h2>
+                <ul>
+                    <li><b>Keine E-Mail bekommen:</b> Im Spam-Ordner nachsehen. War die Adresse falsch, den QR-Code auf Seite 1 noch einmal scannen und neu eintragen.</li>
+                    <li><b>Der Link gilt nicht mehr:</b> Jeder Link geht nur einmal und nur für kurze Zeit. Wart ihr schon einmal angemeldet, fordert auf {{ $loginUrl }} mit eurer E-Mail-Adresse einen neuen an. Sonst den QR-Code noch einmal scannen.</li>
+                    <li><b>Das iPhone fragt nach dem Hinzufügen zum Home-Bildschirm wieder nach der Anmeldung:</b> Das ist normal. E-Mail-Adresse eingeben und den 6-stelligen Code aus der Mail eintippen.</li>
+                    <li><b>Keine Push-Nachrichten:</b> Die gibt es nur im Zugang des Kindes. Eltern bekommen Neues per E-Mail.</li>
+                </ul>
+            </div>
+
+            <p class="foot">Seite 2 zum Zugangsblatt von {{ $sheet['child']->name }}</p>
+        </div>
+    @endif
 @endforeach
 </body>
 </html>
