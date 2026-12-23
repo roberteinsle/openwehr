@@ -202,7 +202,7 @@ class Planner extends Component
             'years' => $years,
             'next' => $plan->next($user, $this->group),
             'today' => $today,
-            'people' => User::active()->orderBy('name')->pluck('name', 'id'),
+            'people' => ServicePlan::responsibleOptions($this->group),
             'planner' => ServicePlan::canPlan($user),
             'editable' => $all->filter(fn (Service $s) => ServicePlan::mayEdit($user, $s))->pluck('id')->all(),
             'swaps' => $swaps,

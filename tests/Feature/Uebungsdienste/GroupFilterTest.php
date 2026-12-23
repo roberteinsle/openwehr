@@ -177,3 +177,31 @@ test('a Betreuer without a Jugendabteilung is told why the plan is empty', funct
 
     Livewire::actingAs($ben)->test(Planner::class)->assertSee('In deinen Mitgliedsdaten steht noch keine')->assertDontSee('Thema Aktive')->assertDontSee('Thema Jugend');
 });
+
+test('filtered by a Jugendabteilung only its Betreuer and Jugendwarte are offered as responsible', function () {
+    $ben = betreuer($this);
+    $wart = User::factory()->create(['name' => 'Willi Wart']);
+    $wart->groups()->attach($this->jf);
+    $wart->functions()->attach(MemberFunction::create(['name' => 'Jugendwart']));
+    // Betreuer, but not of this Abteilung; and one who left
+    $other = User::factory()->create(['name' => 'Olga Ohnegruppe']);
+    $other->functions()->attach($ben->functions()->first());
+    $left = User::factory()->create(['name' => 'Lars Leftmann', 'status' => 'left']);
+    $left->groups()->attach($this->jf);
+    $left->functions()->attach($ben->functions()->first());
+
+    $page = Livewire::actingAs($this->admin)->test(Planner::class)->set('group', 'g'.$this->jf->id);
+    expect($page->viewData('people')->all())->toBe([$ben->id => 'Ben Betreuer', $wart->id => 'Willi Wart']);
+
+    $page->call('addResponsible', $this->jfOnly->id, $ben->id)->assertHasNoErrors();
+    expect($this->jfOnly->responsible()->pluck('users.id')->all())->toBe([$ben->id]);
+
+    // Everyone again without the filter and for the Einsatzabteilung
+    expect($page->set('group', '')->viewData('people')->keys())->toContain($this->bernd->id, $this->kid->id)
+        ->and($page->set('group', 'g'.$this->aktive->id)->viewData('people')->keys())->toContain($this->bernd->id);
+});
+
+test('a Jugendabteilung without Betreuer offers every active Kamerad', function () {
+    $page = Livewire::actingAs($this->admin)->test(Planner::class)->set('group', 'g'.$this->jf->id);
+    expect($page->viewData('people')->keys())->toContain($this->bernd->id, $this->admin->id);
+});
