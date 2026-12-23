@@ -13,7 +13,7 @@ class ListUsers extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        $modules = app(ModuleRegistry::class)->all();
+        $modules = app(ModuleRegistry::class)->alphabetical();
 
         return [
             Actions\ActionGroup::make([

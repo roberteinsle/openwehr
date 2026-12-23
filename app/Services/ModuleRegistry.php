@@ -8,6 +8,7 @@ use App\Support\ModuleNav;
 use App\Support\Terms;
 use Closure;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Str;
 
 class ModuleRegistry
 {
@@ -96,6 +97,12 @@ class ModuleRegistry
     public function all(): array
     {
         return array_map(fn (string $key) => $this->named($key), array_combine(array_keys($this->definitions), array_keys($this->definitions)));
+    }
+
+    /** Like all(), but A–Z by the name shown, umlauts next to their base letter (Ü with U): for lists to choose from. */
+    public function alphabetical(): array
+    {
+        return collect($this->all())->sortBy(fn (array $def) => Str::lower(Str::ascii($def['name'])))->all();
     }
 
     /** Definition for one module, or null if not registered. */
