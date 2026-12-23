@@ -107,7 +107,7 @@ class UserResource extends Resource
                 }])
                 ->validationMessages(['date_format' => 'Bitte im Format TT.MM.JJJJ eingeben, z. B. 17.05.1990.'])
                 // Always in the admin form (the Jugendfeuerwehr needs the age); profile and birthday cards follow MemberFields
-                ->helperText('Optional. Für das Alter, z. B. ab wann Jugendliche bei der Einsatzabteilung mitüben (Kameraden → Altersübergänge). Auf der Startseite erscheint es nur, wenn Geburtstage eingeschaltet sind.'),
+                ->helperText('Optional. Für das Alter, z. B. ab wann Jugendliche bei der Einsatzabteilung mitüben (Jugend → Altersübergänge). Auf der Startseite erscheint es nur, wenn Geburtstage eingeschaltet sind.'),
 
             // Switched off in MemberFields: hidden fields are not saved, so stored values stay
             Forms\Components\TextInput::make('street')

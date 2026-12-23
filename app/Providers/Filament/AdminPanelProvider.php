@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\InitialsAvatarProvider;
+use App\Filament\YouthNavigation;
 use App\Services\OrganizationSettings;
 use App\Support\BrandColor;
 use App\Support\Terms;
@@ -60,6 +61,7 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn () => route('home'))
                     ->icon('heroicon-o-arrow-left')
                     ->sort(-100),
+                YouthNavigation::item(),
             ])
             // Demo instance: the same note as in the app
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('partials.demo-banner'))

@@ -11,7 +11,7 @@ use Illuminate\Validation\ValidationException;
 use Throwable;
 
 /**
- * The Jugendfeuerwehr growing up, as a process the admin sees and confirms (Kameraden → Altersübergänge):
+ * The Jugendfeuerwehr growing up, as a process the admin sees and confirms (Jugend → Altersübergänge):
  * from guest_from_age (e.g. 16) a Jugendlicher may join the Übungsdienste of the guest Abteilung (e.g. the
  * Einsatzabteilung) – they become a guest there (group_guests): the Kalender invites them to its Übungen and
  * the Übungsdienstplan shows them, everything else stays as in the Jugendfeuerwehr. From transfer_age (e.g. 18)
