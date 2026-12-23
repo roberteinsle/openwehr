@@ -8,9 +8,12 @@ use App\Models\Group;
 use App\Models\MemberFunction;
 use App\Models\Module;
 use App\Models\User;
+use App\Services\ModuleRegistry;
 use App\Services\OrganizationSettings;
 use App\Support\FireRanks;
+use App\Support\Terms;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\CheckboxList;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 
@@ -126,6 +129,23 @@ test('the header action grants a module to everyone the filters match, beyond th
     expect(DB::table('module_user')->where('module', 'maengelmanagement')->whereIn('user_id', $inGroup->pluck('id'))->count())->toBe(30);
     expect($other->moduleAccess()->exists())->toBeFalse();
     expect(DB::table('module_user')->where('module', 'maengelmanagement')->where('role', 'verantwortlicher')->count())->toBe(30);
+});
+
+test('the modules to choose from are listed A–Z by the name shown, umlauts next to their base letter', function () {
+    Terms::save('de', ['verbandbuch' => 'Ärztliche Vorfälle'], app(ModuleRegistry::class)->defaultNames(), []);
+
+    $names = array_column(app(ModuleRegistry::class)->alphabetical(), 'name');
+    $position = array_flip($names);
+
+    expect($names)->toHaveCount(count(app(ModuleRegistry::class)->all()))
+        ->and($position['Anmeldungen'])->toBeLessThan($position['Fahrzeugbuchung'])
+        ->and($position['Ärztliche Vorfälle'])->toBeLessThan($position['Atemschutzüberwachung'])
+        ->and($position['Übungsdienstplaner'])->toBeLessThan($position['Unterweisungen'])
+        ->and($position['Unterweisungen'])->toBeLessThan($position['Warnungen']);
+
+    Livewire::test(ListUsers::class)
+        ->mountAction('grant_module_all')
+        ->assertFormFieldExists('modules', fn (CheckboxList $field) => array_values($field->getOptions()) === $names);
 });
 
 test('several modules are ticked at once; a role someone already has stays without a new one', function () {

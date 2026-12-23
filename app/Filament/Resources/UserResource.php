@@ -62,7 +62,7 @@ class UserResource extends Resource
     public static function form(Schema $schema): Schema
     {
         $registry = app(ModuleRegistry::class);
-        $modules = $registry->all();
+        $modules = $registry->alphabetical();
 
         return $schema->schema([
             Forms\Components\TextInput::make('name')
@@ -308,7 +308,7 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         $registry = app(ModuleRegistry::class);
-        $modules = $registry->all();
+        $modules = $registry->alphabetical();
 
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['groups', 'functions.parent']))
