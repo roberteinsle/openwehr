@@ -7,6 +7,7 @@ use App\Filament\Resources\GuardianResource\Pages;
 use App\Filament\YouthNavigation;
 use App\Models\Group;
 use App\Models\Guardian;
+use App\Support\PhoneLink;
 use App\Support\Terms;
 use Filament\Actions;
 use Filament\Resources\Resource;
@@ -55,7 +56,7 @@ class GuardianResource extends Resource
                     ->color(fn (string $state) => Color::hex(UserResource::groupColors()[$state] ?? Group::DEFAULT_COLOR)),
                 Tables\Columns\TextColumn::make('email')->label('E-Mail')->searchable()->copyable(),
                 Tables\Columns\TextColumn::make('phone')->label('Telefon')->placeholder('–')->searchable()
-                    ->url(fn (Guardian $record) => $record->phone ? 'tel:'.preg_replace('/[^0-9+]/', '', $record->phone) : null),
+                    ->url(fn (Guardian $record) => PhoneLink::url($record->phone)),
                 Tables\Columns\TextColumn::make('last_login_at')->label('Eltern-Login')->sortable()
                     ->since()->timezone('Europe/Berlin')->placeholder('noch nie'),
             ])

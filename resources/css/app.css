@@ -209,6 +209,16 @@
     }
 }
 
+/* Phones and touch screens: at least 16 px in every field, otherwise Safari on the iPhone zooms the
+   whole page when it is tapped. Not in a layer on purpose, so it wins over text-sm on the field;
+   fields with larger text keep their size. */
+@media (max-width: 639px), (pointer: coarse) {
+    :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), select, textarea):not(.text-lg, .text-xl, .text-2xl, .text-3xl) {
+        font-size: 1rem;
+        line-height: 1.5rem;
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }

@@ -118,7 +118,7 @@
             @forelse($guardians as $g)
                 <li class="flex flex-wrap items-center justify-between gap-2 py-1.5" wire:key="g-{{ $g->id }}">
                     <span><span class="font-medium text-gray-900">{{ $g->name }}</span> <span class="text-gray-500">· {{ $g->email }}</span>
-                        @if($g->phone) · <a href="tel:{{ preg_replace('/[^0-9+]/', '', $g->phone) }}" class="text-fw-navy underline">{{ $g->phone }}</a>@endif
+                        @if($g->phone) · <a href="{{ \App\Support\PhoneLink::url($g->phone) }}" class="text-fw-navy underline">{{ $g->phone }}</a>@endif
                         <span class="block text-xs {{ $g->last_login_at ? 'text-green-700' : 'text-gray-400' }}">Eltern-Login: {{ $g->last_login_at ? 'zuletzt '.$g->last_login_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y') : 'noch nie angemeldet' }}</span></span>
                     <button type="button" wire:click="deleteGuardian({{ $g->id }})" wire:confirm="Erziehungsberechtigte(n) entfernen?" class="text-xs text-red-600 underline">Entfernen</button>
                 </li>

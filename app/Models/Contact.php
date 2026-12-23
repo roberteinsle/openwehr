@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\PhoneLink;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
@@ -88,8 +89,6 @@ class Contact extends Model
     /** "tel:+491701234567" from what was typed */
     public function telUrl(): ?string
     {
-        $digits = preg_replace('/[^0-9+]/', '', (string) $this->phone);
-
-        return $digits !== '' ? 'tel:'.$digits : null;
+        return PhoneLink::url($this->phone);
     }
 }

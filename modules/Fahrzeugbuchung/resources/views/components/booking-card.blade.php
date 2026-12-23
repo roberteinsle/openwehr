@@ -24,7 +24,7 @@
         </p>
         <p class="text-sm text-gray-600">
             {{ $booking->user->name }}
-            @if(\App\Support\MemberFields::PHONE && $booking->user->phone) · <a href="tel:{{ $booking->user->phone }}" class="underline">{{ $booking->user->phone }}</a>@endif
+            @if(\App\Support\MemberFields::PHONE && $booking->user->phone) · <a href="{{ \App\Support\PhoneLink::url($booking->user->phone) }}" class="underline">{{ $booking->user->phone }}</a>@endif
             @if($booking->group) · {{ $booking->group->name }}@endif
         </p>
         @if($booking->destination)

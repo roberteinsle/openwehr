@@ -100,7 +100,7 @@ test('Ansprechpartner: everyone sees them with phone to tap, grouped by Abteilun
 
     $jf = Group::create(['name' => 'Jugendfeuerwehr', 'sort_order' => 2]);
     Contact::create(['role' => 'Wehrführer', 'name' => 'Bernd Blaulicht', 'phone' => '0170 123 45 67', 'sort_order' => 1]);
-    Contact::create(['role' => 'Jugendwartin', 'name' => 'Hanna Hydrant', 'phone' => '+49 (40) 555-12', 'email' => 'jugend@example.com', 'group_id' => $jf->id, 'sort_order' => 2]);
+    Contact::create(['role' => 'Jugendwartin', 'name' => 'Hanna Hydrant', 'phone' => '+49 (0)40 555-12', 'email' => 'jugend@example.com', 'group_id' => $jf->id, 'sort_order' => 2]);
 
     $this->get(route('contacts'))->assertOk()
         ->assertSeeInOrder(['Wehrführer', 'Bernd Blaulicht', 'Jugendfeuerwehr', 'Jugendwartin'])

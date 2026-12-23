@@ -30,6 +30,7 @@
         form.bar .types { display: flex; flex-wrap: wrap; gap: .2rem .7rem; flex-direction: row; }
         form.bar .types label { flex-direction: row; align-items: center; gap: .3rem; }
         form.bar input[type=text], form.bar select, form.bar textarea { padding: .3rem .4rem; border: 1px solid #9ca3af; border-radius: .4rem; font: inherit; }
+        @media (max-width: 639px), (pointer: coarse) { form.bar input[type=text], form.bar select, form.bar textarea { font-size: 1rem; } }
         form.bar button { padding: .45rem .9rem; border-radius: .5rem; border: 0; background: #1e3a5f; color: #fff; font-weight: 600; cursor: pointer; }
         form.bar button.print { background: #ED2F12; }
         @page { size: A4; margin: 1cm; }

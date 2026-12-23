@@ -42,20 +42,21 @@
                             <input id="header-search" type="search" name="q" value="{{ request()->routeIs('search') ? request('q') : '' }}" placeholder="Suchen …" autocomplete="off" maxlength="100"
                                    class="w-40 lg:w-56 rounded-lg border-0 bg-white/10 py-1.5 pl-8 pr-2 text-sm text-white placeholder-white/60 focus:bg-white focus:text-gray-900 focus:placeholder-gray-400 focus:ring-2 focus:ring-white/40">
                         </form>
-                        <a href="{{ route('profile') }}" class="inline-flex items-center gap-2 hover:text-fw-grey-light {{ request()->routeIs('profile') ? 'font-semibold' : '' }}"><x-avatar :user="auth()->user()" size="h-7 w-7" text="text-[10px]" />Profil @if($unreadFeedback)<span class="ml-1 inline-block w-2 h-2 rounded-full bg-fw-red align-middle" title="Neue Antwort auf dein Feedback"></span>@endif</a>
+                        @php($onProfile = str_starts_with(request()->path(), 'personalakte'))
+                        <a href="{{ route('profile') }}" class="inline-flex -mx-2 items-center gap-2 rounded-lg px-2 py-1 hover:text-fw-grey-light {{ $onProfile ? 'bg-white/20 font-semibold' : '' }}" @if($onProfile) aria-current="page" @endif><x-avatar :user="auth()->user()" size="h-7 w-7" text="text-[10px]" />Profil @if($unreadFeedback)<span class="ml-1 inline-block w-2 h-2 rounded-full bg-fw-red align-middle" title="Neue Antwort auf dein Feedback"></span>@endif</a>
                         @if($showAdmin)
                         <a href="{{ route('filament.admin.pages.dashboard') }}" class="hover:text-fw-grey-light">Admin</a>
                         @endif
                     </nav>
                     {{-- On the phone the search field is a magnifier --}}
                     <a href="{{ route('search') }}" title="Suchen" aria-label="Suchen"
-                       class="sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10 {{ request()->routeIs('search') ? 'bg-white/10' : '' }}">
+                       class="sm:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10 {{ request()->routeIs('search') ? 'bg-white/20' : '' }}" @if(request()->routeIs('search')) aria-current="page" @endif>
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
                     </a>
                     {{-- The digitaler Dienstausweis, for every active Kamerad once the Personalverwaltung switched it on --}}
                     @if(\Modules\Personalverwaltung\src\Services\PersonnelService::digitalIdFor(auth()->user()))
                         <a href="{{ route('personalverwaltung.digital-id') }}" title="Dienstausweis" aria-label="Dienstausweis"
-                           class="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10 {{ request()->routeIs('personalverwaltung.digital-id') ? 'bg-white/10' : '' }}">
+                           class="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10 {{ request()->routeIs('personalverwaltung.digital-id') ? 'bg-white/20' : '' }}" @if(request()->routeIs('personalverwaltung.digital-id')) aria-current="page" @endif>
                             <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path stroke-linecap="round" d="M5.5 16c.5-1.5 1.6-2.2 3-2.2s2.5.7 3 2.2M14 10h4M14 13h4"/></svg>
                         </a>
                     @endif

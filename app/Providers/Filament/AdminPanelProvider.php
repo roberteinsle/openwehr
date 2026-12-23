@@ -65,6 +65,8 @@ class AdminPanelProvider extends PanelProvider
             ])
             // Demo instance: the same note as in the app
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('partials.demo-banner'))
+            // Fields with 16 px on touch screens, the current menu entry in bold
+            ->renderHook(PanelsRenderHook::STYLES_AFTER, fn () => view('filament.touch-styles'))
             // Under the name in the user menu: the e-mail address
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, fn () => view('filament.user-menu-email'))
             // The red Scan button for Kleiderwarte on the phone, on the pages of the Kleiderkammer
