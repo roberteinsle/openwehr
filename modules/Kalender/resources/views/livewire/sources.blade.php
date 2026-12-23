@@ -33,7 +33,7 @@
                 <div class="flex gap-3 text-sm">
                     <button type="button" wire:click="syncNow({{ $source->id }})" class="text-fw-navy underline">Jetzt abrufen</button>
                     <button type="button" wire:click="toggle({{ $source->id }})" class="text-gray-600 underline">{{ $source->is_active ? 'Pausieren' : 'Aktivieren' }}</button>
-                    <button type="button" wire:click="remove({{ $source->id }})" wire:confirm="„{{ $source->name }}“ mit allen Terminen entfernen?" class="text-red-600 underline">Entfernen</button>
+                    <button type="button" wire:click="remove({{ $source->id }})" wire:confirm="Kalender entfernen?\n„{{ $source->name }}“ verschwindet mit allen Terminen." data-confirm-button="Kalender entfernen" data-confirm-danger class="text-red-600 underline">Entfernen</button>
                 </div>
             </div>
         @empty

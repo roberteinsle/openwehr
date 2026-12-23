@@ -66,7 +66,7 @@
                     <span class="flex items-center gap-3 text-xs">
                         <span class="text-gray-500">{{ $c->entries_count }} Buchung{{ $c->entries_count === 1 ? '' : 'en' }}</span>
                         <button type="button" wire:click="edit({{ $c->id }})" class="text-fw-navy underline">Ändern</button>
-                        @if($c->entries_count === 0)<button type="button" wire:click="deleteCenter({{ $c->id }})" wire:confirm="„{{ $c->name }}“ löschen?" class="text-red-600 underline">Löschen</button>@endif
+                        @if($c->entries_count === 0)<button type="button" wire:click="deleteCenter({{ $c->id }})" wire:confirm="Kostenstelle löschen?\n„{{ $c->name }}“ geht mit den Budgets verloren. Mit Buchungen bleibt sie erhalten." data-confirm-button="Kostenstelle löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>@endif
                     </span>
                 </li>
             @endforeach

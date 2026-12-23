@@ -42,7 +42,7 @@
                     @foreach($list as $q)
                         <li class="flex items-center justify-between gap-3" wire:key="q-{{ $q->id }}">
                             <span class="{{ $q->isValid() ? 'text-gray-700' : 'text-red-700' }}">{{ $q->label() }}{{ $q->valid_until ? ($q->isValid() ? ', gültig bis ' : ', abgelaufen am ').$q->valid_until->format('d.m.Y') : '' }}@if($q->notes)<span class="block text-xs text-gray-500">{{ $q->notes }}</span>@endif</span>
-                            <span class="flex shrink-0 gap-3 text-xs"><button type="button" wire:click="edit({{ $q->id }})" class="text-fw-navy underline">ändern</button><button type="button" wire:click="delete({{ $q->id }})" wire:confirm="Qualifikation entfernen?" class="text-red-600 underline">entfernen</button></span>
+                            <span class="flex shrink-0 gap-3 text-xs"><button type="button" wire:click="edit({{ $q->id }})" class="text-fw-navy underline">ändern</button><button type="button" wire:click="delete({{ $q->id }})" wire:confirm="Qualifikation entfernen?\nSchon unterschriebene Protokolle bleiben." data-confirm-button="Qualifikation entfernen" data-confirm-danger class="text-red-600 underline">entfernen</button></span>
                         </li>
                     @endforeach
                 </ul>

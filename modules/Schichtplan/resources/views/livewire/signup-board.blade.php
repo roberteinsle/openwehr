@@ -38,7 +38,7 @@
                 @foreach($mine as $a)
                     <li class="flex items-center gap-2 rounded-lg bg-white px-2.5 py-1 text-sm text-red-900" wire:key="m-{{ $a->id }}">
                         <span><span class="font-semibold">{{ $blocks->firstWhere('id', $a->slot_id)?->label() }}</span> {{ $stations->firstWhere('id', $a->station_id)?->name }}{{ $a->isRequested() ? ' (angefragt)' : '' }}</span>
-                        @if($open || $canManage)<button type="button" wire:click="withdraw({{ $a->id }})" wire:confirm="Schicht wieder austragen?" class="text-xs text-red-700 underline">austragen</button>@endif
+                        @if($open || $canManage)<button type="button" wire:click="withdraw({{ $a->id }})" wire:confirm="Aus der Schicht austragen?\nDer Platz ist dann wieder frei." data-confirm-button="Austragen" data-confirm-danger class="text-xs text-red-700 underline">austragen</button>@endif
                     </li>
                 @endforeach
             </ul>

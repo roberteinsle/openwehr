@@ -28,11 +28,11 @@
                     @if($event->isCancelled())
                         <button type="button" wire:click="reinstate" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Doch stattfinden lassen</button>
                     @else
-                        <button type="button" wire:click="cancelEvent" wire:confirm="Termin absagen? Wer zugesagt hat, bekommt eine Mail." class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Absagen</button>
+                        <button type="button" wire:click="cancelEvent" wire:confirm="Termin absagen?\nWer zugesagt hat, bekommt eine Mail." data-confirm-button="Termin absagen" data-confirm-danger class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Absagen</button>
                     @endif
-                    <button type="button" wire:click="deleteEvent(false)" wire:confirm="Diesen Termin löschen?" class="text-sm text-red-600 underline">Löschen</button>
+                    <button type="button" wire:click="deleteEvent(false)" wire:confirm="Termin löschen?\nDie Rückmeldungen gehen verloren und niemand wird informiert. Soll die Wehr Bescheid wissen, lieber absagen." data-confirm-button="Termin löschen" data-confirm-danger class="text-sm text-red-600 underline">Löschen</button>
                     @if($event->series_id)
-                        <button type="button" wire:click="deleteEvent(true)" wire:confirm="Diesen und alle folgenden Termine der Reihe löschen?" class="text-sm text-red-600 underline">Mit Folgeterminen löschen</button>
+                        <button type="button" wire:click="deleteEvent(true)" wire:confirm="Diesen und alle folgenden Termine löschen?\nDie Rückmeldungen der ganzen restlichen Reihe gehen verloren und niemand wird informiert." data-confirm-button="Termine löschen" data-confirm-danger class="text-sm text-red-600 underline">Mit Folgeterminen löschen</button>
                     @endif
                 </div>
             @endif
@@ -139,7 +139,7 @@
             @if(! $event->attendance_closed_at)
                 <p class="text-sm text-gray-600">Mit „Anwesenheit abschließen“ geht die Liste per E-Mail (mit CSV) an: {{ $attendance['recipients'] }}. Ohne Abschluss geht sie 24 Stunden nach dem Ende automatisch raus.</p>
                 @if($attendance['mayClose'])
-                    <button type="button" wire:click="closeAttendance" wire:confirm="Anwesenheit jetzt abschließen und die Liste verschicken?" class="rounded-xl bg-fw-red px-4 py-2 text-sm font-semibold text-white">Anwesenheit abschließen</button>
+                    <button type="button" wire:click="closeAttendance" wire:confirm="Anwesenheit abschließen?\nDie Liste wird jetzt verschickt." data-confirm-button="Abschließen und senden" class="rounded-xl bg-fw-red px-4 py-2 text-sm font-semibold text-white">Anwesenheit abschließen</button>
                 @else
                     <p class="text-xs text-gray-500">Abschließen können der Wehrführer und seine Stellvertreter.</p>
                 @endif
@@ -148,7 +148,7 @@
                 @if($event->attendance_changed_at)
                     <p class="text-sm font-semibold text-amber-700">Seit dem Abschluss geändert.</p>
                     @if($attendance['mayClose'])
-                        <button type="button" wire:click="sendAttendanceCorrection" wire:confirm="Die geänderte Liste als Korrektur verschicken?" class="rounded-xl bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Korrektur senden</button>
+                        <button type="button" wire:click="sendAttendanceCorrection" wire:confirm="Korrektur senden?\nDie geänderte Liste geht noch einmal raus." data-confirm-button="Korrektur senden" class="rounded-xl bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Korrektur senden</button>
                     @endif
                 @endif
             @endif

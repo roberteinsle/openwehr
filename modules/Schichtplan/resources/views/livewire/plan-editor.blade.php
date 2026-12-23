@@ -22,11 +22,11 @@
                 @endif
                 @if($plan->isPublished())
                     <button type="button" wire:click="sendMail"
-                            wire:confirm="{{ $plan->isSelfSignup() ? 'Den Plan per E-Mail schicken – Eingetragenen ihre Schichten, der übrigen Zielgruppe die Einladung zum Eintragen?' : 'Den aktuellen Plan per E-Mail an alle '.$participants->count().' Teilnehmer und die Stationsverantwortlichen schicken?' }}"
+                            wire:confirm="Plan per E-Mail senden?\n{{ $plan->isSelfSignup() ? 'Eingetragene bekommen ihre Schichten, die übrige Zielgruppe die Einladung zum Eintragen.' : 'Er geht an alle '.$participants->count().' Teilnehmer und die Stationsverantwortlichen.' }}" data-confirm-button="Plan senden"
                             class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Per E-Mail senden</button>
                 @else
                     <button type="button" wire:click="publish"
-                            wire:confirm="{{ $plan->isSelfSignup() ? 'Veröffentlichen? Die Zielgruppe wird in der App (Glocke) zum Eintragen eingeladen. Eine E-Mail geht erst mit „Per E-Mail senden“.' : 'Veröffentlichen? Die '.$participants->count().' Teilnehmer werden in der App (Glocke) benachrichtigt. Eine E-Mail geht erst mit „Per E-Mail senden“.' }}"
+                            wire:confirm="Plan veröffentlichen?\n{{ $plan->isSelfSignup() ? 'Die Zielgruppe wird in der App (Glocke) zum Eintragen eingeladen.' : 'Die '.$participants->count().' Teilnehmer werden in der App (Glocke) benachrichtigt.' }} Eine E-Mail geht erst mit „Per E-Mail senden“." data-confirm-button="Plan veröffentlichen"
                             class="inline-flex items-center rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white hover:bg-fw-red-dark">Veröffentlichen</button>
                 @endif
             </div>
@@ -74,7 +74,7 @@
                         <input type="number" min="1" max="20" wire:model="stationEdits.{{ $station->id }}.capacity" class="w-16 {{ $input }}">
                     </label>
                     <button type="button" wire:click="saveStation({{ $station->id }})" class="text-sm text-fw-navy underline">Speichern</button>
-                    <button type="button" wire:click="removeStation({{ $station->id }})" wire:confirm="Station „{{ $station->name }}“ mit ihren Einteilungen löschen?" class="text-sm text-red-600 underline">Löschen</button>
+                    <button type="button" wire:click="removeStation({{ $station->id }})" wire:confirm="Station löschen?\n„{{ $station->name }}“ verschwindet mit ihren Einteilungen." data-confirm-button="Station löschen" data-confirm-danger class="text-sm text-red-600 underline">Löschen</button>
                     <label class="flex w-full items-center gap-2 text-xs text-gray-500">Verantwortlich (ganzer Abend)
                         <select wire:model="stationLeads.{{ $station->id }}" wire:change="saveStationLead({{ $station->id }})" class="flex-1 min-w-0 {{ $input }} py-1">
                             <option value="">– niemand –</option>
@@ -165,7 +165,7 @@
             <div class="flex flex-wrap gap-2">
                 <button type="button" wire:click="distribute" @disabled($stations->isEmpty() || $participants->isEmpty()) class="inline-flex items-center rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white hover:bg-fw-red-dark disabled:opacity-50">{{ $stats['people']->sum('total') > 0 ? 'Neu verteilen' : 'Plan füllen' }}</button>
                 @if($stats['people']->sum('total') > 0)
-                    <button type="button" wire:click="clearAll" wire:confirm="Alle Einteilungen, auch die fixierten, entfernen?" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Leeren</button>
+                    <button type="button" wire:click="clearAll" wire:confirm="Alle Einteilungen entfernen?\nAuch die fixierten gehen verloren." data-confirm-button="Einteilungen entfernen" data-confirm-danger class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Leeren</button>
                 @endif
             </div>
         </div>
@@ -247,7 +247,7 @@
     @endif
 
     <div class="text-right">
-        <button type="button" wire:click="delete" wire:confirm="Plan „{{ $plan->title }}“ endgültig löschen?" class="text-sm text-red-600 underline">Plan löschen</button>
+        <button type="button" wire:click="delete" wire:confirm="Plan löschen?\n„{{ $plan->title }}“ geht mit allen Schichten und Einteilungen verloren." data-confirm-button="Plan löschen" data-confirm-danger class="text-sm text-red-600 underline">Plan löschen</button>
     </div>
     @include('partials.place-datalist')
 </div>

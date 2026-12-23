@@ -62,7 +62,7 @@
                 <div class="an-actions">
                     <x-filament::button size="xs" color="gray" wire:click="$toggle('showToken')">{{ $showToken ? 'Adresse verbergen' : 'Webhook-Adresse zeigen' }}</x-filament::button>
                     <x-filament::button size="xs" color="gray" wire:click="confirmBackup">Heute geprüft</x-filament::button>
-                    <x-filament::button size="xs" color="gray" wire:click="newBackupToken" wire:confirm="Neue Adresse erzeugen? Die bisherige gilt dann nicht mehr.">Neue Adresse</x-filament::button>
+                    <x-filament::button size="xs" color="gray" wire:click="newBackupToken" wire:confirm="Neue Adresse erzeugen?\nDie bisherige gilt dann nicht mehr." data-confirm-button="Neue Adresse erzeugen" data-confirm-danger>Neue Adresse</x-filament::button>
                 </div>
             </div>
             <div class="an-tile">

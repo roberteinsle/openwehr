@@ -19,7 +19,7 @@
                         </span>
                     </span>
                     @unless($impersonating)
-                        <button type="button" wire:click="remove({{ $passkey->id }})" wire:confirm="Passkey „{{ $passkey->name }}“ entfernen? Anmelden geht danach per Login-Link oder mit einem anderen Passkey."
+                        <button type="button" wire:click="remove({{ $passkey->id }})" wire:confirm="Passkey entfernen?\nMit „{{ $passkey->name }}“ geht das Anmelden dann nicht mehr. Per Login-Link oder mit einem anderen Passkey schon." data-confirm-button="Passkey entfernen" data-confirm-danger
                                 class="text-xs text-red-600 underline">Entfernen</button>
                     @endunless
                 </li>

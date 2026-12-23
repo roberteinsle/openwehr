@@ -8,7 +8,7 @@
             @if($form->deadline)<p class="text-xs text-gray-500">Anmeldeschluss {{ $form->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr</p>@endif
             <div class="mt-2 flex gap-2">
                 <a href="{{ route('anmeldungen.parent-form', [$child, $form]) }}" class="flex-1 rounded-lg bg-fw-navy px-3 py-2 text-center text-sm font-semibold text-white">Zur Anmeldung</a>
-                <button type="button" wire:click="decline({{ $form->id }})" wire:confirm="{{ $child->name }} kommt nicht mit? Bis zum Anmeldeschluss könnt ihr das unter „Anmeldungen“ noch ändern." wire:loading.attr="disabled" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700">Kommt nicht</button>
+                <button type="button" wire:click="decline({{ $form->id }})" wire:confirm="{{ $child->name }} kommt nicht mit?\nBis zum Anmeldeschluss könnt ihr das unter „Anmeldungen“ noch ändern." data-confirm-button="Kommt nicht mit" wire:loading.attr="disabled" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700">Kommt nicht</button>
             </div>
         </div>
     @endforeach

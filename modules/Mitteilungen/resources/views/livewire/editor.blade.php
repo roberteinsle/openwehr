@@ -94,7 +94,7 @@
         @endif
         <div>
             <p class="text-sm text-gray-700 mb-1">Anhänge (PDF, Office, Bilder, je bis 10 MB)</p>
-            @foreach($editingFiles as $f)<p class="text-xs text-gray-600">📎 {{ $f->filename }} <button type="button" wire:click="deleteFile({{ $f->id }})" wire:confirm="Anhang löschen?" class="text-red-600 underline">entfernen</button></p>@endforeach
+            @foreach($editingFiles as $f)<p class="text-xs text-gray-600">📎 {{ $f->filename }} <button type="button" wire:click="deleteFile({{ $f->id }})" wire:confirm="Anhang löschen?\nDie Datei wird sofort entfernt." data-confirm-button="Anhang löschen" data-confirm-danger class="text-red-600 underline">entfernen</button></p>@endforeach
             <input type="file" wire:model="uploads" multiple class="text-sm">
             @error('uploads')<p class="text-sm text-red-600">{{ $message }}</p>@enderror @error('uploads.*')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         </div>

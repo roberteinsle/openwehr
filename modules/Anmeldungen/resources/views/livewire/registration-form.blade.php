@@ -14,7 +14,7 @@
             @if($form->acceptsRegistrations() && $self)
                 <div class="mt-3 flex flex-wrap gap-3">
                     <button type="button" wire:click="$set('editing', true)" class="font-semibold text-fw-navy underline">Angaben ändern</button>
-                    <button type="button" wire:click="withdraw" wire:confirm="{{ $member->name }} wirklich abmelden?" class="text-red-700 underline">Abmelden</button>
+                    <button type="button" wire:click="withdraw" wire:confirm="{{ $member->name }} abmelden?\nGesundheitsangaben werden dabei gelöscht." data-confirm-button="Abmelden" data-confirm-danger class="text-red-700 underline">Abmelden</button>
                 </div>
             @endif
         </div>

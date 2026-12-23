@@ -54,10 +54,10 @@
         <p class="text-sm font-semibold text-gray-900">Jahr abschließen</p>
         @if($closedAt)
             <p class="text-sm text-gray-700">Abgeschlossen am {{ \Illuminate\Support\Carbon::parse($closedAt->closed_at)->setTimezone('Europe/Berlin')->format('d.m.Y') }}{{ $closedAt->name ? ' von '.$closedAt->name : '' }}. Buchungen und Budgets von {{ $year }} sind gesperrt.</p>
-            @if(auth()->user()->is_admin)<button type="button" wire:click="reopen" wire:confirm="Jahr {{ $year }} wieder öffnen?" class="text-sm text-fw-navy underline">Wieder öffnen (Admin)</button>@endif
+            @if(auth()->user()->is_admin)<button type="button" wire:click="reopen" wire:confirm="Jahr {{ $year }} wieder öffnen?\nBuchungen lassen sich dann wieder ändern." data-confirm-button="Jahr wieder öffnen" class="text-sm text-fw-navy underline">Wieder öffnen (Admin)</button>@endif
         @elseif($canManage)
             <p class="text-sm text-gray-600">Danach lässt sich in {{ $year }} nichts mehr ändern. @if($open)<strong class="text-amber-800">Vorher {{ $open }} offene Ausgabe{{ $open === 1 ? '' : 'n' }} entscheiden oder bezahlen.</strong>@endif</p>
-            <button type="button" wire:click="close" wire:confirm="Jahr {{ $year }} abschließen? Danach sind alle Buchungen gesperrt." class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" @disabled($open > 0)>Jahr {{ $year }} abschließen</button>
+            <button type="button" wire:click="close" wire:confirm="Jahr {{ $year }} abschließen?\nDanach sind alle Buchungen gesperrt." data-confirm-button="Jahr abschließen" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" @disabled($open > 0)>Jahr {{ $year }} abschließen</button>
         @else
             <p class="text-sm text-gray-600">Den Abschluss macht der Kassenwart.</p>
         @endif

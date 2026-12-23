@@ -22,6 +22,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
@@ -71,6 +72,8 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, fn () => view('filament.user-menu-email'))
             // The red Scan button for Kleiderwarte on the phone, on the pages of the Kleiderkammer
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('kleiderkammer::partials.scan-button', ['scanUrl' => ScanPage::getUrl()]))
+            // The app's confirmation window for wire:confirm on our own panel pages
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => app(Vite::class)('resources/js/confirm.js'))
             ->userMenuItems([
                 MenuItem::make()
                     ->label('Zur Übersicht')

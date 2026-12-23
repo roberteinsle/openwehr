@@ -223,9 +223,9 @@
     @if($draft)
         <div class="flex flex-wrap items-center gap-3">
             <button type="button" wire:click="apply" @disabled($included === 0)
-                wire:confirm="{{ $included }} Zeilen übernehmen? Es geht keine Mail und keine Push-Nachricht raus."
+                wire:confirm="{{ $included }} Zeilen übernehmen?\nEs geht keine Mail und keine Push-Nachricht raus." data-confirm-button="Zeilen übernehmen"
                 class="inline-flex items-center rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-fw-red-dark disabled:opacity-50">{{ $included }} Zeilen übernehmen (ohne Benachrichtigung)</button>
-            <button type="button" wire:click="discard" wire:confirm="Diesen Entwurf verwerfen? Es wurde noch nichts angelegt." class="text-sm text-red-600 underline">Entwurf verwerfen</button>
+            <button type="button" wire:click="discard" wire:confirm="Entwurf verwerfen?\nEs wurde noch nichts angelegt, nur deine Zuordnungen in diesem Entwurf gehen verloren." data-confirm-button="Entwurf verwerfen" data-confirm-danger class="text-sm text-red-600 underline">Entwurf verwerfen</button>
         </div>
     @elseif($import->status === 'applied')
         <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2 text-sm text-gray-700">
@@ -233,7 +233,7 @@
             @foreach($links as $key => $url)
                 <p><a href="{{ $url }}" class="text-fw-navy underline">Zum {{ $targets['target:'.$key] ?? $key }}</a> – dort die neuen Dienste prüfen und gesammelt ankündigen.</p>
             @endforeach
-            <button type="button" wire:click="undo" wire:confirm="Import rückgängig machen? Entfernt werden nur Termine, die noch nicht begonnen haben und an denen niemand etwas geändert hat." class="text-sm text-red-600 underline">Import rückgängig machen</button>
+            <button type="button" wire:click="undo" wire:confirm="Import rückgängig machen?\nEntfernt werden nur Termine, die noch nicht begonnen haben und an denen niemand etwas geändert hat." data-confirm-button="Import rückgängig machen" data-confirm-danger class="text-sm text-red-600 underline">Import rückgängig machen</button>
         </div>
     @endif
 </div>

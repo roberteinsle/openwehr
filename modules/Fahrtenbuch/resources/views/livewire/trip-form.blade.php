@@ -81,7 +81,7 @@
             <label class="block text-sm text-amber-900">Grund der Korrektur bzw. Stornierung<input type="text" wire:model="reason" maxlength="300" class="{{ $input }}"></label>
             @error('reason')<p class="{{ $error }}">{{ $message }}</p>@enderror
             <p class="text-xs text-amber-900">Die alten Werte bleiben mit Name und Grund in der Fahrt gespeichert.</p>
-            @unless($trip->voided_at)<button type="button" wire:click="void" wire:confirm="Fahrt stornieren? Sie bleibt durchgestrichen im Fahrtenbuch." class="text-sm text-red-700 underline">Fahrt stornieren</button>@endunless
+            @unless($trip->voided_at)<button type="button" wire:click="void" wire:confirm="Fahrt stornieren?\nSie bleibt durchgestrichen im Fahrtenbuch." data-confirm-button="Fahrt stornieren" data-confirm-danger class="text-sm text-red-700 underline">Fahrt stornieren</button>@endunless
         </section>
     @endif
 

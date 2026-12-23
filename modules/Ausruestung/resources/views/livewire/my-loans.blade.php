@@ -23,7 +23,7 @@
                             <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $loan->status->value === 'active' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800' }}">{{ $loan->status->label() }}</span>
                         @endif
                         @if($loan->status->value === 'reserved')
-                            <button type="button" wire:click="cancel({{ $loan->id }})" wire:confirm="Reservierung stornieren?" class="text-xs text-gray-500 underline hover:text-gray-900">Stornieren</button>
+                            <button type="button" wire:click="cancel({{ $loan->id }})" wire:confirm="Reservierung stornieren?\nDas Gerät ist dann wieder für andere frei." data-confirm-button="Reservierung stornieren" data-confirm-danger class="text-xs text-gray-500 underline hover:text-gray-900">Stornieren</button>
                         @endif
                     </div>
                 </div>

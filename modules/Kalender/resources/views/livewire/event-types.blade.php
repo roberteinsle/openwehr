@@ -25,7 +25,7 @@
                 <span class="rounded border px-1.5 py-0.5 text-xs" style="background-color: {{ $rows[$type->id]['color'] ?? $type->color }}1A; color: {{ $rows[$type->id]['color'] ?? $type->color }}; border-color: {{ $rows[$type->id]['color'] ?? $type->color }}55">{{ $rows[$type->id]['label'] ?? $type->label }}</span>
                 <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="rows.{{ $type->id }}.is_active" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> aktiv</label>
                 @unless(in_array($key, $locked, true))
-                    <button type="button" wire:click="delete({{ $type->id }})" wire:confirm="„{{ $type->label }}“ löschen?" class="text-sm text-red-600 underline">Löschen</button>
+                    <button type="button" wire:click="delete({{ $type->id }})" wire:confirm="Terminart löschen?\n„{{ $type->label }}“ bleibt erhalten, wenn es schon Termine damit gibt." data-confirm-button="Terminart löschen" data-confirm-danger class="text-sm text-red-600 underline">Löschen</button>
                 @endunless
                 @error('rows.'.$type->id.'.label')<p class="w-full text-sm text-red-600">{{ $message }}</p>@enderror
             </div>

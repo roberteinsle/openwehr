@@ -54,7 +54,7 @@
                     <tr>
                         <td class="sticky left-0 bg-white py-2 pr-3 text-xs text-gray-500">Festlegen</td>
                         @foreach($results['options'] as $r)
-                            <td class="px-2 py-2 text-center"><button type="button" wire:click="decide({{ $r['option']->id }})" wire:confirm="Termin {{ $r['option']->label() }} festlegen?" class="rounded-lg bg-fw-navy px-2 py-1 text-xs font-semibold text-white">Diesen</button></td>
+                            <td class="px-2 py-2 text-center"><button type="button" wire:click="decide({{ $r['option']->id }})" wire:confirm="Termin festlegen?\n{{ $r['option']->label() }} kommt in den Kalender und die Abfrage endet." data-confirm-button="Termin festlegen" class="rounded-lg bg-fw-navy px-2 py-1 text-xs font-semibold text-white">Diesen</button></td>
                         @endforeach
                     </tr>
                 @endif
@@ -76,7 +76,7 @@
                 </div>
                 <div class="flex flex-wrap gap-4">
                     @if($poll->closed_at)<button type="button" wire:click="reopen" class="text-fw-navy underline">Wieder öffnen</button>@else<button type="button" wire:click="close" class="text-gray-600 underline">Abfrage schließen</button>@endif
-                    <button type="button" wire:click="delete" wire:confirm="Terminabfrage löschen?" class="text-red-600 underline">Löschen</button>
+                    <button type="button" wire:click="delete" wire:confirm="Terminabfrage löschen?\nAlle Antworten gehen verloren." data-confirm-button="Terminabfrage löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>
                 </div>
             @endunless
         </section>

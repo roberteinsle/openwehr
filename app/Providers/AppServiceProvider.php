@@ -34,6 +34,9 @@ use App\Services\SystemStatus;
 use App\Services\VehicleBlockRegistry;
 use App\Services\VehicleBookingRegistry;
 use App\Support\Demo;
+use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Support\Facades\FilamentView;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Auth\Events\Login;
@@ -91,6 +94,14 @@ class AppServiceProvider extends ServiceProvider
     {
         // @term('abteilung'): a core word as this Wehr calls it (App\Support\Terms, admin page Begriffe)
         Blade::directive('term', fn (string $expression) => "<?php echo e(\\App\\Support\\Terms::word({$expression})); ?>");
+
+        // Confirmations in the admin panel: the button says what happens instead of "Bestätigen", and deleting
+        // says that it is final. An action with its own modalSubmitActionLabel/modalDescription keeps it.
+        Action::configureUsing(fn (Action $action) => $action->modalSubmitActionLabel(
+            fn (Action $action) => $action->isConfirmationRequired() ? $action->getLabel() : null
+        ));
+        DeleteAction::configureUsing(fn (DeleteAction $action) => $action->modalDescription('Das lässt sich nicht rückgängig machen.'));
+        DeleteBulkAction::configureUsing(fn (DeleteBulkAction $action) => $action->modalDescription('Das lässt sich nicht rückgängig machen.'));
 
         // Public demo instance: no mail, no push, no outgoing requests, small uploads (App\Support\Demo)
         if (Demo::enabled()) {

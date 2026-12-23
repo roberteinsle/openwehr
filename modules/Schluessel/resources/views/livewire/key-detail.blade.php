@@ -29,7 +29,7 @@
             <div class="flex flex-wrap gap-2">
                 <button type="button" wire:click="takeBack" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Zurückgenommen</button>
                 <a href="{{ route('schluessel.receipt', $item->current) }}" target="_blank" rel="noopener" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Schlüsselquittung</a>
-                @if($item->status !== 'lost')<button type="button" wire:click="reportLost" wire:confirm="Als verloren melden?" class="text-sm text-red-600 underline">Verloren</button>@endif
+                @if($item->status !== 'lost')<button type="button" wire:click="reportLost" wire:confirm="Schlüssel als verloren melden?\nDie anderen Schlüsselwarte werden informiert." data-confirm-button="Als verloren melden" data-confirm-danger class="text-sm text-red-600 underline">Verloren</button>@endif
             </div>
         @elseif($item->status === 'available')
             <h2 class="text-sm font-semibold text-gray-900">Ausgeben</h2>
@@ -42,7 +42,7 @@
                 @include('partials.signature-pad', ['model' => 'signature', 'label' => 'Empfang bestätigt (Schlüsselquittung, optional)'])
                 <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white">Ausgeben</button>
             </form>
-            <button type="button" wire:click="setStatus('retired')" wire:confirm="Schlüssel aussondern?" class="text-xs text-gray-500 underline">Aussondern</button>
+            <button type="button" wire:click="setStatus('retired')" wire:confirm="Schlüssel aussondern?\nEr lässt sich dann nicht mehr ausgeben. Eine offene Ausgabe endet." data-confirm-button="Schlüssel aussondern" data-confirm-danger class="text-xs text-gray-500 underline">Aussondern</button>
         @else
             <p class="text-sm font-semibold {{ $item->status === 'lost' ? 'text-red-700' : 'text-gray-600' }}">{{ $item->statusLabel() }}</p>
             <button type="button" wire:click="setStatus('available')" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">{{ $item->status === 'lost' ? 'Wiedergefunden' : 'Wieder in Gebrauch' }}</button>

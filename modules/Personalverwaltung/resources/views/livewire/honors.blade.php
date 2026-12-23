@@ -61,7 +61,7 @@
                     <span>{{ $t->name }}@if($t->after_years)<span class="text-gray-500"> · nach {{ $t->after_years }} Dienstjahren</span>@endif</span>
                     <span class="flex gap-3 text-xs"><button type="button" wire:click="editType({{ $t->id }})" class="text-fw-navy underline">Ändern</button>
                         <button type="button" wire:click="copyType({{ $t->id }})" class="text-fw-navy underline">Kopieren</button>
-                        <button type="button" wire:click="deleteType({{ $t->id }})" wire:confirm="„{{ $t->name }}“ löschen?" class="text-red-600 underline">Löschen</button></span>
+                        <button type="button" wire:click="deleteType({{ $t->id }})" wire:confirm="Ehrung löschen?\n„{{ $t->name }}“ lässt sich nicht mehr auswählen. Schon verliehene bleiben." data-confirm-button="Ehrung löschen" data-confirm-danger class="text-red-600 underline">Löschen</button></span>
                 </li>
             @endforeach
         </ul>

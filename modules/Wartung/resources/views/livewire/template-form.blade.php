@@ -95,7 +95,7 @@
         <button type="submit" class="rounded-lg bg-fw-red px-5 py-2.5 text-sm font-semibold text-white hover:bg-fw-red-dark">Speichern</button>
         <a href="{{ route('wartung.templates') }}" class="text-sm text-gray-500 underline">Abbrechen</a>
         @if($template)
-            <button type="button" wire:click="delete" wire:confirm="Vorlage löschen? Hat sie schon Protokolle, wird sie nur ausgeschaltet." class="ml-auto text-sm text-red-600 underline">Löschen</button>
+            <button type="button" wire:click="delete" wire:confirm="Vorlage löschen?\nHat sie schon Protokolle, wird sie nur ausgeschaltet." data-confirm-button="Vorlage löschen" data-confirm-danger class="ml-auto text-sm text-red-600 underline">Löschen</button>
         @endif
     </div>
 </form>

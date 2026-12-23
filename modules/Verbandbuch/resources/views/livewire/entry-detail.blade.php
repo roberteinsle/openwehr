@@ -109,7 +109,7 @@
                 <p class="text-sm text-gray-600">Für Einträge, die falsch oder doppelt sind. Der Eintrag bleibt mit dem Grund sichtbar und wird nicht gelöscht.</p>
                 <input type="text" wire:model="voidReason" maxlength="500" placeholder="Grund, z. B. doppelt erfasst, siehe Nr. 2027-004" class="{{ $input }}">
                 @error('void_reason')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-                <button type="button" wire:click="void" wire:confirm="Eintrag {{ $entry->code() }} stornieren?" class="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Stornieren</button>
+                <button type="button" wire:click="void" wire:confirm="Eintrag stornieren?\n{{ $entry->code() }} bleibt lesbar, gilt aber als storniert. Das lässt sich nicht zurücknehmen." data-confirm-button="Eintrag stornieren" data-confirm-danger class="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Stornieren</button>
             </div>
         </details>
     @endif

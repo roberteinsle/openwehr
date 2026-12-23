@@ -15,7 +15,7 @@
             @if($running)<button type="button" x-on:click="muted = !muted" class="text-gray-500 underline" x-text="muted ? 'Ton an' : 'Ton aus'"></button>@endif
             <a href="{{ route('atemschutz.pdf', $operation) }}" target="_blank" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700">PDF</a>
             @if($running)
-                <button type="button" wire:click="endOperation" wire:confirm="Überwachung beenden? Danach lassen sich keine Trupps mehr eintragen." class="rounded-lg border border-red-300 bg-white px-3 py-1.5 font-semibold text-red-700">Überwachung beenden</button>
+                <button type="button" wire:click="endOperation" wire:confirm="Überwachung beenden?\nDanach lassen sich keine Trupps mehr eintragen." data-confirm-button="Überwachung beenden" data-confirm-danger class="rounded-lg border border-red-300 bg-white px-3 py-1.5 font-semibold text-red-700">Überwachung beenden</button>
             @else
                 <span class="rounded-full bg-gray-200 px-2.5 py-1 text-xs font-semibold text-gray-700">beendet {{ $operation->ended_at->setTimezone('Europe/Berlin')->format('H:i') }}</span>
             @endif
@@ -87,12 +87,12 @@
                     <div class="flex flex-wrap gap-2 text-sm">
                         @if($team->status === 'ready')
                             <button type="button" wire:click="startTeam({{ $team->id }})" class="rounded-lg bg-fw-red px-4 py-2 font-semibold text-white">Anschluss – Uhr starten</button>
-                            <button type="button" wire:click="removeTeam({{ $team->id }})" wire:confirm="{{ $team->name }} entfernen?" class="text-gray-500 underline">entfernen</button>
+                            <button type="button" wire:click="removeTeam({{ $team->id }})" wire:confirm="Trupp entfernen?\n„{{ $team->name }}“ hat noch nicht begonnen und steht danach nicht im Protokoll." data-confirm-button="Trupp entfernen" data-confirm-danger class="text-gray-500 underline">entfernen</button>
                         @else
                             <button type="button" wire:click="record({{ $team->id }}, 'check')" class="rounded-lg bg-fw-navy px-3 py-2 font-semibold text-white">Druck eintragen</button>
                             @unless($team->target_reached_at)<button type="button" wire:click="record({{ $team->id }}, 'target')" class="rounded-lg border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700">Ziel erreicht</button>@endunless
                             @unless($team->withdrawn_at)<button type="button" wire:click="withdraw({{ $team->id }})" class="rounded-lg border border-amber-400 bg-amber-50 px-3 py-2 font-semibold text-amber-900">Rückzug</button>@endunless
-                            <button type="button" wire:click="record({{ $team->id }}, 'end')" wire:confirm="{{ $team->name }}: Atemschutz abgelegt? Bitte die Enddrücke eingetragen haben." class="rounded-lg border border-green-500 bg-green-50 px-3 py-2 font-semibold text-green-800">Abgelegt</button>
+                            <button type="button" wire:click="record({{ $team->id }}, 'end')" wire:confirm="{{ $team->name }}: Atemschutz abgelegt?\nBitte vorher die Enddrücke eintragen." data-confirm-button="Atemschutz abgelegt" class="rounded-lg border border-green-500 bg-green-50 px-3 py-2 font-semibold text-green-800">Abgelegt</button>
                         @endif
                     </div>
                 @endif

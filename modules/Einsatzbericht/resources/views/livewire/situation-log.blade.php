@@ -41,7 +41,7 @@
                     </span>
                     <span class="flex gap-3">
                         @if($lead)<button type="button" wire:click="toggleImportant({{ $msg->id }})" class="underline">{{ $msg->important ? 'Nicht wichtig' : 'Wichtig' }}</button>@endif
-                        @if($lead || ($msg->user_id === auth()->id() && $running))<button type="button" wire:click="delete({{ $msg->id }})" wire:confirm="Meldung löschen?" class="text-red-600 underline">Löschen</button>@endif
+                        @if($lead || ($msg->user_id === auth()->id() && $running))<button type="button" wire:click="delete({{ $msg->id }})" wire:confirm="Meldung löschen?\nSie verschwindet aus dem Einsatzverlauf." data-confirm-button="Meldung löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>@endif
                     </span>
                 </div>
                 @if($msg->text)<p class="mt-1 whitespace-pre-line text-sm text-gray-900">{{ $msg->text }}</p>@endif

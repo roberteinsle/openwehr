@@ -1,13 +1,16 @@
 <div>
     {{-- Modal backdrop + dialog --}}
-    <div
-        class="fixed inset-0 z-[60] flex items-end sm:items-center justify-center p-0 sm:p-4"
+    <dialog
+        wire:ignore.self
+        x-data="overlay(() => $wire.$parent.closeDetailModal(), { keepsDrafts: true })"
+        aria-labelledby="booking-detail-title"
+        class="fixed inset-0 z-[60] m-0 h-dvh max-h-none w-full max-w-none bg-transparent flex items-end sm:items-center justify-center p-0 sm:p-4"
         @close-detail-modal.window="$wire.$parent.closeDetailModal()"
     >
         {{-- Backdrop --}}
         <div
             class="absolute inset-0 bg-black/40"
-            wire:click="$parent.closeDetailModal()"
+            @click="requestClose()"
         ></div>
 
         {{-- Sheet / dialog --}}
@@ -39,8 +42,10 @@
                     @endif
                 </div>
                 <button
-                    wire:click="$parent.closeDetailModal()"
-                    class="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                    type="button"
+                    @click="requestClose()"
+                    aria-label="Schließen"
+                    class="p-2.5 -mr-2.5 -mt-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -53,7 +58,7 @@
 
                 {{-- Zweck --}}
                 <div>
-                    <p class="text-lg font-semibold text-gray-900">{{ $booking->purpose }}</p>
+                    <p id="booking-detail-title" class="text-lg font-semibold text-gray-900">{{ $booking->purpose }}</p>
                     @if($booking->destination)
                     <p class="text-sm text-gray-500 mt-0.5">
                         <svg class="inline w-4 h-4 -mt-0.5 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -123,41 +128,28 @@
                     @endif
 
                     @if($canEndEarly)
-                    @if($confirmEndEarly)
                     <button
                         wire:click="endEarly"
-                        class="flex-1 py-2 px-4 rounded-xl bg-fw-red hover:bg-fw-red-dark text-sm font-medium text-white transition-colors"
-                    >
-                        <span wire:loading.remove wire:target="endEarly">Jetzt zurückgeben?</span>
-                        <span wire:loading wire:target="endEarly">Wird zurückgegeben …</span>
-                    </button>
-                    @else
-                    <button
-                        wire:click="$set('confirmEndEarly', true)"
+                        wire:confirm="Fahrzeug zurückgeben?\nDie Buchung endet sofort und das Fahrzeug ist wieder frei." data-confirm-button="Fahrzeug zurückgeben"
+                        wire:loading.attr="disabled" wire:target="endEarly"
                         class="flex-1 py-2 px-4 rounded-xl border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
                     >
-                        Fahrzeug zurückgeben
+                        <span wire:loading.remove wire:target="endEarly">Fahrzeug zurückgeben</span>
+                        <span wire:loading wire:target="endEarly">Wird zurückgegeben …</span>
                     </button>
-                    @endif
                     @endif
 
                     @if($canCancel)
-                    @if($confirmCancel)
+                    @php($withdraws = $booking->isPending())
                     <button
                         wire:click="cancel"
-                        class="flex-1 py-2 px-4 rounded-xl bg-fw-red hover:bg-fw-red text-sm font-medium text-white transition-colors"
-                    >
-                        <span wire:loading.remove wire:target="cancel">Wirklich stornieren?</span>
-                        <span wire:loading wire:target="cancel">Wird storniert …</span>
-                    </button>
-                    @else
-                    <button
-                        wire:click="$set('confirmCancel', true)"
+                        wire:confirm="{{ $withdraws ? 'Anfrage zurückziehen?\nEs wird dann nicht mehr darüber entschieden.' : 'Buchung stornieren?\nDas Fahrzeug ist dann wieder für andere frei.' }}" data-confirm-button="{{ $withdraws ? 'Anfrage zurückziehen' : 'Buchung stornieren' }}" data-confirm-danger
+                        wire:loading.attr="disabled" wire:target="cancel"
                         class="flex-1 py-2 px-4 rounded-xl border border-red-200 text-sm font-medium text-fw-red hover:bg-red-50 transition-colors"
                     >
-                        {{ $booking->isPending() ? 'Anfrage zurückziehen' : 'Stornieren' }}
+                        <span wire:loading.remove wire:target="cancel">{{ $withdraws ? 'Anfrage zurückziehen' : 'Stornieren' }}</span>
+                        <span wire:loading wire:target="cancel">{{ $withdraws ? 'Wird zurückgezogen …' : 'Wird storniert …' }}</span>
                     </button>
-                    @endif
                     @endif
 
                 </div>
@@ -167,5 +159,5 @@
 
             </div>
         </div>
-    </div>
+    </dialog>
 </div>

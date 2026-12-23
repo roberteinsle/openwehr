@@ -30,7 +30,7 @@
                         <span>{{ $material->label() }}{{ $material->is_active ? '' : ' · inaktiv' }}</span>
                         <span class="flex gap-3">
                             <button type="button" wire:click="edit({{ $material->id }})" class="text-fw-navy underline">Bearbeiten</button>
-                            <button type="button" wire:click="delete({{ $material->id }})" wire:confirm="„{{ $material->label() }}“ löschen?" class="text-red-600 underline">Löschen</button>
+                            <button type="button" wire:click="delete({{ $material->id }})" wire:confirm="Material löschen?\n„{{ $material->label() }}“ wird nur ausgeschaltet, wenn es schon in Berichten steht." data-confirm-button="Material löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>
                         </span>
                     </div>
                 @endforeach

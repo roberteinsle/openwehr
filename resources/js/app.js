@@ -1,4 +1,6 @@
 import './bootstrap';
+import './confirm';
+import './overlay';
 import './calendar';
 import './einsatz-map';
 import './signature-pad';

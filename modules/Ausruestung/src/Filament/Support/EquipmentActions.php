@@ -142,6 +142,7 @@ class EquipmentActions
             ->icon('heroicon-o-arrow-uturn-left')
             ->color('gray')
             ->requiresConfirmation()
+            ->modalHeading('Gerät wieder in Dienst nehmen?')->modalDescription('Es lässt sich dann wieder ausgeben.')
             ->visible(fn ($record, $livewire) => $equipment($record, $livewire)->status === EquipmentStatus::Retired)
             ->action(function ($record, $livewire) use ($equipment) {
                 app(EquipmentService::class)->setStatus($equipment($record, $livewire), auth()->user(), EquipmentStatus::Available);

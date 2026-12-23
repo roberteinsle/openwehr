@@ -1,0 +1,139 @@
+/* The confirmation window (confirm.js). Plain CSS, because the admin panel has no Tailwind classes of the app. */
+.ow-confirm {
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 1.25rem;
+    overflow-y: auto;
+    border: 0;
+    border-radius: 1rem;
+    background: #fff;
+    color: #222;
+    text-align: left;
+    box-shadow: 0 20px 45px rgb(0 0 0 / 0.25);
+}
+
+.ow-confirm::backdrop {
+    background: rgb(0 0 0 / 0.45);
+}
+
+.ow-confirm-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.ow-confirm h2 {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.ow-confirm p {
+    margin: 0.5rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: #4a4a4a;
+    overflow-wrap: anywhere;
+}
+
+.ow-confirm button {
+    cursor: pointer;
+    min-height: 2.75rem;
+    border-radius: 0.75rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.ow-confirm button:focus-visible {
+    outline: 3px solid #1b2645;
+    outline-offset: 2px;
+}
+
+.ow-confirm .ow-confirm-close {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    margin: -0.625rem -0.625rem 0 0;
+    border: 0;
+    background: transparent;
+    color: #6b7280;
+}
+
+.ow-confirm .ow-confirm-close:hover {
+    background: #f3f4f6;
+}
+
+.ow-confirm-close svg {
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.ow-confirm-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+}
+
+.ow-confirm .ow-confirm-cancel {
+    padding: 0.5rem 1rem;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    color: #374151;
+}
+
+.ow-confirm .ow-confirm-cancel:hover {
+    background: #f9fafb;
+}
+
+.ow-confirm .ow-confirm-action {
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    background: #1b2645;
+    color: #fff;
+}
+
+/* Darker than fw-red: white text on it needs a contrast of 4.5:1 */
+.ow-confirm .ow-confirm-action.is-danger {
+    background: #c7230b;
+}
+
+.ow-confirm .ow-confirm-action:hover {
+    opacity: 0.9;
+}
+
+/* The admin panel in dark mode */
+.dark .ow-confirm {
+    background: #18181b;
+    color: #fff;
+}
+
+.dark .ow-confirm p {
+    color: #d4d4d8;
+}
+
+.dark .ow-confirm .ow-confirm-cancel {
+    border-color: #52525b;
+    background: transparent;
+    color: #fff;
+}
+
+.dark .ow-confirm .ow-confirm-action:not(.is-danger) {
+    background: #3f5488;
+}
+
+.dark .ow-confirm .ow-confirm-close:hover,
+.dark .ow-confirm .ow-confirm-cancel:hover {
+    background: #27272a;
+}
+
+.dark .ow-confirm button:focus-visible {
+    outline-color: #fff;
+}

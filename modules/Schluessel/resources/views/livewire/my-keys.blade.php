@@ -12,7 +12,7 @@
                     @if($h->key->status === 'lost')<p class="text-xs font-semibold text-red-700">Als verloren gemeldet</p>@endif
                 </div>
                 @if($h->key->status !== 'lost')
-                    <button type="button" wire:click="reportLost({{ $h->id }})" wire:confirm="„{{ $h->key->name }}“ als verloren melden? Der Schlüsselwart wird informiert." class="text-sm text-red-600 underline">Verloren melden</button>
+                    <button type="button" wire:click="reportLost({{ $h->id }})" wire:confirm="Schlüssel als verloren melden?\n„{{ $h->key->name }}“: Der Schlüsselwart wird informiert." data-confirm-button="Als verloren melden" data-confirm-danger class="text-sm text-red-600 underline">Verloren melden</button>
                 @endif
             </div>
         @empty

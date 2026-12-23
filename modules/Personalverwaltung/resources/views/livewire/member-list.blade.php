@@ -31,7 +31,7 @@
                     <select wire:model="bulkFunction" class="{{ $input }}" aria-label="Funktion"><option value="">– Funktion wählen –</option>@foreach($functions as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach</select>
                 @endif
                 @if(in_array($bulkAction, ['promote', 'honor'], true))<input type="date" wire:model="bulkDate" class="{{ $input }}" aria-label="am">@endif
-                <button type="button" wire:click="applyBulk" wire:confirm="Für {{ count($selected) }} Kameraden ausführen?" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Ausführen</button>
+                <button type="button" wire:click="applyBulk" wire:confirm="Für {{ count($selected) }} Kameraden ausführen?\nDie Änderung wird bei allen Ausgewählten eingetragen." data-confirm-button="Für alle ausführen" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Ausführen</button>
                 <button type="button" wire:click="$set('selected', [])" class="py-2 text-sm text-gray-500 underline">Auswahl aufheben</button>
             </div>
             <p class="text-xs text-gray-500">Befördert wird in der Form des Kameraden (z. B. Oberfeuerwehrmann / Oberfeuerwehrfrau) mit dem gewählten Datum in der Diensthistorie. Wer schon so weit ist oder die Ehrung schon hat, wird übersprungen.</p>

@@ -36,7 +36,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
                 wire:click="approve"
-                wire:confirm="Anfrage genehmigen? Die bestehende Buchung wird storniert."
+                wire:confirm="Anfrage genehmigen?\nDie bestehende Buchung wird storniert." data-confirm-button="Anfrage genehmigen" data-confirm-danger
                 wire:loading.attr="disabled"
                 class="py-2.5 px-4 rounded-xl bg-fw-red hover:bg-fw-red-dark text-sm font-semibold text-white transition-colors"
             >
@@ -44,7 +44,7 @@
             </button>
             <button
                 wire:click="reject"
-                wire:confirm="Bestehende Buchung behalten und die Anfrage ablehnen?"
+                wire:confirm="Anfrage ablehnen?\nDie bestehende Buchung bleibt." data-confirm-button="Anfrage ablehnen"
                 wire:loading.attr="disabled"
                 class="py-2.5 px-4 rounded-xl bg-fw-red hover:bg-fw-red-dark text-sm font-semibold text-white transition-colors"
             >
@@ -87,7 +87,7 @@
             @if($decision->status === \Modules\Fahrzeugbuchung\src\Models\BookingDecision::STATUS_APPROVED)
             <button
                 wire:click="change"
-                wire:confirm="Entscheidung ändern? Die Anfrage wird abgelehnt und die bestehende Buchung wiederhergestellt."
+                wire:confirm="Entscheidung ändern?\nDie Anfrage wird abgelehnt und die bestehende Buchung wiederhergestellt." data-confirm-button="Entscheidung ändern" data-confirm-danger
                 wire:loading.attr="disabled"
                 class="py-2.5 px-4 rounded-xl bg-fw-red hover:bg-fw-red-dark text-sm font-semibold text-white"
             >
@@ -96,7 +96,7 @@
             @else
             <button
                 wire:click="change"
-                wire:confirm="Entscheidung ändern? Die Anfrage wird genehmigt und die bestehende Buchung storniert."
+                wire:confirm="Entscheidung ändern?\nDie Anfrage wird genehmigt und die bestehende Buchung storniert." data-confirm-button="Entscheidung ändern" data-confirm-danger
                 wire:loading.attr="disabled"
                 class="py-2.5 px-4 rounded-xl bg-fw-red hover:bg-fw-red-dark text-sm font-semibold text-white"
             >
@@ -105,7 +105,7 @@
             @endif
             <button
                 wire:click="reopen"
-                wire:confirm="Entscheidung zurücknehmen? Die Anfrage ist dann wieder offen."
+                wire:confirm="Entscheidung zurücknehmen?\nDie Anfrage ist dann wieder offen." data-confirm-button="Entscheidung zurücknehmen"
                 wire:loading.attr="disabled"
                 class="py-2.5 px-4 rounded-xl border border-gray-300 text-sm font-semibold text-gray-700 hover:bg-gray-50"
             >

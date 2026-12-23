@@ -92,6 +92,7 @@ class LoanResource extends Resource
                     ->icon('heroicon-o-arrow-right-circle')
                     ->visible(fn (Loan $record) => $record->status === LoanStatus::Reserved)
                     ->requiresConfirmation()
+                    ->modalHeading('Gerät ausgeben?')->modalDescription('Aus der Reservierung wird eine Ausleihe.')->modalSubmitActionLabel('Gerät ausgeben')
                     ->action(function (Loan $record, Actions\Action $action) {
                         EquipmentActions::attempt($action, fn () => app(LoanService::class)->handOut($record, auth()->user()));
                         Notification::make()->title('Ausgegeben')->success()->send();
@@ -113,6 +114,7 @@ class LoanResource extends Resource
                     ->icon('heroicon-o-x-mark')
                     ->color('danger')
                     ->requiresConfirmation()
+                    ->modalHeading('Reservierung stornieren?')->modalDescription('Das Gerät ist dann wieder für andere frei.')->modalSubmitActionLabel('Reservierung stornieren')
                     ->visible(fn (Loan $record) => $record->status === LoanStatus::Reserved)
                     ->action(fn (Loan $record) => app(LoanService::class)->cancel($record, auth()->user())),
             ]);

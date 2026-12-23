@@ -227,6 +227,7 @@ class ItemResource extends Resource
                 ->label('Zurücknehmen')
                 ->icon('heroicon-o-arrow-uturn-left')
                 ->requiresConfirmation()
+                ->modalHeading('Teil zurücknehmen?')->modalDescription('Die Ausgabe endet und das Teil ist wieder im Lager.')->modalSubmitActionLabel('Teil zurücknehmen')
                 ->visible(fn (Item $record) => $record->isIssued())
                 ->action(function (Item $record) {
                     $issuedItem = $record->currentIssuance()->firstOrFail();
