@@ -24,6 +24,7 @@ use Modules\Anmeldungen\src\Livewire\FormView;
 use Modules\Anmeldungen\src\Livewire\ParentEvent;
 use Modules\Anmeldungen\src\Livewire\ParentForm;
 use Modules\Anmeldungen\src\Livewire\ParentForms;
+use Modules\Anmeldungen\src\Livewire\ParentOpenForms;
 use Modules\Anmeldungen\src\Livewire\RegistrationForm;
 use Modules\Anmeldungen\src\Models\Form;
 use Modules\Anmeldungen\src\Models\FormFile;
@@ -100,9 +101,13 @@ class AnmeldungenServiceProvider extends ServiceProvider
         app(ParentRegistry::class)->section('anmeldungen', 'Veranstaltung', 'anmeldungen.parent-event', order: 5,
             visible: fn (User $child) => app(RegistrationService::class)->currentFor($child, asHelper: false)->isNotEmpty());
 
-        // Eltern-Bereich: the child's Anmeldungen until they are over; each opens its own page, filled in and signed by the parent
+        // Eltern-Bereich: Anmeldungen still to be made in "Zu erledigen", the others with their state until they are
+        // over; each opens its own page, filled in and signed by the parent
+        Livewire::component('anmeldungen.parent-open-forms', ParentOpenForms::class);
+        app(ParentRegistry::class)->todo('anmeldungen', 'anmeldungen.parent-open-forms',
+            fn (User $child) => app(RegistrationService::class)->awaitingFor($child)->count(), 'Anmeldung offen', 'Anmeldungen offen', order: 20);
         app(ParentRegistry::class)->section('anmeldungen', 'Anmeldungen', 'anmeldungen.parent-forms', order: 20, aside: true,
-            visible: fn (User $child) => app(RegistrationService::class)->formsFor($child)->isNotEmpty());
+            visible: fn (User $child) => app(RegistrationService::class)->settledFor($child)->isNotEmpty());
 
         // Start page, on top: the Veranstaltung the Kamerad is registered for or looks after as Betreuer,
         // from card_days before the start until the end; a tap opens all details (Betreuer: with the list)

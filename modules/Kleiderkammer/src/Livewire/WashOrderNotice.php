@@ -4,11 +4,12 @@ namespace Modules\Kleiderkammer\src\Livewire;
 
 use App\Models\User;
 use App\Services\ParentAccess;
+use App\Services\ParentRegistry;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Modules\Kleiderkammer\src\Services\EquipmentMessageService;
 
-/** "Meine Ausrüstung" and the Eltern-Bereich: open Wäsche-Aufforderungen with "Gewaschen" */
+/** "Meine Ausrüstung" and "Zu erledigen" in the Eltern-Bereich: open Wäsche-Aufforderungen with "Gewaschen" */
 class WashOrderNotice extends Component
 {
     /** Eltern-Bereich: the child whose items a parent sees (null = the signed-in Kamerad's own) */
@@ -45,6 +46,9 @@ class WashOrderNotice extends Component
         $count = $service->confirmWashed($this->owner(), $orderId === null ? null : [$orderId], $name, $user);
         $this->flash = $count === 1 ? 'Danke, als gewaschen gemeldet.' : 'Danke, '.$count.' Teile als gewaschen gemeldet.';
         $this->dispatch('wash-orders-changed');
+        if ($this->childId !== null) {
+            $this->dispatch(ParentRegistry::CHANGED);
+        }
     }
 
     public function render(EquipmentMessageService $service)

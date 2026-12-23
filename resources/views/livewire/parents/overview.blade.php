@@ -11,24 +11,19 @@
             <div class="min-w-0">
                 <h1 class="text-xl font-bold text-gray-900">{{ $child->name }}</h1>
                 <p class="text-sm text-gray-500">Eltern-Bereich{{ $parentName ? ' · angemeldet als '.$parentName : '' }}</p>
-                @foreach(app(\App\Services\ParentRegistry::class)->badges($child) as $todo)<span class="mt-1 inline-block rounded-full bg-fw-red px-2 py-0.5 text-xs font-semibold text-white">{{ $todo }}</span>@endforeach
             </div>
         </div>
 
-        {{-- Phones: one column. From lg: Termine left, Anmeldungen, Ausrüstung and Ansprechpartner right (ParentRegistry aside) --}}
+        {{-- Phones: one column, "Zu erledigen" first. From lg: that and the Termine left, Anmeldungen, Ausrüstung and Ansprechpartner right (ParentRegistry aside) --}}
         @php([$aside, $main] = collect($sections)->partition(fn (array $s) => $s['aside']))
-        @php($twoColumns = $main->isNotEmpty() && ($aside->isNotEmpty() || $contacts->isNotEmpty()))
-        @if($sections === [])
-            <p class="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-500">Hier gibt es für {{ $child->name }} gerade nichts zu tun.</p>
-        @endif
-        <div @class(['space-y-4', 'lg:grid lg:grid-cols-5 lg:items-start lg:gap-6 lg:space-y-0' => $twoColumns])>
-            @if($main->isNotEmpty())
-                <div class="min-w-0 space-y-4 lg:col-span-3" data-parent-main>
-                    @foreach($main as $section)
-                        @include('livewire.parents.section')
-                    @endforeach
-                </div>
-            @endif
+        @php($twoColumns = ($aside->isNotEmpty() || $contacts->isNotEmpty()))
+        <div @class(['space-y-4', 'lg:grid lg:grid-cols-5 lg:items-start lg:gap-6 lg:space-y-0' => $twoColumns, 'max-w-3xl' => ! $twoColumns])>
+            <div class="min-w-0 space-y-4 lg:col-span-3" data-parent-main>
+                @include('livewire.parents.todos')
+                @foreach($main as $section)
+                    @include('livewire.parents.section')
+                @endforeach
+            </div>
             @if($aside->isNotEmpty() || $contacts->isNotEmpty())
                 <div class="min-w-0 space-y-4 lg:col-span-2" data-parent-aside>
                     @foreach($aside as $section)

@@ -132,7 +132,7 @@ test('the parent reports it as washed in the Eltern-Bereich, coded items get the
     app(EquipmentMessageService::class)->orderWashing($this->betreuer, [$this->paul->id], null, '');
 
     $this->actingAs($this->mum, 'guardian')->get(route('parents.index'))->assertOk()->assertSee('2 Teile waschen');
-    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('Bitte waschen')->assertSee('Mangel melden');
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertSeeInOrder(['Zu erledigen', 'Bitte waschen', 'Ausrüstung', 'Mangel melden']);
 
     $jacketOrder = EquipmentMessage::where('issued_item_id', $this->paulJacket->id)->sole();
     Livewire::test(WashOrderNotice::class, ['childId' => $this->paul->id])
