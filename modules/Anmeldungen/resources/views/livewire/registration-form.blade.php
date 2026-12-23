@@ -19,13 +19,24 @@
             @endif
         </div>
     @elseif(! $self)
-        <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><strong>{{ $registration?->status === 'cancelled' ? 'Abgemeldet' : ($form->acceptsRegistrations() ? 'Noch nicht angemeldet' : 'Nicht angemeldet') }}.</strong>
+        <p class="rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><strong>{{ $registration ? ($registration->isDeclined() ? 'Kommt nicht' : 'Abgemeldet') : ($form->acceptsRegistrations() ? 'Noch nicht angemeldet' : 'Nicht angemeldet') }}.</strong>
             @if($form->acceptsRegistrations())Die Anmeldung machen deine Erziehungsberechtigten im Eltern-Bereich – sie haben dazu eine E-Mail bekommen.@else Die Anmeldung ist geschlossen.@endif</p>
     @elseif(! $form->acceptsRegistrations())
-        <p class="text-sm text-gray-500">{{ $registration?->status === 'cancelled' ? 'Abgemeldet. ' : '' }}Die Anmeldung ist geschlossen.</p>
+        <p class="text-sm text-gray-500">{{ $registration ? ($registration->isDeclined() ? 'Kommt nicht. ' : 'Abgemeldet. ') : '' }}Die Anmeldung ist geschlossen.</p>
     @elseif($form->isFull() && ! $registration?->isActive())
-        <p class="text-sm text-gray-500">Alle Plätze sind vergeben.</p>
+        <p class="text-sm text-gray-500">{{ $registration?->isDeclined() ? 'Kommt nicht. ' : '' }}Alle Plätze sind vergeben.</p>
+    @elseif($registration?->isDeclined() && ! $editing)
+        <div class="rounded-xl bg-gray-50 p-3 text-sm text-gray-800">
+            <p><strong>{{ $asParent ? $member->name.' kommt nicht mit' : 'Du kommst nicht mit' }}</strong> – angegeben von {{ $registration->signer_name }} am {{ $registration->signed_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr.</p>
+            <button type="button" wire:click="$set('editing', true)" class="mt-2 font-semibold text-fw-navy underline">Doch anmelden</button>
+        </div>
     @else
+        @if($registration === null)
+            <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gray-50 p-3 text-sm text-gray-700">
+                <span>{{ $asParent ? $member->name.' kommt nicht mit?' : 'Du kommst nicht mit?' }} Dann musst du nichts ausfüllen.</span>
+                <button type="button" wire:click="decline" wire:loading.attr="disabled" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700">{{ $asParent ? 'Kommt nicht' : 'Ich komme nicht' }}</button>
+            </div>
+        @endif
         <form wire:submit="submit" class="space-y-4">
             @if($registration?->status === 'cancelled')<p class="text-sm text-gray-500">{{ $member->name }} ist zurzeit abgemeldet – hier wieder anmelden.</p>@endif
             @foreach($form->fields as $f)

@@ -121,10 +121,10 @@ class AnmeldungenServiceProvider extends ServiceProvider
             return view('anmeldungen::cards.current', ['forms' => $forms, 'helping' => $helping])->render();
         }, DashboardRegistry::TOP);
 
-        // Start page: open Anmeldungen the Kamerad still has to fill in; organisers the numbers of the open ones
+        // Start page: open Anmeldungen the Kamerad hasn't answered yet (registered, withdrawn or "Kommt nicht"); organisers the numbers of the open ones
         app(DashboardRegistry::class)->register('anmeldungen', 'open', function (User $user) {
             $service = app(RegistrationService::class);
-            $done = Registration::where('user_id', $user->id)->where('status', 'registered')->pluck('form_id')->all();
+            $done = Registration::where('user_id', $user->id)->pluck('form_id')->all();
             $lines = $service->openFor($user)->filter(fn (Form $f) => $f->acceptsRegistrations() && ! in_array($f->id, $done, true) && $service->maySelfRegister($f, $user))
                 ->map(fn (Form $f) => 'Anmeldung offen: '.$f->title.($f->deadline ? ' – bis '.$f->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.') : ''))->all();
             if (RegistrationService::canManage($user)) {

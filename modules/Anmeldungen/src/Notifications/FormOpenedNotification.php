@@ -22,9 +22,10 @@ class FormOpenedNotification extends Notification
         return (new MailMessage)
             ->subject(($this->reminder ? 'Erinnerung: Anmeldung ' : 'Anmeldung offen: ').$f->title)
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line(($this->reminder ? 'du bist noch nicht angemeldet für ' : 'die Anmeldung ist offen für ').'**'.$f->title.'**'
+            ->line(($this->reminder ? 'du hast noch nicht geantwortet für ' : 'die Anmeldung ist offen für ').'**'.$f->title.'**'
                 .($f->dateLabel() ? ' ('.$f->dateLabel().')' : '').'.')
             ->line($f->deadline ? 'Anmeldeschluss: '.$f->deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i').' Uhr.' : 'Bitte melde dich bald an.')
+            ->line('Kommst du nicht mit, genügt dort ein Tipp auf „Ich komme nicht“.')
             ->action('Zur Anmeldung', route('anmeldungen.show', $f))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

@@ -91,7 +91,7 @@
                 @if($form->status !== 'open')
                     <button type="button" wire:click="open" wire:confirm="Anmeldung öffnen? {{ $form->opened_at ? '' : 'Die Kameraden und ihre Erziehungsberechtigten werden benachrichtigt.' }}" class="rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white">{{ $form->opened_at ? 'Wieder öffnen' : 'Öffnen und benachrichtigen' }}</button>
                 @else
-                    <button type="button" wire:click="remind" wire:confirm="Alle, die noch nicht angemeldet sind, erinnern?" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Erinnern</button>
+                    <button type="button" wire:click="remind" wire:confirm="Alle erinnern, die noch nicht geantwortet haben?" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Erinnern</button>
                     <button type="button" wire:click="close" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Schließen</button>
                 @endif
                 <a href="{{ route('anmeldungen.print', $form) }}" target="_blank" rel="noopener" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Drucken</a>
@@ -99,9 +99,14 @@
                 <button type="button" wire:click="delete" wire:confirm="Anmeldung mit allen Antworten und Unterschriften löschen?" class="ml-auto text-sm text-red-700 underline">Löschen</button>
             </div>
 
-            <h2 class="text-base font-semibold text-gray-900">Teilnehmer: {{ $registrations->where('status', 'registered')->count() }}{{ $form->max_participants ? ' von '.$form->max_participants : '' }} angemeldet</h2>
+            <h2 class="text-base font-semibold text-gray-900">Teilnehmer: {{ $registrations->where('status', 'registered')->count() }}{{ $form->max_participants ? ' von '.$form->max_participants : '' }} angemeldet{{ $declined > 0 ? ', '.$declined.($declined === 1 ? ' kommt nicht' : ' kommen nicht') : '' }}</h2>
             <div class="divide-y divide-gray-100">
                 @forelse($registrations as $r)
+                    @if($r->isDeclined())
+                        <p class="py-2 text-sm" wire:key="r-{{ $r->id }}"><span class="font-medium text-gray-400 line-through">{{ $r->user->name }}</span>
+                            <span class="text-gray-500">· kommt nicht (angegeben von {{ $r->signer_name }} am {{ $r->signed_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y') }})</span></p>
+                        @continue
+                    @endif
                     <div class="py-2" wire:key="r-{{ $r->id }}">
                         <button type="button" wire:click="$set('showId', {{ $showId === $r->id ? 'null' : $r->id }})" class="flex w-full items-center justify-between gap-3 text-left text-sm">
                             <span><span class="font-medium {{ $r->isActive() ? 'text-gray-900' : 'text-gray-400 line-through' }}">{{ $r->user->name }}</span>
@@ -130,7 +135,7 @@
             </div>
             @if($missing->isNotEmpty())
                 <details class="text-sm">
-                    <summary class="cursor-pointer text-gray-600">Noch nicht angemeldet ({{ $missing->count() }})</summary>
+                    <summary class="cursor-pointer text-gray-600">Noch keine Antwort ({{ $missing->count() }})</summary>
                     <p class="mt-1 text-gray-500">{{ $missing->pluck('name')->implode(', ') }}</p>
                 </details>
             @endif
