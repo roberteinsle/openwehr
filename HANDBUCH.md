@@ -232,7 +232,7 @@ Es gibt **einen** Admin-Bereich für alle. Was man darin sieht, hängt von der R
   - **Üben mit (Gäste)** listet alle Gäste mit „Beenden“, **Geburtsdatum fehlt** die Mitglieder der Jugendabteilungen ohne Geburtsdatum (ohne Alter erscheinen sie nirgends).
 - **Funktionen:** Was jemand macht, zum Beispiel Jugendwart, getrennt von der Abteilung (die Jugendfeuerwehr ist eine Abteilung, der Jugendwart eine Funktion). Jede Funktion kann Unterfunktionen haben (zwei Ebenen); beides ist sortierbar. Das Löschen einer Funktion entfernt sie samt Unterfunktionen bei allen Mitgliedern.
 - **Export und Import (Abteilungen, Funktionen):** Oben auf beiden Listen. „Exportieren“ lädt eine CSV für Excel (UTF-8, Semikolon): Abteilung;Reihenfolge;Mitglieder bzw. Funktion;Unterfunktion;Reihenfolge;Mitglieder – eine Zeile je Funktion und je Unterfunktion, Mitglieder als E-Mail-Adressen. „Importieren“ nimmt so eine Datei (auch mit Komma getrennt): Vorhandene Einträge werden über den Namen erkannt (ohne Groß-/Kleinschreibung) und ihre Reihenfolge aktualisiert, neue angelegt, Unterfunktionen unter ihrer Funktion; gelöscht wird nichts. Mit „Mitglieder zuordnen“ werden die Kameraden über die E-Mail-Adresse hinzugefügt (niemand wird entfernt); unbekannte Adressen stehen in der Meldung. Eine Datei mit anderen Spalten wird abgelehnt.
-- **Einstellungen** (`/admin/einstellungen`): Wehrname, Kurzname, Mail-Signatur, **Bundesland** (bestimmt die Dienstgrade, siehe unten), Code-Präfix der Kleiderkammer und Logo (PNG, JPEG, WebP oder SVG bis 2 MB, in der Datenbank gespeichert; ein SVG wird so ausgeliefert, dass darin enthaltene Skripte nicht laufen; in der blauen Leiste, auf den Monitoren und im Dienstausweis erscheint es in seinen eigenen Farben, nur das openwehr-Logo ohne eigenes Logo wird dort weiß dargestellt); darunter die **Dienste**: API-Schlüssel für Google Maps und für OpenRouter sowie das KI-Modell, das über OpenRouter genutzt wird (Liste von OpenRouter, nach Namen sortiert). Die Schlüssel werden verschlüsselt gespeichert und nach dem Speichern nicht mehr angezeigt; leer lassen behält den gespeicherten, ein Schalter entfernt ihn. „Google Maps testen“ und „OpenRouter testen“ prüfen den eingegebenen oder gespeicherten Schlüssel. Noch nutzt keine Funktion die Schlüssel.
+- **Einstellungen** (`/admin/einstellungen`): Wehrname, Kurzname, Mail-Signatur, **Bundesland** (bestimmt die Dienstgrade, siehe unten, und ob Adressen in Deutschland oder Österreich gesucht werden), Code-Präfix der Kleiderkammer und Logo (PNG, JPEG, WebP oder SVG bis 2 MB, in der Datenbank gespeichert; ein SVG wird so ausgeliefert, dass darin enthaltene Skripte nicht laufen; in der blauen Leiste, auf den Monitoren und im Dienstausweis erscheint es in seinen eigenen Farben, nur das openwehr-Logo ohne eigenes Logo wird dort weiß dargestellt); darunter die **Dienste**: API-Schlüssel für Google Maps und für OpenRouter sowie das KI-Modell, das über OpenRouter genutzt wird (Liste von OpenRouter, nach Namen sortiert). Die Schlüssel werden verschlüsselt gespeichert und nach dem Speichern nicht mehr angezeigt; leer lassen behält den gespeicherten, ein Schalter entfernt ihn. „Google Maps testen“ und „OpenRouter testen“ prüfen den eingegebenen oder gespeicherten Schlüssel. Der Google-Schlüssel ist freiwillig und dient nur der Adresssuche, siehe [Karten einrichten](#karten-einrichten); den OpenRouter-Schlüssel nutzt noch keine Funktion.
 - **Bundesland und Dienstgrade** (unter Einstellungen): Jedes Bundesland hat eine eigene Dienstgrad-Liste in männlicher und weiblicher Form, aufsteigend; die Auswahl zeigt die Liste und ihre Quelle. Solange nichts gewählt ist, gilt Schleswig-Holstein. Quellen: Baden-Württemberg VwV Feuerwehrbekleidung und Dienstgrade (2022), Bayern Bekanntmachung Dienstgrad- und Funktionsabzeichen (2021), Brandenburg Dienstgradverordnung (GVBl. II 79/2024), Hessen HFDV, Mecklenburg-Vorpommern FwLDAVO (2019), Niedersachsen FwVO Anlage 2, Nordrhein-Westfalen VOFF Anlage 1, Rheinland-Pfalz Feuerwehrverordnung Anlage 3, Sachsen SächsFwVO Anlage 1, Sachsen-Anhalt LVO-FF, Schleswig-Holstein Organisationserlass Feuerwehren, Thüringen ThürFwOrgVO Anlage 5. Mit „(bitte prüfen)“ markiert sind Listen, deren amtliche Quelle nicht im Original gelesen werden konnte: Baden-Württemberg (Reihenfolge), Berlin, Bremen, Hamburg und Saarland – Hinweise auf Fehler gern als Issue. Für **Österreich** gibt es je eine Liste für Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Steiermark, Tirol und Vorarlberg (in der Auswahl „Österreich: …“; Wien fehlt, weil keine Quelle für die Freiwilligen Feuerwehren gefunden wurde). Sie enthalten neben der Hauptreihe (Probefeuerwehrmann bis Landesbranddirektor) auch die Dienstgrade von Verwaltungs- und Fachdienst sowie Sonderdienstgrade wie Feuerwehrarzt, Feuerwehrkurat oder Sachbearbeiter, soweit das Land sie führt. „Eine Stufe höher“ bleibt beim Befördern in derselben Reihe; Sonderdienstgrade und der Wechsel in eine andere Reihe werden ausdrücklich gewählt. Der Probefeuerwehrmann zählt als Anwärter. Quellen: Niederösterreich Dienstgradtafel des Landesfeuerwehrverbands (Dienstanweisung 3.6.2, 2020), Oberösterreich Bekleidungsordnung (2024), Salzburg Feuerwehrverordnung §§ 6 und 7, Tirol Richtlinie Dienstgrade und Funktionsabzeichen (V02_24); Burgenland, Kärnten, Steiermark und Vorarlberg sind mit „(bitte prüfen)“ markiert, weil die gelesene Quelle alt, undatiert oder nicht amtlich ist. Die meisten österreichischen Quellen nennen nur die männliche Form; die weiblichen Formen folgen dem Muster der oberösterreichischen Dienstgradtafel. Funktionen wie Wehrführer, Gemeinde- oder Kreisbrandmeister stehen nur dort in der Liste, wo das Land sie als Dienstgrad führt. Ein Wechsel ändert keine gespeicherten Dienstgrade: Steht ein Dienstgrad nicht in der neuen Liste, bleibt er als „(bisher)“ wählbar, bis jemand einen neuen wählt; beim Befördern wird so ein Kamerad übersprungen und genannt. Anwärter (z. B. Feuerwehrmann-Anwärter, Feuerwehranwärterin, Feuerwehrfrau im Praktikum) erkennt openwehr in jeder Liste.
 - **Wachen-Monitor** (`/admin/wachen-monitor`, nur Admins, im Menü direkt nach „Einstellungen“): Link für den Bildschirm in der Wache und was er zeigt – siehe [Wachen-Monitor](#wachen-monitor)
 - **DIVERA-Webhook** (`/admin/divera-webhook`, nur Admins, zwischen „Wachen-Monitor“ und „Feedback“): Adresse für DIVERA 24/7, Alarmanzeige auf dem Wachen-Monitor, Test-Alarm – siehe [DIVERA-Webhook](#divera-webhook).
@@ -555,7 +555,7 @@ Ersetzt den Papier-Einsatzbericht: Der Einsatzleiter erfasst jeden Einsatz einma
   - **Duplikate:** Eine Nachalarmierung mit derselben Alarm-Kennung erzeugt keinen zweiten Einsatz, sondern hängt am bestehenden; ohne Kennung gelten gleiches Stichwort und gleiche Adresse innerhalb von 2 Stunden als derselbe Einsatz.
   - **Filter:** Requests mit dem Kennzeichen Probealarm und solche, deren Stichwort oder Meldung eines der eingestellten Wörter enthält (Vorgabe: Probealarm, Testalarm), erzeugen keinen Einsatz.
   - **Robustheit:** Der Endpunkt antwortet sofort mit 200 und legt den Einsatz erst danach an; höchstens 30 Requests pro Minute je Adresse. Schlägt die Verarbeitung fehl, steht der Fehler im Protokoll, und der Einsatz lässt sich wie immer von Hand anlegen.
-- **Adressvorschläge und Geocoding:** Ist unter Admin → Einstellungen → Dienste ein Google-Maps-Schlüssel hinterlegt, schlägt das Adressfeld beim Tippen (ab 3 Zeichen) passende Adressen und Orte vor – **Google Places API (New)**, Autocomplete, nur Deutschland, bevorzugt im Umkreis der bisherigen Einsätze. Ein Tipp auf einen Vorschlag übernimmt die richtig geschriebene Adresse und setzt den Punkt auf der Karte; bei einem Ort (z. B. Schule, Firma) kommt sein Name ins Feld „Objekt“, wenn es leer ist. Der Schlüssel bleibt auf dem Server, der Browser fragt nur die App. In der Google Cloud Console muss dafür die **Places API (New)** aktiviert sein (zusätzlich zur Geocoding API). Wird die Adresse von Hand getippt, ermittelt die App wie bisher die Koordinaten (Geocoding), ebenso beim DIVERA-Einsatz ohne Koordinaten. Ohne Schlüssel ist das Adressfeld ein normales Textfeld; die Navigation funktioniert trotzdem.
+- **Adressvorschläge und Geocoding:** Ist unter Admin → Einstellungen → Dienste ein Google-Maps-Schlüssel hinterlegt, schlägt das Adressfeld beim Tippen (ab 3 Zeichen) passende Adressen und Orte vor – **Google Places API (New)**, Autocomplete, nur in Deutschland oder bei einem österreichischen Bundesland (Admin → Einstellungen) nur in Österreich, bevorzugt im Umkreis der bisherigen Einsätze. Ein Tipp auf einen Vorschlag übernimmt die richtig geschriebene Adresse und setzt den Punkt auf der Karte; bei einem Ort (z. B. Schule, Firma) kommt sein Name ins Feld „Objekt“, wenn es leer ist. Der Schlüssel bleibt auf dem Server, der Browser fragt nur die App. In der Google Cloud Console muss dafür die **Places API (New)** aktiviert sein (zusätzlich zur Geocoding API; Schritt für Schritt unter [Karten einrichten](#karten-einrichten)). Wird die Adresse von Hand getippt, ermittelt die App wie bisher die Koordinaten (Geocoding), ebenso beim DIVERA-Einsatz ohne Koordinaten. Ohne Schlüssel ist das Adressfeld ein normales Textfeld; die Navigation funktioniert trotzdem.
 - **Lagemeldungen (Einsatztagebuch):** Kurze Situationsberichte mit Text, bis zu 3 Fotos (direkt mit der Handykamera; der Server verkleinert auf 1600 px und speichert WebP in der Datenbank), Zeit und Absender. **Wichtig** markierte stehen oben und sind rot hervorgehoben; markieren kann der Absender beim Senden, umschalten Einsatzleiter und Wehrführung. Solange ein Einsatz **läuft** (aktuell, ohne Einsatzende), sehen alle Kameraden mit Modulzugang ihn unter „Einsätze“ (`/einsatzbericht`) als „Laufende Einsätze“ und schreiben über `/einsatzbericht/{id}/lage` – ohne den vollen Bericht zu sehen; die Seite aktualisiert sich alle 15 Sekunden. Danach sehen und schreiben nur Einsatzleiter und Wehrführung. Eigene Meldungen lassen sich löschen, solange der Einsatz läuft, Einsatzleiter und Wehrführung löschen jede. Die Meldungen stehen am Bericht und mit Fotos im Druck.
 - **Verbrauchsmaterial:** Im Bericht Material aus dem **Katalog** wählen und die Menge eintragen (auch mit Komma) oder mit „Nicht im Katalog“ frei eingeben (Bezeichnung, Kategorie, Einheit); Mengen lassen sich ändern. Name, Kategorie und Einheit werden in den Bericht übernommen, eine spätere Katalogänderung ändert alte Berichte nicht. Der **Katalog** (`/einsatzbericht/material`, nur Admins) führt Bezeichnung, Kategorie (Löschmittel, Bindemittel, Sanitätsmaterial, Betriebsstoffe, Sonstiges) und feste Einheit (Liter, Kilogramm, Sack, Stück, Meter); vorbelegt mit gängigem Material. Benutztes Material wird beim Löschen nur deaktiviert. Gezählt wird nur der Verbrauch, kein Bestand. Die **Jahresstatistik** zeigt den Verbrauch je Kategorie und Material mit Zahl der Einsätze; der Druck enthält das Material des Einsatzes.
 - **Karte:** Im Bericht zeigt eine Karte (OpenStreetMap über Leaflet, kein Schlüssel im Browser) die Einsatzstelle. Der Punkt kommt aus dem Geocoding oder von DIVERA; wer den Bericht bearbeiten darf, **verschiebt** ihn oder tippt auf die Karte (z. B. Feldweg, Autobahnabschnitt), „Punkt entfernen“ löscht ihn. Die Navigation nutzt dann die Koordinaten. Die Jahresstatistik zeigt eine **Karte aller Einsätze** des Jahres mit Koordinaten.
@@ -1335,6 +1335,86 @@ MAIL_FROM_NAME="FF Musterstadt"
 - **Versandlimits:** Kostenlose Postfächer begrenzen die Zahl der Mails pro Tag oder Stunde. Für eine Wehr reicht das meist; verschickt eine Mitteilung an alle Kameraden zu viele Mails auf einmal, ist ein Postfach der eigenen Domain beim Webhoster die bessere Wahl.
 - **Prüfen:** Das Admin-Dashboard zeigt unter **Verbindungen**, ob sich openwehr am SMTP-Server anmelden kann; der Schritt „Mailversand“ der **Einrichtung** hakt sich ab, sobald die erste Mail wirklich verschickt wurde. Fehlgeschlagene Mails stehen unter Admin → Analyse.
 - **Nur zum Ausprobieren:** Mit `MAIL_MAILER=log` wird nichts verschickt; jede Mail – auch der Login-Link mit Code – steht dann im Log der App (in Coolify unter **Logs** der App, bei einer lokalen Installation in `storage/logs/laravel.log`). So kann sich ein Admin für einen ersten Test anmelden. Für den Betrieb taugt das nicht: Kameraden bekommen weder Login-Links noch Benachrichtigungen per Mail.
+
+## Karten einrichten
+
+Kurz gesagt: **Für die Karten musst du nichts einrichten.** Sie kommen von OpenStreetMap, sind kostenlos und brauchen keinen Schlüssel. Du schaltest nur die Module ein, die eine Karte nutzen, und trägst eure Daten ein. Ein Google-Schlüssel ist freiwillig; er ergänzt die Suche nach Adressen.
+
+| Was | ohne Google-Schlüssel | mit Google-Schlüssel |
+|-----|-----------------------|----------------------|
+| Karten anzeigen | ja | ja, dieselben Karten |
+| Punkt setzen durch Tippen auf die Karte | ja | ja |
+| Navigation zu einer Adresse öffnen | ja | ja |
+| Einsatzort eines DIVERA-Alarms auf dem Wachen-Monitor finden | ja, über OpenStreetMap | ja, über Google |
+| Adressvorschläge beim Tippen im Einsatzbericht | nein | ja |
+| Punkt aus einer eingetippten Adresse (Einsatzbericht, Objektpläne) | nein, Punkt von Hand setzen | ja |
+
+### Schritt 1: Bundesland einstellen
+
+Wähle unter Admin → **Einstellungen** euer **Bundesland** und speichere. Danach sucht openwehr Adressen in Deutschland oder, bei einem österreichischen Bundesland, in Österreich. Ohne Auswahl gilt Schleswig-Holstein, also Deutschland.
+
+### Schritt 2: Module mit Karte einschalten
+
+Unter Admin → **Module** einschalten, was ihr braucht, und den Zugang vergeben:
+
+- **Wasserkarte & Hydranten:** Hydranten und andere Löschwasserquellen. Rolle zum Pflegen: Hydrantenwart.
+- **Objektpläne & Brandschutzunterlagen:** Objekte mit Feuerwehrplänen, Einsatz- und Alarmplänen. Rolle zum Pflegen: Planverwalter.
+- **Einsatzbericht:** Einsatzstelle auf der Karte, mit den nächsten Wasserquellen und passenden Objekten.
+
+Die Alarmkarte auf dem Wachen-Monitor gehört zum Kern und wird mit dem [DIVERA-Webhook](#divera-webhook) eingerichtet. Den Schalter „Adresse ohne Koordinaten über OpenStreetMap suchen“ lässt du dort an.
+
+### Schritt 3: Hydranten auf die Karte bringen
+
+1. **Wasserkarte** öffnen und mit **+** so weit hineinzoomen, bis euer Ort zu sehen ist. Der Ausschnitt darf höchstens etwa 30 × 20 km groß sein.
+2. **„Aus OpenStreetMap übernehmen“** antippen, die Vorschau ansehen und übernehmen.
+3. Fehlt etwas, hilft die Liste des Wasserversorgers als CSV (**Prüfungen & Import**), oder du legst eine Quelle mit **„Neue Wasserquelle“** an. Am einfachsten geht das direkt am Hydranten mit **„Mein Standort (GPS) übernehmen“**.
+4. Status und Leistung vor Ort prüfen: Die Daten aus OpenStreetMap können fehlen oder veraltet sein.
+
+Alle Einzelheiten stehen unter [Wasserkarte & Hydranten](#wasserkarte--hydranten).
+
+### Schritt 4: Objekte und Alarmpläne hinterlegen
+
+1. **Objektpläne** öffnen, **„Neues Objekt“** wählen und Name, Objekttyp und Adresse eintragen.
+2. Den **Punkt** auf der Karte antippen oder ziehen. Mit Google-Schlüssel setzt ihn auch der Knopf **„Position aus Adresse“**.
+3. Den **Umkreis** festlegen (Standard 150 m). Liegt eine Einsatzstelle darin, schlägt openwehr das Objekt vor.
+4. Nach dem Speichern den Plan als **PDF oder Bild** hochladen, zum Beispiel als „Einsatz- / Alarmplan“.
+
+Einsatzbereiche oder andere Flächen lassen sich auf der Karte nicht einzeichnen. Dafür könnt ihr einen fertigen Plan als PDF oder Bild hinterlegen. Alle Einzelheiten stehen unter [Objektpläne & Brandschutzunterlagen](#objektpläne--brandschutzunterlagen).
+
+### Schritt 5: Ausprobieren
+
+- **Wachen-Monitor:** Unter Admin → **DIVERA-Webhook** einen **Test-Alarm** mit einer Adresse aus eurem Ort senden. Der Monitor zeigt die Karte mit rotem Punkt.
+- **Einsatzbericht:** Einen Bericht als Entwurf anlegen und den Punkt auf die Karte setzen. Darunter erscheinen Wasserquellen im Umkreis von 1,5 km. Den Entwurf danach wieder löschen.
+
+### Freiwillig: Google-Schlüssel für die Adresssuche
+
+Das lohnt sich nur, wenn ihr Adressvorschläge im Einsatzbericht haben möchtet. Vorher solltest du zwei Dinge wissen:
+
+- **Kosten:** Google verlangt ein Konto mit hinterlegter Zahlungsart. Im Monat sind 10.000 Umwandlungen von Adressen in Koordinaten frei. Für ausgewählte Adressvorschläge ist die freie Menge kleiner, rechne vorsichtig mit 1.000 im Monat. Darüber hinaus kostet jede Anfrage Geld. Es gilt immer die [Preisliste von Google](https://developers.google.com/maps/billing-and-pricing/pricing) (hier Stand Dezember 2026).
+- **Nutzungsbedingungen:** Für Kunden im Europäischen Wirtschaftsraum schreibt Google vor, dass Koordinaten höchstens 30 Tage gespeichert werden und Adressen von Google nicht zusammen mit einer Karte erscheinen. openwehr speichert die Koordinaten dauerhaft am Einsatz oder Objekt und zeigt sie mit der Adresse auf der Karte. Prüft deshalb die [Bedingungen](https://cloud.google.com/terms/maps-platform/eea/maps-service-terms), bevor ihr einen Schlüssel einsetzt. Ohne Schlüssel betrifft euch das nicht.
+
+So richtest du den Schlüssel ein (die Bezeichnungen bei Google können sich ändern):
+
+1. In der [Google Cloud Console](https://console.cloud.google.com/) anmelden, ein **Projekt** anlegen und ein **Rechnungskonto** damit verknüpfen.
+2. In der Bibliothek der APIs zwei Dienste aktivieren: **Geocoding API** und **Places API (New)**. Die ältere „Places API“ ohne „(New)“ reicht nicht.
+3. Unter **Google Maps Platform → Schlüssel und Anmeldedaten** einen **API-Schlüssel** erstellen.
+4. Den Schlüssel **einschränken:** bei den APIs nur die beiden Dienste auswählen und als Anwendungseinschränkung **IP-Adressen** mit der öffentlichen Adresse eures Servers eintragen (IPv4 und, falls vorhanden, IPv6). Nicht „Websites“ wählen: Die Anfragen kommen vom Server, nicht aus dem Browser.
+5. Auf der Seite **Kontingente** die Limits beider Dienste niedrig setzen, wo möglich pro Tag, zum Beispiel 300 Anfragen am Tag für die Geocoding API. Ein **Budget** mit Benachrichtigung ist zusätzlich sinnvoll, stoppt die Anfragen aber nicht.
+6. In openwehr unter Admin → Einstellungen → **Dienste** den Schlüssel einfügen, **„Dienste speichern“** und dann **„Google Maps testen“** antippen. Der Test prüft nur die Geocoding API.
+7. Die Vorschläge prüfst du im Einsatzbericht: Im Adressfeld mindestens drei Zeichen eintippen, dann erscheinen Adressen mit dem Hinweis „Vorschläge von Google“.
+
+Der Schlüssel wird verschlüsselt gespeichert und nie an den Browser geschickt. Zum Abschalten gibt es an derselben Stelle **„Gespeicherten Schlüssel entfernen“**.
+
+### Wenn etwas nicht klappt
+
+- **Die Karte bleibt grau:** Das Gerät erreicht `tile.openstreetmap.org` nicht. Oft blockiert ein Werbeblocker oder die Firewall im Gerätehaus die Adresse.
+- **Der Alarm erscheint ohne Karte:** Die Adresse wurde nicht gefunden. Prüfe Schreibweise und Ort, das Bundesland (Schritt 1) und den Schalter für die Suche über OpenStreetMap.
+- **„Google lehnt den Schlüssel ab“:** Meist fehlt die Geocoding API, das Rechnungskonto oder die richtige IP-Adresse in der Einschränkung. Die Meldung von Google steht dahinter.
+- **Der Test klappt, aber es kommen keine Vorschläge:** Die Places API (New) ist nicht aktiviert oder beim Schlüssel nicht ausgewählt. Die genaue Meldung steht unter Admin → Analyse bei den Fehlern.
+
+### Datenschutz
+
+Die Kartenbilder lädt der Browser direkt bei OpenStreetMap; dabei wird die IP-Adresse des Geräts übertragen. Bei der Adresssuche schickt der Server die Adresse an OpenStreetMap (Alarm ohne Koordinaten) oder, mit Schlüssel, an Google. Nehmt das in eure Datenschutzhinweise auf.
 
 ## Sicherheit
 
