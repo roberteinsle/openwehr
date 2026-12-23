@@ -277,6 +277,12 @@ class FireRanks
         return $preset;
     }
 
+    /** The country the Wehr's Bundesland is in, as ISO code: the address search looks only there */
+    public static function country(): string
+    {
+        return str_starts_with(self::preset(), 'at-') ? 'at' : 'de';
+    }
+
     /** Saves the Bundesland; null or an unknown key means the default (Schleswig-Holstein) */
     public static function choose(?string $preset): void
     {

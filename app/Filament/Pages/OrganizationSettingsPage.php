@@ -118,7 +118,7 @@ class OrganizationSettingsPage extends Page implements HasForms
 
                                 return 'Bestimmt die Dienstgrade bei Kameraden und beim Befördern. Liste: '
                                     .implode(', ', FireRanks::ranksOf($preset, 'male')).'. Quelle: '.$preset['source']
-                                    .'. Gespeicherte Dienstgrade bleiben beim Wechsel erhalten.';
+                                    .'. Gespeicherte Dienstgrade bleiben beim Wechsel erhalten. Die Adresssuche sucht in dem Land (Deutschland oder Österreich), in dem das Bundesland liegt.';
                             }),
                     ])
                     ->columnSpanFull(),

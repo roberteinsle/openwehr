@@ -3,7 +3,10 @@
 use App\Livewire\Dashboard\Home;
 use App\Models\Module;
 use App\Models\User;
+use App\Services\AddressSuggestions;
+use App\Services\Geocoder;
 use App\Services\ServiceSettings;
+use App\Support\FireRanks;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -89,6 +92,27 @@ test('typing the address shows Google suggestions; choosing one sets address, Ob
     // The key is sent as header to Google, never to the browser; no extra geocoding for a chosen address
     Http::assertSent(fn (Request $r) => str_contains($r->url(), 'places:autocomplete') && $r->header('X-Goog-Api-Key')[0] === 'AIza-test' && $r['includedRegionCodes'] === ['de']);
     Http::assertNotSent(fn (Request $r) => str_contains($r->url(), 'geocode'));
+});
+
+test('a Wehr in Austria gets addresses in Austria', function () {
+    FireRanks::choose('at-noe');
+    app(ServiceSettings::class)->saveGoogleMapsKey('AIza-test');
+    Http::fake([
+        'places.googleapis.com/v1/places:autocomplete' => Http::response(['suggestions' => [
+            ['placePrediction' => ['placeId' => 'ChIJ-haupt-5', 'text' => ['text' => 'Hauptstraße 5, Musterstadt, Österreich'],
+                'structuredFormat' => ['mainText' => ['text' => 'Hauptstraße 5'], 'secondaryText' => ['text' => 'Musterstadt, Österreich']]]],
+        ]]),
+        'maps.googleapis.com/*' => Http::response(['status' => 'OK', 'results' => [['geometry' => ['location' => ['lat' => 48.2, 'lng' => 15.6]]]]]),
+        'nominatim.openstreetmap.org/*' => Http::response([['lat' => '48.2', 'lon' => '15.6']]),
+    ]);
+
+    expect(app(AddressSuggestions::class)->suggest('Hauptstraße', 'session')[0]['secondary'])->toBe('Musterstadt')
+        ->and(app(Geocoder::class)->locate('Hauptstraße 5, Musterstadt'))->toBe(['lat' => 48.2, 'lng' => 15.6])
+        ->and(app(Geocoder::class)->locateOpenStreetMap('Hauptstraße 5, Musterstadt'))->toBe(['lat' => 48.2, 'lng' => 15.6]);
+
+    Http::assertSent(fn (Request $r) => str_contains($r->url(), 'places:autocomplete') && $r['includedRegionCodes'] === ['at'] && $r['regionCode'] === 'at');
+    Http::assertSent(fn (Request $r) => str_contains($r->url(), 'geocode') && $r['region'] === 'at');
+    Http::assertSent(fn (Request $r) => str_contains($r->url(), 'nominatim') && $r['countrycodes'] === 'at');
 });
 
 test('without a Google key the address is a plain field; Google errors give no suggestions', function () {
