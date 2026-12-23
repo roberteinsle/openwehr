@@ -86,7 +86,7 @@ class GroupResource extends Resource
                 ->columnSpanFull(),
 
             Section::make('Jugendabteilung')
-                ->description('Für Jugendfeuerwehr und Kinderfeuerwehr: Module, die für Kinder keinen Sinn machen, werden ihnen nicht automatisch freigeschaltet. Ab einem Alter dürfen sie als Gäste bei anderen Übungsdiensten mitmachen; mit dem Übertrittsalter erscheinen sie unter Kameraden → Altersübergänge.')
+                ->description('Für Jugendfeuerwehr und Kinderfeuerwehr: Module, die für Kinder keinen Sinn machen, werden ihnen nicht automatisch freigeschaltet. Ab einem Alter dürfen sie als Gäste bei anderen Übungsdiensten mitmachen; mit dem Übertrittsalter erscheinen sie unter Jugend → Altersübergänge.')
                 ->schema([
                     Forms\Components\Toggle::make('is_youth')->label('Jugendabteilung')->live()->columnSpanFull()
                         // Left off when creating, the name decides (Group::booted)

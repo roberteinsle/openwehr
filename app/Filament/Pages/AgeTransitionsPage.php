@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Resources\UserResource;
+use App\Filament\YouthNavigation;
 use App\Models\Group;
 use App\Models\User;
 use App\Services\AgeTransitions;
@@ -12,7 +13,7 @@ use Filament\Pages\Page;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Kameraden → Altersübergänge: the Jugendfeuerwehr growing up. Who may now join the Übungsdienste of the
+ * Jugend → Altersübergänge: the Jugendfeuerwehr growing up. Who may now join the Übungsdienste of the
  * Einsatzabteilung (guest from 16), who reached the Übertrittsalter (18), the current guests and whose birth
  * date is missing. The admin confirms each step (App\Services\AgeTransitions).
  */
@@ -26,7 +27,7 @@ class AgeTransitionsPage extends Page
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-arrow-trending-up';
 
-    protected static ?string $navigationParentItem = 'Kameraden';
+    protected static ?string $navigationParentItem = YouthNavigation::LABEL;
 
     protected static ?int $navigationSort = 5;
 
@@ -40,7 +41,7 @@ class AgeTransitionsPage extends Page
     /** Only with a Jugendabteilung */
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canAccess() && Group::where('is_youth', true)->exists();
+        return YouthNavigation::isShown();
     }
 
     public static function getNavigationBadge(): ?string
