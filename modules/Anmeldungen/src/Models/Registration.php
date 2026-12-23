@@ -17,7 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $form_id
  * @property int $user_id
- * @property string $status
+ * @property string $status registered, cancelled (was registered) or declined ("Kommt nicht", never registered: signer_name and signed_at say who and when)
  * @property ?array<string, mixed> $answers
  * @property ?array<string, mixed> $health
  * @property ?list<string> $consents
@@ -68,6 +68,12 @@ class Registration extends Model
     public function isActive(): bool
     {
         return $this->status === 'registered';
+    }
+
+    /** "Kommt nicht" instead of a registration */
+    public function isDeclined(): bool
+    {
+        return $this->status === 'declined';
     }
 
     /** The answer to a field, health answers included while they exist */

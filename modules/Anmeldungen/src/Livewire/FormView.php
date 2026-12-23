@@ -172,13 +172,14 @@ class FormView extends Component
         $manager = $this->manager();
         $user = auth()->user();
         $helperView = ! $manager && $service->mayViewHelperList($form, $user);
-        $registrations = $manager ? $form->registrations()->with('user')->get()->sortBy(fn (Registration $r) => [$r->isActive() ? 0 : 1, $r->user->name])->values() : collect();
+        $registrations = $manager ? $form->registrations()->with('user')->get()->sortBy(fn (Registration $r) => [$r->isActive() ? 0 : ($r->isDeclined() ? 2 : 1), $r->user->name])->values() : collect();
         $done = $registrations->pluck('user_id')->all();
 
         return view('anmeldungen::livewire.form-view', [
             'form' => $form,
             'manager' => $manager,
             'registrations' => $registrations,
+            'declined' => $registrations->filter(fn (Registration $r) => $r->isDeclined())->count(),
             'missing' => $manager && $form->status !== 'draft' ? $service->audience($form)->reject(fn ($u) => in_array($u->id, $done, true))->values() : collect(),
             'canRegister' => $form->status !== 'draft' && $service->isFor($form, $user) && ! $form->hasHelper($user),
             'helperView' => $helperView,

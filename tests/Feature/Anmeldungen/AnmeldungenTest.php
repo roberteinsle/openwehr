@@ -1,11 +1,13 @@
 <?php
 
 use App\Listeners\LogSentMail;
+use App\Models\ActivityLog;
 use App\Models\Group;
 use App\Models\Guardian;
 use App\Models\Module;
 use App\Models\User;
 use App\Services\DashboardRegistry;
+use App\Services\ParentRegistry;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -193,7 +195,7 @@ test('parents see and register a child without module access of its own (Jugenda
     Notification::assertSentTo($this->mum, GuardianFormNotification::class);
     Notification::assertNotSentTo($this->lena, FormOpenedNotification::class);
     expect($this->service->audience($form)->pluck('id')->all())->toContain($this->paul->id)->not->toContain($this->lena->id);
-    Livewire::actingAs($this->jugendwart)->test(FormView::class, ['form' => $form])->assertSee('Noch nicht angemeldet')->assertSee('Paul Pumpe');
+    Livewire::actingAs($this->jugendwart)->test(FormView::class, ['form' => $form])->assertSee('Noch keine Antwort')->assertSee('Paul Pumpe');
 
     Auth::guard('guardian')->login($this->mum);
     $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('1 Anmeldung offen');
@@ -574,6 +576,72 @@ test('the Eltern-Bereich lists Anmeldungen with their state until the event is o
     $this->travelTo(Carbon::parse('2027-11-10 12:00', 'Europe/Berlin'));
     $this->service->register($form, $this->paul, answers($form), array_column($form->consents, 'key'), signaturePng(), guardian: $this->mum);
     $list()->assertSee('Angemeldet')->assertDontSee('Von deinen Eltern angemeldet');
+});
+
+test('parents answer "Kommt nicht" without the form; reminders stop, the organiser sees it and it can be changed', function () {
+    $form = fahrt(['member_signature' => false, 'max_participants' => 1]);
+    $this->service->open($form, $this->jugendwart);
+    Auth::guard('guardian')->login($this->mum);
+
+    Livewire::test(ParentOpenForms::class, ['childId' => $this->paul->id])->assertSee('Kommt nicht')
+        ->call('decline', $form->id)->assertHasNoErrors()->assertDispatched(ParentRegistry::CHANGED)->assertDontSee('Jahresabschlussfahrt');
+    $r = Registration::sole();
+    expect($r)->status->toBe('declined')->guardian_id->toBe($this->mum->id)->signer_name->toBe('Petra Pumpe')->signature->toBeNull()
+        ->and($this->service->awaitingFor($this->paul))->toBeEmpty()
+        ->and($this->service->participants($form))->toBeEmpty()
+        ->and($form->isFull())->toBeFalse()
+        ->and(ActivityLog::where('subject_type', Registration::class)->sole()->subject_label)->toContain('Kommt nicht: Paul Pumpe');
+    Livewire::test(ParentForms::class, ['childId' => $this->paul->id])->assertSee('Jahresabschlussfahrt')->assertSee('Kommt nicht');
+
+    // A second tap (or the other parent) changes nothing
+    $this->service->decline($form, $this->paul, $this->mum);
+    expect(Registration::count())->toBe(1);
+
+    Notification::fake();
+    $this->service->remind($form, $this->jugendwart);
+    Notification::assertNothingSentTo($this->mum);
+    Livewire::actingAs($this->jugendwart)->test(FormView::class, ['form' => $form])
+        ->assertSee('0 von 1 angemeldet, 1 kommt nicht')->assertSee('angegeben von Petra Pumpe');
+
+    // Changed their mind: the page offers the form again
+    Auth::guard('web')->logout();
+    Auth::guard('guardian')->login($this->mum);
+    $page = Livewire::test(RegistrationForm::class, ['formId' => $form->id, 'childId' => $this->paul->id])
+        ->assertSee('Paul Pumpe kommt nicht mit')->assertDontSee('Verbindlich anmelden')
+        ->set('editing', true)->assertSee('Verbindlich anmelden')
+        ->set('answers', answers($form))->set('consents', array_fill_keys(array_column($form->consents, 'key'), true))
+        ->set('signature', signaturePng())->call('submit')->assertHasNoErrors()->assertSee('Paul Pumpe ist angemeldet');
+    expect($r->fresh())->status->toBe('registered')->signature->not->toBeNull();
+
+    // Who is registered withdraws instead, so a stale page can't throw the registration away
+    $page->call('decline')->assertHasErrors('form');
+    expect($r->fresh()->status)->toBe('registered');
+});
+
+test('a Kamerad answers "Ich komme nicht"; only the right people and only until the deadline', function () {
+    $form = fahrt(['member_signature' => false]);
+    $this->service->open($form, $this->jugendwart);
+    $card = fn () => implode(' ', array_map(strval(...), app(DashboardRegistry::class)->for($this->lena->fresh())));
+    expect($card())->toContain('Anmeldung offen: Jahresabschlussfahrt');
+
+    Livewire::actingAs($this->lena)->test(RegistrationForm::class, ['formId' => $form->id])->assertSee('Ich komme nicht')
+        ->call('decline')->assertHasNoErrors()->assertSee('Du kommst nicht mit')->assertSee('Doch anmelden');
+    expect(Registration::sole())->status->toBe('declined')->submitted_by->toBe($this->lena->id)
+        ->and($card())->not->toContain('Anmeldung offen: Jahresabschlussfahrt');
+    Livewire::actingAs($this->lena)->test(FormList::class)->assertSee('Kommt nicht');
+
+    // Not for a child whose parents answer, not by a stranger's parent, not outside the audience
+    expect(fn () => $this->service->decline($form, $this->paul, by: $this->paul))->toThrow(ValidationException::class);
+    expect(fn () => $this->service->decline($form, $this->jugendwart, $this->mum))->toThrow(ValidationException::class);
+    expect(fn () => $this->service->decline($form, $this->other, by: $this->other))->toThrow(ValidationException::class);
+    $draft = fahrt(['title' => 'Entwurf']);
+    Auth::guard('web')->logout();
+    Auth::guard('guardian')->login($this->mum);
+    Livewire::test(ParentOpenForms::class, ['childId' => $this->paul->id])->call('decline', $draft->id)->assertNotFound();
+
+    $this->travelTo(Carbon::parse('2027-11-21 12:00', 'Europe/Berlin'));
+    Livewire::test(ParentOpenForms::class, ['childId' => $this->paul->id])->call('decline', $form->id)->assertHasErrors('form');
+    expect(Registration::count())->toBe(1);
 });
 
 test('two registrations at the same moment do not share the last place', function () {

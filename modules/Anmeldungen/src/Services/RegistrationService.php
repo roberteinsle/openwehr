@@ -221,7 +221,7 @@ class RegistrationService
         $form->update(['status' => 'closed']);
     }
 
-    /** Remind everyone of the audience who isn't registered yet (and their Erziehungsberechtigten) */
+    /** Remind everyone of the audience without an answer yet (and their Erziehungsberechtigten) */
     public function remind(Form $form, User $by): int
     {
         $this->assertManager($by);
@@ -324,7 +324,7 @@ class RegistrationService
         return $this->formsFor($child)->filter(fn (Form $f) => $this->stateFor($f, $child)['open'] && ! $f->isFull())->values();
     }
 
-    /** @return EloquentCollection<int, Form> the child's other Anmeldungen: registered, withdrawn, closed or full */
+    /** @return EloquentCollection<int, Form> the child's other Anmeldungen: registered, withdrawn, declined, closed or full */
     public function settledFor(User $child): EloquentCollection
     {
         return $this->formsFor($child)->diff($this->awaitingFor($child))->values();
@@ -332,7 +332,7 @@ class RegistrationService
 
     /**
      * The Kamerad's state for a form, as the list and the Kalender show it: "Von deinen Eltern angemeldet"
-     * (or "Angemeldet" when they registered themselves), "Abgemeldet", "Noch nicht angemeldet" while it
+     * (or "Angemeldet" when they registered themselves), "Abgemeldet", "Kommt nicht", "Noch nicht angemeldet" while it
      * takes registrations, else "Nicht angemeldet"; Betreuer "Als Betreuer dabei".
      *
      * @return array{label: string, tone: string, open: bool} tone: green, amber, gray or navy; open = not registered yet and still possible
@@ -346,8 +346,8 @@ class RegistrationService
         if ($registration?->isActive()) {
             return ['label' => $registration->guardian_id ? 'Von deinen Eltern angemeldet' : 'Angemeldet', 'tone' => 'green', 'open' => false];
         }
-        if ($registration?->status === 'cancelled') {
-            return ['label' => 'Abgemeldet', 'tone' => 'gray', 'open' => false];
+        if ($registration !== null) {
+            return ['label' => $registration->isDeclined() ? 'Kommt nicht' : 'Abgemeldet', 'tone' => 'gray', 'open' => false];
         }
 
         return $form->acceptsRegistrations()
@@ -397,18 +397,7 @@ class RegistrationService
      */
     public function register(Form $form, User $member, array $answers, array $consents, ?string $signature, ?string $memberSignature = null, ?Guardian $guardian = null, ?User $by = null): Registration
     {
-        if (! $form->acceptsRegistrations()) {
-            throw ValidationException::withMessages(['form' => 'Die Anmeldung ist geschlossen.']);
-        }
-        if (! $this->isFor($form, $member)) {
-            throw ValidationException::withMessages(['form' => 'Diese Anmeldung ist nicht für '.$member->name.'.']);
-        }
-        if ($guardian === null && ! $this->maySelfRegister($form, $member)) {
-            throw ValidationException::withMessages(['form' => 'Die Anmeldung machen deine Erziehungsberechtigten im Eltern-Bereich.']);
-        }
-        if ($guardian !== null && $guardian->user_id !== $member->id) {
-            throw ValidationException::withMessages(['form' => 'Keine Berechtigung.']);
-        }
+        $this->assertMayAnswer($form, $member, $guardian);
         $existing = Registration::where('form_id', $form->id)->where('user_id', $member->id)->first();
         $this->assertPlace($form, $member);
 
@@ -440,6 +429,54 @@ class RegistrationService
         return $registration;
     }
 
+    /**
+     * "Kommt nicht": answers an open Anmeldung without the form and a signature. It is no longer "Zu erledigen",
+     * reminders leave the member out and organisers see it; until the Anmeldeschluss register() changes it.
+     * Only for members without an answer – who is registered withdraws (cancel()).
+     */
+    public function decline(Form $form, User $member, ?Guardian $guardian = null, ?User $by = null): Registration
+    {
+        $this->assertMayAnswer($form, $member, $guardian);
+        $name = $guardian !== null ? $guardian->name : $member->name;
+
+        $registration = DB::transaction(function () use ($form, $member, $guardian, $by, $name) {
+            // The same lock as register(): the other parent may be registering the child right now
+            Form::whereKey($form->id)->lockForUpdate()->first();
+            $registration = Registration::firstOrCreate(['form_id' => $form->id, 'user_id' => $member->id], [
+                'status' => 'declined', 'guardian_id' => $guardian?->id, 'submitted_by' => $by?->id,
+                'signer_name' => $name, 'signed_at' => now(),
+            ]);
+            if ($registration->isActive()) {
+                throw ValidationException::withMessages(['form' => $member->name.' ist schon angemeldet. Bitte dort abmelden.']);
+            }
+
+            return $registration;
+        });
+
+        if ($registration->wasRecentlyCreated) {
+            app(ActivityRecorder::class)->record('created', Registration::class, $registration->id, 'Kommt nicht: '.$member->name.' – '.$form->title.' (durch '.$name.')');
+        }
+
+        return $registration;
+    }
+
+    /** Open, meant for the member, and answered by the right person: the Kamerad or an own Erziehungsberechtigte(r) */
+    private function assertMayAnswer(Form $form, User $member, ?Guardian $guardian): void
+    {
+        if (! $form->acceptsRegistrations()) {
+            throw ValidationException::withMessages(['form' => 'Die Anmeldung ist geschlossen.']);
+        }
+        if (! $this->isFor($form, $member)) {
+            throw ValidationException::withMessages(['form' => 'Diese Anmeldung ist nicht für '.$member->name.'.']);
+        }
+        if ($guardian === null && ! $this->maySelfRegister($form, $member)) {
+            throw ValidationException::withMessages(['form' => 'Die Anmeldung machen deine Erziehungsberechtigten im Eltern-Bereich.']);
+        }
+        if ($guardian !== null && $guardian->user_id !== $member->id) {
+            throw ValidationException::withMessages(['form' => 'Keine Berechtigung.']);
+        }
+    }
+
     /** A free place, or one the member already has */
     private function assertPlace(Form $form, User $member): void
     {
@@ -457,6 +494,9 @@ class RegistrationService
     {
         if (! $asManager && ! $registration->form->acceptsRegistrations()) {
             throw ValidationException::withMessages(['form' => 'Nach dem Anmeldeschluss bitte direkt bei den Organisatoren abmelden.']);
+        }
+        if (! $registration->isActive()) {
+            return;
         }
         $registration->update(['status' => 'cancelled', 'cancelled_at' => now(), 'health' => null]);
         app(ActivityRecorder::class)->record('updated', Registration::class, $registration->id, 'Abmeldung '.$registration->user->name.' – '.$registration->form->title.' (durch '.$byName.')');

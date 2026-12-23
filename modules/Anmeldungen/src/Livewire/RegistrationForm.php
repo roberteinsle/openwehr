@@ -13,7 +13,8 @@ use Modules\Anmeldungen\src\Services\RegistrationService;
 
 /**
  * Fill in and sign an Anmeldung: the Kamerad for themselves, or – with childId – an Erziehungsberechtigte(r)
- * for the child in the Eltern-Bereich. A registration can be changed or withdrawn until the Anmeldeschluss.
+ * for the child in the Eltern-Bereich. A registration can be changed or withdrawn until the Anmeldeschluss;
+ * who doesn't come says so without filling it in (decline).
  */
 class RegistrationForm extends Component
 {
@@ -92,6 +93,23 @@ class RegistrationForm extends Component
         }
         $this->reset('signature', 'memberSignature', 'consents', 'editing');
         $this->flash = $member->name.' ist angemeldet. Danke!';
+    }
+
+    /** "Kommt nicht", without the form; registering later changes it */
+    public function decline(RegistrationService $service): void
+    {
+        $this->resetErrorBag();
+        $member = $this->member();
+        $guardian = $this->childId !== null ? app(ParentAccess::class)->guardianFor($member) : null;
+        abort_if($this->childId !== null && ! $guardian, 404);
+        try {
+            $service->decline($this->form(), $member, $guardian, $this->childId === null ? $member : null);
+        } catch (ValidationException $e) {
+            $this->setErrorBag($e->validator->errors());
+
+            return;
+        }
+        $this->reset('answers', 'consents', 'signature', 'memberSignature', 'editing', 'flash');
     }
 
     public function withdraw(RegistrationService $service): void
