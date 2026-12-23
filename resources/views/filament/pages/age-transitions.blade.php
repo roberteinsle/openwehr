@@ -31,7 +31,7 @@
                 @foreach($transferCandidates as $c)
                     <tr wire:key="t-{{ $c['user']->id }}">
                         <td><span class="at-name"><a href="{{ $editUrl($c['user']) }}">{{ $c['user']->name }}</a></span> <span class="at-muted">· {{ $c['age'] }} Jahre · {{ $c['from']->name }}</span></td>
-                        <td class="at-actions"><x-filament::button size="sm" color="warning" wire:click="transfer({{ $c['user']->id }}, {{ $c['from']->id }}, {{ $c['to']->id }})" wire:confirm="{{ $c['user']->name }} von der {{ $c['from']->name }} in die {{ $c['to']->name }} übernehmen?">In die {{ $c['to']->name }} übernehmen</x-filament::button></td>
+                        <td class="at-actions"><x-filament::button size="sm" color="warning" wire:click="transfer({{ $c['user']->id }}, {{ $c['from']->id }}, {{ $c['to']->id }})" wire:confirm="{{ $c['user']->name }} übernehmen?\nWechsel von der {{ $c['from']->name }} in die {{ $c['to']->name }}." data-confirm-button="Übernehmen">In die {{ $c['to']->name }} übernehmen</x-filament::button></td>
                     </tr>
                 @endforeach
             </table>
@@ -46,7 +46,7 @@
                 @foreach($guests as $g)
                     <tr wire:key="x-{{ $g['user']->id }}-{{ $g['group']->id }}">
                         <td><span class="at-name"><a href="{{ $editUrl($g['user']) }}">{{ $g['user']->name }}</a></span> <span class="at-muted">· übt mit bei der {{ $g['group']->name }}{{ $g['user']->age() !== null ? ' · '.$g['user']->age().' Jahre' : '' }}</span></td>
-                        <td class="at-actions"><x-filament::button size="sm" color="gray" wire:click="removeGuest({{ $g['user']->id }}, {{ $g['group']->id }})" wire:confirm="Beenden?">Beenden</x-filament::button></td>
+                        <td class="at-actions"><x-filament::button size="sm" color="gray" wire:click="removeGuest({{ $g['user']->id }}, {{ $g['group']->id }})" wire:confirm="Mitüben beenden?\n{{ $g['user']->name }} sieht die Übungstermine der {{ $g['group']->name }} dann nicht mehr." data-confirm-button="Mitüben beenden" data-confirm-danger>Beenden</x-filament::button></td>
                     </tr>
                 @endforeach
             </table>

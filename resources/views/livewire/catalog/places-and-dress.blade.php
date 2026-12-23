@@ -18,7 +18,7 @@
                         @if($i > 0)<button type="button" wire:click="move('place', {{ $p->id }}, -1)" class="text-gray-500" aria-label="nach oben">▲</button>@endif
                         @if(! $loop->last)<button type="button" wire:click="move('place', {{ $p->id }}, 1)" class="text-gray-500" aria-label="nach unten">▼</button>@endif
                         <button type="button" wire:click="editPlace({{ $p->id }})" class="text-fw-navy underline">Ändern</button>
-                        <button type="button" wire:click="deletePlace({{ $p->id }})" wire:confirm="„{{ $p->name }}“ löschen? Termine behalten den Namen als Ort." class="text-red-600 underline">Löschen</button>
+                        <button type="button" wire:click="deletePlace({{ $p->id }})" wire:confirm="Ort löschen?\n„{{ $p->name }}“ fällt aus der Auswahl. Termine behalten den Namen als Ort." data-confirm-button="Ort löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>
                     </span>
                 </li>
             @empty
@@ -44,7 +44,7 @@
                         @if($i > 0)<button type="button" wire:click="move('dress', {{ $d->id }}, -1)" class="text-gray-500" aria-label="nach oben">▲</button>@endif
                         @if(! $loop->last)<button type="button" wire:click="move('dress', {{ $d->id }}, 1)" class="text-gray-500" aria-label="nach unten">▼</button>@endif
                         <button type="button" wire:click="editDress({{ $d->id }})" class="text-fw-navy underline">Ändern</button>
-                        <button type="button" wire:click="deleteDress({{ $d->id }})" wire:confirm="„{{ $d->name }}“ löschen? Bei Terminen fällt sie weg." class="text-red-600 underline">Löschen</button>
+                        <button type="button" wire:click="deleteDress({{ $d->id }})" wire:confirm="Kleidung löschen?\n„{{ $d->name }}“ fällt auch bei bestehenden Terminen weg." data-confirm-button="Kleidung löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>
                     </span>
                 </li>
             @empty

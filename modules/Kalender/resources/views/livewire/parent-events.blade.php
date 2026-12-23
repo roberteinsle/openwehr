@@ -63,7 +63,7 @@
             <input type="text" readonly value="{{ $feedUrl }}" onclick="this.select()" class="mt-2 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 font-mono text-xs">
             <div class="mt-2 flex flex-wrap gap-3">
                 <a href="{{ str_replace(['https://', 'http://'], 'webcal://', $feedUrl) }}" class="text-fw-navy underline">Im Kalender öffnen</a>
-                <button type="button" wire:click="newFeed" wire:confirm="Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr." class="text-gray-600 underline">Neue Adresse erzeugen</button>
+                <button type="button" wire:click="newFeed" wire:confirm="Neue Adresse erzeugen?\nDie alte funktioniert dann nicht mehr." data-confirm-button="Neue Adresse erzeugen" data-confirm-danger class="text-gray-600 underline">Neue Adresse erzeugen</button>
             </div>
         @else
             <button type="button" wire:click="$set('showFeed', true)" class="mt-2 rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700">Abo-Adresse anzeigen</button>

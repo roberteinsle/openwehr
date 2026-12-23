@@ -53,7 +53,7 @@
                         </a>
                         <p class="flex items-center justify-between gap-2 text-xs text-gray-500">
                             <span class="truncate">{{ $receipt->name }}</span>
-                            @if($canEdit)<button type="button" wire:click="removeReceipt({{ $receipt->id }})" wire:confirm="Beleg entfernen?" class="underline">entfernen</button>@endif
+                            @if($canEdit)<button type="button" wire:click="removeReceipt({{ $receipt->id }})" wire:confirm="Beleg entfernen?\nDie Datei wird gelöscht." data-confirm-button="Beleg entfernen" data-confirm-danger class="underline">entfernen</button>@endif
                         </p>
                     </li>
                 @endforeach
@@ -84,7 +84,7 @@
     <div class="flex flex-wrap items-center gap-4 text-sm">
         @if($canEdit)
             <a href="{{ route('finanzen.edit', $entry) }}" class="rounded-lg border border-gray-300 bg-white px-4 py-2 font-semibold text-gray-700 hover:bg-gray-50">Ändern</a>
-            <button type="button" wire:click="delete" wire:confirm="{{ $entry->status === 'submitted' && $entry->submitted_by === auth()->id() ? 'Ausgabe zurückziehen?' : 'Buchung '.$entry->code().' endgültig löschen?' }}" class="text-red-600 underline">
+            <button type="button" wire:click="delete" wire:confirm="{{ $entry->status === 'submitted' && $entry->submitted_by === auth()->id() ? 'Ausgabe zurückziehen?\nSie wird mit den Belegen gelöscht.' : 'Buchung löschen?\n'.$entry->code().' geht mit den Belegen verloren.' }}" data-confirm-button="{{ $entry->status === 'submitted' && $entry->submitted_by === auth()->id() ? 'Ausgabe zurückziehen' : 'Buchung löschen' }}" data-confirm-danger class="text-red-600 underline">
                 {{ $entry->status === 'submitted' && $entry->submitted_by === auth()->id() ? 'Zurückziehen' : 'Löschen' }}
             </button>
         @endif

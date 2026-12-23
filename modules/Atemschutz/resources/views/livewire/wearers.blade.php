@@ -53,7 +53,7 @@
             @if($trainings->isNotEmpty())
                 <ul class="space-y-1 border-t border-gray-100 pt-2 text-xs text-gray-600">
                     @foreach($trainings as $t)
-                        <li class="flex justify-between gap-2">{{ $t->done_on->format('d.m.Y') }} · {{ $t->kindLabel() }}{{ $t->csa ? ' (CSA)' : '' }}{{ $t->minutes ? ' · '.$t->minutes.' min' : '' }}{{ $t->notes ? ' · '.$t->notes : '' }}<button type="button" wire:click="deleteTraining({{ $t->id }})" wire:confirm="Eintrag löschen?" class="underline">löschen</button></li>
+                        <li class="flex justify-between gap-2">{{ $t->done_on->format('d.m.Y') }} · {{ $t->kindLabel() }}{{ $t->csa ? ' (CSA)' : '' }}{{ $t->minutes ? ' · '.$t->minutes.' min' : '' }}{{ $t->notes ? ' · '.$t->notes : '' }}<button type="button" wire:click="deleteTraining({{ $t->id }})" wire:confirm="Eintrag löschen?\nEr zählt danach nicht mehr für die Tauglichkeit." data-confirm-button="Eintrag löschen" data-confirm-danger class="underline">löschen</button></li>
                     @endforeach
                 </ul>
             @endif

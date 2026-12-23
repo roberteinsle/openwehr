@@ -20,7 +20,7 @@
             @elseif($canEdit && $member->is_active)
                 <span class="flex flex-wrap gap-2">
                     @if($isAdmin || (! $member->is_admin && ! $member->last_login_at))<button type="button" wire:click="invite" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Einladung (QR-Code)</button>@endif
-                    <button type="button" wire:click="mailInvite" wire:confirm="Einladung an {{ $member->email }} schicken?" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Einladung per Mail</button>
+                    <button type="button" wire:click="mailInvite" wire:confirm="Einladung senden?\nSie geht an {{ $member->email }}." data-confirm-button="Einladung senden" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Einladung per Mail</button>
                 </span>
             @endif
             @if($isAdmin)<a href="{{ \App\Filament\Resources\UserResource::getUrl('edit', ['record' => $member]) }}" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Mitgliedsdaten bearbeiten</a>@endif
@@ -87,7 +87,7 @@
                     <span><span class="font-medium text-gray-900">{{ $h->title }}</span>@if($h->awarded_by)<span class="text-gray-500"> · {{ $h->awarded_by }}</span>@endif
                         @if($h->note)<span class="block text-xs text-gray-500">{{ $h->note }}</span>@endif</span>
                     <span class="flex items-center gap-3 text-xs text-gray-500">{{ $h->awarded_on->format('d.m.Y') }}
-                        @if($canEdit)<button type="button" wire:click="deleteHonor({{ $h->id }})" wire:confirm="Ehrung löschen?" class="text-red-600 underline">Löschen</button>@endif</span>
+                        @if($canEdit)<button type="button" wire:click="deleteHonor({{ $h->id }})" wire:confirm="Ehrung löschen?\nSie verschwindet aus der Personalakte." data-confirm-button="Ehrung löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>@endif</span>
                 </li>
             @empty
                 <li class="py-1.5 text-sm text-gray-500">Noch keine Ehrungen.</li>
@@ -120,7 +120,7 @@
                     <span><span class="font-medium text-gray-900">{{ $g->name }}</span> <span class="text-gray-500">· {{ $g->email }}</span>
                         @if($g->phone) · <a href="tel:{{ preg_replace('/[^0-9+]/', '', $g->phone) }}" class="text-fw-navy underline">{{ $g->phone }}</a>@endif
                         <span class="block text-xs {{ $g->last_login_at ? 'text-green-700' : 'text-gray-400' }}">Eltern-Login: {{ $g->last_login_at ? 'zuletzt '.$g->last_login_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y') : 'noch nie angemeldet' }}</span></span>
-                    <button type="button" wire:click="deleteGuardian({{ $g->id }})" wire:confirm="Erziehungsberechtigte(n) entfernen?" class="text-xs text-red-600 underline">Entfernen</button>
+                    <button type="button" wire:click="deleteGuardian({{ $g->id }})" wire:confirm="Erziehungsberechtigte(n) entfernen?\nDer Zugang zum Eltern-Bereich für dieses Kind endet." data-confirm-button="Entfernen" data-confirm-danger class="text-xs text-red-600 underline">Entfernen</button>
                 </li>
             @empty
                 <li class="py-1.5 text-gray-500">Keine eingetragen.</li>

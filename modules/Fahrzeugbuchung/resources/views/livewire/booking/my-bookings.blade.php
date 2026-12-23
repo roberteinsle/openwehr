@@ -72,7 +72,7 @@
                         @can('endEarly', $booking)
                         <button
                             wire:click="endEarly({{ $booking->id }})"
-                            wire:confirm="Fahrzeug jetzt zurückgeben? Die Buchung endet sofort und das Fahrzeug ist wieder frei."
+                            wire:confirm="Fahrzeug zurückgeben?\nDie Buchung endet sofort und das Fahrzeug ist wieder frei." data-confirm-button="Fahrzeug zurückgeben"
                             class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg text-xs font-medium text-fw-navy hover:bg-gray-100 transition-colors"
                             title="Fahrzeug zurückgeben"
                         >
@@ -86,7 +86,7 @@
                         @can('cancel', $booking)
                         <button
                             wire:click="cancelBooking({{ $booking->id }})"
-                            wire:confirm="Buchung wirklich stornieren?"
+                            wire:confirm="{{ $booking->isPending() ? 'Anfrage zurückziehen?\nEs wird dann nicht mehr darüber entschieden.' : 'Buchung stornieren?\nDas Fahrzeug ist dann wieder für andere frei.' }}" data-confirm-button="{{ $booking->isPending() ? 'Anfrage zurückziehen' : 'Buchung stornieren' }}" data-confirm-danger
                             class="p-1.5 rounded-lg text-gray-400 hover:text-fw-red hover:bg-red-50 transition-colors"
                             title="Stornieren"
                         >

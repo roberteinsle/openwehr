@@ -174,6 +174,7 @@ class BookingResource extends Resource
                     ->color('danger')
                     ->icon('heroicon-o-x-circle')
                     ->requiresConfirmation()
+                    ->modalDescription('Das Fahrzeug ist dann wieder für andere frei.')->modalSubmitActionLabel('Buchung stornieren')
                     ->modalHeading('Buchung stornieren?')
                     ->visible(fn (Booking $record) => ! $record->isCancelled())
                     // Via the service so a pending request also closes its decision

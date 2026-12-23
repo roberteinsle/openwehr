@@ -242,7 +242,7 @@
                     <input type="text" readonly value="{{ $feedUrl }}" class="flex-1 min-w-0 rounded-lg border border-gray-300 px-3 py-2 font-mono text-xs" x-ref="feed">
                     <button type="button" x-on:click="navigator.clipboard.writeText($refs.feed.value); copied = true" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50" x-text="copied ? 'Kopiert' : 'Kopieren'"></button>
                 </div>
-                <p class="text-xs text-gray-500">Die Adresse ist persönlich. Wer sie kennt, sieht deine Termine. <button type="button" wire:click="regenerateFeed" wire:confirm="Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr." class="underline">Neue Adresse erzeugen</button></p>
+                <p class="text-xs text-gray-500">Die Adresse ist persönlich. Wer sie kennt, sieht deine Termine. <button type="button" wire:click="regenerateFeed" wire:confirm="Neue Adresse erzeugen?\nDie alte funktioniert dann nicht mehr." data-confirm-button="Neue Adresse erzeugen" data-confirm-danger class="underline">Neue Adresse erzeugen</button></p>
             </div>
         @endif
     </section>

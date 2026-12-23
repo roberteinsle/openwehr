@@ -20,7 +20,7 @@
     @if($impersonating)
         <p class="text-xs text-gray-500">In der Ansicht als Kamerad lässt sich das nicht auslösen.</p>
     @else
-        <button type="button" wire:click="endOthers" wire:confirm="Auf allen anderen Geräten abmelden? Dort musst du dich danach neu anmelden."
+        <button type="button" wire:click="endOthers" wire:confirm="Auf allen anderen Geräten abmelden?\nDort musst du dich danach neu anmelden." data-confirm-button="Andere abmelden" data-confirm-danger
                 class="w-full rounded-xl border border-gray-200 px-4 py-2.5 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">
             Auf allen anderen Geräten abmelden
         </button>

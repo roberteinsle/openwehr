@@ -57,7 +57,7 @@
                             <div class="eb-row">
                                 <code class="eb-code">{{ $url }}</code>
                                 <x-filament::button type="button" color="gray" x-on:click="navigator.clipboard.writeText({{ Js::from($url) }}); copied = true; setTimeout(() => copied = false, 2000)"><span x-text="copied ? 'Kopiert' : 'Kopieren'">Kopieren</span></x-filament::button>
-                                <x-filament::button type="button" color="danger" outlined wire:click="regenerateKey" wire:confirm="Neue Adresse erzeugen? Die bisherige funktioniert danach nicht mehr und muss in DIVERA ersetzt werden.">Neu erzeugen</x-filament::button>
+                                <x-filament::button type="button" color="danger" outlined wire:click="regenerateKey" wire:confirm="Neue Adresse erzeugen?\nDie bisherige funktioniert danach nicht mehr und muss in DIVERA ersetzt werden." data-confirm-button="Neue Adresse erzeugen" data-confirm-danger>Neu erzeugen</x-filament::button>
                             </div>
                             <p class="eb-hint" style="margin-top: .25rem">Die Adresse ist das Passwort – nicht weitergeben. In DIVERA: Verwaltung der Einheit → Einstellungen → Schnittstellen → Datenübergabe → Webhooks; Methode POST, Format JSON, Inhalt „Textinformationen“.</p>
                         </div>

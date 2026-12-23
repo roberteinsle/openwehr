@@ -20,6 +20,7 @@ class EditItemType extends EditRecord
                 ->color('danger')
                 ->icon('heroicon-o-trash')
                 ->requiresConfirmation()
+                ->modalDescription('Der Artikel wird mit seinen Größen und Gruppen gelöscht. Gibt es Teile, Bestand oder Ausgaben dazu, bleibt er erhalten.')->modalSubmitActionLabel('Artikel löschen')
                 ->modalHeading('Artikel löschen?')
                 ->action(function () {
                     $record = $this->getRecord();

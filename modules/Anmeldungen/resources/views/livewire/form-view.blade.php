@@ -33,7 +33,7 @@
                             @if($manager)
                                 <span class="ml-auto flex gap-3 text-xs">
                                     <button type="button" wire:click="toggleFileForParticipants({{ $file->id }})" class="text-fw-navy underline">{{ $file->for_participants ? 'Nur für Betreuer' : 'Auch für Teilnehmer' }}</button>
-                                    <button type="button" wire:click="deleteFile({{ $file->id }})" wire:confirm="„{{ $file->filename }}“ löschen?" class="text-red-700 underline">Löschen</button>
+                                    <button type="button" wire:click="deleteFile({{ $file->id }})" wire:confirm="Datei löschen?\n„{{ $file->filename }}“ ist danach weg." data-confirm-button="Datei löschen" data-confirm-danger class="text-red-700 underline">Löschen</button>
                                 </span>
                             @endif
                         </li>
@@ -89,14 +89,14 @@
             <div class="flex flex-wrap items-center gap-2">
                 <a href="{{ route('anmeldungen.edit', $form) }}" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Bearbeiten</a>
                 @if($form->status !== 'open')
-                    <button type="button" wire:click="open" wire:confirm="Anmeldung öffnen? {{ $form->opened_at ? '' : 'Die Kameraden und ihre Erziehungsberechtigten werden benachrichtigt.' }}" class="rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white">{{ $form->opened_at ? 'Wieder öffnen' : 'Öffnen und benachrichtigen' }}</button>
+                    <button type="button" wire:click="open" wire:confirm="{{ $form->opened_at ? 'Anmeldung wieder öffnen?' : 'Anmeldung öffnen?\nDie Kameraden und ihre Erziehungsberechtigten werden benachrichtigt.' }}" data-confirm-button="Anmeldung öffnen" class="rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white">{{ $form->opened_at ? 'Wieder öffnen' : 'Öffnen und benachrichtigen' }}</button>
                 @else
-                    <button type="button" wire:click="remind" wire:confirm="Alle erinnern, die noch nicht geantwortet haben?" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Erinnern</button>
+                    <button type="button" wire:click="remind" wire:confirm="Erinnerung senden?\nSie geht an alle, die noch nicht geantwortet haben." data-confirm-button="Erinnerung senden" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Erinnern</button>
                     <button type="button" wire:click="close" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Schließen</button>
                 @endif
                 <a href="{{ route('anmeldungen.print', $form) }}" target="_blank" rel="noopener" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Drucken</a>
                 <button type="button" wire:click="duplicate" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Kopieren</button>
-                <button type="button" wire:click="delete" wire:confirm="Anmeldung mit allen Antworten und Unterschriften löschen?" class="ml-auto text-sm text-red-700 underline">Löschen</button>
+                <button type="button" wire:click="delete" wire:confirm="Anmeldung löschen?\nAlle Antworten und Unterschriften gehen verloren." data-confirm-button="Anmeldung löschen" data-confirm-danger class="ml-auto text-sm text-red-700 underline">Löschen</button>
             </div>
 
             <h2 class="text-base font-semibold text-gray-900">Teilnehmer: {{ $registrations->where('status', 'registered')->count() }}{{ $form->max_participants ? ' von '.$form->max_participants : '' }} angemeldet{{ $declined > 0 ? ', '.$declined.($declined === 1 ? ' kommt nicht' : ' kommen nicht') : '' }}</h2>
@@ -125,7 +125,7 @@
                                     @if($r->signature)<figure><img src="data:image/png;base64,{{ $r->signature }}" alt="Unterschrift {{ $r->signer_name }}" class="h-16 rounded border border-gray-200 bg-white"><figcaption class="text-xs text-gray-500">{{ $r->signer_name }}</figcaption></figure>@endif
                                     @if($r->member_signature)<figure><img src="data:image/png;base64,{{ $r->member_signature }}" alt="Unterschrift {{ $r->user->name }}" class="h-16 rounded border border-gray-200 bg-white"><figcaption class="text-xs text-gray-500">{{ $r->user->name }}</figcaption></figure>@endif
                                 </div>
-                                @if($r->isActive())<button type="button" wire:click="cancelFor({{ $r->id }})" wire:confirm="{{ $r->user->name }} abmelden?" class="mt-2 text-xs text-red-700 underline">Abmelden</button>@endif
+                                @if($r->isActive())<button type="button" wire:click="cancelFor({{ $r->id }})" wire:confirm="{{ $r->user->name }} abmelden?\nGesundheitsangaben werden dabei gelöscht." data-confirm-button="Abmelden" data-confirm-danger class="mt-2 text-xs text-red-700 underline">Abmelden</button>@endif
                             </div>
                         @endif
                     </div>
@@ -144,12 +144,12 @@
         <section class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm space-y-3">
             <h2 class="text-base font-semibold text-gray-900">Teilnehmerliste senden</h2>
             <p class="text-xs text-gray-500">Verschickt die Liste als PDF – mit den Feldern „für Betreuer sichtbar“{{ $helperFields === [] ? ' (zurzeit keins, also nur Namen)' : ': '.collect($helperFields)->pluck('label')->implode(', ') }}. Das PDF wird nicht gespeichert; der Versand wird protokolliert.</p>
-            <form wire:submit="sendList" class="space-y-2">
+            <form wire:submit="sendList" wire:confirm="Teilnehmerliste senden?\nSie geht jetzt als PDF an die gewählten Empfänger." data-confirm-button="Liste senden" class="space-y-2">
                 <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="sendToHelpers" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> An die Betreuer{{ $helpers->isNotEmpty() ? ' ('.$helpers->pluck('name')->implode(', ').')' : ' (keine eingetragen)' }}</label>
                 <label class="block text-sm text-gray-700" for="an-send-to">Weitere Adressen (z. B. eine Behörde, die die Liste verlangt; mehrere mit Komma)</label>
                 <textarea id="an-send-to" wire:model="sendTo" rows="2" maxlength="2000" placeholder="jugendamt@example.com" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></textarea>
                 @error('sendTo')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-                <button type="submit" wire:confirm="Teilnehmerliste jetzt als PDF verschicken?" class="rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white">Teilnehmerliste senden</button>
+                <button type="submit" class="rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white">Teilnehmerliste senden</button>
             </form>
             @if($sends->isNotEmpty())
                 <div class="text-sm">

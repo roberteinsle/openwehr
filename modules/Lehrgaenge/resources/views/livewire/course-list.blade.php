@@ -28,7 +28,7 @@
         <section class="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <h2 class="text-sm font-semibold text-amber-900">Vorschläge aus fox112 ({{ $suggestions->count() }})</h2>
-                <button type="button" wire:click="acceptAll" wire:confirm="Alle {{ $suggestions->count() }} Vorschläge anbieten?" class="text-xs text-amber-900 underline">Alle anbieten</button>
+                <button type="button" wire:click="acceptAll" wire:confirm="Alle {{ $suggestions->count() }} Vorschläge anbieten?\nDie Kameraden können sich dann dafür melden." data-confirm-button="Alle anbieten" class="text-xs text-amber-900 underline">Alle anbieten</button>
             </div>
             <ul class="divide-y divide-amber-100 text-sm">
                 @foreach($suggestions as $s)
@@ -51,7 +51,7 @@
                     <li class="flex flex-wrap items-center justify-between gap-2 py-1.5" wire:key="gn-{{ $g->id }}">
                         <span class="text-gray-900">{{ $g->name }} <span class="text-xs text-gray-500">· seit {{ $g->gone_since->setTimezone('Europe/Berlin')->format('d.m.Y') }}{{ $g->open_count ? ' · '.$g->open_count.' mit Interesse' : '' }}</span></span>
                         <span class="flex gap-2"><button type="button" wire:click="keep({{ $g->id }})" class="rounded-lg bg-fw-navy px-3 py-1 text-xs font-semibold text-white">Weiter anbieten</button>
-                            <button type="button" wire:click="remove({{ $g->id }})" wire:confirm="„{{ $g->name }}“ von der Lehrgangsliste löschen?" class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-red-700">Entfernen</button></span>
+                            <button type="button" wire:click="remove({{ $g->id }})" wire:confirm="Lehrgang löschen?\n„{{ $g->name }}“ verschwindet von der Lehrgangsliste. Einträge der Kameraden bleiben." data-confirm-button="Lehrgang löschen" data-confirm-danger class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-red-700">Entfernen</button></span>
                     </li>
                 @endforeach
             </ul>
@@ -86,7 +86,7 @@
                         </span>
                         angeboten
                     </button>
-                    <button type="button" wire:click="remove({{ $course->id }})" wire:confirm="„{{ $course->name }}“ von der Lehrgangsliste löschen?{{ $course->open_count ? ' '.$course->open_count.' Kameraden haben Interesse gemeldet – ihre Einträge bleiben.' : '' }}" class="text-xs text-red-600 underline">Löschen</button>
+                    <button type="button" wire:click="remove({{ $course->id }})" wire:confirm="Lehrgang löschen?\n„{{ $course->name }}“ verschwindet von der Lehrgangsliste.{{ $course->open_count ? ' '.$course->open_count.' Kameraden haben Interesse gemeldet, ihre Einträge bleiben.' : '' }}" data-confirm-button="Lehrgang löschen" data-confirm-danger class="text-xs text-red-600 underline">Löschen</button>
                 </li>
             @empty
                 <li class="p-4 text-sm text-gray-500">{{ $search !== '' ? 'Kein Lehrgang passt zur Suche.' : 'Noch keine Lehrgänge.' }}</li>

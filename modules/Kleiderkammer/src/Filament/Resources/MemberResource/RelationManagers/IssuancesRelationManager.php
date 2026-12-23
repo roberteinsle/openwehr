@@ -113,6 +113,7 @@ class IssuancesRelationManager extends RelationManager
                     ->label('Zurücknehmen')
                     ->icon('heroicon-o-arrow-uturn-left')
                     ->requiresConfirmation()
+                    ->modalHeading('Teil zurücknehmen?')->modalDescription('Die Ausgabe endet und das Teil ist wieder im Lager.')->modalSubmitActionLabel('Teil zurücknehmen')
                     ->visible(fn (IssuedItem $record) => $record->isOpen())
                     ->action(function (IssuedItem $record) {
                         app(IssuingService::class)->return($record);

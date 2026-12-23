@@ -1,13 +1,16 @@
 <div>
     {{-- Bottom sheet modal --}}
-    <div
-        class="fixed inset-0 z-[60] flex items-end justify-center"
+    <dialog
+        wire:ignore.self
+        x-data="overlay(() => $wire.$parent.closeDayList())"
+        aria-labelledby="day-list-title"
+        class="fixed inset-0 z-[60] m-0 h-dvh max-h-none w-full max-w-none bg-transparent flex items-end justify-center"
         @close-day-list.window="$wire.$parent.closeDayList()"
     >
         {{-- Backdrop --}}
         <div
             class="absolute inset-0 bg-black/40"
-            wire:click="$parent.closeDayList()"
+            @click="requestClose()"
         ></div>
 
         {{-- Sheet --}}
@@ -20,12 +23,14 @@
 
             {{-- Header --}}
             <div class="flex items-center justify-between px-4 py-3 border-b border-gray-100">
-                <h2 class="text-base font-semibold text-gray-900">
+                <h2 id="day-list-title" class="text-base font-semibold text-gray-900">
                     {{ $day->isoFormat('dddd, D. MMMM YYYY') }}
                 </h2>
                 <button
-                    wire:click="$parent.closeDayList()"
-                    class="p-1 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
+                    type="button"
+                    @click="requestClose()"
+                    aria-label="Schließen"
+                    class="p-2.5 -mr-2.5 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100"
                 >
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
@@ -85,5 +90,5 @@
             </div>
 
         </div>
-    </div>
+    </dialog>
 </div>

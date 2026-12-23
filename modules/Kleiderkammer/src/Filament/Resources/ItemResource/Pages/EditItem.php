@@ -18,6 +18,9 @@ class EditItem extends EditRecord
         return [
             // A piece a Kamerad has is taken back or retired first, so no issue points at an archived piece
             Actions\DeleteAction::make()->label('Archivieren')
+                ->modalHeading('Teil archivieren?')
+                ->modalDescription('Es zählt nicht mehr zum Bestand, lässt sich aber wiederherstellen.')
+                ->modalSubmitActionLabel('Teil archivieren')
                 ->before(function (Actions\DeleteAction $action) {
                     if ($this->getRecord()->getAttribute('status') === ItemStatus::Issued) {
                         Notification::make()->danger()->title('Teil ist ausgegeben')

@@ -195,7 +195,7 @@ class ModuleMembers extends Page implements HasTable
                     ->requiresConfirmation()
                     ->modalHeading(fn (User $record) => $record->name.' ist nicht im '.$audience)
                     ->modalDescription('„'.$this->definition()['name'].'“ ist nur für den '.$audience.' (inkl. Unterfunktionen) und Admins gedacht. Trotzdem freischalten?')
-                    ->modalSubmitActionLabel('Ja, freischalten')
+                    ->modalSubmitActionLabel('Trotzdem freischalten')
                     ->action(fn (User $record) => $this->grant(new Collection([$record]), null, true)),
             ])
             ->bulkActions([
@@ -214,6 +214,7 @@ class ModuleMembers extends Page implements HasTable
                     ->icon('heroicon-o-minus-circle')
                     ->color('danger')
                     ->requiresConfirmation()
+                    ->modalHeading('Zugang entziehen?')->modalDescription('Die markierten Kameraden sehen das Modul dann nicht mehr und verlieren ihre Rolle darin. Ihre Daten bleiben.')->modalSubmitActionLabel('Zugang entziehen')
                     ->action(fn (Collection $records) => UserResource::revokeModule($records->pluck('id'), $key))
                     ->deselectRecordsAfterCompletion(),
             ])

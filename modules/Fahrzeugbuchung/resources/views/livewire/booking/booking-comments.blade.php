@@ -55,7 +55,7 @@
                 @if($own && ! $comment->trashed())
                 <div class="mt-0.5 flex gap-3 text-xs">
                     <button wire:click="startEdit({{ $comment->id }})" class="text-gray-400 hover:text-fw-navy">Bearbeiten</button>
-                    <button wire:click="delete({{ $comment->id }})" wire:confirm="Nachricht wirklich löschen?" class="text-gray-400 hover:text-fw-red">Löschen</button>
+                    <button wire:click="delete({{ $comment->id }})" wire:confirm="Nachricht löschen?\nDie anderen sehen sie dann nicht mehr." data-confirm-button="Nachricht löschen" data-confirm-danger class="text-gray-400 hover:text-fw-red">Löschen</button>
                 </div>
                 @endif
                 @endif

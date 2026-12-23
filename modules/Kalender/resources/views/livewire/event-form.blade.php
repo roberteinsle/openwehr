@@ -10,7 +10,7 @@
                 <select wire:model="templateId" class="mt-1 {{ $input }}"><option value="">– Vorlage wählen –</option>@foreach($templates as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
             </label>
             <button type="button" wire:click="applyTemplate" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">Übernehmen</button>
-            @if($templateId)<button type="button" wire:click="deleteTemplate" wire:confirm="Vorlage löschen?" class="text-sm text-red-600 underline">löschen</button>@endif
+            @if($templateId)<button type="button" wire:click="deleteTemplate" wire:confirm="Vorlage löschen?\nTermine, die daraus entstanden sind, bleiben." data-confirm-button="Vorlage löschen" data-confirm-danger class="text-sm text-red-600 underline">löschen</button>@endif
         </div>
     @endif
 

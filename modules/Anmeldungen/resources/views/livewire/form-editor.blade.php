@@ -64,7 +64,7 @@
     <section class="{{ $card }}">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-semibold text-gray-900">Felder</h2>
-            <button type="button" wire:click="useTemplate" wire:confirm="Felder und Erklärungen durch die Vorlage für Fahrt/Zeltlager ersetzen?" class="text-sm text-fw-navy underline">Vorlage Fahrt/Zeltlager</button>
+            <button type="button" wire:click="useTemplate" wire:confirm="Vorlage „Fahrt/Zeltlager“ einsetzen?\nDie jetzigen Felder und Erklärungen werden ersetzt." data-confirm-button="Vorlage einsetzen" data-confirm-danger class="text-sm text-fw-navy underline">Vorlage Fahrt/Zeltlager</button>
         </div>
         <p class="text-xs text-gray-500">„Gesundheit“ kennzeichnet Gesundheitsdaten (Allergien, Medikamente …): verschlüsselt und nach der Veranstaltung automatisch gelöscht. „Für Betreuer sichtbar“ nimmt das Feld in die Namensliste der Betreuer und in die verschickte Teilnehmerliste auf – Gesundheitsfelder nur, wenn du es dort ausdrücklich ankreuzt.</p>
         @foreach($fields as $i => $field)

@@ -94,7 +94,7 @@
                             @if($manage)
                                 <button type="button" wire:click="startVersion({{ $document->id }})" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-50">Neue Version</button>
                                 <button type="button" wire:click="toggleHistory({{ $document->id }})" class="text-sm text-fw-navy underline">Verlauf</button>
-                                <button type="button" wire:click="deleteDocument({{ $document->id }})" wire:confirm="„{{ $document->title }}“ mit allen Versionen löschen?" class="text-sm text-red-600 underline">Löschen</button>
+                                <button type="button" wire:click="deleteDocument({{ $document->id }})" wire:confirm="Unterlage löschen?\n„{{ $document->title }}“ geht mit allen Versionen verloren." data-confirm-button="Unterlage löschen" data-confirm-danger class="text-sm text-red-600 underline">Löschen</button>
                             @endif
                         </div>
                     </div>
@@ -150,7 +150,7 @@
                 </ul>
             @endif
             <div class="border-t border-gray-100 pt-3">
-                <button type="button" wire:click="deleteObject" wire:confirm="„{{ $object->name }}“ mit allen Unterlagen und Versionen löschen? Zum Aufbewahren lieber archivieren (Bearbeiten → nicht mehr aktiv)." class="text-sm text-red-600 underline">Objekt löschen</button>
+                <button type="button" wire:click="deleteObject" wire:confirm="Objekt löschen?\n„{{ $object->name }}“ geht mit allen Unterlagen und Versionen verloren. Zum Aufbewahren lieber archivieren (Bearbeiten → nicht mehr aktiv)." data-confirm-button="Objekt löschen" data-confirm-danger class="text-sm text-red-600 underline">Objekt löschen</button>
             </div>
         </section>
     @endif

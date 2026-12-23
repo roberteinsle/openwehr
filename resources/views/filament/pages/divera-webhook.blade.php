@@ -13,7 +13,7 @@
                 </ol>
                 <div style="display:flex;gap:.75rem;flex-wrap:wrap">
                     <x-filament::button tag="a" :href="$monitorUrl" target="_blank" icon="heroicon-o-tv" color="gray">Wachen-Monitor öffnen</x-filament::button>
-                    <x-filament::button wire:click="regenerateKey" wire:confirm="Neue Adresse erzeugen? Die alte funktioniert dann nicht mehr und muss in DIVERA ersetzt werden." color="gray" outlined>Neue Adresse erzeugen</x-filament::button>
+                    <x-filament::button wire:click="regenerateKey" wire:confirm="Neue Adresse erzeugen?\nDie alte funktioniert dann nicht mehr und muss in DIVERA ersetzt werden." data-confirm-button="Neue Adresse erzeugen" data-confirm-danger color="gray" outlined>Neue Adresse erzeugen</x-filament::button>
                 </div>
             @else
                 <p style="opacity:.7">Der Webhook ist aus. Unten einschalten und speichern – dann steht hier die Adresse für DIVERA.</p>
@@ -55,8 +55,8 @@
                             <x-filament::button size="sm" color="gray" wire:click="endAlarm({{ $alarm->id }})">Beenden</x-filament::button>
                         @endif
                         <x-filament::button size="sm" color="gray" outlined wire:click="startEdit({{ $alarm->id }})">Bearbeiten</x-filament::button>
-                        <x-filament::button size="sm" color="warning" outlined wire:click="retrigger({{ $alarm->id }})" wire:confirm="Diesen Alarm noch einmal auf den Wachen-Monitor bringen?">Erneut auslösen</x-filament::button>
-                        <x-filament::button size="sm" color="danger" outlined wire:click="deleteAlarm({{ $alarm->id }})" wire:confirm="Alarm endgültig löschen?">Löschen</x-filament::button>
+                        <x-filament::button size="sm" color="warning" outlined wire:click="retrigger({{ $alarm->id }})" wire:confirm="Alarm erneut auslösen?\nEr erscheint noch einmal auf dem Wachen-Monitor." data-confirm-button="Alarm auslösen">Erneut auslösen</x-filament::button>
+                        <x-filament::button size="sm" color="danger" outlined wire:click="deleteAlarm({{ $alarm->id }})" wire:confirm="Alarm löschen?\nEr verschwindet auch vom Wachen-Monitor." data-confirm-button="Alarm löschen" data-confirm-danger>Löschen</x-filament::button>
                     </div>
                 </div>
                 @if($editingId === $alarm->id)

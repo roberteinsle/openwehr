@@ -10,10 +10,6 @@ class BookingDetail extends Component
 {
     public int $bookingId;
 
-    public bool $confirmCancel = false;
-
-    public bool $confirmEndEarly = false;
-
     public function cancel(BookingService $service): void
     {
         $booking = Booking::findOrFail($this->bookingId);

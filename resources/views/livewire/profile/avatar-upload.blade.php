@@ -8,7 +8,7 @@
             <input type="file" wire:model="photo" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only">
         </label>
         @if($user->avatar_updated_at)
-        <button type="button" wire:click="remove" wire:confirm="Profilbild entfernen?" class="block text-xs text-gray-500 hover:text-fw-red">Bild entfernen</button>
+        <button type="button" wire:click="remove" wire:confirm="Profilbild entfernen?\nStattdessen erscheinen deine Initialen." data-confirm-button="Bild entfernen" data-confirm-danger class="block text-xs text-gray-500 hover:text-fw-red">Bild entfernen</button>
         @endif
         @error('photo') <p class="text-sm text-fw-red">{{ $message }}</p> @enderror
     </div>

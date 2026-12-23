@@ -22,7 +22,7 @@
                                 @if($entry->note)<span class="block text-xs text-gray-500">{{ $entry->note }}</span>@endif
                                 @foreach($entry->files as $file)
                                     <span class="mt-0.5 flex items-center gap-2 text-xs"><a href="{{ route('personalverwaltung.history-file', $file) }}" class="text-fw-navy underline">📎 {{ $file->filename }}</a>
-                                        @if($edit)<button type="button" wire:click="deleteFile({{ $file->id }})" wire:confirm="Nachweis löschen?" class="text-red-600 underline">entfernen</button>@endif</span>
+                                        @if($edit)<button type="button" wire:click="deleteFile({{ $file->id }})" wire:confirm="Nachweis löschen?\nDie Datei ist danach weg." data-confirm-button="Nachweis löschen" data-confirm-danger class="text-red-600 underline">entfernen</button>@endif</span>
                                 @endforeach
                                 @if($edit && $attaching === $entry->id)
                                     <span class="mt-1 flex flex-wrap items-center gap-2 text-xs">
@@ -36,7 +36,7 @@
                                 @if($edit)
                                     <button type="button" wire:click="startEdit({{ $entry->id }})" class="text-fw-navy underline">Ändern</button>
                                     <button type="button" wire:click="$set('attaching', {{ $entry->id }})" class="text-fw-navy underline">Nachweis</button>
-                                    @unless($entry->isCurrent())<button type="button" wire:click="deleteStage({{ $entry->id }})" wire:confirm="Diese Station löschen?" class="text-red-600 underline">Löschen</button>@endunless
+                                    @unless($entry->isCurrent())<button type="button" wire:click="deleteStage({{ $entry->id }})" wire:confirm="Station löschen?\nSie verschwindet mit ihren Nachweisen aus der Diensthistorie." data-confirm-button="Station löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>@endunless
                                 @endif
                             </span>
                         @endif

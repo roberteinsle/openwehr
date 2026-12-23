@@ -17,7 +17,7 @@
         @include('expositionen::partials.fields')
         <div class="flex flex-wrap gap-3">
             <button type="submit" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">{{ $exposure?->status === 'draft' && $exposure->user_id === auth()->id() ? 'Bestätigen' : 'Speichern' }}</button>
-            @if($exposure?->status === 'draft')<button type="button" wire:click="discard" wire:confirm="Vorschlag verwerfen?" class="text-sm text-red-600 underline">Trifft nicht zu – verwerfen</button>@endif
+            @if($exposure?->status === 'draft')<button type="button" wire:click="discard" wire:confirm="Vorschlag verwerfen?\nEs wird keine Exposition erfasst." data-confirm-button="Vorschlag verwerfen" data-confirm-danger class="text-sm text-red-600 underline">Trifft nicht zu – verwerfen</button>@endif
             <a href="{{ route('expositionen.index') }}" class="py-2 text-sm text-gray-500 underline">Abbrechen</a>
         </div>
     </form>

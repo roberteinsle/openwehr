@@ -134,8 +134,8 @@
 
             <div class="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">
                 <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Änderungen übernehmen</button>
-                <button type="button" wire:click="cancelAll" wire:confirm="Alle ausgewählten Termine absagen? Wer zugesagt hat, wird informiert." class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Alle absagen</button>
-                <button type="button" wire:click="deleteAll" wire:confirm="Alle ausgewählten Termine endgültig löschen? Rückmeldungen gehen verloren." class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Alle löschen</button>
+                <button type="button" wire:click="cancelAll" wire:confirm="Alle ausgewählten Termine absagen?\nWer zugesagt hat, wird informiert." data-confirm-button="Termine absagen" data-confirm-danger class="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Alle absagen</button>
+                <button type="button" wire:click="deleteAll" wire:confirm="Alle ausgewählten Termine löschen?\nDie Rückmeldungen gehen verloren und niemand wird informiert." data-confirm-button="Termine löschen" data-confirm-danger class="rounded-lg border border-red-200 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Alle löschen</button>
             </div>
         </form>
     @endif

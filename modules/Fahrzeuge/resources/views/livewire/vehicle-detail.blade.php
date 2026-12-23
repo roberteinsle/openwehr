@@ -74,7 +74,7 @@
                     <span><a href="{{ route('fahrzeuge.document', $doc) }}" target="_blank" class="underline">{{ $doc->title }}</a>
                         <span class="text-xs text-gray-500"> · {{ $doc->kindLabel() }}{{ $doc->internal ? ' · nur Fahrzeugwarte' : '' }}</span>
                         @if($doc->valid_until)<span class="text-xs {{ $doc->isExpired() ? 'font-semibold text-red-700' : 'text-gray-500' }}"> · gültig bis {{ $doc->valid_until->format('d.m.Y') }}</span>@endif</span>
-                    @if($canManage)<button type="button" wire:click="deleteDocument({{ $doc->id }})" wire:confirm="Dokument entfernen?" class="text-xs text-gray-500 underline">entfernen</button>@endif
+                    @if($canManage)<button type="button" wire:click="deleteDocument({{ $doc->id }})" wire:confirm="Dokument entfernen?\nDie Datei wird gelöscht." data-confirm-button="Dokument entfernen" data-confirm-danger class="text-xs text-gray-500 underline">entfernen</button>@endif
                 </div>
             @empty
                 <p class="text-sm text-gray-500">Noch keine Dokumente (z. B. Fahrzeugschein, Gutachten, Betriebsanleitung).</p>
@@ -106,7 +106,7 @@
                 </div>
                 @error('status_note')<p class="{{ $error }}">{{ $message }}</p>@enderror
                 @if($profile->status_source === 'inspection')<p class="text-xs text-gray-500">Von einer Prüfung gesetzt – eine bestandene Nachprüfung macht das Fahrzeug wieder einsatzbereit.</p>@endif
-                <button type="button" wire:click="decommission" wire:confirm="{{ $vehicle->name }} außer Dienst stellen? Es ist dann nicht mehr buchbar." class="text-xs text-red-600 underline">Außer Dienst stellen</button>
+                <button type="button" wire:click="decommission" wire:confirm="{{ $vehicle->name }} außer Dienst stellen?\nEs ist dann nicht mehr buchbar." data-confirm-button="Außer Dienst stellen" data-confirm-danger class="text-xs text-red-600 underline">Außer Dienst stellen</button>
             @else
                 <p class="text-sm text-gray-600">Außer Dienst – nicht buchbar, nicht im Einsatzbericht wählbar.</p>
                 <button type="button" wire:click="recommission" class="text-sm text-fw-navy underline">Wieder in Dienst stellen</button>
@@ -168,7 +168,7 @@
                     <span class="flex gap-3 text-xs">
                         <button type="button" wire:click="startRecord({{ $d->id }})" class="font-semibold text-fw-navy underline">erledigt eintragen</button>
                         <button type="button" wire:click="editDeadline({{ $d->id }})" class="text-gray-500 underline">ändern</button>
-                        <button type="button" wire:click="deleteDeadline({{ $d->id }})" wire:confirm="Frist entfernen?" class="text-gray-500 underline">entfernen</button>
+                        <button type="button" wire:click="deleteDeadline({{ $d->id }})" wire:confirm="Frist entfernen?\nEs wird nicht mehr daran erinnert." data-confirm-button="Frist entfernen" data-confirm-danger class="text-gray-500 underline">entfernen</button>
                     </span>
                 @endif
             </div>

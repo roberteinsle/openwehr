@@ -38,14 +38,14 @@
             <label class="block text-sm text-gray-700">Notiz zum Erledigen (optional)<textarea wire:model="note" rows="2" maxlength="500" class="{{ $input }}"></textarea></label>
             <div class="flex flex-wrap gap-2">
                 @if($ownOpen)<button type="submit" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white">{{ $task->assignees->count() > 1 ? 'Meinen Teil als erledigt melden' : 'Als erledigt melden' }}</button>@endif
-                @if($distribute && ($task->openAssignees()->count() > 1 || ! $ownOpen))<button type="button" wire:click="complete(true)" wire:confirm="Die Aufgabe für alle als erledigt melden?" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700">Für alle erledigt</button>@endif
+                @if($distribute && ($task->openAssignees()->count() > 1 || ! $ownOpen))<button type="button" wire:click="complete(true)" wire:confirm="Aufgabe für alle erledigen?\nSie gilt dann auch für die als erledigt, die noch nichts gemeldet haben." data-confirm-button="Für alle erledigt" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700">Für alle erledigt</button>@endif
             </div>
         </form>
     @endif
     @if($distribute)
         <div class="flex flex-wrap gap-3 text-sm">
             @if($task->isDone())<button type="button" wire:click="reopen" class="text-fw-navy underline">Wieder öffnen</button>@endif
-            <button type="button" wire:click="delete" wire:confirm="Aufgabe „{{ $task->title }}“ löschen?" class="text-red-600 underline">Löschen</button>
+            <button type="button" wire:click="delete" wire:confirm="Aufgabe löschen?\n„{{ $task->title }}“ verschwindet bei allen, auch die Rückmeldungen dazu." data-confirm-button="Aufgabe löschen" data-confirm-danger class="text-red-600 underline">Löschen</button>
         </div>
     @endif
 </div>

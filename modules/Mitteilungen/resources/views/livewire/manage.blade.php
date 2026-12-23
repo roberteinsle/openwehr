@@ -47,11 +47,11 @@
                                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3"/></svg>
                                     </button>
                                 @elseif(! $a->isArchived())
-                                    <button type="button" wire:click="archive({{ $a->id }})" wire:confirm="„{{ $a->title }}“ archivieren? Sie verschwindet von der Startseite und steht im Archiv." title="Archivieren" aria-label="„{{ $a->title }}“ archivieren" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-fw-navy hover:text-fw-navy">
+                                    <button type="button" wire:click="archive({{ $a->id }})" wire:confirm="Mitteilung archivieren?\n„{{ $a->title }}“ verschwindet von der Startseite und steht im Archiv." data-confirm-button="Mitteilung archivieren" title="Archivieren" aria-label="„{{ $a->title }}“ archivieren" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-600 hover:border-fw-navy hover:text-fw-navy">
                                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path stroke-linecap="round" stroke-linejoin="round" d="M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8M10 12h4"/></svg>
                                     </button>
                                 @endif
-                                <button type="button" wire:click="delete({{ $a->id }})" wire:confirm="Mitteilung „{{ $a->title }}“ endgültig löschen?" title="Löschen" aria-label="„{{ $a->title }}“ löschen" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-red-600 hover:border-red-400 hover:bg-red-50">
+                                <button type="button" wire:click="delete({{ $a->id }})" wire:confirm="Mitteilung löschen?\n„{{ $a->title }}“ geht mit Anhängen und Lesebestätigungen verloren." data-confirm-button="Mitteilung löschen" data-confirm-danger title="Löschen" aria-label="„{{ $a->title }}“ löschen" class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-red-600 hover:border-red-400 hover:bg-red-50">
                                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 002 2h8a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>
                                 </button>
                             </div>
@@ -62,7 +62,7 @@
                                 <p>{{ $stats['read'] }} von {{ $stats['recipients'] }} gelesen{{ $a->needs_ack ? ', '.$stats['acknowledged'].' bestätigt' : '' }}</p>
                                 @if($stats['missing']->isNotEmpty())
                                     <p class="mt-1">{{ $a->needs_ack ? 'Noch nicht bestätigt' : 'Noch nicht gelesen' }}: {{ $stats['missing']->pluck('name')->implode(', ') }}</p>
-                                    <button type="button" wire:click="remind({{ $a->id }})" wire:confirm="{{ $stats['missing']->count() }} Kameraden erinnern (Glocke, Push, Mail)?" class="mt-1 text-fw-navy underline">Erinnern</button>
+                                    <button type="button" wire:click="remind({{ $a->id }})" wire:confirm="{{ $stats['missing']->count() }} Kameraden erinnern?\nSie bekommen eine Nachricht über Glocke, Push und Mail." data-confirm-button="Erinnerung senden" class="mt-1 text-fw-navy underline">Erinnern</button>
                                 @endif
                             </div>
                         @endif

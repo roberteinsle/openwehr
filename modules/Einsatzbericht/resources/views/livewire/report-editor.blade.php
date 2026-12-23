@@ -160,7 +160,7 @@
                 <div class="rounded-xl border {{ $vehicle->is_standby ? 'border-dashed border-gray-300 bg-gray-50' : 'border-gray-200' }} p-3 space-y-3" wire:key="v-{{ $vehicle->id }}">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <p class="font-semibold text-gray-900">{{ $vehicle->name }} @unless($vehicle->is_standby)<span class="ml-1 text-sm font-normal text-gray-500">{{ $vs['label'] }}</span>@endunless</p>
-                        @if($canEdit)<button type="button" wire:click="removeVehicle({{ $vehicle->id }})" wire:confirm="{{ $vehicle->name }} mit Besatzung entfernen?" class="text-sm text-red-600 underline">Entfernen</button>@endif
+                        @if($canEdit)<button type="button" wire:click="removeVehicle({{ $vehicle->id }})" wire:confirm="Fahrzeug entfernen?\n{{ $vehicle->name }} verschwindet mit Besatzung und Zeiten aus dem Bericht." data-confirm-button="Fahrzeug entfernen" data-confirm-danger class="text-sm text-red-600 underline">Entfernen</button>@endif
                     </div>
 
                     @unless($vehicle->is_standby)
@@ -319,8 +319,8 @@
                     <a href="{{ route('einsatzbericht.qr', $report) }}" target="_blank" rel="noopener" class="inline-flex rounded-lg border border-gray-300 bg-white px-3 py-2 font-semibold text-gray-700">QR groß anzeigen</a>
                     <p class="break-all text-xs text-gray-400">{{ $externalUrl }}</p>
                     <div class="flex flex-wrap gap-3">
-                        <button type="button" wire:click="revokeExternal" wire:confirm="QR-Zugang sofort sperren?" class="text-red-600 underline">Sperren</button>
-                        <button type="button" wire:click="enableExternal" wire:confirm="Neuen Code erzeugen? Der alte gilt danach nicht mehr." class="text-gray-600 underline">Neuen Code erzeugen</button>
+                        <button type="button" wire:click="revokeExternal" wire:confirm="QR-Zugang sperren?\nWer den Code hat, kommt sofort nicht mehr an den Einsatz." data-confirm-button="QR-Zugang sperren" data-confirm-danger class="text-red-600 underline">Sperren</button>
+                        <button type="button" wire:click="enableExternal" wire:confirm="Neuen Code erzeugen?\nDer alte gilt danach nicht mehr." data-confirm-button="Neuen Code erzeugen" data-confirm-danger class="text-gray-600 underline">Neuen Code erzeugen</button>
                     </div>
                 </div>
             </div>
@@ -429,16 +429,16 @@
                 <button type="button" wire:click="save" wire:loading.attr="disabled" class="rounded-lg bg-fw-navy px-4 py-2.5 text-sm font-semibold text-white">Speichern</button>
             @endif
             @if(in_array($report->status, \Modules\Einsatzbericht\src\Models\Report::OPEN, true))
-                <button type="button" wire:click="close" wire:confirm="Bericht abschließen? Danach kann ihn nur noch die Wehrführung ändern." class="rounded-lg {{ $report->status === 'draft' ? 'border border-gray-300 bg-white text-gray-700' : 'bg-fw-red text-white' }} px-4 py-2.5 text-sm font-semibold">Abschließen</button>
+                <button type="button" wire:click="close" wire:confirm="Bericht abschließen?\nDanach kann ihn nur noch die Wehrführung ändern." data-confirm-button="Bericht abschließen" class="rounded-lg {{ $report->status === 'draft' ? 'border border-gray-300 bg-white text-gray-700' : 'bg-fw-red text-white' }} px-4 py-2.5 text-sm font-semibold">Abschließen</button>
             @endif
             @if($canRelease && $report->status === 'closed')
                 <button type="button" wire:click="release" class="rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white">Freigeben</button>
             @endif
             @if($canRelease && in_array($report->status, \Modules\Einsatzbericht\src\Models\Report::DONE, true))
-                <button type="button" wire:click="reopen" wire:confirm="Bericht wieder öffnen? Der Einsatzleiter kann ihn dann wieder bearbeiten." class="text-sm text-gray-600 underline">Wieder öffnen</button>
+                <button type="button" wire:click="reopen" wire:confirm="Bericht wieder öffnen?\nDer Einsatzleiter kann ihn dann wieder bearbeiten." data-confirm-button="Bericht wieder öffnen" class="text-sm text-gray-600 underline">Wieder öffnen</button>
             @endif
             @if(in_array($report->status, \Modules\Einsatzbericht\src\Models\Report::OPEN, true) || $canRelease)
-                <button type="button" wire:click="delete" wire:confirm="Einsatz {{ $report->number }} endgültig löschen?" class="ml-auto text-sm text-red-600 underline">Löschen</button>
+                <button type="button" wire:click="delete" wire:confirm="Einsatzbericht löschen?\nEinsatz {{ $report->number }} geht mit allen Angaben und Lagemeldungen verloren." data-confirm-button="Bericht löschen" data-confirm-danger class="ml-auto text-sm text-red-600 underline">Löschen</button>
             @endif
         </div>
     </div>
