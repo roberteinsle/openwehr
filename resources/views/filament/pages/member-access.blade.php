@@ -6,9 +6,16 @@
         <p class="ya-muted" style="margin-top:.5rem">Das Blatt ist wie ein Schlüssel: Gib es persönlich weiter. Die Admins bekommen bei jeder neu eingetragenen Adresse eine E-Mail. Codes gelten {{ \App\Services\YouthAccess::CODE_DAYS }} Tage ab dem letzten Druck. Admins bekommen kein Blatt, Kinder und Jugendliche haben ein eigenes unter „Zugang Jugend“.</p>
     </x-filament::section>
 
+    @include('filament.partials.access-list-filter', ['placeholder' => 'Name oder E-Mail-Adresse'])
+    @if($filtered && $found === 0)
+        <p class="ya-muted">Niemand gefunden. Ändere die Suche oder setz die Filter zurück.</p>
+    @endif
+
     {{-- Sorted by who needs the sheet most --}}
     @foreach($sections as [$heading, $icon, $members, $empty])
-        <x-filament::section :icon="$icon" :heading="$heading.' ('.$members->count().')'" collapsible :collapsed="! $loop->first">
+        @continue($filtered && $members->isEmpty())
+        {{-- The key changes with the filter, so that every section with a hit opens --}}
+        <x-filament::section wire:key="section-{{ $loop->index }}-{{ $filtered ? 'filtered' : 'all' }}" :icon="$icon" :heading="$heading.' ('.$members->count().')'" collapsible :collapsed="! $filtered && ! $loop->first">
             @if($members->isEmpty())
                 <p class="ya-muted">{{ $empty }}</p>
             @else

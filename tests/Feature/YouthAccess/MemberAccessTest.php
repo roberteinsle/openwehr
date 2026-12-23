@@ -177,6 +177,21 @@ test('admins see who needs a sheet first, also in the push list', function () {
         ->assertDontSee('zugangsblaetter?kamerad='.$this->admin->id, false);
 });
 
+test('admins search the list and filter by Abteilung, only sections with a hit stay', function () {
+    $anna = User::factory()->create(['name' => 'Anna Atemschutz', 'email' => 'atem@example.com', 'last_login_at' => now()]);
+    foreach (['Einsatzabteilung' => $this->bernd, 'Musikzug' => $anna] as $name => $member) {
+        $member->groups()->attach(Group::create(['name' => $name]));
+    }
+    scanMember($this->code, 'bernd@example.com');
+
+    $page = Livewire::actingAs($this->admin)->test(MemberAccessPage::class)->assertSee('Bernd Blaulicht')->assertSee('Anna Atemschutz')
+        ->set('search', 'atem@')->assertSee('Anna Atemschutz')->assertDontSee('Bernd Blaulicht')->assertDontSee('Noch nie angemeldet (')
+        ->set('search', 'bernd@example')->assertSee('Bernd Blaulicht')->assertDontSee('Anna Atemschutz')
+        ->set('search', 'niemand')->assertSee('Niemand gefunden')
+        ->call('resetFilters')->assertSee('Bernd Blaulicht');
+    $page->set('group', (string) $anna->groups->first()->id)->assertSee('Anna Atemschutz')->assertDontSee('Bernd Blaulicht');
+});
+
 test('only admins print the sheets or see the page', function () {
     $this->get(route('youth-access.sheets', ['kameraden' => 1]))->assertRedirect();
     $this->actingAs(User::factory()->create())->get(route('youth-access.sheets', ['kameraden' => 1]))->assertForbidden();

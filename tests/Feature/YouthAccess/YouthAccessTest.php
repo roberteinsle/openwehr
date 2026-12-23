@@ -287,6 +287,60 @@ test('the page shows who is how far and locks a lost sheet', function () {
     $this->post(route('youth-access.consume', $token))->assertStatus(422);
 });
 
+test('admins search the list by child, parent or address', function () {
+    $mia = User::factory()->create(['name' => 'Mia Müller', 'email' => null, 'last_login_at' => null]);
+    $mia->groups()->attach($this->youth);
+    Guardian::create(['user_id' => $mia->id, 'name' => 'Petra Pumpe', 'email' => 'pumpe@example.com']);
+    enterAddress(youthCode($this->finn), 'finn.neu@example.com');
+    $this->actingAs($this->admin);
+
+    $page = Livewire::test(YouthAccessPage::class)->assertSee('Finn Fackel')->assertSee('Mia Müller')->assertSee('Kinder und Jugendliche (2)')->assertDontSee('Zurücksetzen');
+    foreach (['mueller mia', 'PETRA', 'pumpe@example'] as $term) {
+        $page->set('search', $term)->assertSee('Mia Müller')->assertDontSee('Finn Fackel')->assertSee('(1 von 2)');
+    }
+    $page->set('search', 'finn.neu')->assertSee('Finn Fackel')->assertDontSee('Mia Müller')
+        ->set('search', "' OR 1=1 --")->assertSee('Kein Kind gefunden')
+        ->call('resetFilters')->assertSee('Finn Fackel')->assertSee('Mia Müller');
+
+    $this->get('/admin/kameraden/zugang-jugend?suche=petra')->assertOk()->assertSee('Mia Müller')->assertDontSee('Finn Fackel');
+});
+
+test('admins filter the list by how far child and parents are', function (string $state, array $expected) {
+    $child = function (string $name, bool $childIn, ?bool $parentIn) {
+        $user = User::factory()->create(['name' => $name, 'email' => null, 'last_login_at' => $childIn ? now() : null]);
+        $user->groups()->attach($this->youth);
+        if ($parentIn !== null) {
+            Guardian::create(['user_id' => $user->id, 'name' => 'Elternteil', 'email' => 'eltern@example.com'])->forceFill(['last_login_at' => $parentIn ? now() : null])->save();
+        }
+    };
+    $child('Kira Kind', true, null);
+    $child('Emil Eltern', false, true);
+    $child('Berta Beide', true, true);
+    $child('Nora Niemand', false, false);
+    enterAddress(youthCode($this->finn, AccessCode::PARENT), 'papa@example.com', ['name' => 'Paul Fackel']);
+
+    $page = Livewire::actingAs($this->admin)->test(YouthAccessPage::class)->set('state', $state);
+    foreach (['Finn Fackel', 'Kira Kind', 'Emil Eltern', 'Berta Beide', 'Nora Niemand'] as $name) {
+        in_array($name, $expected, true) ? $page->assertSee($name) : $page->assertDontSee($name);
+    }
+})->with([
+    ['kind', ['Finn Fackel', 'Emil Eltern', 'Nora Niemand']],
+    ['eltern', ['Finn Fackel', 'Kira Kind', 'Nora Niemand']],
+    ['offen', ['Finn Fackel', 'Nora Niemand']],
+    ['wartet', ['Finn Fackel']],
+    ['fertig', ['Berta Beide']],
+    ['unbekannt', ['Finn Fackel', 'Kira Kind', 'Emil Eltern', 'Berta Beide', 'Nora Niemand']],
+]);
+
+test('with several Jugendabteilungen admins filter by one', function () {
+    $page = Livewire::actingAs($this->admin)->test(YouthAccessPage::class)->assertDontSee('wire:model.live="group"', false);
+    $kids = Group::create(['name' => 'Kinderfeuerwehr', 'is_youth' => true]);
+    User::factory()->create(['name' => 'Kim Klein', 'email' => null])->groups()->attach($kids);
+
+    $page->call('$refresh')->assertSee('wire:model.live="group"', false)
+        ->set('group', (string) $kids->id)->assertSee('Kim Klein')->assertDontSee('Finn Fackel');
+});
+
 test('the confirmation mail is logged without its link', function () {
     expect(LogSentMail::SENSITIVE)->toContain(AccessConfirmNotification::class);
 });

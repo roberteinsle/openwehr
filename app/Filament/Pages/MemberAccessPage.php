@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\FiltersAccessList;
 use App\Filament\Concerns\PrintsAccessSheets;
 use App\Filament\Resources\UserResource;
 use App\Models\AccessCode;
@@ -19,6 +20,7 @@ use Illuminate\Support\Collection;
  */
 class MemberAccessPage extends Page
 {
+    use FiltersAccessList;
     use PrintsAccessSheets;
 
     protected static ?string $slug = 'kameraden/zugang';
@@ -68,13 +70,17 @@ class MemberAccessPage extends Page
     protected function getViewData(): array
     {
         $access = app(YouthAccess::class);
-        $members = $access->members();
-        $requests = $access->openRequests($members);
+        $all = $access->members();
+        $requests = $access->openRequests($all);
+        $members = $this->filterPeople($all, $requests);
         $withPush = PushSubscription::whereIn('user_id', $members->pluck('id'))->pluck('user_id')->flip();
         [$open, $signedIn] = $members->partition(fn (User $member) => $member->last_login_at === null);
         [$done, $withoutPush] = $signedIn->partition(fn (User $member) => $withPush->has($member->id));
 
         return [
+            'filtered' => $this->isFiltered(),
+            'found' => $members->count(),
+            'groupOptions' => $this->groupOptions($all),
             'sections' => [
                 ['Noch nie angemeldet', 'heroicon-o-clock', $open, 'Alle Kameraden haben sich schon einmal angemeldet.'],
                 ['Angemeldet, aber ohne Push', 'heroicon-o-bell-slash', $withoutPush, 'Niemand: Wer angemeldet ist, hat auch Push.'],
