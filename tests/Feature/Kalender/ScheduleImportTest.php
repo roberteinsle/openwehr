@@ -132,6 +132,19 @@ test('the reader finds the table by its headings, follows merged cells and leave
         ->and(json_encode($read))->not->toContain('Blaulicht')->not->toContain('Abmelden');
 });
 
+test('a crafted Excel file whose rows claim a huge number of columns is refused before it is read', function (string $spans) {
+    $path = dienstplanXlsx();
+    $zip = new ZipArchive;
+    $zip->open($path);
+    $sheet = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+    $crafted = preg_replace('/<row r="1"( spans="[^"]*")?/', '<row r="1" spans="'.$spans.'"', $sheet, 1, $count);
+    expect($count)->toBe(1);
+    $zip->addFromString('xl/worksheets/sheet1.xml', $crafted);
+    $zip->close();
+
+    expect(fn () => app(ScheduleReader::class)->read($path, 'xlsx'))->toThrow(ValidationException::class, 'nicht als Excel-Tabelle');
+})->with(['1:2000000000', '1:16385', '1:-5', '1:&#50;000000000']);
+
 test('times and dates in the forms plans use', function () {
     $reader = new ScheduleReader;
 

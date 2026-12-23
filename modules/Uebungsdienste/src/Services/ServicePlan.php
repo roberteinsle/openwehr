@@ -120,24 +120,28 @@ class ServicePlan
     /**
      * Whom the plan offers as responsible while it is filtered by $filter (see Service::matchesGroup): for a
      * Jugendabteilung only its Betreuer and Jugendwarte, otherwise – or while nobody there holds such a Funktion –
-     * every active Kamerad. Only a shorter list, no rule: without the filter anyone can be responsible.
+     * every active Kamerad except the children, i.e. who is only in Jugendabteilungen and holds no such Funktion.
+     * Only a shorter list, no rule for addResponsible().
      *
      * @return Collection<int, string> name by user id
      */
     public static function responsibleOptions(string $filter): Collection
     {
+        $functions = [...MemberFunction::betreuerIds(), ...MemberFunction::idsNamedLike(MemberFunction::JUGENDWART_PATTERNS)];
+        $leads = fn ($q) => $q->whereIn('member_functions.id', $functions);
         $people = User::active()->orderBy('name');
+
         $group = str_starts_with($filter, 'g') ? Group::where('is_youth', true)->find((int) substr($filter, 1)) : null;
         if ($group) {
-            $functions = [...MemberFunction::betreuerIds(), ...MemberFunction::idsNamedLike(MemberFunction::JUGENDWART_PATTERNS)];
-            $leaders = (clone $people)->whereHas('groups', fn ($q) => $q->whereKey($group->id))
-                ->whereHas('functions', fn ($q) => $q->whereIn('member_functions.id', $functions))->pluck('name', 'id');
+            $leaders = (clone $people)->whereHas('groups', fn ($q) => $q->whereKey($group->id))->whereHas('functions', $leads)->pluck('name', 'id');
             if ($leaders->isNotEmpty()) {
                 return $leaders;
             }
         }
 
-        return $people->pluck('name', 'id');
+        return $people->where(fn ($q) => $q->whereDoesntHave('groups')
+            ->orWhereHas('groups', fn ($g) => $g->where('groups.is_youth', false))
+            ->orWhereHas('functions', $leads))->pluck('name', 'id');
     }
 
     /** In the plan only as Betreuer: not an admin, not in the Vorstand and without the role Übungsdienstplaner */
