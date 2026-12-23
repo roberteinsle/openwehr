@@ -11,6 +11,7 @@ use Livewire\Livewire;
 use Modules\Kalender\src\Livewire\EventDetail;
 use Modules\Kalender\src\Livewire\EventForm;
 use Modules\Kalender\src\Livewire\ParentEvents;
+use Modules\Kalender\src\Livewire\ParentOpenAnswers;
 use Modules\Kalender\src\Models\Event;
 use Modules\Kalender\src\Models\ParentResponse;
 use Modules\Kalender\src\Notifications\EventCreatedNotification;
@@ -18,6 +19,7 @@ use Modules\Kalender\src\Notifications\GuardianCopyNotification;
 use Modules\Kalender\src\Notifications\ParentEventNotification;
 use Modules\Kalender\src\Services\EventService;
 use Modules\Kalender\src\Services\FeedService;
+use Modules\Kalender\src\Support\ParentAgenda;
 
 require_once __DIR__.'/Helpers.php';
 
@@ -187,6 +189,21 @@ test('a Termin for the child and for the parents is one card with both answers',
     $component->call('respondAsParent', $dienst->id, 'yes')->assertSeeHtml('Deine Rückmeldung: <strong>Zugesagt</strong>');
     expect(ParentResponse::where('event_id', $dienst->id)->sole()->status)->toBe('yes')
         ->and($dienst->responses()->where('user_id', $this->pia->id)->sole()->status)->toBe('no');
+});
+
+test('the own answer of the parents is to be done as well', function () {
+    $dienst = elternabend(['title' => 'Familientag'], [$this->jf->id]);
+    Auth::guard('guardian')->login($this->mum);
+
+    // Asked twice: for the child and for the parents themselves
+    $open = Livewire::test(ParentOpenAnswers::class, ['childId' => $this->pia->id])->assertSee('Kommt Pia Pumpe?')->assertSee('Kommt ihr Eltern?');
+    expect(ParentAgenda::open($this->pia))->toHaveCount(2);
+
+    $open->call('respondAsParent', $dienst->id, 'yes')->assertDontSee('Kommt ihr Eltern?')->assertSee('Kommt Pia Pumpe?');
+    expect(ParentResponse::sole()->status)->toBe('yes')->and(ParentAgenda::open($this->pia))->toHaveCount(1);
+
+    // For the sibling the parents have answered too
+    expect(ParentAgenda::open($this->paul)->pluck('forChild')->all())->toBe([true]);
 });
 
 test('the reminder goes to the parents who have not answered', function () {

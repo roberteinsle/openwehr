@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
 use Modules\Kalender\src\Http\Controllers\FeedController;
 use Modules\Kalender\src\Http\Controllers\PublicCalendarController;
+use Modules\Kalender\src\Livewire\ParentCalendar;
 use Modules\Kalender\src\Models\Event;
 use Modules\Kalender\src\Models\EventType;
 use Modules\Kalender\src\Models\Poll;
@@ -67,6 +68,9 @@ Route::match(['get', 'post'], '/kalender/eltern-rueckmeldung/{event}/{guardian}'
         'event' => $event, 'guardian' => $guardian, 'error' => $error, 'response' => $events->parentResponseOf($event, $guardian),
     ]);
 })->middleware(['signed', 'throttle:30,1'])->whereNumber(['event', 'guardian'])->name('kalender.parent-response');
+
+// Eltern-Bereich: all coming Termine of the child, with the Kalender-Abo
+Route::get('/eltern/{child}/termine', ParentCalendar::class)->middleware('parent')->whereNumber('child')->name('kalender.parent-events');
 
 // Public events for the Wehr's website (iframe and iCal), no login
 Route::middleware('throttle:120,1')->group(function () {

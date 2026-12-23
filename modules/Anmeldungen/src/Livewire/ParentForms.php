@@ -9,7 +9,7 @@ use Modules\Anmeldungen\src\Models\Form;
 use Modules\Anmeldungen\src\Models\Registration;
 use Modules\Anmeldungen\src\Services\RegistrationService;
 
-/** Eltern-Bereich: the child's Anmeldungen until they are over, each with its state; a tap opens the page to fill in and sign (ParentForm) */
+/** Eltern-Bereich: the child's Anmeldungen until they are over, each with its state; a tap opens its page (ParentForm). Those still to be made are in "Zu erledigen" (ParentOpenForms) */
 class ParentForms extends Component
 {
     #[Locked]
@@ -29,7 +29,7 @@ class ParentForms extends Component
     {
         $child = app(ParentAccess::class)->child($this->childId);
         abort_if($child === null, 404);
-        $forms = $service->formsFor($child);
+        $forms = $service->settledFor($child);
         $registrations = Registration::where('user_id', $child->id)->whereIn('form_id', $forms->pluck('id'))->get()->keyBy('form_id');
         $states = $forms->mapWithKeys(function (Form $f) use ($service, $child, $registrations) {
             $state = $service->stateFor($f, $child, $registrations->get($f->id));

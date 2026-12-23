@@ -314,6 +314,23 @@ class RegistrationService
     }
 
     /**
+     * Anmeldungen the parents can still make for the child ("Zu erledigen" in the Eltern-Bereich): not answered
+     * yet, before the Anmeldeschluss and with a place left
+     *
+     * @return EloquentCollection<int, Form>
+     */
+    public function awaitingFor(User $child): EloquentCollection
+    {
+        return $this->formsFor($child)->filter(fn (Form $f) => $this->stateFor($f, $child)['open'] && ! $f->isFull())->values();
+    }
+
+    /** @return EloquentCollection<int, Form> the child's other Anmeldungen: registered, withdrawn, closed or full */
+    public function settledFor(User $child): EloquentCollection
+    {
+        return $this->formsFor($child)->diff($this->awaitingFor($child))->values();
+    }
+
+    /**
      * The Kamerad's state for a form, as the list and the Kalender show it: "Von deinen Eltern angemeldet"
      * (or "Angemeldet" when they registered themselves), "Abgemeldet", "Noch nicht angemeldet" while it
      * takes registrations, else "Nicht angemeldet"; Betreuer "Als Betreuer dabei".

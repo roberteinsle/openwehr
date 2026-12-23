@@ -20,6 +20,7 @@ use Modules\Anmeldungen\src\Livewire\FormView;
 use Modules\Anmeldungen\src\Livewire\ParentEvent;
 use Modules\Anmeldungen\src\Livewire\ParentForm;
 use Modules\Anmeldungen\src\Livewire\ParentForms;
+use Modules\Anmeldungen\src\Livewire\ParentOpenForms;
 use Modules\Anmeldungen\src\Livewire\RegistrationForm;
 use Modules\Anmeldungen\src\Models\Form;
 use Modules\Anmeldungen\src\Models\FormFile;
@@ -127,8 +128,8 @@ test('Erziehungsberechtigte register the child in the Eltern-Bereich, both sign,
     $this->service->open($form, $this->jugendwart);
     Auth::guard('guardian')->login($this->mum);
 
-    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('Anmeldungen');
-    Livewire::test(ParentForms::class, ['childId' => $this->paul->id])->assertSee('Jahresabschlussfahrt');
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('1 Anmeldung offen');
+    Livewire::test(ParentOpenForms::class, ['childId' => $this->paul->id])->assertSee('Jahresabschlussfahrt');
 
     $component = Livewire::test(RegistrationForm::class, ['formId' => $form->id, 'childId' => $this->paul->id])
         ->set('answers', answers($form))->set('consents', array_fill_keys(array_column($form->consents, 'key'), true))
@@ -195,8 +196,8 @@ test('parents see and register a child without module access of its own (Jugenda
     Livewire::actingAs($this->jugendwart)->test(FormView::class, ['form' => $form])->assertSee('Noch nicht angemeldet')->assertSee('Paul Pumpe');
 
     Auth::guard('guardian')->login($this->mum);
-    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('Anmeldungen');
-    Livewire::test(ParentForms::class, ['childId' => $this->paul->id])->assertSee('Jahresabschlussfahrt');
+    $this->get(route('parents.child', $this->paul))->assertOk()->assertSee('1 Anmeldung offen');
+    Livewire::test(ParentOpenForms::class, ['childId' => $this->paul->id])->assertSee('Jahresabschlussfahrt');
     Livewire::test(RegistrationForm::class, ['formId' => $form->id, 'childId' => $this->paul->id])
         ->set('answers', answers($form))->set('consents', array_fill_keys(array_column($form->consents, 'key'), true))
         ->set('signature', signaturePng())->call('submit')->assertHasNoErrors()->assertSee('Paul Pumpe ist angemeldet');
@@ -552,10 +553,20 @@ test('the Eltern-Bereich lists Anmeldungen with their state until the event is o
     $this->service->open($form, $this->jugendwart);
     Auth::guard('guardian')->login($this->mum);
     $list = fn () => Livewire::test(ParentForms::class, ['childId' => $this->paul->id]);
+    $open = fn () => Livewire::test(ParentOpenForms::class, ['childId' => $this->paul->id]);
+
+    // While it can still be made it is in "Zu erledigen", not in the list as well
+    $open()->assertSee('Jahresabschlussfahrt')->assertSee('Anmeldeschluss');
+    $list()->assertDontSee('Jahresabschlussfahrt');
+    // With no place left there is nothing to do
+    $form->update(['max_participants' => 0]);
+    expect($this->service->awaitingFor($this->paul))->toBeEmpty()->and($this->service->settledFor($this->paul)->modelKeys())->toBe([$form->id]);
+    $form->update(['max_participants' => null]);
 
     // After the Anmeldeschluss it stays visible, but says so; after the last day it is gone though nobody closed it
     $this->travelTo(Carbon::parse('2027-11-21 12:00', 'Europe/Berlin'));
     $list()->assertSee('Jahresabschlussfahrt')->assertSee('Nicht angemeldet');
+    $open()->assertDontSee('Jahresabschlussfahrt');
     $this->travelTo(Carbon::parse('2027-12-13 08:00', 'Europe/Berlin'));
     $list()->assertDontSee('Jahresabschlussfahrt');
     $this->get(route('parents.child', $this->paul))->assertOk()->assertDontSee('Jahresabschlussfahrt');

@@ -32,7 +32,10 @@ final class Rsvp
             ->values();
     }
 
-    /** @param  Collection<int, array{event: Event, response: ?Response}>  $rows */
+    /**
+     * @param  Collection<int, array{event: Event, response: ?Response}>  $rows
+     * @return Collection<int, array{event: Event, response: ?Response}>
+     */
     public static function open(Collection $rows): Collection
     {
         return $rows->filter(fn ($row) => $row['response']?->status === null)->values();
@@ -86,10 +89,5 @@ final class Rsvp
             'no' => $rows($summary['no']),
             'open' => $summary['open']->pluck('name')->sort()->values()->all(),
         ];
-    }
-
-    public static function openCount(User $user): int
-    {
-        return self::open(self::forUser($user))->count();
     }
 }

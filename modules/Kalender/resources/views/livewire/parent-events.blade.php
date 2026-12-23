@@ -7,7 +7,7 @@
         @php(['event' => $event, 'forChild' => $forChild, 'parent' => $parentEvent] = $card)
         @php($r = $forChild ? $event->responses->first() : null)
         @php($pr = $parentEvent?->parentResponses->first())
-        <div class="rounded-xl border p-3 {{ $forChild ? 'border-gray-100' : 'border-fw-navy/20 bg-blue-50/40' }}" wire:key="pe-{{ $event->id }}">
+        <div id="termin-{{ $event->id }}" class="scroll-mt-20 rounded-xl border p-3 target:ring-2 target:ring-fw-navy {{ $forChild ? 'border-gray-100 bg-white' : 'border-fw-navy/20 bg-blue-50' }}" wire:key="pe-{{ $event->id }}">
             <div class="flex flex-wrap items-start justify-between gap-2">
                 <div class="min-w-0">
                     @unless($forChild)<p class="text-xs font-semibold uppercase tracking-wide text-fw-navy">Für euch Eltern</p>@endunless
@@ -56,7 +56,7 @@
         <p class="text-sm text-gray-500">In den nächsten sechs Monaten stehen für {{ $child->name }} keine Termine an.</p>
     @endforelse
 
-    <div class="rounded-xl bg-gray-50 p-3 text-sm">
+    <div id="abo" class="scroll-mt-20 rounded-xl border border-gray-100 bg-white p-3 text-sm">
         <p class="font-medium text-gray-900">Im Handy-Kalender abonnieren</p>
         <p class="text-gray-600">Eine Adresse für Google, Apple oder Outlook mit den Terminen all deiner Kinder – Änderungen kommen automatisch, abgesagte Termine verschwinden daraus.</p>
         @if($feedUrl)

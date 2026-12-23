@@ -1,12 +1,14 @@
 <?php
 
 use App\Livewire\Auth\LoginForm;
+use App\Livewire\Parents\Overview;
 use App\Models\Contact;
 use App\Models\Group;
 use App\Models\Guardian;
 use App\Models\LoginToken;
 use App\Models\Module;
 use App\Notifications\MagicLinkNotification;
+use App\Services\ParentRegistry;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -14,6 +16,8 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Livewire;
 use Modules\Kalender\src\Livewire\ParentEvents;
+use Modules\Kalender\src\Livewire\ParentNextEvents;
+use Modules\Kalender\src\Livewire\ParentOpenAnswers;
 use Modules\Kalender\src\Services\EventService;
 use Modules\Kalender\src\Services\FeedService;
 use Modules\Kleiderkammer\src\Enums\ItemStatus;
@@ -189,7 +193,7 @@ test('Termine are in the main column, Ausrüstung and Ansprechpartner beside the
     Contact::create(['name' => 'Hanna Hydrant', 'role' => 'Jugendwartin', 'phone' => '0123 4567890']);
 
     $this->actingAs($this->mum, 'guardian')->get(route('parents.child', $this->paul))->assertOk()
-        ->assertSeeInOrder(['data-parent-main', 'Termine', 'data-parent-aside', 'Ausrüstung', 'JF-Pullover', 'Ansprechpartner', 'Hanna Hydrant'], false)
+        ->assertSeeInOrder(['data-parent-main', 'data-parent-done', 'Nächste Termine', 'data-parent-aside', 'Ausrüstung', 'JF-Pullover', 'Ansprechpartner', 'Hanna Hydrant'], false)
         ->assertSee('lg:grid-cols-5', false);
 
     // Nothing beside the Termine: they keep the whole width
@@ -216,4 +220,59 @@ test('an admin corrects the address of a parent: the login with the old one ends
     expect(Auth::guard('guardian')->check())->toBeFalse()
         ->and(LoginToken::count())->toBe(0)
         ->and($this->mum->fresh()->remember_token)->not->toBe($remember);
+});
+
+test('the page starts with what is to be done, then the next three Termine; all others are on their own page', function () {
+    kalenderEvent('2027-06-10 18:00', '20:00', ['title' => 'Jugenddienst', 'rsvp' => true]);
+    foreach (['2027-06-12' => 'Zeltaufbau', '2027-06-14' => 'Kinoabend', '2027-06-16' => 'Wettbewerb', '2027-06-18' => 'Sommerfest'] as $date => $title) {
+        kalenderEvent($date.' 18:00', '20:00', ['title' => $title, 'description' => 'Beschreibung '.$title]);
+    }
+    $this->actingAs($this->mum, 'guardian');
+    $all = route('kalender.parent-events', $this->paul);
+
+    $this->get(route('parents.child', $this->paul))->assertOk()
+        ->assertSeeInOrder(['Zu erledigen', '1 Rückmeldung offen', 'Kommt Paul Pumpe?', 'Jugenddienst', 'Nächste Termine', 'Zeltaufbau', 'Kinoabend', 'Alle 5 Termine'])
+        ->assertSee($all, false)->assertDontSee('Wettbewerb')->assertDontSee('Beschreibung Zeltaufbau');
+
+    $this->get($all)->assertOk()->assertSee('Beschreibung Zeltaufbau')->assertSee('Sommerfest')->assertSee('Im Handy-Kalender abonnieren')
+        ->assertSee('Zurück zu Paul Pumpe');
+
+    // Only for the own child, and only while the module is on
+    $other = kalenderUser(null, ['name' => 'Fremdes Kind']);
+    $this->get(route('kalender.parent-events', $other))->assertNotFound();
+    Module::where('key', 'kalender')->update(['is_active' => false]);
+    Cache::flush();
+    $this->get($all)->assertNotFound();
+});
+
+test('an answer in Zu erledigen counts, the next open one follows, and at the end everything is done', function () {
+    $events = collect([10, 11, 12, 13])->map(fn (int $day) => kalenderEvent('2027-06-'.$day.' 18:00', '20:00', ['title' => 'Dienst '.$day, 'rsvp' => true]));
+    kalenderEvent('2027-08-10 18:00', '20:00', ['title' => 'Spät im Sommer', 'rsvp' => true]);
+    Auth::guard('guardian')->login($this->mum);
+
+    $open = Livewire::test(ParentOpenAnswers::class, ['childId' => $this->paul->id])
+        ->assertSee('Dienst 12')->assertDontSee('Dienst 13')->assertSee('Noch eine weitere Rückmeldung offen')->assertDontSee('Spät im Sommer');
+    $page = Livewire::test(Overview::class, ['child' => $this->paul->id])->assertSee('4 Rückmeldungen offen');
+
+    $open->call('respond', $events[0]->id, 'yes')->assertDispatched(ParentRegistry::CHANGED)
+        ->assertSee('Rückmeldung für „Dienst 10“ gespeichert')->assertSee('Dienst 13');
+    expect($events[0]->responses()->sole())->guardian_status->toBe('yes')->user_id->toBe($this->paul->id);
+    $page->dispatch(ParentRegistry::CHANGED)->assertSee('3 Rückmeldungen offen');
+    Livewire::test(ParentNextEvents::class, ['childId' => $this->paul->id])->assertSeeInOrder(['Dienst 10', 'Zugesagt', 'Dienst 11', 'Rückmeldung offen']);
+
+    foreach ($events->skip(1) as $event) {
+        $open->call('respond', $event->id, 'no');
+    }
+    $page->dispatch(ParentRegistry::CHANGED)->assertSee('Alles erledigt, danke!')->assertDontSee('Zu erledigen');
+
+    // Opened again there is simply nothing to do
+    Livewire::test(Overview::class, ['child' => $this->paul->id])->assertSee('Gerade ist nichts zu erledigen.');
+});
+
+test('Zu erledigen and the next Termine are only for the own child', function () {
+    $other = kalenderUser(null, ['name' => 'Fremdes Kind']);
+    Livewire::test(ParentOpenAnswers::class, ['childId' => $this->paul->id])->assertNotFound();
+    Auth::guard('guardian')->login($this->mum);
+    Livewire::test(ParentOpenAnswers::class, ['childId' => $other->id])->assertNotFound();
+    Livewire::test(ParentNextEvents::class, ['childId' => $other->id])->assertNotFound();
 });
