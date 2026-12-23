@@ -196,12 +196,19 @@ test('filtered by a Jugendabteilung only its Betreuer and Jugendwarte are offere
     $page->call('addResponsible', $this->jfOnly->id, $ben->id)->assertHasNoErrors();
     expect($this->jfOnly->responsible()->pluck('users.id')->all())->toBe([$ben->id]);
 
-    // Everyone again without the filter and for the Einsatzabteilung
-    expect($page->set('group', '')->viewData('people')->keys())->toContain($this->bernd->id, $this->kid->id)
-        ->and($page->set('group', 'g'.$this->aktive->id)->viewData('people')->keys())->toContain($this->bernd->id);
+    // Without the filter and for the Einsatzabteilung everyone but the children; a Jugendwart only in the Jugend stays
+    foreach (['', 'g'.$this->aktive->id, 'wehr'] as $filter) {
+        expect($page->set('group', $filter)->viewData('people')->keys())
+            ->toContain($this->bernd->id, $ben->id, $wart->id, $other->id, $this->admin->id)
+            ->not->toContain($this->kid->id)->not->toContain($left->id);
+    }
+
+    // Who is in the Einsatzabteilung as well is no child any more
+    $this->kid->groups()->attach($this->aktive);
+    expect($page->set('group', '')->viewData('people')->keys())->toContain($this->kid->id);
 });
 
-test('a Jugendabteilung without Betreuer offers every active Kamerad', function () {
+test('a Jugendabteilung without Betreuer offers every active Kamerad but the children', function () {
     $page = Livewire::actingAs($this->admin)->test(Planner::class)->set('group', 'g'.$this->jf->id);
-    expect($page->viewData('people')->keys())->toContain($this->bernd->id, $this->admin->id);
+    expect($page->viewData('people')->keys())->toContain($this->bernd->id, $this->admin->id)->not->toContain($this->kid->id);
 });

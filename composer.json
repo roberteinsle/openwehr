@@ -86,6 +86,11 @@
         }
     },
     "config": {
+        "audit": {
+            "ignore": {
+                "GHSA-84qc-g7hh-cwgg": "OpenSpout 4 has no fixed version and Filament does not allow 5 yet. ScheduleReader::assertSaneSpans refuses crafted XLSX files, ODS is never read. Remove once a fixed version can be installed."
+            }
+        },
         "optimize-autoloader": true,
         "preferred-install": "dist",
         "sort-packages": true,

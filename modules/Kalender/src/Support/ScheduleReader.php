@@ -14,6 +14,7 @@ use OpenSpout\Reader\CSV\Reader as CsvReader;
 use OpenSpout\Reader\XLSX\Options as XlsxOptions;
 use OpenSpout\Reader\XLSX\Reader as XlsxReader;
 use Throwable;
+use XMLReader;
 use ZipArchive;
 
 /**
@@ -53,6 +54,12 @@ class ScheduleReader
     /** word/document.xml larger than this is refused (a two-page plan has some 100 KB) */
     public const MAX_DOCX_XML = 10 * 1024 * 1024;
 
+    /** Excel's last column (XFD); a row claiming more is no real plan */
+    public const MAX_COLUMNS = 16384;
+
+    /** Columns kept per row, the rest is empty formatting */
+    private const MAX_COLUMNS_READ = 256;
+
     /** A range "30.03.2027-10.04.2027" may span at most this many days */
     public const MAX_RANGE_DAYS = 90;
 
@@ -73,6 +80,8 @@ class ScheduleReader
         if ($extension !== 'xlsx') {
             throw ValidationException::withMessages(['file' => 'Bitte eine Excel-Datei (.xlsx), Word-Datei (.docx) oder CSV-Datei hochladen.']);
         }
+
+        $this->assertSaneSpans($path);
 
         $options = new XlsxOptions;
         $options->SHOULD_LOAD_MERGE_CELLS = true;
@@ -111,6 +120,47 @@ class ScheduleReader
         }
 
         return $this->limited($sheets, $rows);
+    }
+
+    /**
+     * OpenSpout 4 trusts the "spans" of a row and fills that many cells, so a tiny crafted file could use up all
+     * memory (GHSA-84qc-g7hh-cwgg, fixed in version 5 only, which Filament doesn't allow yet). Refuse such a file
+     * before OpenSpout sees it; every part is checked, because the workbook decides which ones are sheets.
+     */
+    private function assertSaneSpans(string $path): void
+    {
+        $zip = new ZipArchive;
+        if ($zip->open($path, ZipArchive::RDONLY) !== true) {
+            return; // OpenSpout refuses it with the usual message
+        }
+        $parts = [];
+        for ($i = 0; $i < $zip->numFiles; $i++) {
+            $parts[] = (string) $zip->getNameIndex($i);
+        }
+        $zip->close();
+
+        $errors = libxml_use_internal_errors(true);
+        try {
+            foreach ($parts as $part) {
+                $xml = new XMLReader;
+                if (! @$xml->open('zip://'.realpath($path).'#'.$part, null, LIBXML_NONET)) {
+                    continue;
+                }
+                while (@$xml->read()) {
+                    if ($xml->nodeType !== XMLReader::ELEMENT || $xml->localName !== 'row') {
+                        continue;
+                    }
+                    $last = (int) (explode(':', (string) $xml->getAttribute('spans'))[1] ?? 0);
+                    if ($last < 0 || $last > self::MAX_COLUMNS) {
+                        throw ValidationException::withMessages(['file' => 'Die Datei lässt sich nicht als Excel-Tabelle lesen.']);
+                    }
+                }
+                $xml->close();
+            }
+        } finally {
+            libxml_clear_errors();
+            libxml_use_internal_errors($errors);
+        }
     }
 
     /** @return array{sheets: list<array{name: string, rows: int, note: ?string}>, rows: list<array<string, mixed>>} */
@@ -315,6 +365,10 @@ class ScheduleReader
     {
         $values = [];
         foreach ($row->getCells() as $index => $cell) {
+            // Many very wide rows would fill the memory as well; no plan needs that many columns
+            if ($index >= self::MAX_COLUMNS_READ) {
+                break;
+            }
             $values[$index] = $cell->getValue();
         }
 
