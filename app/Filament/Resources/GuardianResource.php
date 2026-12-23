@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Concerns\AdminOnly;
 use App\Filament\Resources\GuardianResource\Pages;
+use App\Filament\YouthNavigation;
 use App\Models\Group;
 use App\Models\Guardian;
 use App\Support\Terms;
@@ -15,7 +16,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Admin → Kameraden → Eltern: every Erziehungsberechtigte(r) with the child, e.g. for the Jugendfeuerwehr.
+ * Admin → Jugend → Eltern: every Erziehungsberechtigte(r) with the child, e.g. for the Jugendfeuerwehr.
  * They are kept at the child (Kamerad bearbeiten → Erziehungsberechtigte); this is the list to search.
  */
 class GuardianResource extends Resource
@@ -30,14 +31,17 @@ class GuardianResource extends Resource
 
     protected static ?string $navigationLabel = 'Eltern';
 
-    protected static ?string $navigationParentItem = 'Kameraden';
-
     protected static ?string $modelLabel = 'Erziehungsberechtigte(r)';
 
     protected static ?string $pluralModelLabel = 'Eltern';
 
-    // Right above the Ansprechpartner
     protected static ?int $navigationSort = 3;
+
+    // Without a Jugendabteilung there is no menu "Jugend"
+    public static function getNavigationParentItem(): ?string
+    {
+        return YouthNavigation::isShown() ? YouthNavigation::LABEL : 'Kameraden';
+    }
 
     public static function table(Table $table): Table
     {

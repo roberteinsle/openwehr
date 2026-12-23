@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Concerns\PrintsAccessSheets;
 use App\Filament\Resources\UserResource;
+use App\Filament\YouthNavigation;
 use App\Models\AccessRequest;
 use App\Models\Group;
 use App\Models\User;
@@ -13,7 +14,7 @@ use Filament\Pages\Page;
 use Illuminate\Support\Collection;
 
 /**
- * Kameraden → Zugang Jugend: the Zugangsblätter (A4 with QR codes for child and parents, App\Services\YouthAccess)
+ * Jugend → Zugang Jugend: the Zugangsblätter (A4 with QR codes for child and parents, App\Services\YouthAccess)
  * for all children of the Jugendabteilungen or one, and how far each child and its parents are.
  */
 class YouthAccessPage extends Page
@@ -28,7 +29,7 @@ class YouthAccessPage extends Page
 
     protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-qr-code';
 
-    protected static ?string $navigationParentItem = 'Kameraden';
+    protected static ?string $navigationParentItem = YouthNavigation::LABEL;
 
     protected static ?int $navigationSort = 8;
 
@@ -41,7 +42,7 @@ class YouthAccessPage extends Page
 
     public static function shouldRegisterNavigation(): bool
     {
-        return static::canAccess() && Group::where('is_youth', true)->exists();
+        return YouthNavigation::isShown();
     }
 
     public function getSubheading(): ?string
