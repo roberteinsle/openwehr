@@ -7,16 +7,21 @@ use App\Services\ParentAccess;
 use App\Services\ParentRegistry;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
- * Eltern-Bereich: the children of the signed-in parent, and per child the parts the modules registered
- * (Termine with Rückmeldung, Anmeldungen, Ausrüstung). With one child it opens right away.
+ * Eltern-Bereich: the children of the signed-in parent, and per child what is "Zu erledigen" and the parts
+ * the modules registered (next Termine, Anmeldungen, Ausrüstung). With one child it opens right away.
  */
 class Overview extends Component
 {
     #[Locked]
     public ?int $childId = null;
+
+    /** Something was open when the page was opened: once it is done, the box says so instead of vanishing */
+    #[Locked]
+    public bool $hadTodos = false;
 
     public function mount(?int $child = null): void
     {
@@ -26,7 +31,12 @@ class Overview extends Component
         }
         abort_if($child !== null && ! $children->contains('id', $child), 404);
         $this->childId = $child;
+        $this->hadTodos = $child !== null && app(ParentRegistry::class)->todosFor($children->firstWhere('id', $child)) !== [];
     }
+
+    /** A part of the page finished a to-do: render again, so the box is up to date */
+    #[On(ParentRegistry::CHANGED)]
+    public function todoChanged(): void {}
 
     public function render()
     {
@@ -38,6 +48,7 @@ class Overview extends Component
         return view('livewire.parents.overview', [
             'children' => $children,
             'child' => $child,
+            'todos' => $child ? app(ParentRegistry::class)->todosFor($child) : [],
             'sections' => $child ? app(ParentRegistry::class)->for($child) : [],
             // The Ansprechpartner the child sees (by its Abteilungen)
             'contacts' => $child ? Contact::sections($child->groups()->pluck('groups.id')->map(fn ($id) => (int) $id)->all()) : collect(),

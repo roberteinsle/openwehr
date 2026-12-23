@@ -5,7 +5,10 @@
             {{ $childId ? 'Zurzeit ist keine Ausrüstung ausgegeben.' : 'Dir ist zurzeit keine Ausrüstung ausgegeben.' }}
         </div>
     @else
-        <livewire:kleiderkammer.wash-order-notice :child-id="$childId" :key="'wash-order-'.($childId ?? 'own')" />
+        {{-- Parents have it on top of the page in "Zu erledigen" --}}
+        @if($childId === null)
+            <livewire:kleiderkammer.wash-order-notice key="wash-order-own" />
+        @endif
 
         <livewire:kleiderkammer.washing-request-form :child-id="$childId" :key="'wash-'.($childId ?? 'own')" />
 

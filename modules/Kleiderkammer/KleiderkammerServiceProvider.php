@@ -70,12 +70,10 @@ class KleiderkammerServiceProvider extends ServiceProvider
 
         // Eltern-Bereich: the child's Ausrüstung, once something is issued to it; open Wäsche-Aufforderungen are its to-do
         app(ParentRegistry::class)->section('kleiderkammer', 'Ausrüstung', 'kleiderkammer.parent-equipment', order: 30, aside: true,
-            visible: fn (User $child) => IssuedItem::where('user_id', $child->id)->whereNull('returned_at')->exists(),
-            badge: function (User $child): ?string {
-                $open = EquipmentMessage::where('kind', 'wash_order')->where('user_id', $child->id)->whereNull('handled_at')->count();
-
-                return $open === 0 ? null : ($open === 1 ? '1 Teil waschen' : $open.' Teile waschen');
-            });
+            visible: fn (User $child) => IssuedItem::where('user_id', $child->id)->whereNull('returned_at')->exists());
+        app(ParentRegistry::class)->todo('kleiderkammer', 'kleiderkammer.wash-order-notice',
+            fn (User $child) => EquipmentMessage::where('kind', 'wash_order')->where('user_id', $child->id)->whereNull('handled_at')->count(),
+            'Teil waschen', 'Teile waschen', order: 30);
         Livewire::component('kleiderkammer.washing-request-form', WashingRequestForm::class);
 
         app(ModuleRegistry::class)->register(

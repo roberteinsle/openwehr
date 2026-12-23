@@ -30,7 +30,10 @@ use Modules\Kalender\src\Livewire\EventDetail;
 use Modules\Kalender\src\Livewire\EventForm;
 use Modules\Kalender\src\Livewire\EventTypes;
 use Modules\Kalender\src\Livewire\MonitorBoard;
+use Modules\Kalender\src\Livewire\ParentCalendar;
 use Modules\Kalender\src\Livewire\ParentEvents;
+use Modules\Kalender\src\Livewire\ParentNextEvents;
+use Modules\Kalender\src\Livewire\ParentOpenAnswers;
 use Modules\Kalender\src\Livewire\PollForm;
 use Modules\Kalender\src\Livewire\PollList;
 use Modules\Kalender\src\Livewire\PollView;
@@ -50,6 +53,7 @@ use Modules\Kalender\src\Services\IcsParser;
 use Modules\Kalender\src\Services\PollService;
 use Modules\Kalender\src\Services\SourceSync;
 use Modules\Kalender\src\Support\MonitorPanel as KalenderMonitorPanel;
+use Modules\Kalender\src\Support\ParentAgenda;
 use Modules\Kalender\src\Support\Rsvp;
 use Modules\Kalender\src\Support\SearchSource as KalenderSearchSource;
 
@@ -118,10 +122,17 @@ class KalenderServiceProvider extends ServiceProvider
         Livewire::component('kalender.poll-view', PollView::class);
         Livewire::component('kalender.parent-events', ParentEvents::class);
 
-        // Eltern-Bereich: the child's Termine with the parents' Rückmeldung, and their Kalender-Abo
-        app(ParentRegistry::class)->section('kalender', 'Termine', 'kalender.parent-events', order: 10,
-            visible: fn (User $child) => $child->canUseModule('kalender'),
-            badge: fn (User $child) => $child->canUseModule('kalender') && ($open = Rsvp::openCount($child)) > 0 ? $open.' '.($open === 1 ? 'Rückmeldung' : 'Rückmeldungen').' offen' : null);
+        Livewire::component('kalender.parent-calendar', ParentCalendar::class);
+        Livewire::component('kalender.parent-next-events', ParentNextEvents::class);
+        Livewire::component('kalender.parent-open-answers', ParentOpenAnswers::class);
+
+        // Eltern-Bereich: missing Rückmeldungen in "Zu erledigen", the next Termine of the child in short; all of
+        // them with the Kalender-Abo are on the page kalender.parent-events
+        $parents = app(ParentRegistry::class);
+        $parents->todo('kalender', 'kalender.parent-open-answers', fn (User $child) => ParentAgenda::open($child)->count(),
+            'Rückmeldung offen', 'Rückmeldungen offen', order: 10);
+        $parents->section('kalender', 'Nächste Termine', 'kalender.parent-next-events', order: 10,
+            visible: fn (User $child) => $child->canUseModule('kalender'));
 
         app(ModuleRegistry::class)->register(
             'kalender',
