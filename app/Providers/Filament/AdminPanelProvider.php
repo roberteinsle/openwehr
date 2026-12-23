@@ -66,12 +66,12 @@ class AdminPanelProvider extends PanelProvider
             ])
             // Demo instance: the same note as in the app
             ->renderHook(PanelsRenderHook::BODY_START, fn () => view('partials.demo-banner'))
-            // The app's confirmation window for wire:confirm on our own panel pages
-            ->renderHook(PanelsRenderHook::HEAD_END, fn () => app(Vite::class)('resources/js/confirm.js'))
             // Under the name in the user menu: the e-mail address
             ->renderHook(PanelsRenderHook::USER_MENU_PROFILE_AFTER, fn () => view('filament.user-menu-email'))
             // The red Scan button for Kleiderwarte on the phone, on the pages of the Kleiderkammer
             ->renderHook(PanelsRenderHook::BODY_END, fn () => view('kleiderkammer::partials.scan-button', ['scanUrl' => ScanPage::getUrl()]))
+            // The app's confirmation window for wire:confirm on our own panel pages
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => app(Vite::class)('resources/js/confirm.js'))
             ->userMenuItems([
                 MenuItem::make()
                     ->label('Zur Übersicht')
