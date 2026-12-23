@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\FireRanks;
 use Illuminate\Support\Facades\Http;
 use Throwable;
 
@@ -26,7 +27,7 @@ class Geocoder
         try {
             $response = Http::timeout(8)->acceptJson()->get('https://maps.googleapis.com/maps/api/geocode/json', [
                 'address' => $address,
-                'region' => 'de',
+                'region' => FireRanks::country(),
                 'language' => 'de',
                 'key' => $key,
             ]);
@@ -57,7 +58,7 @@ class Geocoder
 
         try {
             $response = Http::timeout(8)->acceptJson()->withUserAgent('openwehr (self-hosted fire brigade app)')
-                ->get('https://nominatim.openstreetmap.org/search', ['q' => $address, 'format' => 'jsonv2', 'limit' => 1, 'countrycodes' => 'de', 'accept-language' => 'de']);
+                ->get('https://nominatim.openstreetmap.org/search', ['q' => $address, 'format' => 'jsonv2', 'limit' => 1, 'countrycodes' => FireRanks::country(), 'accept-language' => 'de']);
             $hit = $response->json('0');
 
             return $response->successful() && isset($hit['lat'], $hit['lon']) && is_numeric($hit['lat']) && is_numeric($hit['lon'])

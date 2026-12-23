@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\FireRanks;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Throwable;
@@ -33,14 +34,16 @@ class AddressSuggestions
             return [];
         }
 
-        return Cache::remember('address_suggest_'.sha1($input.'|'.json_encode($near)), 600, function () use ($input, $session, $near, $key) {
+        $country = FireRanks::country();
+
+        return Cache::remember('address_suggest_'.sha1($country.'|'.$input.'|'.json_encode($near)), 600, function () use ($input, $session, $near, $key, $country) {
             try {
                 $response = Http::timeout(5)->acceptJson()->withHeaders(['X-Goog-Api-Key' => $key])
                     ->post('https://places.googleapis.com/v1/places:autocomplete', array_filter([
                         'input' => $input,
                         'languageCode' => 'de',
-                        'regionCode' => 'de',
-                        'includedRegionCodes' => ['de'],
+                        'regionCode' => $country,
+                        'includedRegionCodes' => [$country],
                         'sessionToken' => $session,
                         'locationBias' => $near ? ['circle' => ['center' => ['latitude' => $near['lat'], 'longitude' => $near['lng']], 'radius' => 30000.0]] : null,
                     ]));
@@ -82,7 +85,7 @@ class AddressSuggestions
         try {
             $response = Http::timeout(5)->acceptJson()
                 ->withHeaders(['X-Goog-Api-Key' => $key, 'X-Goog-FieldMask' => 'formattedAddress,location,displayName,types'])
-                ->get('https://places.googleapis.com/v1/places/'.$placeId, ['languageCode' => 'de', 'regionCode' => 'de', 'sessionToken' => $session]);
+                ->get('https://places.googleapis.com/v1/places/'.$placeId, ['languageCode' => 'de', 'regionCode' => FireRanks::country(), 'sessionToken' => $session]);
             if (! $response->successful() || blank($response->json('formattedAddress'))) {
                 return null;
             }
@@ -106,6 +109,6 @@ class AddressSuggestions
 
     private static function withoutCountry(string $text): string
     {
-        return (string) preg_replace('/,\s*(Deutschland|Germany)$/u', '', trim($text));
+        return (string) preg_replace('/,\s*(Deutschland|Germany|Österreich|Austria)$/u', '', trim($text));
     }
 }
