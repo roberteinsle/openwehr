@@ -6,10 +6,14 @@
         <p class="ya-muted" style="margin-top:.5rem">Das Blatt ist wie ein Schlüssel: Gib es persönlich weiter. Die Admins bekommen bei jeder eingetragenen Adresse eine E-Mail. Codes gelten {{ \App\Services\YouthAccess::CODE_DAYS }} Tage ab dem letzten Druck.</p>
     </x-filament::section>
 
-    <x-filament::section icon="heroicon-o-user-group" heading="Kinder und Jugendliche ({{ $children->count() }})">
-        @if($children->isEmpty())
+    <x-filament::section icon="heroicon-o-user-group" heading="Kinder und Jugendliche ({{ $filtered ? $children->count().' von '.$total : $total }})">
+        @if($total === 0)
             <p class="ya-muted">In den Jugendabteilungen gibt es keine aktiven Mitglieder unter 18.</p>
         @else
+            @include('filament.partials.access-list-filter', ['placeholder' => 'Kind, Eltern oder E-Mail'])
+            @if($children->isEmpty())
+                <p class="ya-muted" style="margin-top:1rem">Kein Kind gefunden. Ändere die Suche oder setz die Filter zurück.</p>
+            @else
             <table class="ya-list">
                 <thead><tr><th>Name</th><th>Zugang Kind</th><th>Zugang Eltern</th><th></th></tr></thead>
                 <tbody>
@@ -45,6 +49,7 @@
                 @endforeach
                 </tbody>
             </table>
+            @endif
         @endif
     </x-filament::section>
 </x-filament-panels::page>

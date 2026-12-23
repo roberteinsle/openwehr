@@ -7,7 +7,11 @@
     .ya-name { font-weight: 600; }
     .ya-name a:hover { text-decoration: underline; }
     .ya-line { overflow-wrap: anywhere; }
+    .ya-filter { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+    .ya-filter + .ya-list { margin-top: .75rem; }
+    .ya-filter-search { flex: 1 1 16rem; }
     @media (max-width: 767px) {
+        .ya-filter > * { flex: 1 1 100%; }
         .ya-list thead { display: none; }
         .ya-list tr { display: block; border-top: 1px solid rgb(229 231 235 / .6); padding: .5rem 0; }
         .ya-list td { display: block; border: 0; padding: .25rem 0; }

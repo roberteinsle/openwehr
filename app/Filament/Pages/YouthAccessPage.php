@@ -2,15 +2,19 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\FiltersAccessList;
 use App\Filament\Concerns\PrintsAccessSheets;
 use App\Filament\Resources\UserResource;
+use App\Models\AccessCode;
 use App\Models\AccessRequest;
 use App\Models\Group;
+use App\Models\Guardian;
 use App\Models\User;
 use App\Services\YouthAccess;
 use Filament\Actions\ActionGroup;
 use Filament\Pages\Page;
 use Illuminate\Support\Collection;
+use Livewire\Attributes\Url;
 
 /**
  * Kameraden → Zugang Jugend: the Zugangsblätter (A4 with QR codes for child and parents, App\Services\YouthAccess)
@@ -18,7 +22,22 @@ use Illuminate\Support\Collection;
  */
 class YouthAccessPage extends Page
 {
+    use FiltersAccessList {
+        isFiltered as private isListFiltered;
+    }
     use PrintsAccessSheets;
+
+    private const STATES = [
+        'kind' => 'Kind noch nie angemeldet',
+        'eltern' => 'Eltern noch nie angemeldet',
+        'offen' => 'Weder Kind noch Eltern angemeldet',
+        'wartet' => 'Adresse wartet auf Bestätigung',
+        'fertig' => 'Kind und Eltern angemeldet',
+    ];
+
+    /** Key of STATES, '' = all */
+    #[Url(as: 'stand', except: '')]
+    public string $state = '';
 
     protected static ?string $slug = 'kameraden/zugang-jugend';
 
@@ -66,16 +85,47 @@ class YouthAccessPage extends Page
         ];
     }
 
+    public function resetFilters(): void
+    {
+        $this->reset('search', 'group', 'state');
+    }
+
+    private function isFiltered(): bool
+    {
+        return $this->isListFiltered() || $this->state !== '';
+    }
+
+    /** @param  Collection<int, AccessRequest>  $requests  not confirmed yet, of the child and its parents */
+    private function hasState(User $child, Collection $requests): bool
+    {
+        $childIn = $child->last_login_at !== null;
+        $parentIn = $child->guardians->contains(fn (Guardian $guardian) => $guardian->last_login_at !== null);
+
+        return match ($this->state) {
+            'kind' => ! $childIn,
+            'eltern' => ! $parentIn,
+            'offen' => ! $childIn && ! $parentIn,
+            'wartet' => $requests->contains(fn (AccessRequest $request) => $request->token_hash !== null),
+            'fertig' => $childIn && $parentIn,
+            default => true,
+        };
+    }
+
     protected function getViewData(): array
     {
         $access = app(YouthAccess::class);
         $children = $access->children();
         $open = $access->openRequests($children);
+        $openFor = fn (User $child, string $kind): Collection => $open->get($child->id.'.'.$kind) ?? collect();
 
         return [
-            'children' => $children,
-            /** @return Collection<int, AccessRequest> */
-            'openFor' => fn (User $child, string $kind): Collection => $open->get($child->id.'.'.$kind) ?? collect(),
+            'total' => $children->count(),
+            'children' => $this->filterPeople($children, $open)
+                ->filter(fn (User $child) => $this->hasState($child, $openFor($child, AccessCode::CHILD)->concat($openFor($child, AccessCode::PARENT)))),
+            'filtered' => $this->isFiltered(),
+            'states' => self::STATES,
+            'groupOptions' => $this->groupOptions($children, youthOnly: true),
+            'openFor' => $openFor,
             'editUrl' => fn (User $child) => UserResource::getUrl('edit', ['record' => $child]),
             'sheetUrl' => fn (User $child) => route('youth-access.sheets', ['kind' => $child->id]),
         ];
