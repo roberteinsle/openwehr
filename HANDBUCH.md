@@ -1090,7 +1090,7 @@ Versionen überspringen ist in Ordnung: Vor jeder neuen Version prüft die CI au
 docker exec <Datenbank-Container> psql -U openwehr -d openwehr -c 'SHOW timezone;'
 ```
 
-Ab der nächsten Version legt openwehr die Zeitzone der Verbindung selbst fest, und neue Einträge stimmen. **Schon gespeicherte Zeiten ändert das Update nicht.** Kommende Buchungen und Termine deshalb nach dem Update durchsehen und berichtigen.
+Ab V.0.9.21 legt openwehr die Zeitzone der Verbindung selbst fest, und neue Einträge stimmen. **Schon gespeicherte Zeiten ändert das Update nicht.** Kommende Buchungen und Termine deshalb nach dem Update durchsehen und berichtigen.
 
 Zurück auf die vorige Version geht genauso über den alten Tag. Die Datenbank wird dabei nicht zurückgedreht; macht ein Update Probleme, das Backup aus Schritt 1 einspielen – wie das geht, steht unter [Aus dem Backup wiederherstellen](#10-aus-dem-backup-wiederherstellen).
 
