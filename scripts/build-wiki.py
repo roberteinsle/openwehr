@@ -84,7 +84,7 @@ for s in secs:
     for l in s['lines']:
         if l.startswith('### '):
             anchor[slug(l[4:])] = p + '#' + slug(l[4:])
-    if t not in ('Erste Schritte auf dem Handy', 'Startseite und Navigation', 'Installation', 'Konfiguration', 'Karten einrichten', 'Sicherheit'):
+    if t not in ('Erste Schritte auf dem Handy', 'Startseite und Navigation', 'Installation', 'Konfiguration', 'Karten einrichten', 'Datenschutz für Betreiber', 'Sicherheit'):
         modules.append(p)
 extra = []
 for t in about:
@@ -125,6 +125,7 @@ Dieses Wiki beschreibt, was openwehr kann und wie es eingerichtet wird – für 
 - [[Startseite und Navigation|Startseite-und-Navigation]] – Startseite, Suche, Glocke, Modulleiste, Personalakte
 - [[Anmeldung und Profil|Anmeldung-und-Profil]] – Login ohne Passwort, Profil, Feedback
 - [[Admin-Bereich]] – Kameraden, Abteilungen, Funktionen, Module, Wachen-Monitor, E-Mail-Texte, Logs
+- [[Datenschutz für Betreiber|Datenschutz-für-Betreiber]] – Pflichten der Wehr, Kinder und Jugendliche, Vorlage für die Datenschutzhinweise
 - [[Sicherheit]] – Updates, Prüfungen, Lücken melden
 
 ## Module im Überblick

@@ -16,6 +16,7 @@
     @livewireStyles
 </head>
 <body class="h-full">
+    <a href="#inhalt" class="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:font-semibold focus:text-fw-navy focus:shadow-lg">Zum Inhalt springen</a>
     @php
         $unreadFeedback = auth()->check() ? auth()->user()->feedbackThreads()->where('unread_for_user', true)->exists() : false;
         // "Admin" always leads to /admin: admins see everything there, module managers (Kleiderwarte …) their module's area
@@ -73,9 +74,10 @@
         @auth<x-module-bar />@endauth
 
 {{-- Main content --}}
-        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-4 max-w-7xl mx-auto w-full">
+        <main id="inhalt" tabindex="-1" class="outline-none flex-1 px-4 sm:px-6 lg:px-8 py-4 max-w-7xl mx-auto w-full">
             {{ $slot }}
         </main>
+        @auth<footer class="pb-4">@include('partials.legal-links')</footer>@endauth
 
         {{-- Phones: the tab bar at the bottom --}}
         @auth<x-bottom-nav :unread-feedback="$unreadFeedback" />@endauth

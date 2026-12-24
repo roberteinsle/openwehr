@@ -9,6 +9,7 @@
                 <p class="text-lg font-bold text-fw-grey-dark">{{ $org->shortName() }}</p>
             </div>
             <div class="bg-white rounded-2xl shadow-sm border border-fw-grey-light p-6">{{ $slot }}</div>
+            @include('partials.legal-links')
         </div>
     </div>
 </x-layouts.app>

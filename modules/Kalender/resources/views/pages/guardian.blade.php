@@ -51,6 +51,7 @@
     </div>
     <p class="muted" style="text-align:center">Du bekommst diese Seite als Erziehungsberechtigte(r) von {{ $child->name }} ({{ $guardian->name }}).
         Alle Termine, das Kalender-Abo und mehr findest du im <a href="{{ route('parents.index') }}">Eltern-Bereich</a> – Anmeldung mit deiner E-Mail-Adresse.</p>
+    @include('partials.legal-links')
 </main>
 </body>
 </html>

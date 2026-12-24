@@ -41,6 +41,7 @@
         @endif
         <p class="muted">Stand {{ now('Europe/Berlin')->format('d.m.Y, H:i') }} Uhr · aus openwehr</p>
     </div>
+    @include('partials.legal-links')
 </main>
 </body>
 </html>

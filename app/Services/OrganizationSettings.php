@@ -28,6 +28,24 @@ class OrganizationSettings
         return Setting::get('org_salutation') ?? 'Deine '.$this->name();
     }
 
+    /** Address of the Wehr's (or Gemeinde's) Impressum, or null */
+    public function imprintUrl(): ?string
+    {
+        return Setting::get('org_imprint_url') ?: null;
+    }
+
+    /** Address of the Datenschutzhinweise that cover this app, or null */
+    public function privacyUrl(): ?string
+    {
+        return Setting::get('org_privacy_url') ?: null;
+    }
+
+    /** @return array<string, string> label => URL of what is entered, for partials.legal-links */
+    public function legalLinks(): array
+    {
+        return array_filter(['Impressum' => $this->imprintUrl(), 'Datenschutz' => $this->privacyUrl()]);
+    }
+
     /** Cache-busting timestamp for the logo; null when no logo uploaded */
     public function logoUpdatedAt(): ?string
     {

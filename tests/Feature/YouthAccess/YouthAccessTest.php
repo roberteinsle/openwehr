@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Notifications\AccessAddressTakenNotification;
 use App\Notifications\AccessConfirmNotification;
 use App\Notifications\AccessRequestedNotification;
+use App\Notifications\ChildAccessGuardianNotification;
 use App\Services\YouthAccess;
 use App\Support\SupportContact;
 use Illuminate\Notifications\AnonymousNotifiable;
@@ -377,3 +378,35 @@ test('the WhatsApp link is international, a number without country code is Germa
     ['', null],
     ['0171 0000000?text=x', null],
 ]);
+
+test('the parents on file hear about the own login of their child, once and without its address', function () {
+    $petra = Guardian::create(['user_id' => $this->finn->id, 'name' => 'Petra Fackel', 'email' => 'petra@example.com']);
+
+    enterAddress(youthCode($this->finn), 'finn@example.com');
+    Notification::assertNothingSentTo($petra);
+
+    $this->post(route('youth-access.consume', confirmToken('finn@example.com')))->assertRedirect(route('welcome'));
+
+    Notification::assertSentToTimes($petra, ChildAccessGuardianNotification::class, 1);
+    $mail = (string) (new ChildAccessGuardianNotification($this->finn))->toMail($petra)->render();
+    expect($mail)->toContain('Finn Fackel', 'einverstanden')->not->toContain('finn@example.com');
+});
+
+test('a parent entering themself does not trigger that mail', function () {
+    $petra = Guardian::create(['user_id' => $this->finn->id, 'name' => 'Petra Fackel', 'email' => 'petra@example.com']);
+    enterAddress(youthCode($this->finn, AccessCode::PARENT), 'frank@example.com', ['name' => 'Frank Fackel']);
+    $this->post(route('youth-access.consume', confirmToken('frank@example.com')))->assertRedirect(route('parents.index'));
+
+    Notification::assertNotSentTo($petra, ChildAccessGuardianNotification::class);
+});
+
+test('the admins are told when no parent can be informed', function () {
+    $lines = fn () => implode(' ', Notification::sent($this->admin, AccessRequestedNotification::class)->last()->toMail($this->admin)->introLines);
+
+    enterAddress(youthCode($this->finn), 'finn@example.com');
+    expect($lines())->toContain('kein Elternteil mit E-Mail-Adresse');
+
+    Guardian::create(['user_id' => $this->finn->id, 'name' => 'Petra Fackel', 'email' => 'petra@example.com']);
+    enterAddress(youthCode($this->finn), 'finn2@example.com');
+    expect($lines())->not->toContain('kein Elternteil mit E-Mail-Adresse');
+});

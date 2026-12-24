@@ -46,6 +46,8 @@ class AccessRequestedNotification extends Notification
                 ! $this->sent => 'Achtung: Die Mail mit dem Bestätigungslink ließ sich nicht verschicken. Bitte prüfe die Adresse und den Mailversand.',
                 default => 'Der Zugang gilt erst, wenn der Link in der Mail an diese Adresse geöffnet wurde. Bei einem Tippfehler einfach den QR-Code noch einmal scannen.',
             })
+            ->lineIf($this->kind === AccessCode::CHILD && ! $this->taken && $this->person->guardians()->doesntExist(),
+                'Für '.$this->person->name.' ist kein Elternteil mit E-Mail-Adresse eingetragen, openwehr kann die Eltern also nicht über den Zugang informieren. Bitte lass dir ihr Einverständnis selbst geben.')
             ->line('Kommt dir der Eintrag fremd vor, sperre dort das Blatt.')
             ->action('Zugänge ansehen', $this->kind === AccessCode::MEMBER ? MemberAccessPage::getUrl(panel: 'admin') : YouthAccessPage::getUrl(panel: 'admin'))
             ->salutation(app(OrganizationSettings::class)->salutation());

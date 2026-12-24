@@ -33,13 +33,15 @@ test('a new installation shows the open first steps on the admin dashboard', fun
     $this->get('/admin')->assertOk()->assertSee('Einrichtung')->assertSee('Name der Wehr')->assertSee('Backup melden');
 
     Livewire::test(SetupChecklistWidget::class)
-        ->assertSee('0 von 8 Schritten erledigt')
+        ->assertSee('0 von 9 Schritten erledigt')
         ->assertSee('(optional)');
 });
 
 test('the steps tick themselves and the widget disappears once all required ones are done', function () {
     Setting::set('org_name', 'Freiwillige Feuerwehr Musterstadt');
     app(OrganizationSettings::class)->saveLogo(base64_encode('logo'), 'image/png');
+    Setting::set('org_imprint_url', 'https://www.ff-musterstadt.de/impressum');
+    Setting::set('org_privacy_url', 'https://www.ff-musterstadt.de/datenschutz');
     config(['mail.default' => 'smtp']);
     MailLog::create(['sent_at' => now(), 'to' => 'hanna@example.com', 'subject' => 'Willkommen']);
     Group::create(['name' => 'Einsatzabteilung']);
@@ -49,13 +51,13 @@ test('the steps tick themselves and the widget disappears once all required ones
     Cache::forget('modules_active_keys');
     User::factory()->create(['name' => 'Hanna Hydrant'])->forceFill(['last_login_at' => now()])->save();
 
-    Livewire::test(SetupChecklistWidget::class)->assertSee('7 von 8 Schritten erledigt');
+    Livewire::test(SetupChecklistWidget::class)->assertSee('8 von 9 Schritten erledigt');
     expect(SetupChecklistWidget::canView())->toBeTrue();
 
     app(SystemStatus::class)->reportBackup('test');
 
     // DISPLAY_TOKEN is optional: without it the list is complete
-    expect(setupState())->toMatchArray(['name' => true, 'logo' => true, 'mail' => true, 'groups' => true, 'functions' => true,
+    expect(setupState())->toMatchArray(['name' => true, 'logo' => true, 'legal' => true, 'mail' => true, 'groups' => true, 'functions' => true,
         'modules' => true, 'invite' => true, 'backup' => true, 'display' => false])
         ->and(app(SetupChecklist::class)->complete())->toBeTrue()
         ->and(SetupChecklistWidget::canView())->toBeFalse();

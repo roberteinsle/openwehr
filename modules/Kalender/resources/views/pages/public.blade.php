@@ -27,5 +27,6 @@
     @empty
         <p class="empty">Zurzeit stehen keine öffentlichen Termine an.</p>
     @endforelse
+    @include('partials.legal-links')
 </body>
 </html>
