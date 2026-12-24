@@ -167,6 +167,8 @@ class Board extends Component
         try {
             $action();
         } catch (ValidationException $e) {
+            // The message of the input before must not stand next to the error
+            $this->flash = null;
             foreach ($e->errors() as $field => $messages) {
                 $this->addError($field, $messages[0]);
             }

@@ -360,3 +360,34 @@ test('Tragezeit by Einsatz, Übung, Belastungsübung and CSA in the pass and the
     $this->actingAs($this->hanna)->get(route('atemschutz.personnel-file'))->assertOk()
         ->assertSee('65 min Tragezeit 2027')->assertSee('Einsatz 30 min · Belastungsübung 20 min · mit CSA 15 min');
 });
+
+test('the board carries the notice about a lost connection only while the Überwachung runs', function () {
+    $team = startedTeam();
+    $board = Livewire::actingAs($this->watch)->test(Board::class, ['operation' => $team->operation])
+        ->assertSee('Keine Verbindung, es kommen keine Warnungen')->assertSeeHtml('wire:poll.5s')
+        ->assertSeeHtml('data-team="'.$team->id.'" data-team-name="'.$team->name.'"')->assertSeeHtml('running = true');
+
+    // Ended on another device: polling stops, so silence is no longer a loss
+    $this->m->recordPressures($this->watch, $team, $team->members->mapWithKeys(fn ($m) => [$m->id => 100])->all(), 'end');
+    $this->m->endOperation($this->watch, $team->operation->fresh());
+    $board->call('$refresh')->assertDontSee('Keine Verbindung, es kommen keine Warnungen')->assertDontSeeHtml('wire:poll.5s')->assertSeeHtml('running = false');
+});
+
+test('every input of a running Trupp has a name for the notice "Nicht gespeichert"', function () {
+    preg_match_all('/wire:click="(acknowledge|startTeam|removeTeam|withdraw|register|endOperation|record)\b/', file_get_contents(base_path('modules/Atemschutz/resources/views/livewire/board.blade.php')), $found);
+    $script = file_get_contents(resource_path('js/atemschutz-board.js'));
+
+    expect($found[1])->toHaveCount(9);
+    foreach (array_diff(array_unique($found[1]), ['record']) as $action) {
+        expect($script)->toContain("    {$action}: '");
+    }
+});
+
+test('a refused input does not keep the success message of the one before', function () {
+    $team = startedTeam();
+    $member = $team->members->first()->id;
+
+    Livewire::actingAs($this->watch)->test(Board::class, ['operation' => $team->operation])
+        ->set("pressures.{$team->id}.{$member}", '260')->call('record', $team->id, 'check')->assertSet('flash', 'Druck eingetragen.')
+        ->call('record', $team->id, 'check')->assertHasErrors('pressures.'.$team->id)->assertSet('flash', null);
+});
