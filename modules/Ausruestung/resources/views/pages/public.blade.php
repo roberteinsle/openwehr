@@ -36,6 +36,7 @@
             </dl>
         </div>
         <p class="muted" style="margin-top:1rem">Mehr Details, Schaden melden oder ausleihen: <a href="{{ route('ausruestung.show', $equipment) }}">in openwehr anmelden</a>.</p>
+    @include('partials.legal-links')
     </main>
 </body>
 </html>

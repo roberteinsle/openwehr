@@ -235,7 +235,7 @@ Es gibt **einen** Admin-Bereich für alle. Was man darin sieht, hängt von der R
   - **Üben mit (Gäste)** listet alle Gäste mit „Beenden“, **Geburtsdatum fehlt** die Mitglieder der Jugendabteilungen ohne Geburtsdatum (ohne Alter erscheinen sie nirgends).
 - **Funktionen:** Was jemand macht, zum Beispiel Jugendwart, getrennt von der Abteilung (die Jugendfeuerwehr ist eine Abteilung, der Jugendwart eine Funktion). Jede Funktion kann Unterfunktionen haben (zwei Ebenen); beides ist sortierbar. Das Löschen einer Funktion entfernt sie samt Unterfunktionen bei allen Mitgliedern.
 - **Export und Import (Abteilungen, Funktionen):** Oben auf beiden Listen. „Exportieren“ lädt eine CSV für Excel (UTF-8, Semikolon): Abteilung;Reihenfolge;Mitglieder bzw. Funktion;Unterfunktion;Reihenfolge;Mitglieder – eine Zeile je Funktion und je Unterfunktion, Mitglieder als E-Mail-Adressen. „Importieren“ nimmt so eine Datei (auch mit Komma getrennt): Vorhandene Einträge werden über den Namen erkannt (ohne Groß-/Kleinschreibung) und ihre Reihenfolge aktualisiert, neue angelegt, Unterfunktionen unter ihrer Funktion; gelöscht wird nichts. Mit „Mitglieder zuordnen“ werden die Kameraden über die E-Mail-Adresse hinzugefügt (niemand wird entfernt); unbekannte Adressen stehen in der Meldung. Eine Datei mit anderen Spalten wird abgelehnt.
-- **Einstellungen** (`/admin/einstellungen`): Wehrname, Kurzname, Mail-Signatur, **Bundesland** (bestimmt die Dienstgrade, siehe unten, und ob Adressen in Deutschland oder Österreich gesucht werden), Code-Präfix der Kleiderkammer und Logo (PNG, JPEG, WebP oder SVG bis 2 MB, in der Datenbank gespeichert; ein SVG wird so ausgeliefert, dass darin enthaltene Skripte nicht laufen; in der blauen Leiste, auf den Monitoren und im Dienstausweis erscheint es in seinen eigenen Farben, nur das openwehr-Logo ohne eigenes Logo wird dort weiß dargestellt); darunter die **Dienste**: API-Schlüssel für Google Maps und für OpenRouter sowie das KI-Modell, das über OpenRouter genutzt wird (Liste von OpenRouter, nach Namen sortiert). Die Schlüssel werden verschlüsselt gespeichert und nach dem Speichern nicht mehr angezeigt; leer lassen behält den gespeicherten, ein Schalter entfernt ihn. „Google Maps testen“ und „OpenRouter testen“ prüfen den eingegebenen oder gespeicherten Schlüssel. Der Google-Schlüssel ist freiwillig und dient nur der Adresssuche, siehe [Karten einrichten](#karten-einrichten); den OpenRouter-Schlüssel nutzt noch keine Funktion.
+- **Einstellungen** (`/admin/einstellungen`): Wehrname, Kurzname, Mail-Signatur, **Bundesland** (bestimmt die Dienstgrade, siehe unten, und ob Adressen in Deutschland oder Österreich gesucht werden), **Impressum und Datenschutz** (zwei Adressen, die als Links auf der Anmeldeseite, unter jeder Seite, im Eltern-Bereich, auf den Seiten hinter einem Zugangsblatt, unter dem öffentlichen Kalender und auf den übrigen Seiten ohne Anmeldung stehen), Code-Präfix der Kleiderkammer und Logo (PNG, JPEG, WebP oder SVG bis 2 MB, in der Datenbank gespeichert; ein SVG wird so ausgeliefert, dass darin enthaltene Skripte nicht laufen; in der blauen Leiste, auf den Monitoren und im Dienstausweis erscheint es in seinen eigenen Farben, nur das openwehr-Logo ohne eigenes Logo wird dort weiß dargestellt); darunter die **Dienste**: API-Schlüssel für Google Maps und für OpenRouter sowie das KI-Modell, das über OpenRouter genutzt wird (Liste von OpenRouter, nach Namen sortiert). Die Schlüssel werden verschlüsselt gespeichert und nach dem Speichern nicht mehr angezeigt; leer lassen behält den gespeicherten, ein Schalter entfernt ihn. „Google Maps testen“ und „OpenRouter testen“ prüfen den eingegebenen oder gespeicherten Schlüssel. Der Google-Schlüssel ist freiwillig und dient nur der Adresssuche, siehe [Karten einrichten](#karten-einrichten); den OpenRouter-Schlüssel nutzt noch keine Funktion.
 - **Bundesland und Dienstgrade** (unter Einstellungen): Jedes Bundesland hat eine eigene Dienstgrad-Liste in männlicher und weiblicher Form, aufsteigend; die Auswahl zeigt die Liste und ihre Quelle. Solange nichts gewählt ist, gilt Schleswig-Holstein. Quellen: Baden-Württemberg VwV Feuerwehrbekleidung und Dienstgrade (2022), Bayern Bekanntmachung Dienstgrad- und Funktionsabzeichen (2021), Brandenburg Dienstgradverordnung (GVBl. II 79/2024), Hessen HFDV, Mecklenburg-Vorpommern FwLDAVO (2019), Niedersachsen FwVO Anlage 2, Nordrhein-Westfalen VOFF Anlage 1, Rheinland-Pfalz Feuerwehrverordnung Anlage 3, Sachsen SächsFwVO Anlage 1, Sachsen-Anhalt LVO-FF, Schleswig-Holstein Organisationserlass Feuerwehren, Thüringen ThürFwOrgVO Anlage 5. Mit „(bitte prüfen)“ markiert sind Listen, deren amtliche Quelle nicht im Original gelesen werden konnte: Baden-Württemberg (Reihenfolge), Berlin, Bremen, Hamburg und Saarland – Hinweise auf Fehler gern als Issue. Für **Österreich** gibt es je eine Liste für Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Steiermark, Tirol und Vorarlberg (in der Auswahl „Österreich: …“; Wien fehlt, weil keine Quelle für die Freiwilligen Feuerwehren gefunden wurde). Sie enthalten neben der Hauptreihe (Probefeuerwehrmann bis Landesbranddirektor) auch die Dienstgrade von Verwaltungs- und Fachdienst sowie Sonderdienstgrade wie Feuerwehrarzt, Feuerwehrkurat oder Sachbearbeiter, soweit das Land sie führt. „Eine Stufe höher“ bleibt beim Befördern in derselben Reihe; Sonderdienstgrade und der Wechsel in eine andere Reihe werden ausdrücklich gewählt. Der Probefeuerwehrmann zählt als Anwärter. Quellen: Niederösterreich Dienstgradtafel des Landesfeuerwehrverbands (Dienstanweisung 3.6.2, 2020), Oberösterreich Bekleidungsordnung (2024), Salzburg Feuerwehrverordnung §§ 6 und 7, Tirol Richtlinie Dienstgrade und Funktionsabzeichen (V02_24); Burgenland, Kärnten, Steiermark und Vorarlberg sind mit „(bitte prüfen)“ markiert, weil die gelesene Quelle alt, undatiert oder nicht amtlich ist. Die meisten österreichischen Quellen nennen nur die männliche Form; die weiblichen Formen folgen dem Muster der oberösterreichischen Dienstgradtafel. Funktionen wie Wehrführer, Gemeinde- oder Kreisbrandmeister stehen nur dort in der Liste, wo das Land sie als Dienstgrad führt. Ein Wechsel ändert keine gespeicherten Dienstgrade: Steht ein Dienstgrad nicht in der neuen Liste, bleibt er als „(bisher)“ wählbar, bis jemand einen neuen wählt; beim Befördern wird so ein Kamerad übersprungen und genannt. Anwärter (z. B. Feuerwehrmann-Anwärter, Feuerwehranwärterin, Feuerwehrfrau im Praktikum) erkennt openwehr in jeder Liste.
 - **Wachen-Monitor** (`/admin/wachen-monitor`, nur Admins, im Menü direkt nach „Einstellungen“): Link für den Bildschirm in der Wache und was er zeigt – siehe [Wachen-Monitor](#wachen-monitor)
 - **DIVERA-Webhook** (`/admin/divera-webhook`, nur Admins, zwischen „Wachen-Monitor“ und „Feedback“): Adresse für DIVERA 24/7, Alarmanzeige auf dem Wachen-Monitor, Test-Alarm – siehe [DIVERA-Webhook](#divera-webhook).
@@ -246,7 +246,7 @@ Es gibt **einen** Admin-Bereich für alle. Was man darin sieht, hängt von der R
   - **Drucken:** „Alle Blätter drucken“ erzeugt ein PDF mit **einer A4-Seite je Kind**, „Auswahl drucken“ nur die Kinder, bei denen weder Kind noch Eltern sich je angemeldet haben, oder (bei mehreren) nur eine Jugendabteilung. Ein Blatt bekommen aktive Mitglieder der Jugendabteilungen unter 18 (ohne Geburtsdatum auch), nicht Admins, Betreuer und Jugendwarte. Oben links steht das Logo der Wehr (Admin → Einstellungen), rechts das von openwehr, darunter die Anleitung und zwei QR-Codes: **„Für dich“** (das Kind) und **„Für Eltern“**, jeweils mit dem, was man damit machen kann (nur eingeschaltete Module). Unten steht für iPhone und Android, wie openwehr auf den Startbildschirm kommt und wie man Push einschaltet (Push gibt es nur im Zugang des Kindes, Eltern bekommen Neues per E-Mail).
   - **Suchen und filtern:** Über der Liste suchst du nach dem Namen oder der E-Mail-Adresse von Kind oder Eltern, auch nach Adressen, die noch auf die Bestätigung warten. Der Filter nach dem Stand zeigt zum Beispiel nur Kinder, deren Eltern sich noch nie angemeldet haben, oder nur die, bei denen Kind und Eltern fertig sind; bei mehreren Jugendabteilungen kommt ein Filter nach Abteilung dazu. Suche und Filter ändern nur die Liste, nicht was „Alle Blätter drucken“ und „Auswahl drucken“ erzeugen.
   - **Support-Kontakt:** Über den Knopf „Support-Kontakt“ trägst du ein, wer bei Fragen hilft (Name, bis zu zwei E-Mail-Adressen, Telefon, WhatsApp-Nummer, eigene Einleitung; alles freiwillig). Damit bekommt jedes Blatt eine **zweite Seite „Hilfe und Support für Eltern“** mit den Kontaktdaten, was in eine Fehlermeldung gehört und was man zuerst selbst probieren kann. Beidseitig gedruckt hat jedes Kind genau einen Bogen. Aus der WhatsApp-Nummer wird ein QR-Code, der den Chat öffnet. Nummern ohne Ländervorwahl gelten als deutsche. Ohne E-Mail-Adresse, Telefon und WhatsApp entfällt die zweite Seite; druck dann einseitig, sonst teilen sich zwei Kinder einen Bogen.
-  - **Ablauf:** QR-Code scannen, die eigene E-Mail-Adresse zweimal eintippen (Eltern auch ihren Namen, Kinder bestätigen das Einverständnis der Eltern), in der E-Mail auf „Bestätigen und anmelden“ tippen. **Erst dieser Klick speichert die Adresse** – beim Kind als Login, bei Eltern als Erziehungsberechtigte(r) des Kindes – und meldet an. Der Link gilt 48 Stunden und einmal.
+  - **Ablauf:** QR-Code scannen, die eigene E-Mail-Adresse zweimal eintippen (Eltern auch ihren Namen, Kinder bestätigen das Einverständnis der Eltern), in der E-Mail auf „Bestätigen und anmelden“ tippen. **Erst dieser Klick speichert die Adresse** – beim Kind als Login, bei Eltern als Erziehungsberechtigte(r) des Kindes – und meldet an. Der Link gilt 48 Stunden und einmal. **Eltern erfahren davon:** Richtet ein Kind seinen eigenen Zugang ein, bekommen alle beim Kind eingetragenen Erziehungsberechtigten mit E-Mail-Adresse eine Mail und können widersprechen, denn der Haken des Kindes allein ist kein Nachweis. Ist noch kein Elternteil eingetragen, steht das in der Mail an die Admins; dann bitte das Einverständnis selbst einholen.
   - **Vertippt?** Einfach noch einmal scannen und neu eintragen: Der Code lässt sich beliebig oft öffnen, der Link an die falsche Adresse gilt dann nicht mehr. Je Blatt und Code gehen höchstens 10 Mails pro Stunde raus, je Adresse 5; pro IP gibt es keine enge Grenze, weil am Elternabend alle im selben WLAN sind.
   - **Kind, Eltern oder beide:** Ohne eigene E-Mail-Adresse oder wenn das Kind keinen Zugang haben soll, reicht der Eltern-Code. Über ihn tragen sich bis zu vier Erziehungsberechtigte ein; Geschwister erscheinen zusammen, wenn die Eltern bei jedem Kind dieselbe Adresse nehmen. Kameraden, die selbst Eltern sind, werden eingetragen und melden sich wie gewohnt an.
   - **Mail an die Admins:** Bei jeder eingetragenen Adresse bekommen alle Admins eine Mail (auch Glocke und Push) mit Kind, Adresse und gegebenenfalls der ersetzten, nie bestätigten Adresse. Die Seite zeigt je Kind, wer eingerichtet ist und welche Adresse noch auf die Bestätigung wartet.
@@ -1070,8 +1070,9 @@ Jetzt **Deploy** klicken. Coolify lädt das Image, die App legt beim ersten Star
 2. Oben rechts **Admin** → **Einstellungen**: Name und Kurzname der Wehr, Mail-Signatur und **Logo** hochladen.
 3. **Kameraden** anlegen (oder per Import), dazu **Abteilungen** und **Funktionen**. Wer die Funktion „Vorstand“ (oder eine Unterfunktion davon) hat, gehört zum Vorstand.
 4. **Module:** die gewünschten Module einschalten und über „x Kameraden“ freigeben oder „Neue Kameraden automatisch freischalten“ aktivieren. Rollen (z. B. Entscheider, Kassenwart) dort vergeben.
-5. Im **Admin-Dashboard** unter „Verbindungen“ prüfen, ob der Mailversand funktioniert.
-6. Den Kameraden die Adresse schicken. Sie melden sich selbst mit ihrer E-Mail-Adresse an.
+5. **Impressum und Datenschutz** unter Admin → Einstellungen verlinken, siehe [Datenschutz für Betreiber](#datenschutz-für-betreiber).
+6. Im **Admin-Dashboard** unter „Verbindungen“ prüfen, ob der Mailversand funktioniert.
+7. Den Kameraden die Adresse schicken. Sie melden sich selbst mit ihrer E-Mail-Adresse an.
 
 Die Liste **Einrichtung** oben im Admin-Dashboard zeigt, welche dieser Schritte noch fehlen, und hakt sie selbst ab.
 
@@ -1418,6 +1419,69 @@ Der Schlüssel wird verschlüsselt gespeichert und nie an den Browser geschickt.
 ### Datenschutz
 
 Die Kartenbilder lädt der Browser direkt bei OpenStreetMap; dabei wird die IP-Adresse des Geräts übertragen. Bei der Adresssuche schickt der Server die Adresse an OpenStreetMap (Alarm ohne Koordinaten) oder, mit Schlüssel, an Google. Nehmt das in eure Datenschutzhinweise auf.
+
+## Datenschutz für Betreiber
+
+Jede Wehr betreibt ihr openwehr selbst und ist damit für die Daten darin verantwortlich, bei einer Gemeindefeuerwehr in der Regel die **Gemeinde** als Träger. openwehr liefert die Werkzeuge, die Pflichten bleiben beim Betreiber. Diese Liste ist eine Hilfe und **keine Rechtsberatung**; stimmt sie mit der oder dem Datenschutzbeauftragten der Gemeinde ab, am besten vor dem Start.
+
+### Vor dem Start
+
+- [ ] **Verantwortlichen klären:** Gemeinde oder Verein? Die Gemeinde und ihre(n) Datenschutzbeauftragte(n) einbeziehen.
+- [ ] **Datenschutzhinweise** (Art. 13 DSGVO) veröffentlichen, die auch diese App beschreiben, und zusammen mit dem **Impressum** unter Admin → Einstellungen verlinken. Vorlage siehe unten.
+- [ ] **Vertrag zur Auftragsverarbeitung** (Art. 28 DSGVO) mit dem Server-Anbieter, dem Mail-Anbieter, dem Anbieter der Backups und, falls genutzt, mit Cloudflare.
+- [ ] **Verzeichnis der Verarbeitungstätigkeiten** (Art. 30 DSGVO) um die App ergänzen.
+- [ ] **Datenschutz-Folgenabschätzung** (Art. 35 DSGVO) prüfen, vor allem mit den Modulen Verbandbuch, Expositionen, Atemschutz und Anmeldungen, weil dort Gesundheitsdaten stehen.
+- [ ] **Nur einschalten, was gebraucht wird:** Module, Rollen und freiwillige Felder (Geburtsdatum, Anschrift, Telefon) sparsam vergeben.
+- [ ] **Barrierefreiheit:** Für Webseiten und Apps öffentlicher Stellen gelten Vorgaben des Bundeslands. Fragt die Gemeinde, ob eure Instanz darunter fällt.
+
+### Kinder und Jugendliche
+
+- Für die Mitgliederverwaltung ist meist die Mitgliedschaft oder das Feuerwehrgesetz des Landes die Grundlage, nicht eine Einwilligung. Alles Freiwillige, zum Beispiel ein eigener Zugang des Kindes oder Fotos, gehört in die Hand der Eltern.
+- **Eigener Zugang:** Lasst euch das Einverständnis der Eltern geben, am einfachsten auf dem Aufnahmeantrag oder am Elternabend. Das Kind bestätigt es beim Einrichten nur selbst; die eingetragenen Eltern bekommen dann eine Mail.
+- **Fotos:** Die Fotoerlaubnis in einer Anmeldung gilt nur für diese Veranstaltung. Sie muss freiwillig sein: Auch wer „Nein“ sagt, darf mitfahren.
+- **Gesundheitsangaben** nur abfragen, wenn die Betreuer sie brauchen, und als „Gesundheit“ markieren. Dann werden sie verschlüsselt und nach der Fahrt gelöscht.
+- **Volljährig oder ausgetreten:** Erziehungsberechtigte beim Kind entfernen, sobald sie nicht mehr gebraucht werden.
+
+### Im Betrieb
+
+- **Auskunft** (Art. 15 DSGVO): Admin → Kameraden → „Datenauskunft“.
+- **Löschen** (Art. 17 DSGVO): „Löschen“ oder „Löschen mit Übertragung“. „Ausgetreten“ sperrt nur den Zugang, die Daten bleiben. Legt fest, wann Ausgetretene gelöscht werden, und geht die Liste einmal im Jahr durch; openwehr löscht sie nicht von selbst. Verbandbuch (10 Jahre) und Expositionen (40 Jahre) haben eigene Fristen.
+- **Anmeldungen** mit Erklärungen und Unterschriften löschen, wenn sie als Nachweis nicht mehr nötig sind.
+- **Datenpanne** (Art. 33 DSGVO): Verlust oder fremder Zugriff muss der Aufsichtsbehörde in der Regel binnen 72 Stunden gemeldet werden. Zuerst die Gemeinde informieren.
+
+### Wohin Daten gehen
+
+| Dienst | Wann | Was |
+|---|---|---|
+| Server, Backup und Mail | immer | alle Daten bzw. der Inhalt der Mails |
+| Push-Dienste (Apple, Google, Mozilla, Microsoft) | wenn ein Kamerad Push einschaltet | verschlüsselte Nachricht und Geräteadresse |
+| OpenStreetMap | beim Öffnen einer Karte | IP-Adresse des Geräts und Kartenausschnitt |
+| OpenStreetMap (Nominatim) oder Google | Adresssuche, Alarm ohne Koordinaten | die gesuchte Adresse, vom Server aus |
+| DIVERA 24/7 | nur mit Webhook | openwehr empfängt Alarme, sendet nichts |
+
+Cookies setzt openwehr nur für Sitzung und Anmeldung. Ein Cookie-Banner ist dafür nicht nötig, Statistik- oder Werbedienste gibt es nicht.
+
+### Vorlage für die Datenschutzhinweise
+
+Zum Kopieren auf die Webseite der Wehr oder Gemeinde. Die Angaben in eckigen Klammern ersetzen, nicht genutzte Teile streichen und prüfen lassen.
+
+> **Datenschutzhinweise für die App der [FF Musterstadt]**
+>
+> **Verantwortlich:** [Gemeinde Musterstadt, Anschrift, E-Mail]. Datenschutzbeauftragte(r): [Name oder Stelle, Kontakt].
+>
+> **Wozu:** Wir organisieren mit der App openwehr den Dienst der Feuerwehr: Mitglieder, Termine, Ausbildung, Fahrzeuge, Ausrüstung und [weitere genutzte Module].
+>
+> **Welche Daten:** Name, E-Mail-Adresse, Abteilung, Funktionen, Dienstgrad, Rückmeldungen zu Terminen, Lehrgänge, ausgegebene Ausrüstung und [weitere]. Bei Kindern und Jugendlichen zusätzlich Name und Kontaktdaten der Erziehungsberechtigten. Gesundheitsdaten nur, wo sie nötig sind: [Atemschutz-Tauglichkeit, Verbandbuch, Angaben zu Fahrten].
+>
+> **Rechtsgrundlage:** [Art. 6 Abs. 1 lit. c und e DSGVO mit dem Feuerwehrgesetz des Landes; im Verein Art. 6 Abs. 1 lit. b DSGVO]. Freiwillige Angaben, Fotos und der eigene Zugang von Kindern: Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), jederzeit widerrufbar. Gesundheitsdaten: [Art. 9 Abs. 2 DSGVO mit der passenden Vorschrift].
+>
+> **Wer sie sieht:** Mitglieder nur, was sie für den Dienst brauchen; Führungskräfte und Betreuer die Daten ihres Bereichs. Technische Dienstleister in unserem Auftrag: [Server, Mail, Backup]. Beim Öffnen einer Karte erhält OpenStreetMap die IP-Adresse des Geräts. Wer Push-Nachrichten einschaltet, erhält sie über den Dienst des Browser- oder Handyherstellers.
+>
+> **Wie lange:** für die Dauer der Mitgliedschaft und danach [Frist], soweit keine gesetzliche Aufbewahrung gilt. Gesundheitsangaben zu Fahrten werden [14] Tage nach dem Ende gelöscht.
+>
+> **Cookies:** nur die technisch nötigen für die Anmeldung.
+>
+> **Deine Rechte:** Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch, Datenübertragbarkeit und Widerruf einer Einwilligung; bei Kindern üben die Erziehungsberechtigten sie aus. Schreib an [E-Mail]. Beschweren kannst du dich bei [Datenschutz-Aufsichtsbehörde des Landes].
 
 ## Sicherheit
 

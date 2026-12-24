@@ -13,6 +13,8 @@
     /* Fire brigade colors */
     --color-fw-navy:       #1B2645;
     --color-fw-red:        #ED2F12;
+    /* text-fw-red only: the brand red is too light for small text on white (4.2:1, WCAG AA wants 4.5:1) */
+    --text-color-fw-red:   #C82408;
     --color-fw-red-dark:   #9B0103;
     --color-fw-white:      #FFFFFF;
     --color-fw-green:      #4CA662;

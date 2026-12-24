@@ -45,6 +45,10 @@ class OrganizationSettingsPage extends Page implements HasForms
 
     public string $org_code_prefix = '';
 
+    public ?string $org_imprint_url = null;
+
+    public ?string $org_privacy_url = null;
+
     /** Bundesland: decides the Dienstgrad list (FireRanks) */
     public ?string $org_state = null;
 
@@ -72,6 +76,8 @@ class OrganizationSettingsPage extends Page implements HasForms
             'org_salutation' => $org->salutation(),
             'org_code_prefix' => $org->codePrefix(),
             'org_state' => FireRanks::preset(),
+            'org_imprint_url' => $org->imprintUrl(),
+            'org_privacy_url' => $org->privacyUrl(),
         ]);
 
         // The saved keys are never sent to the browser, only the model
@@ -101,6 +107,27 @@ class OrganizationSettingsPage extends Page implements HasForms
                             ->placeholder('Deine Freiwillige Feuerwehr Musterstadt')
                             ->helperText('Schlusszeile in allen ausgehenden Mails.')
                             ->maxLength(200),
+                    ])
+                    ->columnSpanFull(),
+
+                Section::make('Impressum und Datenschutz')
+                    ->description('Stehen als Links auf der Anmeldeseite, im Eltern-Bereich, unter jeder Seite und auf den Seiten ohne Anmeldung. Welche Angaben die Datenschutzhinweise brauchen, steht im Handbuch unter „Datenschutz für Betreiber“.')
+                    ->schema([
+                        Forms\Components\TextInput::make('org_imprint_url')
+                            ->label('Adresse des Impressums')
+                            ->placeholder('https://www.ff-musterstadt.de/impressum')
+                            ->helperText('Meist das Impressum der Wehr oder der Gemeinde.')
+                            ->url()
+                            ->startsWith(['https://', 'http://'])
+                            ->maxLength(500),
+
+                        Forms\Components\TextInput::make('org_privacy_url')
+                            ->label('Adresse der Datenschutzhinweise')
+                            ->placeholder('https://www.ff-musterstadt.de/datenschutz-app')
+                            ->helperText('Eine Seite, die auch diese App beschreibt, nicht nur die Webseite.')
+                            ->url()
+                            ->startsWith(['https://', 'http://'])
+                            ->maxLength(500),
                     ])
                     ->columnSpanFull(),
 
@@ -164,6 +191,8 @@ class OrganizationSettingsPage extends Page implements HasForms
         Setting::set('org_short_name', $data['org_short_name'] ?: null);
         Setting::set('org_salutation', $data['org_salutation'] ?: null);
         Setting::set('org_code_prefix', $data['org_code_prefix'] ?: null);
+        Setting::set('org_imprint_url', $data['org_imprint_url'] ?: null);
+        Setting::set('org_privacy_url', $data['org_privacy_url'] ?: null);
         FireRanks::choose($data['org_state'] ?? null);
 
         $file = collect(is_array($data['logo'] ?? null) ? $data['logo'] : [$data['logo'] ?? null])

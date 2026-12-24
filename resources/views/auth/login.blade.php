@@ -19,6 +19,7 @@
             {{-- Eltern-Login: Erziehungsberechtigte sign in with the address stored at their child --}}
             <p class="mt-4 text-center text-xs text-gray-500">Eltern und Erziehungsberechtigte melden sich mit der E-Mail-Adresse an, die bei der Wehr für ihr Kind eingetragen ist.</p>
             @endunless
+            @include('partials.legal-links')
         </div>
     </div>
 </x-layouts.app>

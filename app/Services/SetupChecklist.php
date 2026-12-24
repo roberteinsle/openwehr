@@ -39,6 +39,8 @@ class SetupChecklist
                 Setting::get('org_name') !== null, OrganizationSettingsPage::getUrl()),
             $this->step('logo', 'Logo hochladen', 'Erscheint auf der Anmeldeseite, in Mails und auf dem Dienstausweis.',
                 $org->logoUpdatedAt() !== null, OrganizationSettingsPage::getUrl()),
+            $this->step('legal', 'Impressum und Datenschutz verlinken', 'Kameraden und Eltern müssen nachlesen können, welche Daten die Wehr verarbeitet. Muster im Handbuch unter „Datenschutz für Betreiber“.',
+                $org->privacyUrl() !== null && $org->imprintUrl() !== null, OrganizationSettingsPage::getUrl()),
             $this->step('mail', 'Mailversand eingerichtet', 'Erledigt, sobald die erste Mail wirklich verschickt wurde (nicht nur ins Log, MAIL_MAILER).',
                 ! in_array($mailer, ['log', 'array'], true) && MailLog::query()->exists(), Analytics::getUrl()),
             $this->step('groups', Terms::word('abteilungen').' anlegen', 'Z. B. „Einsatzabteilung“ und „Jugendfeuerwehr“.',

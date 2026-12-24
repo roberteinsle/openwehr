@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Notifications\AccessAddressTakenNotification;
 use App\Notifications\AccessConfirmNotification;
 use App\Notifications\AccessRequestedNotification;
+use App\Notifications\ChildAccessGuardianNotification;
 use App\Support\QrCode;
 use App\Support\SupportContact;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -408,7 +409,14 @@ class YouthAccess
         });
 
         app(ActivityRecorder::class)->record('youth_confirmed', User::class, $request->user_id,
-            $request->code->user->name.($request->code->isForParents() ? ' (Eltern-Zugang)' : ''));
+            $request->code->user->name.match ($request->code->kind) {
+                AccessCode::PARENT => ' (Eltern-Zugang)',
+                AccessCode::CHILD => ' (Kind hat das Einverständnis der Eltern bestätigt)',
+                default => '',
+            });
+        if ($request->code->kind === AccessCode::CHILD) {
+            defer(fn () => $this->tellGuardians($request->code->user));
+        }
 
         return $account ? $this->signIn($account, $http) : null;
     }
@@ -487,6 +495,18 @@ class YouthAccess
         }
         foreach (array_keys($limits) as $key) {
             RateLimiter::hit($key, 3600);
+        }
+    }
+
+    /** The child's tick is no proof, so the parents on file hear about the new login themselves */
+    private function tellGuardians(User $child): void
+    {
+        foreach ($child->guardians()->get()->unique(fn (Guardian $g) => mb_strtolower($g->email)) as $guardian) {
+            try {
+                $guardian->notify(new ChildAccessGuardianNotification($child));
+            } catch (Throwable $e) {
+                report($e);
+            }
         }
     }
 
