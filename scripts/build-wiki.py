@@ -84,7 +84,8 @@ for s in secs:
     for l in s['lines']:
         if l.startswith('### '):
             anchor[slug(l[4:])] = p + '#' + slug(l[4:])
-    if t not in ('Erste Schritte auf dem Handy', 'Startseite und Navigation', 'Installation', 'Konfiguration', 'Karten einrichten', 'Datenschutz für Betreiber', 'Sicherheit'):
+    if t not in ('Erste Schritte auf dem Handy', 'Startseite und Navigation', 'Installation', 'Konfiguration', 'Karten einrichten', 'Datenschutz für Betreiber', 'Sicherheit',
+                 'Bestand'):  # a core page, not a module: the list below is the module count people see
         modules.append(p)
 extra = []
 for t in about:
@@ -136,7 +137,7 @@ Weitere Infos: [[Über openwehr|Über-openwehr]] (Technik, Lizenz, Ideen) · [Re
 side = ['**[[Startseite|Home]]**', '', '💬 **[Forum](https://www.openwehr.de/forum)** – Fragen & Ideen', '', '**Einstieg**', '- [[Installation]]', '- [[Konfiguration]]', '- [[Karten einrichten|Karten-einrichten]]',
         '- [[Erste Schritte auf dem Handy|Erste-Schritte-auf-dem-Handy]]',
         '- [[Startseite und Navigation|Startseite-und-Navigation]]', '- [[Anmeldung und Profil|Anmeldung-und-Profil]]',
-        '- [[Admin-Bereich]]', '- [[Sicherheit]]', '', '**Module**', '- [[Fahrzeugbuchung]]'] \
+        '- [[Bestand]]', '- [[Admin-Bereich]]', '- [[Sicherheit]]', '', '**Module**', '- [[Fahrzeugbuchung]]'] \
     + [f'- [[{pages[p][0]}|{p}]]' for p in modules] + ['', '- [[Über openwehr|Über-openwehr]]']
 open(f'{out}/_Sidebar.md', 'w', encoding='utf-8').write('\n'.join(side) + '\n')
 open(f'{out}/_Footer.md', 'w', encoding='utf-8').write(
