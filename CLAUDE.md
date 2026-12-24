@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 openwehr (repo `roberteinsle/openwehr`, name always written in lowercase): a web app for volunteer fire brigades: a core plus modules that each Wehr switches on (PHP 8.5, Laravel 13, Livewire 4, Filament 5 admin, Tailwind 4 + Alpine + FullCalendar 6 via Vite, Pest 4). Licensed under AGPL-3.0. Besides the UI the README is German too. `HANDBUCH.md` documents every user-facing behaviour in detail and is the source of the GitHub wiki. Read it before changing booking or decision logic, and update it when behaviour changes. `README.md` is the short overview for newcomers (pitch, quick start, module table linking to the wiki): touch it only for new modules or changes to installation and the overall picture, never for details.
 
+Bei Arbeiten an der Oberfläche immer zuerst den Skill app-design-regeln laden. Er geht anderen Design-Skills vor.
+
 ## Deliberate deviations from the standards
 
 - **Documentation:** one `HANDBUCH.md` instead of `handbuch/<Seite>.md`; `scripts/build-wiki.py` splits it into wiki pages. Too many pages link into it to split it now.
