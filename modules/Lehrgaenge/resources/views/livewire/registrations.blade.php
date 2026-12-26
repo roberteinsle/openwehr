@@ -110,7 +110,7 @@
                                 <ul class="text-xs text-gray-600">@foreach($record->sessions as $session)<li>{{ $session->label() }}</li>@endforeach</ul>
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <button type="button" wire:click="complete({{ $record->id }})" wire:confirm="Lehrgang als bestanden eintragen?\n{{ $record->user->name }} hat „{{ $record->course->name }}“ erfolgreich besucht." data-confirm-button="Als bestanden eintragen" class="rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-700">Absolviert</button>
+                                <button type="button" wire:click="complete({{ $record->id }})" wire:confirm="Lehrgang als bestanden eintragen?\n{{ $record->user->name }} hat „{{ $record->course->name }}“ erfolgreich besucht." data-confirm-button="Als bestanden eintragen" class="rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-800">Absolviert</button>
                                 <button type="button" wire:click="editSessions({{ $record->id }})" class="text-sm text-fw-navy underline">Termine ändern</button>
                                 <button type="button" wire:click="startReject({{ $record->id }})" class="text-sm text-gray-500 underline">Ablehnen</button>
                             </div>

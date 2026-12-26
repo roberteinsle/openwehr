@@ -18,7 +18,7 @@
                 </div>
                 <div class="flex flex-wrap gap-2">
                     @if($plan->signupOpen())
-                        <a href="{{ route('schichtplan.signup', $plan) }}" class="inline-flex items-center rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-700">Eintragen</a>
+                        <a href="{{ route('schichtplan.signup', $plan) }}" class="inline-flex items-center rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-800">Eintragen</a>
                     @endif
                     <a href="{{ route('schichtplan.print', $plan) }}" target="_blank" rel="noopener" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Druckansicht</a>
                     <a href="{{ route('schichtplan.csv', $plan) }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">CSV</a>

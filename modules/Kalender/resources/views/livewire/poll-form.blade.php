@@ -44,8 +44,7 @@
             @if($functions->isNotEmpty())
                 <div class="mt-1 border-t border-gray-100 pt-2">@include('partials.function-picker', ['model' => 'functionIds', 'label' => 'Funktionen'])</div>
             @endif
-            <select multiple size="4" wire:model="inviteeIds" class="mt-2 {{ $input }}" aria-label="Einzelne Kameraden">@foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-            <p class="mt-1 text-xs text-gray-500">Einzelne Kameraden zusätzlich (mehrere mit Strg/Cmd).</p>
+            <div class="mt-2">@include('partials.people-picker', ['model' => 'inviteeIds', 'people' => $people, 'label' => 'Einzelne Kameraden (zusätzlich)'])</div>
         </div>
         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="notify" class="rounded"> Kameraden per E-Mail einladen</label>
         <button type="submit" class="inline-flex items-center rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-fw-red-dark">Abfrage starten</button>

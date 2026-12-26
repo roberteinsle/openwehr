@@ -17,12 +17,7 @@
     </div>
     @error('due_on')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
     @error('occasion')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-    <label class="block text-sm text-gray-700">Zuständig
-        <select multiple size="8" wire:model="form.user_ids" class="{{ $input }}">
-            @foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-        </select>
-        <span class="mt-1 block text-xs text-gray-500">Eine oder mehrere Personen, mehrere mit Strg/Cmd. Sie bekommen Glocke, Push und Mail; jede Person meldet ihren Teil als erledigt.</span>
-    </label>
+    @include('partials.people-picker', ['model' => 'form.user_ids', 'people' => $people, 'label' => 'Zuständig', 'hint' => 'Eine oder mehrere Personen. Sie bekommen Glocke, Push und Mail; jede Person meldet ihren Teil als erledigt.'])
     @error('user_ids')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
     <div class="flex gap-2">
         <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white">Speichern</button>

@@ -67,7 +67,7 @@
             <textarea wire:model="comment" rows="2" maxlength="1000" placeholder="Kommentar (bei Ablehnung Pflicht)" class="{{ $input }}"></textarea>
             @error('comment')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             <div class="flex flex-wrap gap-2">
-                <button type="button" wire:click="approve" class="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700">Genehmigen</button>
+                <button type="button" wire:click="approve" class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Genehmigen</button>
                 <button type="button" wire:click="reject" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Ablehnen</button>
             </div>
         </section>

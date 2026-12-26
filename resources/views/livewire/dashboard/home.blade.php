@@ -2,6 +2,8 @@
     {{-- Until the app is on the home screen (and push on in it) --}}
     <livewire:dashboard.install-app />
 
+    @if(session()->has(\App\Support\WelcomeSteps::SESSION_KEY))@include('partials.welcome-hint')@endif
+
     {{-- Full-width cards from the modules on top, e.g. the notices --}}
     @foreach($topCards as $card){!! $card !!}@endforeach
 

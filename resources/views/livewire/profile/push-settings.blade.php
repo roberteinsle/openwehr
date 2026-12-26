@@ -1,4 +1,4 @@
-<div class="space-y-3 rounded-2xl border border-gray-200 bg-white p-5" x-data="pushSettings(@js($publicKey))">
+<div id="push" class="scroll-mt-24 space-y-3 rounded-2xl border border-gray-200 bg-white p-5" x-data="pushSettings(@js($publicKey))">
     <div class="flex items-start justify-between gap-3">
         <div>
             <p class="text-sm font-semibold text-gray-900">Push-Benachrichtigungen</p>

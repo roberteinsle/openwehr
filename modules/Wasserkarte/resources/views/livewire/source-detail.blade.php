@@ -43,7 +43,7 @@
                 @if($d->photo)<a href="{{ route('wasserkarte.defect.photo', $d) }}" target="_blank" class="text-xs text-fw-navy underline">Foto</a>@endif
                 @if($d->isOpen())
                     @if($canManage)
-                        <div class="mt-1 flex flex-wrap gap-2"><input type="text" wire:model="resolution" maxlength="500" placeholder="Was wurde gemacht?" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"><button type="button" wire:click="resolveDefect({{ $d->id }})" class="rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white">Behoben</button></div>
+                        <div class="mt-1 flex flex-wrap gap-2"><input type="text" wire:model="resolution" maxlength="500" placeholder="Was wurde gemacht?" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"><button type="button" wire:click="resolveDefect({{ $d->id }})" class="rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white">Behoben</button></div>
                     @endif
                 @else
                     <p class="text-xs text-green-700">Behoben {{ $d->resolved_at->setTimezone('Europe/Berlin')->format('d.m.Y') }} ({{ $d->resolver?->name }}){{ $d->resolution ? ': '.$d->resolution : '' }}</p>

@@ -64,10 +64,7 @@
                 </details>
             @endif
             <details class="text-sm text-gray-700" @if($userIds !== []) open @endif><summary class="cursor-pointer text-gray-600">Einzelne Kameraden (z. B. Wettkampfgruppe)</summary>
-                <select multiple size="6" wire:model="userIds" class="mt-1 {{ $input }}">
-                    @foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-                </select>
-                <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd.</p>
+                <div class="mt-2">@include('partials.people-picker', ['model' => 'userIds', 'people' => $people, 'name' => 'Einzelne Kameraden'])</div>
             </details>
             @include('partials.qualification-fields', ['model' => 'qualifications', 'selected' => $qualifications])
         </div>

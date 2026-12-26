@@ -72,13 +72,7 @@
 
         @include('partials.function-picker', ['model' => 'functionIds', 'label' => 'Für Funktionen (zusätzlich)', 'hint' => 'Eine Funktion umfasst ihre Unterfunktionen.'])
 
-        <div>
-            <label for="kal-invitees" class="block text-sm font-medium text-gray-700 mb-1">Einzelne Kameraden einladen (zusätzlich)</label>
-            <select id="kal-invitees" multiple size="5" wire:model="inviteeIds" class="{{ $input }}">
-                @foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-            </select>
-            <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd. Ohne @term('abteilungen'), Funktionen und Einladungen gilt der Termin für alle.</p>
-        </div>
+        @include('partials.people-picker', ['model' => 'inviteeIds', 'people' => $people, 'label' => 'Einzelne Kameraden einladen (zusätzlich)', 'hint' => 'Ohne '.\App\Support\Terms::word('abteilungen').', Funktionen und Einladungen gilt der Termin für alle.'])
 
         @include('partials.qualification-fields', ['model' => 'qualifications', 'selected' => $qualifications])
 

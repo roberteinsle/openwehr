@@ -74,7 +74,7 @@
                     <span><strong>{{ $swap->requester->name }}</strong> ({{ $swap->service->dateLabel() }}) ⇄ <strong>{{ $swap->targetUser->name }}</strong> ({{ $swap->targetService->dateLabel() }}) – wartet auf {{ $swap->targetUser->name }}</span>
                     <span class="flex flex-wrap gap-2">
                         @if($swap->target_user_id === auth()->id())
-                            <button type="button" wire:click="answerSwap({{ $swap->id }}, true)" class="rounded-lg bg-green-600 px-3 py-1.5 font-semibold text-white hover:bg-green-700">Zustimmen</button>
+                            <button type="button" wire:click="answerSwap({{ $swap->id }}, true)" class="rounded-lg bg-green-700 px-3 py-1.5 font-semibold text-white hover:bg-green-800">Zustimmen</button>
                             <button type="button" wire:click="answerSwap({{ $swap->id }}, false)" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 font-semibold text-gray-700">Ablehnen</button>
                         @elseif($swap->requester_id === auth()->id())
                             <button type="button" wire:click="withdrawSwap({{ $swap->id }})" class="text-gray-600 underline">Zurückziehen</button>

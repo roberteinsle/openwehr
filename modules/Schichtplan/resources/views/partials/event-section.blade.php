@@ -21,7 +21,7 @@
                 </div>
                 <div class="flex gap-2">
                     @if($plan->signupOpen() && \Modules\Schichtplan\src\Services\SignupService::mayJoin($user, $plan))
-                        <a href="{{ route('schichtplan.signup', $plan) }}" class="inline-flex items-center rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-700">Helfer eintragen</a>
+                        <a href="{{ route('schichtplan.signup', $plan) }}" class="inline-flex items-center rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-green-800">Helfer eintragen</a>
                     @endif
                     <a href="{{ $plan->isPublished() ? route('schichtplan.show', $plan) : route('schichtplan.edit', $plan) }}" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Plan öffnen</a>
                 </div>
