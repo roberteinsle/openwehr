@@ -12,6 +12,7 @@ use Livewire\Livewire;
 use Modules\Einsatzbericht\src\Services\ReportService;
 use Modules\Fahrtenbuch\src\Livewire\FuelForm;
 use Modules\Fahrtenbuch\src\Livewire\TripForm;
+use Modules\Fahrtenbuch\src\Livewire\VehicleLog;
 use Modules\Fahrtenbuch\src\Models\Fueling;
 use Modules\Fahrtenbuch\src\Models\Trip;
 use Modules\Fahrtenbuch\src\Notifications\OpenTripNotification;
@@ -172,4 +173,21 @@ test('open trips: reminder after hours, start page card, overview and the Fahrze
     $this->actingAs($this->hanna)->get(route('fahrtenbuch.index'))->assertOk()->assertSee('Du bist mit MTW unterwegs')->assertSee('Unterwegs: Hanna Hydrant')->assertDontSee('Kiosk');
     $this->actingAs($this->hanna)->get(route('fahrzeuge.show', $this->mtw))->assertOk()->assertSee('Fahrtenbuch '.now('Europe/Berlin')->year)->assertSee('1 Fahrten');
     expect($trip->fresh()->reminded_at)->not->toBeNull();
+});
+
+test('the vehicle page shows the Kilometerstand and opens each trip from the phone list', function () {
+    $this->actingAs($this->hanna)->get(route('fahrtenbuch.vehicle', $this->hlf))->assertOk()->assertSee('Noch nicht eingetragen')->assertSee('Keine Fahrten in');
+
+    $voided = $this->l->record($this->hanna, tripData(['started_at' => now('Europe/Berlin')->subHours(3)->format('Y-m-d\TH:i'), 'ended_at' => now('Europe/Berlin')->subHours(2)->format('Y-m-d\TH:i'), 'end_km' => 48250, 'destination' => 'Kreisstadt']));
+    $this->l->void($this->wart, $voided, 'doppelt eingetragen');
+    $open = $this->l->start($this->hanna, tripData(['start_km' => 48260]));
+
+    Livewire::actingAs($this->hanna)->test(VehicleLog::class, ['vehicle' => $this->mtw, 'year' => $open->started_at->setTimezone('Europe/Berlin')->year])
+        ->assertSeeInOrder(['Kilometerstand', '48.260', 'Fahrt beenden'])
+        ->assertSee(route('fahrtenbuch.trip', ['fahrt' => $open->id]))
+        ->assertSee('Dienstfahrt: Schläuche zur Prüfung');
+
+    // A cancelled trip says so in words, not only by its strike-through
+    Livewire::actingAs($this->hanna)->test(VehicleLog::class, ['vehicle' => $this->mtw, 'year' => $voided->started_at->setTimezone('Europe/Berlin')->year])
+        ->assertSee('Storniert: doppelt eingetragen');
 });
