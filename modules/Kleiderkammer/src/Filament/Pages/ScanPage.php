@@ -5,6 +5,7 @@ namespace Modules\Kleiderkammer\src\Filament\Pages;
 use App\Enums\MemberStatus;
 use App\Models\User;
 use App\Services\ScanRegistry;
+use App\Support\ScanCode;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
@@ -98,7 +99,7 @@ class ScanPage extends Page
     /** A code from the camera: a piece is shown here, codes of other modules open their page */
     public function open(string $code): void
     {
-        $code = mb_substr(trim($code), 0, 200);
+        $code = ScanCode::fromLabel($code);
         if ($code === '') {
             return;
         }

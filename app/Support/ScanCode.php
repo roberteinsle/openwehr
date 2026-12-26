@@ -26,4 +26,12 @@ class ScanCode
 
         return $matches->count() === 1 ? $matches->first() : null;
     }
+
+    /** Our QR labels hold the whole /i/{code} address, which a hand scanner types into the field; barcodes only the code */
+    public static function fromLabel(string $text): string
+    {
+        $code = preg_match('~/i/([^/?#]+)~', $text, $match) ? rawurldecode($match[1]) : $text;
+
+        return mb_substr(trim(mb_scrub($code)), 0, 200);
+    }
 }

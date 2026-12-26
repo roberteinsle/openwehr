@@ -2,6 +2,7 @@
 
 namespace Modules\Ausruestung\src\Livewire;
 
+use App\Support\ScanCode;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -11,8 +12,8 @@ use Modules\Ausruestung\src\Models\Stocktake;
 use Modules\Ausruestung\src\Services\StocktakeService;
 
 /**
- * Inventur for the Gerätewarte: pick a room or vehicle, then scan (barcode or RFID reader, NFC on
- * the phone, or typing) or tick what is there. Missing, found elsewhere and unknown codes show
+ * Inventur for the Gerätewarte: pick a room or vehicle, then scan (camera or NFC of the
+ * phone, barcode or RFID reader, or typing) or tick what is there. Missing, found elsewhere and unknown codes show
  * up live; "Inventur abschließen" saves it.
  */
 class StocktakeForm extends Component
@@ -41,24 +42,33 @@ class StocktakeForm extends Component
         $this->reset('found', 'unknown', 'last', 'savedId', 'notes');
     }
 
-    public function scan(): void
+    /**
+     * The field (typed, barcode or RFID reader, NFC) or a code from the camera, which stays on and
+     * shows the answer in its frame.
+     *
+     * @return 'found'|'again'|'unknown'|null
+     */
+    public function scan(?string $code = null): ?string
     {
-        $code = trim($this->code);
+        $code = ScanCode::fromLabel($code ?? $this->code);
         $this->code = '';
         if ($code === '' || $this->locationId === '') {
-            return;
+            return null;
         }
-        $item = Equipment::findByScan($code);
+        $item = Equipment::findByScan($code) ?? ScanCode::find(Equipment::query(), $code, loose: true);
         if (! $item) {
             if (! in_array($code, $this->unknown, true)) {
                 $this->unknown[] = $code;
             }
             $this->last = '„'.$code.'“ ist unbekannt.';
 
-            return;
+            return 'unknown';
         }
-        $this->last = in_array($item->id, $this->found, true) ? $item->name.' war schon erfasst.' : '✓ '.$item->name.' ('.$item->code.')';
+        $again = in_array($item->id, $this->found, true);
+        $this->last = $again ? $item->name.' war schon erfasst.' : '✓ '.$item->name.' ('.$item->code.')';
         $this->found = array_values(array_unique([...$this->found, $item->id]));
+
+        return $again ? 'again' : 'found';
     }
 
     public function toggle(int $id): void
