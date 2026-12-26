@@ -20,7 +20,7 @@ use App\Models\User;
 use App\Support\Terms;
 
 /**
- * The first steps of a new installation (HANDBUCH Installation §7) as a list that ticks itself:
+ * The first steps of a new installation (handbuch/Installation.md §7) as a list that ticks itself:
  * every step is read from what is already there, nothing is stored. The admin dashboard shows it
  * until every required step is done; optional steps don't keep it on the screen.
  */

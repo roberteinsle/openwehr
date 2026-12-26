@@ -1,147 +1,190 @@
 #!/usr/bin/env python3
-"""Builds the GitHub wiki pages from HANDBUCH.md (the full documentation; README.md is the short overview).
+"""Builds the GitHub wiki from handbuch/*.md and optionally pushes it to <repo>.wiki.git.
 
-Usage: python3 scripts/build-wiki.py <output-dir> <version>
-The workflow .github/workflows/wiki.yml runs this on every push to main that changes
-HANDBUCH.md, this script or the version, and pushes the pages to openwehr.wiki.git.
-The Handbuch stays the source; the wiki is a snapshot per version.
+The wiki is never edited by hand: every page is a file in handbuch/, and the file name is the
+page name. To add, change or remove a wiki page, add, change or delete the file. The script
+- copies each page and turns links such as ``Installation.md#anchor`` into wiki links and links to
+  files of the repository (``../LICENSE``) into full addresses; a link to an unknown page or
+  heading stops the build,
+- creates ``_Sidebar.md`` (groups and order as in ``Home.md``) and ``_Footer.md``,
+- with ``--push`` mirrors the result into the wiki (pages without a file are removed there).
+
+Usage:
+    python3 scripts/build-wiki.py            # write to build/wiki (also checks all links)
+    python3 scripts/build-wiki.py --push     # build and push to the wiki
 """
-import os
+
+from __future__ import annotations
+
+import argparse
 import re
+import shutil
+import subprocess
 import sys
+import tempfile
+from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPO = 'https://github.com/roberteinsle/openwehr'
-src = open(os.path.join(ROOT, 'HANDBUCH.md'), encoding='utf-8').read().split('\n')
-out, version = sys.argv[1], sys.argv[2]
+ROOT = Path(__file__).resolve().parent.parent
+SOURCE = ROOT / "handbuch"
+DEFAULT_OUTPUT = ROOT / "build" / "wiki"
+REPO = "https://github.com/roberteinsle/openwehr"
+FORUM = "https://www.openwehr.de/forum"
 
+# Neutral identity for wiki commits: no personal data in the wiki history.
+COMMIT_NAME = "github-actions[bot]"
+COMMIT_EMAIL = "41898282+github-actions[bot]@users.noreply.github.com"
 
-def slug(h):
-    h = re.sub(r'[^\w\- ]', '', h.strip().lower(), flags=re.UNICODE)
-    return h.replace(' ', '-')
-
-
-def page_name(title):
-    t = re.sub(r'\(.*?\)', '', title.replace('&', 'und').replace('`', '')).strip()
-    t = re.sub(r'[^\w\- äöüÄÖÜß]', '', t)
-    return re.sub(r'\s+', '-', t.strip())
-
-
-secs, cur = [], None
-for line in src:
-    if line.startswith('## '):
-        cur = {'title': line[3:].strip(), 'lines': []}
-        secs.append(cur)
-    elif cur is not None:
-        cur['lines'].append(line)
-intro = src[2:src.index(next(l for l in src if l.startswith('## ')))]
-S = {s['title']: s for s in secs}
-pages, anchor = {}, {}
+# [Text](Page.md), [Text](Page.md#anchor) and [Text](#anchor); page names contain umlauts
+PAGE_LINK = re.compile(r"\]\((?:(?P<page>[\w-]+)\.md)?(?P<anchor>#[^)\s]+)?\)")
+REPO_LINK = re.compile(r"\]\(\.\./(?P<path>[^)\s]+)\)")
+HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
 
 
-def add(page, title, lines, readme_titles):
-    pages[page] = (title, lines)
-    for t in readme_titles:
-        anchor[slug(t)] = page
+def headings(text: str) -> list[tuple[int, str]]:
+    """Level and text of every heading, leaving out comments in code blocks."""
+    found, in_code = [], False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            in_code = not in_code
+        elif not in_code and (match := HEADING.match(line)):
+            found.append((len(match.group(1)), match.group(2)))
+    return found
 
 
-def sub(lines, name):
-    o, on = [], False
-    for l in lines:
-        if l.startswith('### '):
-            on = l[4:].strip().startswith(name)
-        if on:
-            o.append(l)
-    return o
+def anchors(text: str) -> set[str]:
+    """The anchors GitHub gives the headings (repeated ones get -1, -2 …)."""
+    result: set[str] = set()
+    count: dict[str, int] = {}
+    for _, title in headings(text):
+        slug = re.sub(r"[^\w\- ]", "", title.lower()).replace(" ", "-")
+        number = count.get(slug, 0)
+        count[slug] = number + 1
+        result.add(f"{slug}-{number}" if number else slug)
+    return result
 
 
-# "## Funktionen" belongs to the Fahrzeugbuchung, apart from the core parts
-fun = S['Funktionen']['lines']
-booking = ['Rollen', 'Kalender', 'Buchen', 'Nachrichten zur Buchung', 'Konflikte und Entscheidungen', 'Fahrzeug-Monitor']
-fb = S['Fahrzeugbuchung']['lines'] + ['']
-for n in booking:
-    fb += sub(fun, n)
-add('Fahrzeugbuchung', 'Fahrzeugbuchung', fb, ['Fahrzeugbuchung', 'Funktionen'])
-add('Anmeldung-und-Profil', 'Anmeldung und Profil', sub(fun, 'Anmeldung') + sub(fun, 'Profil') + sub(fun, 'Feedback'), [])
-add('Admin-Bereich', 'Admin-Bereich', sub(fun, 'Admin-Bereich') + sub(fun, 'Wachen-Monitor') + sub(fun, 'DIVERA-Webhook') + sub(fun, 'E-Mails'), [])
-for h in ['Anmeldung', 'Profil', 'Feedback']:
-    anchor[slug(h)] = 'Anmeldung-und-Profil'
-for h in ['Admin-Bereich (`/admin`)', 'E-Mails']:
-    anchor[slug(h)] = 'Admin-Bereich'
-anchor[slug('Wachen-Monitor')] = 'Admin-Bereich#wachen-monitor'
-anchor[slug('DIVERA-Webhook')] = 'Admin-Bereich#divera-webhook'
-for h in booking:
-    anchor[slug(h)] = 'Fahrzeugbuchung'
-
-about = ['Tech-Stack', 'Lizenz', 'Ideen und Weiterentwicklung']
-modules = []
-for s in secs:
-    t = s['title']
-    if t in ('Fahrzeugbuchung', 'Funktionen', 'Module im Überblick', *about):
-        continue
-    p = page_name(t)
-    add(p, t, s['lines'], [t])
-    for l in s['lines']:
-        if l.startswith('### '):
-            anchor[slug(l[4:])] = p + '#' + slug(l[4:])
-    if t not in ('Erste Schritte auf dem Handy', 'Startseite und Navigation', 'Installation', 'Konfiguration', 'Karten einrichten', 'Datenschutz für Betreiber', 'Sicherheit',
-                 'Bestand'):  # a core page, not a module: the list below is the module count people see
-        modules.append(p)
-extra = []
-for t in about:
-    if t in S:
-        extra += ['## ' + t] + S[t]['lines']
-add('Über-openwehr', 'Über openwehr', extra, about)
+def page_title(name: str, text: str) -> str:
+    """The first heading of the page, otherwise the file name."""
+    return next((title for level, title in headings(text) if level == 1), name.replace("-", " "))
 
 
-def fix(text):
-    def repl(m):
-        label, target = m.group(1), m.group(2)
-        if target.startswith('#'):
-            return f'[{label}]({anchor.get(target[1:], target)})'
-        if re.match(r'^(https?:|mailto:)', target):
-            return m.group(0)
-        return f'[{label}]({REPO}/blob/main/{target})'
-    return re.sub(r'\[([^\]]+)\]\(([^)\s]+)\)', repl, text)
+def convert_links(name: str, pages: dict[str, str], targets: dict[str, set[str]]) -> str:
+    def page_link(match: re.Match[str]) -> str:
+        page, anchor = match.group("page"), match.group("anchor") or ""
+        if page is None and not anchor:
+            return match.group(0)
+        if page is not None and page not in pages:
+            raise SystemExit(f"handbuch/{name}.md: link to unknown page {page}.md")
+        if anchor and anchor[1:] not in targets[page or name]:
+            raise SystemExit(f"handbuch/{name}.md: link to unknown heading {page or name}.md{anchor}")
+        return f"]({page or ''}{anchor})"
+
+    def repo_link(match: re.Match[str]) -> str:
+        path = match.group("path")
+        if not (ROOT / path.split("#")[0]).exists():
+            raise SystemExit(f"handbuch/{name}.md: link to unknown file {path}")
+        return f"]({REPO}/blob/main/{path})"
+
+    return REPO_LINK.sub(repo_link, PAGE_LINK.sub(page_link, pages[name]))
 
 
-os.makedirs(out, exist_ok=True)
-for p, (title, lines) in pages.items():
-    body = re.sub(r'^### ', '## ', '\n'.join(lines).strip('\n'), flags=re.M)
-    open(f'{out}/{p}.md', 'w', encoding='utf-8').write(fix(body) + '\n')
+def sidebar(pages: dict[str, str]) -> str:
+    """The pages in the groups (## headings) and order of their first link in Home.md, the rest at the end."""
+    lines = ["**[Startseite](Home)**", "", f"💬 **[Forum]({FORUM})** – Fragen & Ideen"]
+    seen = {"Home"}
 
-overview = fix('\n'.join(S['Module im Überblick']['lines']).strip('\n'))
-intro_text = fix(' '.join(l for l in intro if l.strip()))
-open(f'{out}/Home.md', 'w', encoding='utf-8').write(f"""**openwehr** – {intro_text}
+    def entries(names: list[str]) -> list[str]:
+        new = [name for name in dict.fromkeys(names) if name in pages and name not in seen]
+        seen.update(new)
+        return [f"- [{page_title(name, pages[name])}]({name})" for name in new]
 
-Dieses Wiki beschreibt, was openwehr kann und wie es eingerichtet wird – für Wehrführung, Admins, Rollenträger und Mitglieder. Stand: **{version}**. Die Grundlage ist das [Handbuch]({REPO}/blob/main/HANDBUCH.md) im Repository; bei Abweichungen gilt es.
+    # Text before the first group is an introduction, not a list of pages
+    for section in re.split(r"^## ", pages["Home"], flags=re.MULTILINE)[1:]:
+        title, _, body = section.partition("\n")
+        # Only the first link of a list item or table row names a page of the group
+        names = re.findall(r"^(?:- |\| )\[[^\]]+\]\(([\w-]+)\.md\)", body, flags=re.MULTILINE)
+        if group := entries(names):
+            lines += ["", f"**{title.strip()}**", *group]
+    if rest := entries(sorted(pages)):
+        lines += ["", "**Weitere Seiten**", *rest]
+    return "\n".join(lines) + "\n"
 
-**Fragen, Ideen und Austausch:** im [Forum auf openwehr.de](https://www.openwehr.de/forum) – Antworten helfen auch anderen Wehren. Bestätigte Fehler bitte als [Issue]({REPO}/issues/new/choose).
 
-## Einstieg
-- [[Installation]] – Server, Coolify, Datenbank, erste Schritte, Updates und Sicherungen
-- [[Konfiguration]] – Umgebungsvariablen
-- [[Karten einrichten|Karten-einrichten]] – Hydranten, Objekte und Alarmkarte ohne Schlüssel, Google freiwillig
-- [[Erste Schritte auf dem Handy|Erste-Schritte-auf-dem-Handy]] – für Kameraden: App aufs Handy, anmelden, Passkey, Push
-- [[Startseite und Navigation|Startseite-und-Navigation]] – Startseite, Suche, Glocke, Modulleiste, Personalakte
-- [[Anmeldung und Profil|Anmeldung-und-Profil]] – Login ohne Passwort, Profil, Feedback
-- [[Admin-Bereich]] – Kameraden, Abteilungen, Funktionen, Module, Wachen-Monitor, E-Mail-Texte, Logs
-- [[Datenschutz für Betreiber|Datenschutz-für-Betreiber]] – Pflichten der Wehr, Kinder und Jugendliche, Vorlage für die Datenschutzhinweise
-- [[Sicherheit]] – Updates, Prüfungen, Lücken melden
+def version() -> str:
+    match = re.search(r"'version' => '(V\.\d+(?:\.\d+){1,3})'", (ROOT / "config" / "app.php").read_text(encoding="utf-8"))
+    if not match:
+        raise SystemExit("No version found in config/app.php")
+    return match.group(1)
 
-## Module im Überblick
-{overview}
 
-Weitere Infos: [[Über openwehr|Über-openwehr]] (Technik, Lizenz, Ideen) · [Releases]({REPO}/releases) · [www.openwehr.de](https://www.openwehr.de)
-""")
-side = ['**[[Startseite|Home]]**', '', '💬 **[Forum](https://www.openwehr.de/forum)** – Fragen & Ideen', '', '**Einstieg**', '- [[Installation]]', '- [[Konfiguration]]', '- [[Karten einrichten|Karten-einrichten]]',
-        '- [[Erste Schritte auf dem Handy|Erste-Schritte-auf-dem-Handy]]',
-        '- [[Startseite und Navigation|Startseite-und-Navigation]]', '- [[Anmeldung und Profil|Anmeldung-und-Profil]]',
-        '- [[Bestand]]', '- [[Admin-Bereich]]', '- [[Sicherheit]]', '', '**Module**', '- [[Fahrzeugbuchung]]'] \
-    + [f'- [[{pages[p][0]}|{p}]]' for p in modules] + ['', '- [[Über openwehr|Über-openwehr]]']
-open(f'{out}/_Sidebar.md', 'w', encoding='utf-8').write('\n'.join(side) + '\n')
-open(f'{out}/_Footer.md', 'w', encoding='utf-8').write(
-    f'openwehr {version} · freie Software unter der [AGPL-3.0]({REPO}/blob/main/LICENSE) · '
-    f'[www.openwehr.de](https://www.openwehr.de) · Fragen und Ideen: [Forum](https://www.openwehr.de/forum) · Fehler: [Issues]({REPO}/issues)\n')
-unresolved = set(re.findall(r'\]\((#[^)]+)\)', ''.join(open(f'{out}/{f}', encoding='utf-8').read() for f in os.listdir(out))))
-print(f'{len(pages) + 1} pages written to {out}' + (f'; unresolved anchors: {unresolved}' if unresolved else ''))
+def footer() -> str:
+    return (
+        f"openwehr {version()} · freie Software unter der [AGPL-3.0]({REPO}/blob/main/LICENSE) · "
+        f"[www.openwehr.de](https://www.openwehr.de) · Fragen und Ideen: [Forum]({FORUM}) · Fehler: [Issues]({REPO}/issues)\n\n"
+        f"Erzeugt aus [`handbuch/`]({REPO}/tree/main/handbuch), Änderungen bitte nur dort.\n"
+    )
+
+
+def build(output: Path) -> int:
+    pages = {path.stem: path.read_text(encoding="utf-8") for path in sorted(SOURCE.glob("*.md"))}
+    if "Home" not in pages:
+        raise SystemExit("handbuch/Home.md is missing (start page of the wiki)")
+    targets = {name: anchors(text) for name, text in pages.items()}
+    files = {name: convert_links(name, pages, targets) for name in pages}
+    files |= {"_Sidebar": sidebar(pages), "_Footer": footer()}
+
+    if output.exists():
+        shutil.rmtree(output)
+    output.mkdir(parents=True)
+    for name, text in files.items():
+        (output / f"{name}.md").write_text(text, encoding="utf-8")
+    return len(pages)
+
+
+def git(*args: str, cwd: Path) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def push(output: Path) -> None:
+    remote = re.sub(r"(\.git)?/?$", ".wiki.git", git("remote", "get-url", "origin", cwd=ROOT), count=1)
+    revision = git("rev-parse", "--short", "HEAD", cwd=ROOT)
+
+    with tempfile.TemporaryDirectory(prefix="openwehr-wiki-") as directory:
+        clone = Path(directory) / "wiki"
+        try:
+            git("clone", "--quiet", "--depth", "1", remote, str(clone), cwd=ROOT)
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(f"Could not clone {remote}: {error.stderr.strip()}") from error
+
+        for existing in clone.glob("*.md"):
+            existing.unlink()
+        for page in output.glob("*.md"):
+            shutil.copy2(page, clone / page.name)
+
+        git("add", "--all", cwd=clone)
+        if not git("status", "--porcelain", cwd=clone):
+            print("Wiki is up to date.")
+            return
+
+        git("-c", f"user.name={COMMIT_NAME}", "-c", f"user.email={COMMIT_EMAIL}",
+            "commit", "--quiet", "-m", f"Update wiki from handbuch/ ({version()}, {revision})", cwd=clone)
+        try:
+            git("push", "--quiet", "origin", "HEAD", cwd=clone)
+        except subprocess.CalledProcessError as error:
+            raise SystemExit(f"Could not push to {remote}: {error.stderr.strip()}") from error
+        print("Wiki pushed.")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT, help="target directory, emptied first (default: build/wiki)")
+    parser.add_argument("--push", action="store_true", help="push the result to the wiki repository")
+    arguments = parser.parse_args()
+
+    print(f"{build(arguments.output)} pages written to {arguments.output}")
+    if arguments.push:
+        push(arguments.output)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

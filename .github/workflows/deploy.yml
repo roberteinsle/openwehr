@@ -92,7 +92,7 @@ jobs:
       fail-fast: false
       matrix:
         # latest = the newest release tag; the fixed tags are older starting points (the oldest
-        # update path the HANDBUCH promises, section "Updates einspielen")
+        # update path handbuch/Installation.md promises, section "Updates einspielen")
         from: [latest, v0.9.6.5, v0.9.0]
 
     services:
@@ -218,6 +218,9 @@ jobs:
       # Static analysis (Larastan, level 5); old findings are in phpstan-baseline.neon, new code must be clean
       - name: Static Analysis
         run: ./vendor/bin/phpstan analyse --memory-limit=2G --no-progress --error-format=github
+
+      - name: Handbuch Links
+        run: python3 scripts/build-wiki.py
 
       - name: Code Style
         run: ./vendor/bin/pint --test

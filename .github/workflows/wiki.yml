@@ -1,17 +1,20 @@
 name: Wiki
 
-# Rebuilds the GitHub wiki from HANDBUCH.md after every change on main,
-# so the wiki never lags behind. The wiki is its own git repository
+# Rebuilds the GitHub wiki from handbuch/ after every change on main: one file per page, and a
+# page whose file was deleted disappears from the wiki too. The wiki is its own git repository
 # (openwehr.wiki.git); GITHUB_TOKEN with contents: write may push to it.
 on:
   push:
     branches: [main]
     paths:
-      - HANDBUCH.md
+      - handbuch/**
       - scripts/build-wiki.py
-      - config/app.php
+      - config/app.php # the version in the footer
       - .github/workflows/wiki.yml
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 concurrency:
   group: wiki
@@ -20,34 +23,20 @@ concurrency:
 jobs:
   publish:
     name: Publish wiki
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
+    timeout-minutes: 5
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Read version
-        id: version
-        run: echo "version=$(grep -oP "(?<='version' => ')V\.[0-9]+(\.[0-9]+){1,3}(?=')" config/app.php)" >> "$GITHUB_OUTPUT"
-
-      - name: Build pages
-        run: python3 scripts/build-wiki.py "$RUNNER_TEMP/pages" "${{ steps.version.outputs.version }}"
-
-      - name: Push to the wiki
+      # The script clones the wiki into its own directory, so git gets the login globally.
+      - name: Build and push the wiki
         env:
-          TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.wiki.git" "$RUNNER_TEMP/wiki"
-          cp "$RUNNER_TEMP"/pages/*.md "$RUNNER_TEMP/wiki/"
-          cd "$RUNNER_TEMP/wiki"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Wiki is up to date."
-            exit 0
-          fi
-          git -c user.name="github-actions[bot]" -c user.email="41898+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Update wiki from HANDBUCH.md (${VERSION}, ${GITHUB_SHA::7})"
-          git push
+          gh auth setup-git
+          python3 scripts/build-wiki.py --push
