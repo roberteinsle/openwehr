@@ -1,7 +1,7 @@
 <?php
 
 /*
- * Public demo instance (HANDBUCH "Demo-Instanz"). Never switch this on for a real Wehr:
+ * Public demo instance (handbuch/Installation.md, "Demo-Instanz"). Never switch this on for a real Wehr:
  * the demo resets the database every night and logs visitors in without a mail.
  */
 return [

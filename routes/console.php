@@ -30,7 +30,7 @@ Schedule::command('model:prune', ['--model' => [LoginToken::class, AccessRequest
 Schedule::command('app:heartbeat')->everyMinute()->appendOutputTo($output);
 Schedule::command('app:health-check')->dailyAt('07:15')->timezone('Europe/Berlin')->appendOutputTo($output);
 
-// Demo instance only: back to the sample Wehr FF Musterstadt every night (App\Support\Demo, HANDBUCH "Demo-Instanz")
+// Demo instance only: back to the sample Wehr FF Musterstadt every night (App\Support\Demo, handbuch/Installation.md "Demo-Instanz")
 if (config('demo.enabled')) {
     Schedule::command('demo:reset')->dailyAt((string) config('demo.reset_at'))->timezone('Europe/Berlin')->withoutOverlapping()->appendOutputTo($output);
 }

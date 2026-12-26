@@ -1,0 +1,10 @@
+# Gefahrstoffe
+
+Schnell nachschlagen an der Einsatzstelle, auch im Funkloch. Das Modul hat keine eigenen Daten in der Datenbank; ist es eingeschaltet, dürfen es alle Kameraden nutzen.
+
+- **Seite „Gefahrstoffe“** (`/gefahrstoffe`): Die **Warntafel** erklärt: oben die Gefahrnummer, unten die UN-Nummer. Ins Feld „Gefahrnummer“ eingetippt (z. B. `33` oder `X423`), steht sofort die Bedeutung darunter; ein **X** davor wird rot hervorgehoben (reagiert gefährlich mit Wasser – Wasser nur im Einverständnis mit Sachverständigen). Steht eine Nummer nicht in der Liste, wird sie aus ihren Ziffern gelesen.
+- **Gefahrenmatrix (AAAA-C-EEEE):** Atemgifte, Angstreaktion, Ausbreitung, Atomare Gefahren, Chemische Gefahren, Erkrankung/Verletzung, Explosion, Elektrizität, Einsturz gegen Menschen, Tiere, Umwelt, Sachwerte, Mannschaft, Gerät. Antippen markiert ein Feld für die Lagebeurteilung (nur auf dem Gerät, nichts wird gespeichert); dazu die erste Maßnahmen nach **GAMS** und die Bedeutung der Ziffern.
+- **Alle Gefahrnummern** mit Suche (z. B. „giftig“ oder „26“).
+- **Quelle:** Die Gefahrnummern stammen nur aus dem ADR (Unterabschnitt 5.3.2.3) in der im Bundesgesetzblatt verkündeten Fassung – ein amtliches Werk (§ 5 UrhG), keine aufbereiteten Listen Dritter. Die Erklärtexte zur Gefahrenmatrix und zu GAMS sind für openwehr geschrieben. Eine Liste der UN-Nummern mit Stoffnamen gibt es (noch) nicht; den Stoff zur UN-Nummer liefern Leitstelle, Beförderungspapier oder die schriftlichen Weisungen im Fahrzeug.
+- **Ohne Netz:** Die Seite enthält alle Daten. Einmal mit Netz geöffnet, liefert sie die App danach auch ohne Empfang (der Service Worker hält eine Kopie samt Skripten, die bei jedem Öffnen mit Netz erneuert wird).
+- **Im Einsatzbericht** (wenn „Gefahrstoffe“ an ist): Bei Art der Hilfeleistung „Gefahrstoff“ oder ausgefülltem Feld „Gefahrstoff (Stoff / UN-Nummer)“ zeigen der Bericht und die Lagemeldungen einen Kasten mit Link „Nachschlagen“; steht dort eine Warntafel wie `33/1203`, ist ihre Bedeutung gleich dabei. Das Feld selbst bleibt ein freier Text.

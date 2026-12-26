@@ -111,7 +111,7 @@ Jede Änderung am Code läuft durch alle Tests, statische Analyse und Prüfungen
 
 Ideen und Wünsche sind willkommen – am besten im [Forum](https://www.openwehr.de/forum) mit dem Ablauf, wie er in der Wehr heute läuft. Gute Ideen werden von dort als Issue übernommen. Fehler gehören direkt in ein [Issue](https://github.com/roberteinsle/openwehr/issues/new/choose).
 
-**Für Entwickler:** PHP 8.5, Laravel 13, Livewire 4, Filament 5, Tailwind 4, PostgreSQL 18, Tests mit Pest. Das Repository öffnet sich fertig eingerichtet im Dev-Container bzw. in GitHub Codespaces (mit Beispieldaten, Anmeldung als `admin@example.com`, der Login-Link steht in `storage/logs/laravel.log`); `composer test` startet die Tests. Hinweise zur Architektur stehen in [CLAUDE.md](CLAUDE.md), die vollständige Beschreibung aller Funktionen im [Handbuch](HANDBUCH.md), aus dem das Wiki erzeugt wird.
+**Für Entwickler:** PHP 8.5, Laravel 13, Livewire 4, Filament 5, Tailwind 4, PostgreSQL 18, Tests mit Pest. Das Repository öffnet sich fertig eingerichtet im Dev-Container bzw. in GitHub Codespaces (mit Beispieldaten, Anmeldung als `admin@example.com`, der Login-Link steht in `storage/logs/laravel.log`); `composer test` startet die Tests. Hinweise zur Architektur stehen in [CLAUDE.md](CLAUDE.md), die vollständige Beschreibung aller Funktionen im [Handbuch](handbuch/Home.md), aus dem das Wiki erzeugt wird.
 
 ## Links
 
