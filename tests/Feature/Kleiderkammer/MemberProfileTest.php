@@ -54,6 +54,20 @@ test('kleiderwart opens a member profile from the member list', function () {
         ->assertSee('Ausrüstung');
 });
 
+test('on a phone the equipment comes first and each piece says it all in one line', function () {
+    $html = $this->get(MemberResource::getUrl('edit', ['record' => $this->hanna]))->assertOk()->getContent();
+    expect($html)->toContain('--col-order-default: 2')->toContain('--col-order-default: 1');
+
+    $type = ItemType::create(['name' => 'Einsatzjacke', 'code_prefix' => 'EJA', 'is_tracked' => true, 'has_size' => true, 'is_washable' => false, 'sort_order' => 1]);
+    $size = Size::create(['item_type_id' => $type->id, 'name' => 'L', 'sort_order' => 1]);
+    $item = Item::create(['item_type_id' => $type->id, 'size_id' => $size->id, 'code' => 'WEHREJA0001', 'status' => 'issued']);
+    $loan = IssuedItem::create(['user_id' => $this->hanna->id, 'item_id' => $item->id, 'quantity' => 1, 'issued_at' => '2026-03-12 12:00:00']);
+
+    issuances($this->hanna)
+        ->assertTableColumnHasDescription('piece', 'WEHREJA0001 · Größe L · seit 12.03.2026', $loan)
+        ->assertTableColumnStateSet('article', 'Einsatzjacke', $loan);
+});
+
 test('kleiderwart can edit the notes but nothing else of the member', function () {
     Livewire::test(EditMember::class, ['record' => $this->hanna->getRouteKey()])
         ->fillForm(['notes' => 'Helm muss getauscht werden'])

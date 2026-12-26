@@ -77,13 +77,14 @@ class StorePage extends Page implements HasTable
 
                 return $sorted->all();
             })
+            // On a phone only what fits: the Artikel and how many are in the Lager
             ->columns([
                 TextColumn::make('type')->label('Artikel')->description(fn (array $record) => $record['category'] ?: null)->searchable()->sortable()->weight('medium'),
                 TextColumn::make('category')->label('Kategorie')->sortable()->placeholder('–')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('tracked')->label('Erfassung')->sortable()->formatStateUsing(fn ($state) => $state ? 'Einzeln mit Code' : 'Menge')->badge()->color(fn ($state) => $state ? 'info' : 'gray'),
+                TextColumn::make('tracked')->label('Erfassung')->sortable()->formatStateUsing(fn ($state) => $state ? 'Einzeln mit Code' : 'Menge')->badge()->color(fn ($state) => $state ? 'info' : 'gray')->visibleFrom('md'),
                 TextColumn::make('in_store')->label('Lager')->sortable()->alignEnd()->color(fn ($state) => $state <= 0 ? 'danger' : ($state <= 2 ? 'warning' : 'success')),
-                TextColumn::make('issued')->label('Ausgegeben')->sortable()->alignEnd(),
-                TextColumn::make('total')->label('Gesamt')->sortable()->alignEnd()->weight('medium'),
+                TextColumn::make('issued')->label('Ausgegeben')->sortable()->alignEnd()->visibleFrom('md'),
+                TextColumn::make('total')->label('Gesamt')->sortable()->alignEnd()->weight('medium')->visibleFrom('md'),
             ])
             ->defaultSort('type')
             ->filters([
