@@ -102,18 +102,6 @@ test('my equipment shows the message form for each item', function () {
         ->assertSee('Nachricht an den Kleiderwart');
 });
 
-test('scanning an issued item opens the member, an available one the item', function () {
-    $this->actingAs($this->warden)
-        ->get('/i/WEHREJA0001')
-        ->assertRedirect(url("/admin/kleiderkammer/kameraden/{$this->member->id}/bearbeiten"));
-
-    $this->issued->update(['returned_at' => now()]);
-
-    $this->actingAs($this->warden)
-        ->get('/i/WEHREJA0001')
-        ->assertRedirect(url("/admin/kleiderkammer/einzelteile/{$this->item->id}/bearbeiten"));
-});
-
 test('the member profile shows open messages per issued item', function () {
     $this->actingAs($this->warden);
     Filament::setCurrentPanel(Filament::getPanel('admin'));

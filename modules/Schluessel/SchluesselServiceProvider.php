@@ -9,6 +9,7 @@ use App\Services\ModuleRegistry;
 use App\Services\PersonnelFileRegistry;
 use App\Services\ScanRegistry;
 use App\Support\ModuleNav;
+use App\Support\ScanCode;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -74,8 +75,8 @@ class SchluesselServiceProvider extends ServiceProvider
         app(PersonnelFileRegistry::class)->section('schluessel', null, 'schluessel.my-keys');
 
         // The label of a key: the Schlüsselwart get the key, everyone else their own keys
-        app(ScanRegistry::class)->register('schluessel', function (string $code): ?string {
-            $key = Key::where('code', $code)->first();
+        app(ScanRegistry::class)->register('schluessel', function (string $code, bool $loose = false): ?string {
+            $key = ScanCode::find(Key::query(), $code, $loose);
             if (! $key) {
                 return null;
             }

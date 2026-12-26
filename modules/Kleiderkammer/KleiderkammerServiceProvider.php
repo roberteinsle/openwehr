@@ -8,12 +8,13 @@ use App\Services\ModuleRegistry;
 use App\Services\ParentRegistry;
 use App\Services\ScanRegistry;
 use App\Support\ModuleNav;
+use App\Support\ScanCode;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Livewire;
 use Modules\Kleiderkammer\src\Filament\Pages\KleiderkammerDashboard;
+use Modules\Kleiderkammer\src\Filament\Pages\ScanPage;
 use Modules\Kleiderkammer\src\Filament\Resources\ItemResource;
-use Modules\Kleiderkammer\src\Filament\Resources\MemberResource;
 use Modules\Kleiderkammer\src\Livewire\EquipmentMessageForm;
 use Modules\Kleiderkammer\src\Livewire\ParentEquipment;
 use Modules\Kleiderkammer\src\Livewire\WashingRequestForm;
@@ -86,25 +87,17 @@ class KleiderkammerServiceProvider extends ServiceProvider
         );
 
         // /i/{code} runs outside every Filament panel, so the panel must be named explicitly.
-        app(ScanRegistry::class)->register('kleiderkammer', function (string $code): ?string {
-            $item = Item::withTrashed()->where('code', $code)->first();
+        app(ScanRegistry::class)->register('kleiderkammer', function (string $code, bool $loose = false): ?string {
+            $item = ScanCode::find(Item::withTrashed(), $code, $loose);
 
-            if ($item !== null) {
-                // An item that is out with someone opens that member, otherwise the item itself
-                $holder = $item->currentIssuance()->latest('issued_at')->value('user_id');
-
-                return $holder !== null
-                    ? MemberResource::getUrl('edit', ['record' => $holder])
-                    : ItemResource::getUrl('edit', ['record' => $item->getKey()]);
-            }
-
-            return null;
+            // Ausgeben, Zurücknehmen and the next piece are on the Scan-Seite
+            return $item ? ScanPage::getUrl(['teil' => $item->getKey()]) : null;
         });
 
-        // Unknown code: whoever manages the Kleiderkammer can register the item right away.
+        // Unknown code: the Scan-Seite asks whether to scan again or to register the item.
         // A fallback, so codes of other modules are not mistaken for new items.
         app(ScanRegistry::class)->registerFallback('kleiderkammer', fn (string $code): ?string => auth()->user()?->canManageKleiderkammer()
-            ? ItemResource::getUrl('create', ['code' => $code])
+            ? ScanPage::getUrl(['unbekannt' => mb_substr($code, 0, 200)])
             : null);
 
         // Bestand: Kleidung by code or Art, for those who run the Kleiderkammer

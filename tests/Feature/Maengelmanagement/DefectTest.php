@@ -7,6 +7,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use Modules\Kleiderkammer\src\Filament\Pages\ScanPage;
 use Modules\Maengelmanagement\src\Enums\DefectStatus;
 use Modules\Maengelmanagement\src\Enums\Urgency;
 use Modules\Maengelmanagement\src\Filament\Resources\DefectResource\Pages\EditDefect;
@@ -218,14 +219,14 @@ test('inactive devices are not claimed by the scan', function () {
     $this->actingAs($this->member)->get('/i/'.$this->device->code)->assertNotFound();
 });
 
-test('a Kleiderkammer manager still gets the create form for unknown codes but not for device codes', function () {
+test('a Kleiderkammer manager lands on the scan page for unknown codes but not for device codes', function () {
     Module::where('key', 'kleiderkammer')->update(['is_active' => true]);
     Cache::forget('modules_active_keys');
     $warden = User::factory()->create();
     $warden->moduleAccess()->create(['module' => 'kleiderkammer', 'role' => 'kleiderwart']);
 
     $this->actingAs($warden)->get('/i/WEHRXYZ0001')
-        ->assertRedirect(url('/admin/kleiderkammer/einzelteile/neu?code=WEHRXYZ0001'));
+        ->assertRedirect(ScanPage::getUrl(['unbekannt' => 'WEHRXYZ0001'], panel: 'admin'));
 
     $this->actingAs($warden)->get('/i/'.$this->device->code)
         ->assertRedirect(route('maengelmanagement.report', ['objekt' => $this->device->code]));

@@ -9,7 +9,7 @@ namespace App\Services;
  */
 class ScanRegistry
 {
-    /** @var array<string, callable(string): ?string> */
+    /** @var array<string, callable(string, bool): ?string> */
     private array $resolvers = [];
 
     /** @var array<string, callable(string): ?string> */
@@ -19,7 +19,8 @@ class ScanRegistry
      * Register a resolver for a module.
      *
      * The callable receives the raw code string and returns an absolute URL,
-     * or null if the code is not owned by this module.
+     * or null if the code is not owned by this module. When no module knows the exact code, all are
+     * asked once more with true as second argument: then upper and lower case are the same (ScanCode::find).
      */
     public function register(string $module, callable $resolver): void
     {
@@ -39,10 +40,13 @@ class ScanRegistry
     /** Only the modules that own the code, without the fallbacks that offer to register unknown ones */
     public function resolveKnown(string $code): ?string
     {
-        foreach ($this->resolvers as $resolver) {
-            $url = $resolver($code);
-            if ($url !== null) {
-                return $url;
+        // The exact code of any module comes before a similar one of another
+        foreach ([false, true] as $loose) {
+            foreach ($this->resolvers as $resolver) {
+                $url = $resolver($code, $loose);
+                if ($url !== null) {
+                    return $url;
+                }
             }
         }
 
@@ -55,13 +59,11 @@ class ScanRegistry
      */
     public function resolve(string $code): ?string
     {
-        foreach ([...array_values($this->resolvers), ...array_values($this->fallbacks)] as $resolver) {
-            $url = $resolver($code);
-            if ($url !== null) {
-                return $url;
-            }
+        $url = $this->resolveKnown($code);
+        foreach ($this->fallbacks as $resolver) {
+            $url ??= $resolver($code);
         }
 
-        return null;
+        return $url;
     }
 }
