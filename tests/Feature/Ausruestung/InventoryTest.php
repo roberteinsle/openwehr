@@ -103,6 +103,31 @@ test('Inventur: scanned and ticked items, missing ones, items found elsewhere ar
     $this->actingAs($this->warden)->get(route('ausruestung.stocktake'))->assertOk();
 });
 
+test('Inventur: the camera hands over code after code and learns what became of it', function () {
+    $form = Livewire::actingAs($this->warden)->test(StocktakeForm::class)
+        ->set('locationId', (string) $this->hlfLocation->id)->assertSee('Mit der Kamera scannen');
+
+    // A QR label holds the whole address, whoever read it; upper and lower case don't matter
+    $form->call('scan', 'AR-LAMP')->assertReturned('found')->assertSee('✓ Handlampe (AR-LAMP)')
+        ->call('scan', url('/i/AR-LAMP'))->assertReturned('again')->assertSee('Handlampe war schon erfasst.')
+        ->call('scan', 'ar-lamp')->assertReturned('again')
+        ->set('code', url('/i/'.$this->helmet->code))->call('scan')->assertReturned('found')
+        ->call('scan', 'NIX-123')->assertReturned('unknown')
+        ->call('scan', 'NIX-123')->assertReturned('unknown')
+        ->call('scan', '  ')->assertReturned(null)
+        ->assertSet('found', [$this->lamp->id, $this->helmet->id])->assertSet('unknown', ['NIX-123']);
+
+    $form->set('locationId', '')->call('scan', 'AR-LAMP')->assertReturned(null)->assertSet('found', []);
+});
+
+test('the Bestand opens a code from the camera or the whole address a hand scanner types', function () {
+    $page = route('ausruestung.show', $this->lamp);
+    Livewire::actingAs($this->hanna)->test(Search::class)->assertSee('Mit der Kamera scannen')->call('lookup', 'AR-LAMP')->assertRedirect($page);
+    Livewire::actingAs($this->hanna)->test(Search::class)->set('q', url('/i/AR-LAMP'))->call('lookup')->assertRedirect($page);
+    Livewire::actingAs($this->hanna)->test(Search::class)->call('lookup', 'https://example.com/seite')->assertNoRedirect()
+        ->assertSet('q', 'https://example.com/seite')->assertSee('ist nirgends im Bestand');
+});
+
 test('Reinigung and Wartung with costs make up the Lebenszykluskosten', function () {
     Livewire::actingAs($this->warden)->test(EquipmentDetail::class, ['equipment' => $this->helmet])
         ->set('workType', 'cleaning')->set('workText', 'nach Brandeinsatz gewaschen')->set('workCost', '35,00')->call('logWork')->assertHasNoErrors()

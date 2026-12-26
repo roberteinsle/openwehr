@@ -4,13 +4,14 @@ namespace App\Livewire\Inventory;
 
 use App\Services\InventoryRegistry;
 use App\Services\ScanRegistry;
+use App\Support\ScanCode;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
  * The Bestand: one field for searching and scanning across the modules (Fahrzeuge, Geräte,
- * Kleidung, Schlüssel …). A barcode or RFID reader types into it like a keyboard, a phone with
- * NFC reads a tag's serial number; a code that a module knows opens that object directly.
+ * Kleidung, Schlüssel …). A barcode or RFID reader types into it like a keyboard, a phone reads
+ * codes with its camera or an NFC tag's serial number; a code that a module knows opens that object directly.
  * Gerätewarte and Fahrzeugwarte also see the Ersatzbeschaffung of the next years.
  */
 class Search extends Component
@@ -25,9 +26,11 @@ class Search extends Component
 
     public ?string $notFound = null;
 
-    public function lookup(ScanRegistry $scan)
+    /** The search field, or a code from the camera */
+    public function lookup(?string $code = null)
     {
-        $code = trim($this->q);
+        $scan = app(ScanRegistry::class);
+        $code = $this->q = ScanCode::fromLabel($code ?? $this->q);
         $this->notFound = null;
         if ($code === '') {
             return null;

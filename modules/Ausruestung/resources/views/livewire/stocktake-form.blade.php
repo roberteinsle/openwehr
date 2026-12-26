@@ -3,7 +3,7 @@
     <div>
         <a href="{{ route('ausruestung.equipment') }}" class="inline-flex items-center gap-1 rounded-lg py-1.5 pr-2 text-sm font-medium text-fw-navy hover:text-fw-red">← Geräte</a>
         <h1 class="text-xl font-bold text-gray-900">Inventur</h1>
-        <p class="text-sm text-gray-500">Raum oder Fahrzeug wählen, dann alles scannen, was da ist – mit Barcode- oder RFID-Lesegerät, per NFC am Handy oder durch Abhaken.</p>
+        <p class="text-sm text-gray-500">Raum oder Fahrzeug wählen, dann alles scannen, was da ist: mit der Kamera, einem Barcode- oder RFID-Lesegerät, per NFC am Handy oder durch Abhaken.</p>
     </div>
 
     @if($saved)
@@ -20,16 +20,19 @@
     </select>
 
     @if($location)
-        <form wire:submit="scan" class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
+        <form wire:submit="scan" class="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm"
               x-data="{ nfc: 'NDEFReader' in window, on: false,
                         async start() { try { const r = new NDEFReader(); await r.scan(); this.on = true; r.onreading = (e) => { $wire.set('code', e.serialNumber); $wire.scan(); }; } catch (e) { this.on = false; } } }">
+            @include('partials.camera-scanner', ['method' => 'scan', 'continuous' => true])
+            <div role="status">
+                @if($last)<p class="font-medium {{ str_starts_with($last, '✓') ? 'text-green-800' : 'text-amber-800' }}">{{ $last }}</p>@endif
+                <p class="text-gray-700"><strong>{{ $foundCount }}</strong> von {{ $expected->count() }} gefunden</p>
+            </div>
             <div class="flex gap-2">
-                <input type="text" wire:model="code" autofocus autocomplete="off" placeholder="Code scannen oder eintippen" class="{{ $input }} min-w-0 flex-1">
+                <input type="text" wire:model="code" autofocus autocomplete="off" aria-label="Code" placeholder="Code scannen oder eintippen" class="{{ $input }} min-w-0 flex-1">
                 <button type="submit" class="shrink-0 rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Erfassen</button>
             </div>
             <template x-if="nfc"><button type="button" x-on:click="start()" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm" x-text="on ? 'NFC läuft – Tags ans Handy halten' : 'NFC-Tags lesen'"></button></template>
-            @if($last)<p class="text-sm {{ str_starts_with($last, '✓') ? 'text-green-800' : 'text-amber-800' }}">{{ $last }}</p>@endif
-            <p class="text-sm text-gray-700"><strong>{{ $foundCount }}</strong> von {{ $expected->count() }} gefunden</p>
         </form>
 
         <section class="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white shadow-sm">
