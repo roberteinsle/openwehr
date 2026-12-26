@@ -23,6 +23,16 @@
         .ir-zero td { color: #dc2626; font-weight: 600; }
         .ir-link { color: rgb(var(--primary-600, 37 99 235)); text-decoration: underline; }
         .ir-badge { display: inline-block; min-width: 1.75rem; padding: .1rem .5rem; border-radius: .4rem; font-size: .8rem; font-weight: 600; text-align: center; }
+        /* The latest loans: a table on the PC, two lines each on a phone */
+        .ir-loans { margin: 0; padding: 0; list-style: none; display: none; }
+        .ir-loans li { padding: .75rem 0; border-top: 1px solid #f3f4f6; }
+        .ir-loans li:first-child { border-top: 0; padding-top: 0; }
+        .ir-loans .ir-muted { font-size: .875rem; margin-top: .15rem; overflow-wrap: anywhere; }
+        @media (max-width: 47.99rem) {
+            .ir-loans { display: block; }
+            .ir-loans + .ir-scroll { display: none; }
+        }
+        .dark .ir-loans li { border-color: rgb(255 255 255 / .05); }
         .dark .ir-bar { background: rgb(255 255 255 / .1); }
         .dark .ir-table th { border-color: rgb(255 255 255 / .1); }
         .dark .ir-table td { border-color: rgb(255 255 255 / .05); }
@@ -98,6 +108,14 @@
             @if($openLoans->isEmpty())
                 <p class="ir-muted">Es ist nichts ausgeliehen.</p>
             @else
+                <ul class="ir-loans">
+                    @foreach($openLoans as $loan)
+                        <li>
+                            <div>@if($loan->user)<a href="{{ \Modules\Kleiderkammer\src\Filament\Resources\MemberResource::getUrl('edit', ['record' => $loan->user]) }}" class="ir-link">{{ $loan->user->name }}</a>@else – @endif · {{ $loan->item?->itemType?->name ?? $loan->itemType?->name ?? '–' }}</div>
+                            <div class="ir-muted">{{ collect([$loan->item?->code ?? $loan->size?->name, $loan->issued_at->setTimezone('Europe/Berlin')->format('d.m.Y')])->filter()->implode(' · ') }}</div>
+                        </li>
+                    @endforeach
+                </ul>
                 <div class="ir-scroll">
                     <table class="ir-table">
                         <thead>

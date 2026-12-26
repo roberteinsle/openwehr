@@ -4,6 +4,7 @@ namespace Modules\Kleiderkammer\src\Filament\Resources\MemberResource\Pages;
 
 use App\Models\User;
 use Filament\Resources\Pages\EditRecord;
+use Filament\Schemas\Schema;
 use Modules\Kleiderkammer\src\Filament\Pages\StorePage;
 use Modules\Kleiderkammer\src\Filament\Resources\MemberResource;
 
@@ -15,6 +16,15 @@ class EditMember extends EditRecord
     public function getTitle(): string
     {
         return 'Kleiderkammerprofil: '.$this->getRecord()->name;
+    }
+
+    /** On a phone the Ausrüstung comes first, what the Kleiderwart is here for; the Kamerad's data follows below */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            $this->getFormContentComponent()->columnOrder(['default' => 2, 'md' => 1]),
+            $this->getRelationManagersContentComponent()->columnOrder(['default' => 1, 'md' => 2]),
+        ]);
     }
 
     // Only the notes are editable here; never let anything else through to the user record.

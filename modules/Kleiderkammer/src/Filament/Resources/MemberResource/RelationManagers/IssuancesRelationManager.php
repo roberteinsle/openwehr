@@ -63,19 +63,30 @@ class IssuancesRelationManager extends RelationManager
             ->modifyQueryUsing(fn (Builder $query) => $query
                 ->with(['item.itemType', 'item.size', 'item.group', 'itemType', 'size', 'group'])
                 ->withCount(['messages', 'messages as open_messages_count' => fn (Builder $q) => $q->whereNull('handled_at')]))
+            // On a phone each piece is a card: Artikel, one line with code, size and date, the actions below
+            ->stackedOnMobile()
             ->columns([
+                Tables\Columns\TextColumn::make('piece')
+                    ->label('Artikel')
+                    ->state(fn (IssuedItem $record) => self::articleName($record))
+                    ->description(fn (IssuedItem $record) => self::details($record))
+                    ->weight('medium')
+                    ->hiddenFrom('md'),
                 Tables\Columns\TextColumn::make('article')
                     ->label('Artikel')
-                    ->state(fn (IssuedItem $record) => ($record->item?->itemType ?? $record->itemType)?->name ?? '–'),
-                Tables\Columns\TextColumn::make('item.code')->label('Code')->fontFamily('mono')->placeholder('Bestand'),
+                    ->state(fn (IssuedItem $record) => self::articleName($record))
+                    ->visibleFrom('md'),
+                Tables\Columns\TextColumn::make('item.code')->label('Code')->fontFamily('mono')->placeholder('Bestand')->visibleFrom('md'),
                 Tables\Columns\TextColumn::make('group_label')
                     ->label('Gruppe')
                     ->state(fn (IssuedItem $record) => ($record->item?->group ?? $record->group)?->name)
-                    ->placeholder('–'),
+                    ->placeholder('–')
+                    ->visibleFrom('md'),
                 Tables\Columns\TextColumn::make('size_label')
                     ->label('Größe')
                     ->state(fn (IssuedItem $record) => ($record->item?->size ?? $record->size)?->name)
-                    ->placeholder('–'),
+                    ->placeholder('–')
+                    ->visibleFrom('md'),
                 // Only when this Kamerad wrote about one of his pieces; a click shows the messages
                 Tables\Columns\TextColumn::make('messages_count')
                     ->label('Nachrichten')
@@ -86,9 +97,9 @@ class IssuancesRelationManager extends RelationManager
                     ->placeholder('')
                     ->action($this->messagesAction())
                     ->visible(fn () => EquipmentMessage::where('user_id', $this->getOwnerRecord()->getKey())->whereNotNull('issued_item_id')->exists()),
-                Tables\Columns\TextColumn::make('quantity')->label('Menge'),
-                Tables\Columns\TextColumn::make('issued_at')->label('Ausgegeben')->date('d.m.Y')->timezone('Europe/Berlin')->sortable(),
-                Tables\Columns\TextColumn::make('returned_at')->label('Zurück')->date('d.m.Y')->timezone('Europe/Berlin')->placeholder('–'),
+                Tables\Columns\TextColumn::make('quantity')->label('Menge')->visibleFrom('md'),
+                Tables\Columns\TextColumn::make('issued_at')->label('Ausgegeben')->date('d.m.Y')->timezone('Europe/Berlin')->sortable()->visibleFrom('md'),
+                Tables\Columns\TextColumn::make('returned_at')->label('Zurück')->date('d.m.Y')->timezone('Europe/Berlin')->placeholder('–')->visibleFrom('md'),
             ])
             ->defaultSort('issued_at', 'desc')
             ->filters([
@@ -134,6 +145,26 @@ class IssuancesRelationManager extends RelationManager
                         Notification::make()->title('Ausgemustert.')->warning()->send();
                     }),
             ]);
+    }
+
+    private static function articleName(IssuedItem $record): string
+    {
+        return ($record->item->itemType ?? $record->itemType)?->name ?? '–';
+    }
+
+    /** The other columns in one line, for the phone */
+    private static function details(IssuedItem $record): string
+    {
+        $date = fn ($at) => $at->setTimezone('Europe/Berlin')->format('d.m.Y');
+        $size = ($record->item->size ?? $record->size)?->name;
+
+        return collect([
+            $record->item?->code,
+            $record->quantity > 1 ? $record->quantity.' Stück' : null,
+            ($record->item->group ?? $record->group)?->name,
+            $size ? 'Größe '.$size : null,
+            $record->returned_at ? $date($record->issued_at).' bis '.$date($record->returned_at) : 'seit '.$date($record->issued_at),
+        ])->filter()->implode(' · ');
     }
 
     private function messagesAction(): Actions\Action
