@@ -17,19 +17,19 @@ beforeEach(function () {
     $this->kleiderwart->moduleAccess()->create(['module' => 'kleiderkammer', 'role' => 'kleiderwart']);
 });
 
-test('scanning a known code redirects to the item in the Kleiderkammer panel', function () {
+test('scanning a known code opens the piece on the Scan-Seite', function () {
     $type = ItemType::create(['name' => 'Einsatzjacke', 'is_tracked' => true]);
     $item = Item::create(['item_type_id' => $type->id, 'code' => 'WEHREJA0001', 'status' => 'available']);
 
     $this->actingAs($this->kleiderwart)
         ->get('/i/WEHREJA0001')
-        ->assertRedirect(url("/admin/kleiderkammer/einzelteile/{$item->id}/bearbeiten"));
+        ->assertRedirect(url("/admin/kleiderkammer/scanner?teil={$item->id}"));
 });
 
-test('scanning an unknown code redirects to the create form in the Kleiderkammer panel', function () {
+test('scanning an unknown code asks on the Scan-Seite what to do', function () {
     $this->actingAs($this->kleiderwart)
         ->get('/i/WEHREJA0099')
-        ->assertRedirect(url('/admin/kleiderkammer/einzelteile/neu?code=WEHREJA0099'));
+        ->assertRedirect(url('/admin/kleiderkammer/scanner?unbekannt=WEHREJA0099'));
 });
 
 test('the item form section spans the full width', function () {

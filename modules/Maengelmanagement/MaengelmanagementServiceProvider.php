@@ -9,6 +9,7 @@ use App\Services\InventoryRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\ScanRegistry;
 use App\Support\ModuleNav;
+use App\Support\ScanCode;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Route;
@@ -115,10 +116,10 @@ class MaengelmanagementServiceProvider extends ServiceProvider
         }, order: 60);
 
         // A scan of a device label opens the report form with that device preselected
-        app(ScanRegistry::class)->register('maengelmanagement', function (string $code): ?string {
-            return Device::active()->where('code', $code)->exists()
-                ? route('maengelmanagement.report', ['objekt' => $code])
-                : null;
+        app(ScanRegistry::class)->register('maengelmanagement', function (string $code, bool $loose = false): ?string {
+            $device = ScanCode::find(Device::active(), $code, $loose);
+
+            return $device ? route('maengelmanagement.report', ['objekt' => $device->code]) : null;
         });
 
         // The Modulleiste: tabs and Verwaltung, each only for who may use it

@@ -7,6 +7,7 @@ use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Cache;
 use Livewire\Livewire;
+use Modules\Kleiderkammer\src\Filament\Pages\ScanPage;
 use Modules\Kleiderkammer\src\Filament\Resources\ItemResource;
 use Modules\Kleiderkammer\src\Filament\Resources\ItemResource\Pages\CreateItem;
 use Modules\Kleiderkammer\src\Filament\Resources\ItemTypeResource\Pages\EditItemType;
@@ -44,10 +45,13 @@ test('item type is guessed from the code prefix, longest prefix wins', function 
     expect($resolver->guessItemType('4006381333931'))->toBeNull();
 });
 
-test('a kleiderwart scanning an unknown code lands on the create form', function () {
+test('a kleiderwart scanning an unknown code is asked first, with the create form one tap away', function () {
     $this->actingAs(kleiderwart())
         ->get('/i/WEHREJA0099')
-        ->assertRedirect(ItemResource::getUrl('create', ['code' => 'WEHREJA0099']));
+        ->assertRedirect(ScanPage::getUrl(['unbekannt' => 'WEHREJA0099']));
+
+    $this->get(ScanPage::getUrl(['unbekannt' => 'WEHREJA0099']))->assertOk()
+        ->assertSee('Unbekannter Code')->assertSee(ItemResource::getUrl('create', ['code' => 'WEHREJA0099']), false);
 });
 
 test('other users still get 404 for unknown codes', function () {

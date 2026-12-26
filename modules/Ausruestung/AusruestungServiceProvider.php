@@ -8,6 +8,7 @@ use App\Services\InventoryRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\ScanRegistry;
 use App\Support\ModuleNav;
+use App\Support\ScanCode;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -75,9 +76,9 @@ class AusruestungServiceProvider extends ServiceProvider
 
         // The own label code or the manufacturer's barcode: Gerätewarte get the item in the
         // admin area, everyone else its page in the app
-        app(ScanRegistry::class)->register('ausruestung', function (string $code): ?string {
+        app(ScanRegistry::class)->register('ausruestung', function (string $code, bool $loose = false): ?string {
             // Inventarnummer, Hersteller-Barcode or RFID/NFC tag
-            $equipment = Equipment::findByScan($code);
+            $equipment = $loose ? ScanCode::find(Equipment::query(), $code, true) : Equipment::findByScan($code);
 
             if ($equipment === null) {
                 return null;
