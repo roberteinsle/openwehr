@@ -221,6 +221,49 @@
     }
 }
 
+/* Waiting: Livewire puts data-loading on what started the request, waiting.js on plain forms. The button
+   dims at once; the spinner comes after a moment, so quick answers don't flicker. Buttons with a text
+   of their own for waiting (wire:loading) get no spinner. */
+:is(button, a)[data-loading],
+form[data-loading] button:not([type='button']) {
+    opacity: 0.65;
+    cursor: progress;
+}
+:is(button[data-loading], form[data-loading] button:not([type='button'])):not(:has([wire\:loading], svg))::after {
+    content: '';
+    display: inline-block;
+    flex-shrink: 0;
+    width: 1em;
+    height: 1em;
+    margin-left: 0.5em;
+    vertical-align: -0.125em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    opacity: 0;
+    animation:
+        ow-waiting-show 0.1s 0.25s forwards,
+        ow-waiting-turn 0.8s linear infinite;
+}
+form[data-loading='native'] button:not([type='button']) {
+    pointer-events: none;
+}
+@keyframes ow-waiting-show {
+    to {
+        opacity: 1;
+    }
+}
+@keyframes ow-waiting-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    :is(button[data-loading], form[data-loading] button)::after {
+        animation-duration: 0.1s, 3s;
+    }
+}
+
 [x-cloak] {
     display: none !important;
 }

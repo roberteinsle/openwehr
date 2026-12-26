@@ -118,13 +118,13 @@
                 <button type="button" wire:click="addGroup" class="inline-flex items-center rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Alle aus @term('abteilung') hinzufügen</button>
             </div>
             @if($candidates->isNotEmpty())
-                <div class="flex flex-wrap items-start gap-2">
-                    <select multiple wire:model="addUserIds" size="5" class="flex-1 min-w-0 {{ $input }}">
-                        @foreach($candidates as $candidate)<option value="{{ $candidate->id }}">{{ $candidate->name.($candidate->groups->isNotEmpty() ? ' ('.$candidate->groups->pluck('name')->implode(', ').')' : '') }}</option>@endforeach
-                    </select>
-                    <button type="button" wire:click="addParticipants" class="inline-flex items-center rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">Hinzufügen</button>
-                </div>
-                <p class="text-xs text-gray-500">Mehrere mit Strg/Cmd auswählen. Angeboten werden Kameraden mit Zugang zum Schichtplan.</p>
+                @include('partials.people-picker', [
+                    'model' => 'addUserIds',
+                    'people' => $candidates->mapWithKeys(fn ($c) => [$c->id => $c->name.($c->groups->isNotEmpty() ? ' ('.$c->groups->pluck('name')->implode(', ').')' : '')]),
+                    'name' => 'Teilnehmer hinzufügen',
+                    'hint' => 'Angeboten werden Kameraden mit Zugang zum Schichtplan.',
+                ])
+                <button type="button" wire:click="addParticipants" class="inline-flex items-center rounded-lg bg-fw-navy px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">Hinzufügen</button>
             @endif
 
             <div class="divide-y divide-gray-100 border-t border-gray-100">

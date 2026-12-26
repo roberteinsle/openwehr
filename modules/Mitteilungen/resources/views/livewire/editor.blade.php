@@ -73,13 +73,7 @@
         @if($functions->isNotEmpty())
             @include('partials.function-picker', ['model' => 'functionIds', 'children' => false, 'label' => '… und/oder Funktionen (z. B. alle Maschinisten; schließt Unterfunktionen ein)'])
         @endif
-        <div>
-            <label for="mt-invitees" class="block text-sm text-gray-700 mb-1">… und/oder einzelne Kameraden</label>
-            <select id="mt-invitees" multiple size="5" wire:model="inviteeIds" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
-                @foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-            </select>
-            <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd.</p>
-        </div>
+        @include('partials.people-picker', ['model' => 'inviteeIds', 'people' => $people, 'label' => '… und/oder einzelne Kameraden'])
         @include('partials.qualification-fields', ['model' => 'qualifications', 'selected' => $qualifications])
         @if($parentGroups->isNotEmpty())
             <div>

@@ -77,6 +77,8 @@
 
         </div>
 
+        @include('partials.welcome-hint')
+
         {{-- What the modules show right on the Profil (Einsätze, Schlüssel …) --}}
         @foreach(app(\App\Services\PersonnelFileRegistry::class)->sectionsFor(auth()->user()) as $section)
             <section id="{{ $section['anchor'] }}" class="space-y-2 scroll-mt-24">

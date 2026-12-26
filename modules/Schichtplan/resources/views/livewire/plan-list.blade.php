@@ -8,7 +8,7 @@
                         <span class="block font-semibold text-gray-900">{{ $entry['plan']->title }}</span>
                         <span class="block text-sm text-gray-500">{{ $entry['plan']->timeLabel() }}@if($entry['plan']->location) · {{ $entry['plan']->location }}@endif · bis {{ $entry['plan']->signupDeadline()->copy()->setTimezone('Europe/Berlin')->format('d.m. H:i') }}</span>
                     </span>
-                    <span class="shrink-0 rounded-lg bg-green-600 px-3 py-1.5 text-sm font-semibold text-white">{{ max(0, $entry['free']) }} Plätze frei</span>
+                    <span class="shrink-0 rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white">{{ max(0, $entry['free']) }} Plätze frei</span>
                 </a>
             @endforeach
         </section>

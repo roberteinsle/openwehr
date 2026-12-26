@@ -53,7 +53,7 @@
                 <div class="flex flex-wrap items-center justify-between gap-2 text-sm" wire:key="r-{{ $r->id }}">
                     <span>{{ $r->user->name }} · {{ $blocks->firstWhere('id', $r->slot_id)?->label() }} · {{ $stations->firstWhere('id', $r->station_id)?->name }}</span>
                     <span class="flex gap-2">
-                        <button type="button" wire:click="approve({{ $r->id }})" class="rounded-lg bg-green-600 px-3 py-1 text-xs font-semibold text-white">Bestätigen</button>
+                        <button type="button" wire:click="approve({{ $r->id }})" class="rounded-lg bg-green-700 px-3 py-1 text-xs font-semibold text-white">Bestätigen</button>
                         <button type="button" wire:click="reject({{ $r->id }})" class="rounded-lg border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-gray-700">Ablehnen</button>
                     </span>
                 </div>

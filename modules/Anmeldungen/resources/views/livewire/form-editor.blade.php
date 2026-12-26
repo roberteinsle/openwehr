@@ -45,20 +45,11 @@
                 </details>
             @endif
             <details class="mt-2 text-sm text-gray-700" @if($userIds !== []) open @endif><summary class="cursor-pointer text-gray-600">Einzelne Kameraden</summary>
-                <select multiple size="6" wire:model="userIds" class="{{ $input }} mt-1">
-                    @foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-                </select>
-                <p class="mt-1 text-xs text-gray-500">Mehrere mit Strg/Cmd.</p>
+                <div class="mt-2">@include('partials.people-picker', ['model' => 'userIds', 'people' => $people, 'name' => 'Einzelne Kameraden'])</div>
             </details>
             <div class="mt-2">@include('partials.qualification-fields', ['model' => 'qualifications', 'selected' => $qualifications])</div>
         </fieldset>
-        <div>
-            <label class="block text-sm font-medium text-gray-700" for="an-helpers">Betreuer</label>
-            <select id="an-helpers" multiple size="5" wire:model="helperIds" class="{{ $input }} mt-1">
-                @foreach($people as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-            </select>
-            <p class="mt-1 text-xs text-gray-500">Wer mitfährt und betreut (mehrere mit Strg/Cmd). Betreuer sehen die Namensliste mit den Feldern „für Betreuer sichtbar“ und die Dateien der Anmeldung; sie stehen getrennt von den Teilnehmern und werden nicht zur Anmeldung aufgefordert.</p>
-        </div>
+        @include('partials.people-picker', ['model' => 'helperIds', 'people' => $people, 'label' => 'Betreuer', 'hint' => 'Wer mitfährt und betreut. Betreuer sehen die Namensliste mit den Feldern „für Betreuer sichtbar“ und die Dateien der Anmeldung; sie stehen getrennt von den Teilnehmern und werden nicht zur Anmeldung aufgefordert.'])
     </section>
 
     <section class="{{ $card }}">

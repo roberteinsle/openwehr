@@ -432,7 +432,7 @@
                 <button type="button" wire:click="close" wire:confirm="Bericht abschließen?\nDanach kann ihn nur noch die Wehrführung ändern." data-confirm-button="Bericht abschließen" class="rounded-lg {{ $report->status === 'draft' ? 'border border-gray-300 bg-white text-gray-700' : 'bg-fw-red text-white' }} px-4 py-2.5 text-sm font-semibold">Abschließen</button>
             @endif
             @if($canRelease && $report->status === 'closed')
-                <button type="button" wire:click="release" class="rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white">Freigeben</button>
+                <button type="button" wire:click="release" class="rounded-lg bg-green-700 px-4 py-2.5 text-sm font-semibold text-white">Freigeben</button>
             @endif
             @if($canRelease && in_array($report->status, \Modules\Einsatzbericht\src\Models\Report::DONE, true))
                 <button type="button" wire:click="reopen" wire:confirm="Bericht wieder öffnen?\nDer Einsatzleiter kann ihn dann wieder bearbeiten." data-confirm-button="Bericht wieder öffnen" class="text-sm text-gray-600 underline">Wieder öffnen</button>

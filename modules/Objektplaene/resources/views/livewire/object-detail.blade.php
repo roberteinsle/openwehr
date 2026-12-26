@@ -140,7 +140,7 @@
             </p>
             <div class="flex flex-wrap items-end gap-2">
                 <label class="block min-w-0 flex-1 text-sm text-gray-700">Hinweis (optional)<input type="text" wire:model="reviewNote" maxlength="500" placeholder="z. B. Begehung mit dem Hausmeister, Pläne stimmen" class="{{ $input }}"></label>
-                <button type="button" wire:click="review" class="rounded-lg bg-green-600 px-3 py-2 text-sm font-semibold text-white hover:bg-green-700">Unterlagen geprüft</button>
+                <button type="button" wire:click="review" class="rounded-lg bg-green-700 px-3 py-2 text-sm font-semibold text-white hover:bg-green-800">Unterlagen geprüft</button>
             </div>
             @if($object->reviews->isNotEmpty())
                 <ul class="space-y-1 text-xs text-gray-600">

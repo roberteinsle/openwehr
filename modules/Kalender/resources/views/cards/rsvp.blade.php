@@ -7,17 +7,17 @@
     <ul class="mt-2 divide-y divide-gray-100">
         @foreach($rows->take(6) as $row)
             @php($event = $row['event'])
-            <li class="flex flex-wrap items-center justify-between gap-2 py-2">
-                <a href="{{ route('kalender.show', $event) }}" class="min-w-0 flex-1">
+            <li class="gap-3 py-3 sm:flex sm:items-center sm:justify-between">
+                <a href="{{ route('kalender.show', $event) }}" class="block min-w-0 sm:flex-1">
                     <span class="block truncate text-sm font-semibold text-gray-900">{{ $event->title }}</span>
                     <span class="block text-xs text-gray-500">{{ $event->timeLabel() }}@if($event->pastDeadline()) · Frist vorbei@elseif($event->rsvp_deadline) · bitte bis {{ $event->rsvp_deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.') }}@endif</span>
                 </a>
-                <span class="flex items-center gap-1.5">
-                        @foreach(['yes' => ['Zusagen', 'bg-green-600 text-white hover:bg-green-700'], 'no' => ['Absagen', 'border border-gray-300 text-gray-700 hover:bg-gray-50']] as $status => [$label, $class])
+                <span class="mt-2 grid grid-cols-2 gap-2 sm:mt-0 sm:shrink-0">
+                        @foreach(['yes' => ['Zusagen', 'bg-green-700 text-white hover:bg-green-800'], 'no' => ['Absagen', 'border border-gray-400 bg-white text-gray-900 hover:bg-gray-50']] as $status => [$label, $class])
                             <form method="POST" action="{{ route('kalender.respond', $event) }}">
                                 @csrf
                                 <input type="hidden" name="status" value="{{ $status }}">
-                                <button type="submit" class="rounded-lg px-3 py-1 text-xs font-semibold {{ $class }}">{{ $label }}</button>
+                                <button type="submit" class="inline-flex min-h-11 w-full items-center justify-center rounded-lg px-4 text-sm font-semibold {{ $class }}">{{ $label }}</button>
                             </form>
                         @endforeach
                 </span>

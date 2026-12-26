@@ -21,6 +21,7 @@ use App\Services\YouthAccess;
 use App\Support\DisplayToken;
 use App\Support\HoursCsv;
 use App\Support\QrCode;
+use App\Support\WelcomeSteps;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -105,7 +106,11 @@ Route::middleware(['auth', 'active'])->group(function () {
     // The Zugangsblätter as A4 PDF, Jugendfeuerwehr or Kameraden: one person, one Abteilung or everyone
     Route::get('/admin/zugangsblaetter', YouthAccessSheetController::class)->middleware('throttle:20,1')->name('youth-access.sheets');
     // After the first login: the steps that make the app useful
-    Route::get('/willkommen', fn () => view('pages.welcome'))->name('welcome');
+    Route::get('/willkommen', function () {
+        session()->put(WelcomeSteps::SESSION_KEY, true);
+
+        return view('pages.welcome');
+    })->name('welcome');
     // The Bestand across modules: one search and scan field (barcode, QR, RFID, NFC) and the Ersatzbeschaffung
     Route::get('/bestand', fn () => view('pages.inventory'))->name('inventory');
     Route::get('/suche', fn () => view('pages.search'))->middleware('throttle:60,1')->name('search');

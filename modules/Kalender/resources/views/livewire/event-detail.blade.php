@@ -51,9 +51,11 @@
             @if($event->acceptsResponses())
                 <input type="text" wire:model="comment" maxlength="500" placeholder="Kommentar (optional), z. B. komme später" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
                 <div class="flex flex-wrap gap-2">
-                    @foreach(['yes' => ['Zusagen', 'bg-green-600'], 'maybe' => ['Vielleicht', 'bg-amber-500'], 'no' => ['Absagen', 'bg-gray-600']] as $status => [$label, $color])
+                    @foreach(['yes' => ['Zusagen', 'bg-green-700'], 'maybe' => ['Vielleicht', 'bg-amber-700'], 'no' => ['Absagen', 'bg-gray-600']] as $status => [$label, $color])
+                        @php($chosen = ($mine?->own_status ?? $mine?->status) === $status)
                         <button type="button" wire:click="respond('{{ $status }}')"
-                                class="inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold text-white {{ $color }} {{ ($mine?->own_status ?? $mine?->status) === $status ? 'ring-2 ring-offset-2 ring-gray-900' : 'opacity-80 hover:opacity-100' }}">{{ $label }}</button>
+                                aria-pressed="{{ $chosen ? 'true' : 'false' }}"
+                                class="inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-sm font-semibold text-white {{ $color }} {{ $chosen ? 'ring-2 ring-offset-2 ring-gray-900' : 'hover:opacity-90' }}">@if($chosen)<span class="mr-1" aria-hidden="true">✓</span>@endif{{ $label }}</button>
                     @endforeach
                 </div>
             @endif

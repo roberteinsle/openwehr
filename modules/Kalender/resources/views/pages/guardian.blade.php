@@ -40,8 +40,8 @@
                 @csrf
                 <textarea name="comment" rows="2" maxlength="400" placeholder="Bemerkung (optional)"></textarea>
                 <div class="buttons">
-                    <button type="submit" name="status" value="yes" style="background:#16a34a">Zusage</button>
-                    <button type="submit" name="status" value="maybe" style="background:#d97706">Vielleicht</button>
+                    <button type="submit" name="status" value="yes" style="background:#15803d">Zusage</button>
+                    <button type="submit" name="status" value="maybe" style="background:#b45309">Vielleicht</button>
                     <button type="submit" name="status" value="no" style="background:#dc2626">Absage</button>
                 </div>
             </form>
