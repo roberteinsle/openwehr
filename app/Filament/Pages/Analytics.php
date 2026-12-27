@@ -55,7 +55,7 @@ class Analytics extends Page
 
     public function confirmBackup(SystemStatus $status): void
     {
-        $status->reportBackup('von Hand bestätigt von '.auth()->user()->name);
+        $status->confirmBackup(auth()->user());
         Notification::make()->title('Backup als geprüft vermerkt')->success()->send();
     }
 

@@ -51,8 +51,8 @@
             <div class="ow-sys-tile">
                 <h3>Backups</h3>
                 @if($backup)
-                    @php($tone = ! $backup['ok'] ? 'bad' : ($backup['hours'] > \App\Services\SystemStatus::BACKUP_MAX_HOURS ? 'warn' : 'ok'))
-                    <p class="ow-sys-big" style="color:{{ $c[$tone] }}">{{ $backup['ok'] ? 'vor '.$backup['hours'].' Std.' : 'fehlgeschlagen' }}</p>
+                    @php($tone = ! $backup['ok'] ? 'bad' : ($backup['overdue'] ? 'warn' : 'ok'))
+                    <p class="ow-sys-big" style="color:{{ $c[$tone] }}">{{ $backup['ok'] ? $backup['age'] : 'fehlgeschlagen' }}</p>
                     <p class="ow-sys-small">{{ $backup['at']->setTimezone($tz)->format('d.m.Y H:i') }} · {{ $backup['source'] }}</p>
                 @else
                     <p class="ow-sys-big" style="color:{{ $c['warn'] }}">keine Meldung</p>
