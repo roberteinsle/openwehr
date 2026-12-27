@@ -52,7 +52,8 @@ MAIL_FROM_ADDRESS="openwehr@example.com"
 MAIL_FROM_NAME="FF Musterstadt"
 ```
 
-- **Absender:** `MAIL_FROM_ADDRESS` muss in der Regel die Adresse des Postfachs selbst sein, sonst lehnt der Anbieter die Mail ab oder sie landet im Spam.
+- **Absender:** `MAIL_FROM_ADDRESS` muss in der Regel die Adresse des Postfachs selbst sein, sonst lehnt der Anbieter die Mail ab oder sie landet im Spam. Der Absendername ist der Kurzname der Wehr aus Admin → Einstellungen (ohne Kurznamen der volle Name); `MAIL_FROM_NAME` gilt nur, solange dort nichts eingetragen ist.
+- **Aussehen:** Alle Mails haben die Farben der App (dunkelblauer Kopf, roter Knopf) und kommen ohne Bilder aus, weil viele Mailprogramme Bilder blockieren. Kopf und Fußzeile zeigen den Namen der Wehr aus den Einstellungen.
 - **App-Passwort:** Gmail, Yahoo und andere Anbieter mit Zwei-Faktor-Anmeldung verlangen für SMTP ein eigenes App-Passwort statt des normalen Passworts; bei manchen muss der Zugriff per SMTP/IMAP erst in den Einstellungen eingeschaltet werden.
 - **Versandlimits:** Kostenlose Postfächer begrenzen die Zahl der Mails pro Tag oder Stunde. Für eine Wehr reicht das meist; verschickt eine Mitteilung an alle Kameraden zu viele Mails auf einmal, ist ein Postfach der eigenen Domain beim Webhoster die bessere Wahl.
 - **Prüfen:** Das Admin-Dashboard zeigt unter **Verbindungen**, ob sich openwehr am SMTP-Server anmelden kann; der Schritt „Mailversand“ der **Einrichtung** hakt sich ab, sobald die erste Mail wirklich verschickt wurde. Fehlgeschlagene Mails stehen unter Admin → Analyse.

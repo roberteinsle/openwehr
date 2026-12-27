@@ -20,7 +20,7 @@ class DeadlineNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Atemschutz: Frist läuft ab')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Für deine Einsatzbereitschaft als Atemschutzgeräteträger steht etwas an:');
+            ->line('für deine Einsatzbereitschaft als Atemschutzgeräteträger steht etwas an:');
         foreach ($this->lines as $line) {
             $mail->line('– '.$line);
         }

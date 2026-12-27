@@ -35,7 +35,7 @@ class MailTemplate extends Model
                     ."Bitte stelle sicher, dass das Fahrzeug rechtzeitig wieder zurück ist.\n\n"
                     .'Ist das Fahrzeug schon zurück? Dann melde es bitte über den Button zurück – so ist es schon früher für andere frei.',
                 'action_label' => 'Fahrzeug ist schon zurück',
-                'salutation' => app(OrganizationSettings::class)->salutation(),
+                'salutation' => null, // the Mail-Signatur of the settings, also after the Wehr was renamed
             ],
         ];
     }
@@ -93,10 +93,6 @@ class MailTemplate extends Model
             $mail->action($replace($this->action_label), $actionUrl);
         }
 
-        if (filled($this->salutation)) {
-            $mail->salutation($replace($this->salutation));
-        }
-
-        return $mail;
+        return $mail->salutation(filled($this->salutation) ? $replace($this->salutation) : app(OrganizationSettings::class)->salutation());
     }
 }

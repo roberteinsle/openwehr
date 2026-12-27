@@ -21,7 +21,7 @@ class DueDigestNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Wasserkarte: '.$this->sources->count().' Prüfung'.($this->sources->count() === 1 ? '' : 'en').' fällig')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Bei diesen Löschwasserquellen steht die Prüfung an:');
+            ->line('bei diesen Löschwasserquellen steht die Prüfung an:');
         $this->sources->take(30)->each(fn (Source $s) => $mail->line('– '.$s->next_inspection_on->format('d.m.Y').': '.$s->label().($s->location ? ', '.$s->location : '')));
         if ($this->sources->count() > 30) {
             $mail->line('… und '.($this->sources->count() - 30).' weitere.');

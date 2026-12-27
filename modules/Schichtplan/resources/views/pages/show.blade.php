@@ -33,7 +33,7 @@
         @if($mine->isNotEmpty() || $leading->isNotEmpty())
             <div class="rounded-2xl bg-red-50 border border-red-100 p-4 space-y-2">
                 @if($leading->isNotEmpty())
-                    <p class="text-sm font-semibold text-red-900">Du hast die Stationsverantwortung für {{ $leading->pluck('name')->implode(', ') }} – den ganzen Abend.</p>
+                    <p class="text-sm font-semibold text-red-900">Du hast die Stationsverantwortung für {{ $leading->pluck('name')->implode(', ') }} – über die gesamte Zeit.</p>
                 @endif
                 @if($mine->isNotEmpty())
                     <p class="text-sm font-semibold text-red-900">Deine Schichten</p>

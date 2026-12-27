@@ -5,6 +5,7 @@ namespace Modules\Kleiderkammer\src\Notifications;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -26,7 +27,7 @@ class WashingRequestedNotification extends Notification
             ->subject('Wäsche angefordert: '.$this->member->name.' ('.$count.' Teil'.($count === 1 ? '' : 'e').')')
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($this->member->name.' fordert die Wäsche an für: '.$this->requests->pluck('item_label')->implode(', ').'.')
-            ->line('Begründung: '.$this->requests->first()->body);
+            ->line(MailText::of('Begründung: '.$this->requests->first()->body));
 
         return $mail->action('In der Kleiderkammer öffnen', EquipmentMessageResource::getUrl('index'))
             ->salutation(app(OrganizationSettings::class)->salutation());

@@ -5,6 +5,7 @@ namespace Modules\Aufgaben\src\Notifications;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Aufgaben\src\Models\Task;
@@ -28,7 +29,7 @@ class TaskDoneNotification extends Notification
                 default => $this->by->name.' hat den eigenen Teil der Aufgabe **'.$this->task->title.'** erledigt ('.$progress.').',
             });
         if ($this->note) {
-            $mail->line('Notiz: '.$this->note);
+            $mail->line(MailText::of('Notiz: '.$this->note));
         }
         if (! $this->finished && ($open = $this->task->openAssignees())->isNotEmpty()) {
             $mail->line('Noch offen bei: '.$open->pluck('name')->join(', ').'.');

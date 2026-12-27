@@ -115,4 +115,19 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    |
+    | The frame of all mails (name of the Wehr) and the theme in the colours
+    | of the app. Whatever is not in the path comes from the framework.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'openwehr',
+        'paths' => [resource_path('views/vendor/mail')],
+    ],
+
 ];

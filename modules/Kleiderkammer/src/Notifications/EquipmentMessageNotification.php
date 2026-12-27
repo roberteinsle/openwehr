@@ -4,6 +4,7 @@ namespace Modules\Kleiderkammer\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Kleiderkammer\src\Filament\Resources\EquipmentMessageResource;
@@ -22,7 +23,7 @@ class EquipmentMessageNotification extends Notification
             ->subject('Nachricht zur Ausrüstung: '.$this->message->item_label)
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($this->message->user->name.' hat eine Nachricht zu „'.$this->message->item_label.'“ geschickt:')
-            ->line($this->message->body)
+            ->line(MailText::of($this->message->body))
             ->action('In der Kleiderkammer öffnen', EquipmentMessageResource::getUrl('index'))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

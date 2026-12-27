@@ -22,7 +22,7 @@ class RsvpReminderNotification extends Notification
         return (new MailMessage)
             ->subject('Rückmeldung fehlt: '.$this->event->title)
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Für **'.$this->event->title.'** ('.$this->event->timeLabel().') fehlt noch deine Rückmeldung'.($deadline ? ', bitte bis '.$deadline.' Uhr' : '').'.')
+            ->line('für **'.$this->event->title.'** ('.$this->event->timeLabel().') fehlt noch deine Rückmeldung'.($deadline ? ', bitte bis '.$deadline.' Uhr' : '').'.')
             ->action('Jetzt zusagen oder absagen', route('kalender.show', $this->event))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

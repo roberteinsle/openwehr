@@ -25,7 +25,7 @@ class EmailChangeConfirmNotification extends Notification
         return (new MailMessage)
             ->subject('Bitte bestätige deine neue E-Mail-Adresse')
             ->greeting('Hallo '.$this->user->name.',')
-            ->line('Für deinen Zugang bei '.$org->shortName().' wurde diese Adresse als neue E-Mail-Adresse angegeben. Bestätige sie, damit Login-Links künftig hierher gehen.')
+            ->line('für deinen Zugang bei '.$org->shortName().' wurde diese Adresse als neue E-Mail-Adresse angegeben. Bestätige sie, damit Login-Links künftig hierher gehen.')
             ->action('E-Mail-Adresse bestätigen', route('auth.email-change.confirm', ['token' => $this->rawToken]))
             ->line("Der Link ist {$hours} Stunden gültig. Bis du bestätigst, gilt weiter deine bisherige Adresse.")
             ->line('Warst du das nicht, ignoriere diese E-Mail einfach.')

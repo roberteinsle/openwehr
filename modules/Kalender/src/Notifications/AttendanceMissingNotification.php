@@ -20,7 +20,7 @@ class AttendanceMissingNotification extends Notification
         return (new MailMessage)
             ->subject('Anwesenheit fehlt: '.$this->event->title)
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Für **'.$this->event->title.'** ('.$this->event->timeLabel().') ist noch keine Anwesenheit erfasst, deshalb ist keine Liste verschickt worden.')
+            ->line('für **'.$this->event->title.'** ('.$this->event->timeLabel().') ist noch keine Anwesenheit erfasst, deshalb ist keine Liste verschickt worden.')
             ->action('Anwesenheit erfassen', route('kalender.show', $this->event))
             ->line('Nach dem Erfassen geht die Liste mit „Anwesenheit abschließen“ raus – oder automatisch zur nächsten vollen Stunde.')
             ->salutation(app(OrganizationSettings::class)->salutation());

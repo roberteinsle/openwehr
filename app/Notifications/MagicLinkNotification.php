@@ -29,7 +29,7 @@ class MagicLinkNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Dein Login-Link für '.$org->shortName())
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Jemand hat einen Login-Link für dein Konto angefordert.')
+            ->line('jemand hat einen Login-Link für dein Konto angefordert.')
             ->action('Jetzt anmelden', $url);
         if ($this->code !== null) {
             // For the app on the home screen (iPhone): a link from the mail opens Safari, not the app

@@ -21,7 +21,7 @@ class PoolDigestNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Atemschutz: Fristen von '.$this->entries->count().' Geräteträger'.($this->entries->count() === 1 ? '' : 'n'))
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Bei diesen Atemschutzgeräteträgern laufen Nachweise ab oder sind abgelaufen:');
+            ->line('bei diesen Atemschutzgeräteträgern laufen Nachweise ab oder sind abgelaufen:');
         foreach ($this->entries as $entry) {
             $mail->line('– '.$entry['name'].': '.collect($entry['lines'])->implode(', '));
         }

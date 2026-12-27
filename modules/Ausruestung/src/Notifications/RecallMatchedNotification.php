@@ -23,7 +23,7 @@ class RecallMatchedNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Rückruf: '.$this->equipment->count().' Gerät(e) gesperrt – '.$this->recall->title)
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Für den Hersteller-Rückruf „'.$this->recall->title.'“ ('.$this->recall->manufacturer.') wurden diese Geräte gefunden und bis zur Klärung gesperrt:');
+            ->line('für den Hersteller-Rückruf „'.$this->recall->title.'“ ('.$this->recall->manufacturer.') wurden diese Geräte gefunden und bis zur Klärung gesperrt:');
 
         foreach ($this->equipment->take(20) as $equipment) {
             /** @var Equipment $equipment */

@@ -5,7 +5,7 @@
 {{ $plan->timeLabel() }}
 
 @if($leading->isNotEmpty())
-**Du hast die Stationsverantwortung für: {{ $leading->implode(', ') }}** – über den ganzen Abend.
+**Du hast die Stationsverantwortung für: {{ $leading->implode(', ') }}** – über die gesamte Zeit.
 
 @endif
 @if($mine->isEmpty())

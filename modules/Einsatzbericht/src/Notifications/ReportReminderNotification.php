@@ -23,7 +23,7 @@ class ReportReminderNotification extends Notification
         $mail = (new MailMessage)
             ->subject($this->toRelease ? 'Einsatzberichte warten auf die Freigabe ('.$n.')' : 'Einsatzberichte noch offen ('.$n.')')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line($this->toRelease ? 'Diese Berichte sind seit über einer Woche abgeschlossen und warten auf die Freigabe:' : 'Diese Einsätze sind noch nicht abgeschlossen:');
+            ->line($this->toRelease ? 'diese Berichte sind seit über einer Woche abgeschlossen und warten auf die Freigabe:' : 'diese Einsätze sind noch nicht abgeschlossen:');
         foreach ($this->reports as $report) {
             $mail->line('- '.$report->number.($report->keyword ? ' · '.$report->keyword : '').($report->alarmed_at ? ' vom '.$report->alarmed_at->setTimezone('Europe/Berlin')->format('d.m.Y') : ''));
         }

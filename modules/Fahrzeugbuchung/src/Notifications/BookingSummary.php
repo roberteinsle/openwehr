@@ -17,7 +17,7 @@ class BookingSummary
             ? $start->isoFormat('dd., D. MMM YYYY, HH:mm').' – '.$end->format('H:i').' Uhr'
             : $start->isoFormat('dd., D. MMM, HH:mm').' – '.$end->isoFormat('dd., D. MMM YYYY, HH:mm').' Uhr';
 
-        return $booking->vehicle->name.', '.$time.', '.$booking->user->name.' („'.$booking->purpose.'")';
+        return $booking->vehicle->name.', '.$time.', '.$booking->user->name.' („'.$booking->purpose.'“)';
     }
 
     public static function day(Booking $booking): string

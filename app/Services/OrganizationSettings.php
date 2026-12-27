@@ -22,6 +22,12 @@ class OrganizationSettings
         return Setting::get('org_short_name') ?? $this->name();
     }
 
+    /** The name entered in the settings (short, else full), or null while nothing is entered */
+    public function storedShortName(): ?string
+    {
+        return Setting::get('org_short_name') ?: (Setting::get('org_name') ?: null);
+    }
+
     /** Closing line in outgoing mails, e.g. "Deine Freiwillige Feuerwehr Musterstadt" */
     public function salutation(): string
     {

@@ -20,7 +20,7 @@ class AppErrorNotification extends Notification
         return (new MailMessage)
             ->subject('Fehler in openwehr: '.$this->error->shortClass())
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('In der App ist ein Fehler aufgetreten ('.$this->error->shortClass().', bisher '.$this->error->count.'×).')
+            ->line('in der App ist ein Fehler aufgetreten ('.$this->error->shortClass().', bisher '.$this->error->count.'×).')
             ->line(mb_substr($this->error->message, 0, 300))
             ->line('Ort: '.$this->error->location.($this->error->url ? ' · '.$this->error->url : ''))
             ->action('Analyse öffnen', url('/admin/analyse'))

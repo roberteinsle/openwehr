@@ -19,7 +19,7 @@ class EventCancelledNotification extends Notification
         return (new MailMessage)
             ->subject('Abgesagt: '.$this->event->title)
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Der Termin **'.$this->event->title.'** am '.$this->event->timeLabel().' fällt aus.')
+            ->line('der Termin **'.$this->event->title.'** am '.$this->event->timeLabel().' fällt aus.')
             ->action('Zum Termin', route('kalender.show', $this->event))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

@@ -4,6 +4,7 @@ namespace Modules\Finanzen\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Finanzen\src\Models\Entry;
@@ -25,7 +26,7 @@ class ExpenseDecidedNotification extends Notification
             ->line('deine Ausgabe **'.$entry->title.'** über '.$entry->amount().' (Beleg '.$entry->code().') wurde '.($approved ? 'genehmigt. Der Kassenwart kümmert sich um die Zahlung.' : 'abgelehnt.'));
 
         if ($entry->decision_comment) {
-            $mail->line('Kommentar: '.$entry->decision_comment);
+            $mail->line(MailText::of('Kommentar: '.$entry->decision_comment));
         }
 
         return $mail->action('Ausgabe ansehen', route('finanzen.entry', $entry))

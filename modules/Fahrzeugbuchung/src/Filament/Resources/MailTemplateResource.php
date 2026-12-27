@@ -73,6 +73,7 @@ class MailTemplateResource extends Resource
 
             Forms\Components\TextInput::make('salutation')
                 ->label('Grußformel')
+                ->helperText('Leer lassen für die Mail-Signatur aus den Einstellungen.')
                 ->maxLength(255),
         ]);
     }

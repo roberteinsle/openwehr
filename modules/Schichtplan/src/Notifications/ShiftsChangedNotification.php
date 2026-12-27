@@ -23,7 +23,7 @@ class ShiftsChangedNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Schichten geändert: '.$plan->title)
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line(($this->by ? $this->by->name.' hat' : 'Der Planer hat').' deine Schichten für „'.$plan->title.'“ ('.$plan->timeLabel().') geändert.'
+            ->line(($this->by ? $this->by->name.' hat' : 'der Planer hat').' deine Schichten für „'.$plan->title.'“ ('.$plan->timeLabel().') geändert.'
                 .($this->shifts === [] ? ' Du bist dort jetzt nicht mehr eingeteilt.' : ' Jetzt gilt:'));
         foreach ($this->shifts as $shift) {
             $mail->line('– '.$shift);

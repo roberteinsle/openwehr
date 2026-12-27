@@ -21,7 +21,7 @@ class PasskeyAddedNotification extends Notification
         return (new MailMessage)
             ->subject('Neuer Passkey für deinen Zugang')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Für deinen Zugang wurde ein Passkey eingerichtet: „'.$this->passkeyName.'“. Damit kannst du dich ab jetzt ohne Login-Link anmelden.')
+            ->line('für deinen Zugang wurde ein Passkey eingerichtet: „'.$this->passkeyName.'“. Damit kannst du dich ab jetzt ohne Login-Link anmelden.')
             ->line('Warst du das nicht, entferne ihn in der Personalakte unter „Passkeys“ und melde dich bei den Admins.')
             ->action('Zur Personalakte', route('profile'))
             ->salutation(app(OrganizationSettings::class)->salutation());

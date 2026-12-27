@@ -38,7 +38,7 @@ class EventChangedNotification extends Notification
         }
 
         return $mail
-            ->action($event->rsvp ? 'Zum Termin und Rückmeldung' : 'Zum Termin', route('kalender.show', $event))
+            ->action($event->rsvp ? 'Zum Termin und zur Rückmeldung' : 'Zum Termin', route('kalender.show', $event))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }
 }

@@ -35,7 +35,7 @@ class AttendanceReportNotification extends Notification
             ->subject(($this->correction ? 'Korrektur – ' : '').'Anwesenheit: '.$event->title.' am '.$date->format('d.m.Y'))
             ->greeting('Hallo'.(isset($notifiable->name) ? ' '.$notifiable->name : '').',');
         if ($this->correction) {
-            $mail->line('Die Anwesenheit wurde nach dem Abschluss geändert. Diese Liste ersetzt die vorherige.');
+            $mail->line('die Anwesenheit wurde nach dem Abschluss geändert. Diese Liste ersetzt die vorherige.');
         }
         $mail->line('**'.$event->typeLabel().': '.$event->title.'**')->line($event->timeLabel());
         if ($audience = $event->audienceLabel()) {

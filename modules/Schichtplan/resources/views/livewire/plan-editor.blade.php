@@ -75,7 +75,7 @@
                     </label>
                     <button type="button" wire:click="saveStation({{ $station->id }})" class="text-sm text-fw-navy underline">Speichern</button>
                     <button type="button" wire:click="removeStation({{ $station->id }})" wire:confirm="Station löschen?\n„{{ $station->name }}“ verschwindet mit ihren Einteilungen." data-confirm-button="Station löschen" data-confirm-danger class="text-sm text-red-600 underline">Löschen</button>
-                    <label class="flex w-full items-center gap-2 text-xs text-gray-500">Verantwortlich (ganzer Abend)
+                    <label class="flex w-full items-center gap-2 text-xs text-gray-500">Verantwortlich (gesamte Zeit)
                         <select wire:model="stationLeads.{{ $station->id }}" wire:change="saveStationLead({{ $station->id }})" class="flex-1 min-w-0 {{ $input }} py-1">
                             <option value="">– niemand –</option>
                             @foreach($leadOptions as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach

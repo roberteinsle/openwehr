@@ -4,6 +4,7 @@ namespace Modules\Maengelmanagement\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Maengelmanagement\src\Enums\Urgency;
@@ -31,7 +32,7 @@ class DefectReportedNotification extends Notification
             ->line('Dringlichkeit: '.$defect->urgency->label());
 
         if (filled($defect->description)) {
-            $mail->line($defect->description);
+            $mail->line(MailText::of($defect->description));
         }
 
         return $mail
