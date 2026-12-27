@@ -67,6 +67,23 @@ So richtest du den Schlüssel ein (die Bezeichnungen bei Google können sich än
 
 Der Schlüssel wird verschlüsselt gespeichert und nie an den Browser geschickt. Zum Abschalten gibt es an derselben Stelle **„Gespeicherten Schlüssel entfernen“**.
 
+### Tageslimit in openwehr
+
+Damit keine unerwarteten Kosten entstehen, begrenzt openwehr die Anfragen an Google selbst. Pro Tag sind es höchstens:
+
+| Anfrage | Limit pro Tag |
+|---|---|
+| Adresse in Koordinaten umwandeln | 300 |
+| Adressvorschläge beim Tippen | 300 |
+| Ausgewählter Vorschlag | 100 |
+
+- Ein einzelner Kamerad kann höchstens die **Hälfte** davon verbrauchen. Alarme zählen nur für die ganze Wehr.
+- Ist das Limit erreicht, geht alles ohne Google weiter: Die Adresse tippt ihr selbst ein und setzt den Punkt auf der Karte. Alarme sucht openwehr über OpenStreetMap, wenn das eingeschaltet ist.
+- Ist das Limit der ganzen Wehr erreicht, steht das unter Admin → **Analyse** bei den Fehlern, und die Admins bekommen eine Mitteilung. Um Mitternacht beginnt die Zählung neu.
+- Der Knopf „Google Maps testen“ zählt nicht mit.
+
+Andere Werte setzt der Betreiber mit den Umgebungsvariablen unter [Konfiguration](Konfiguration.md). Der Wert 0 schaltet die jeweilige Anfrage ab. Die Kontingente bei Google (Schritt 5) bleiben als zweite Sicherung sinnvoll, weil nur sie auch bei einem gestohlenen Schlüssel greifen.
+
 ## Wenn etwas nicht klappt
 
 - **Die Karte bleibt grau:** Das Gerät erreicht `tile.openstreetmap.org` nicht. Oft blockiert ein Werbeblocker oder die Firewall im Gerätehaus die Adresse.

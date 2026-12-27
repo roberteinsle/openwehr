@@ -67,9 +67,14 @@ class PlanEditor extends Component
 
     public ?string $flash = null;
 
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
+    {
+        $this->authorize('manage', Plan::class);
+    }
+
     public function mount(): void
     {
-        $this->authorize('manage', $this->plan);
         $this->fillFromPlan();
     }
 

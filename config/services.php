@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // Requests per day to Google (only with a key under Admin → Einstellungen → Dienste), counted by
+    // App\Services\GoogleQuota; the defaults stay within Google's free monthly amounts (December 2026)
+    'google' => [
+        'daily' => [
+            'geocoding' => (int) env('GOOGLE_GEOCODING_PER_DAY', 300),
+            'autocomplete' => (int) env('GOOGLE_AUTOCOMPLETE_PER_DAY', 300),
+            'details' => (int) env('GOOGLE_DETAILS_PER_DAY', 100),
+        ],
+    ],
+
 ];

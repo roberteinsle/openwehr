@@ -37,6 +37,12 @@ class StocktakeForm extends Component
 
     public ?int $savedId = null;
 
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
+    {
+        abort_unless(auth()->user()->canManageAusruestung(), 403);
+    }
+
     public function updatedLocationId(): void
     {
         $this->reset('found', 'unknown', 'last', 'savedId', 'notes');

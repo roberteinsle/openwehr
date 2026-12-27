@@ -14,9 +14,14 @@ class Statistics extends Component
     #[Url(as: 'jahr')]
     public ?int $year = null;
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(ReportService::canRelease(auth()->user()), 403);
+    }
+
+    public function mount(): void
+    {
         $this->year ??= now('Europe/Berlin')->year;
     }
 

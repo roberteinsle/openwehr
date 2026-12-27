@@ -18,9 +18,14 @@ class KeyForm extends Component
 
     public array $form = [];
 
-    public function mount(?Key $item = null): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(KeyService::canManage(auth()->user()), 403);
+    }
+
+    public function mount(?Key $item = null): void
+    {
         $this->item = $item?->exists ? $item : null;
         $k = $this->item;
         $this->form = ['code' => (string) $k?->code, 'name' => (string) $k?->name, 'kind' => $k?->kind ?? 'schluessel', 'locking' => (string) $k?->locking,

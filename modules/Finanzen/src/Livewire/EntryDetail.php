@@ -26,6 +26,12 @@ class EntryDetail extends Component
         $this->flash = session('finanzen.flash');
     }
 
+    /** Again on every Livewire update: the role may be gone since the page was opened */
+    public function hydrate(): void
+    {
+        abort_unless(FinanceService::canView(auth()->user(), $this->entry), 403);
+    }
+
     public function approve(FinanceService $finance): void
     {
         $this->run(fn () => $finance->decide(auth()->user(), $this->entry, true, $this->comment), 'Genehmigt. '.($this->entry->submitter?->name ?? 'Der Kamerad').' ist informiert.');

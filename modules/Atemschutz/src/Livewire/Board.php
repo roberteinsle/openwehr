@@ -41,6 +41,12 @@ class Board extends Component
 
     public ?string $flash = null;
 
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
+    {
+        abort_unless(MonitorService::canMonitor(auth()->user()), 403);
+    }
+
     public function mount(): void
     {
         $this->teamName = $this->suggestName();

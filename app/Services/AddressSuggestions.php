@@ -11,11 +11,11 @@ use Throwable;
  * Address suggestions while typing, so no Einsatzstelle is mistyped: Google Places API (New),
  * Autocomplete and Place Details, with the Google key under Admin → Einstellungen → Dienste.
  * The key stays on the server; the browser only talks to Livewire. Without a key there are no
- * suggestions and the field is a plain text field.
+ * suggestions and the field is a plain text field; the same once the daily limit is reached (GoogleQuota).
  */
 class AddressSuggestions
 {
-    public function __construct(private readonly ServiceSettings $services) {}
+    public function __construct(private readonly ServiceSettings $services, private readonly GoogleQuota $quota) {}
 
     public function available(): bool
     {
@@ -36,7 +36,13 @@ class AddressSuggestions
 
         $country = FireRanks::country();
 
-        return Cache::remember('address_suggest_'.sha1($country.'|'.$input.'|'.json_encode($near)), 600, function () use ($input, $session, $near, $key, $country) {
+        $cacheKey = 'address_suggest_'.sha1($country.'|'.$input.'|'.json_encode($near));
+        // Known suggestions cost nothing; a refusal is not cached, it may concern only this Kamerad
+        if (! Cache::has($cacheKey) && ! $this->quota->take(GoogleQuota::AUTOCOMPLETE)) {
+            return [];
+        }
+
+        return Cache::remember($cacheKey, 600, function () use ($input, $session, $near, $key, $country) {
             try {
                 $response = Http::timeout(5)->acceptJson()->withHeaders(['X-Goog-Api-Key' => $key])
                     ->post('https://places.googleapis.com/v1/places:autocomplete', array_filter([
@@ -78,7 +84,7 @@ class AddressSuggestions
     public function details(string $placeId, string $session): ?array
     {
         $key = $this->services->googleMapsKey();
-        if (blank($key) || ! preg_match('/^[A-Za-z0-9_-]{10,300}$/', $placeId)) {
+        if (blank($key) || ! preg_match('/^[A-Za-z0-9_-]{10,300}$/', $placeId) || ! $this->quota->take(GoogleQuota::DETAILS)) {
             return null;
         }
 

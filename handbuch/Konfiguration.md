@@ -11,6 +11,7 @@ Alle Einstellungen laufen über Umgebungsvariablen (in Coolify unter **Environme
 | `MAIL_*`                 | SMTP-Server für alle Mails. Für Port 465 gilt `MAIL_SCHEME=smtps`. |
 | `ADMIN_EMAILS`           | Kommagetrennte Adressen, die beim Container-Start als Admin angelegt bzw. aktiviert werden |
 | `DISPLAY_TOKEN`          | Geheimer Schlüssel für den Wachen-Monitor (`/monitor/<Schlüssel>`), den Fahrzeug-Monitor (`/fahrzeugbuchung/monitor/<Schlüssel>`) und den Termin-Monitor (`/kalender/monitor/<Schlüssel>`) ohne Login. Leer bedeutet nur für Admins. |
+| `GOOGLE_GEOCODING_PER_DAY`, `GOOGLE_AUTOCOMPLETE_PER_DAY`, `GOOGLE_DETAILS_PER_DAY` | Nur mit eigenem Google-Schlüssel: höchste Zahl der Anfragen pro Tag für Koordinaten (Standard 300), Adressvorschläge (300) und ausgewählte Vorschläge (100). Siehe [Karten einrichten](Karten-einrichten.md#tageslimit-in-openwehr). |
 | `MAGIC_LINK_TTL_MINUTES` | Gültigkeit eines Login-Links in Minuten (Standard: 15)  |
 | `PASSKEYS_USER_HANDLE_SECRET` | Optional. Grundlage der anonymen Kennung, die ein Passkey für den Kameraden speichert (Standard: `APP_KEY`). Nur setzen – auf den alten `APP_KEY` –, falls `APP_KEY` je geändert werden muss; sonst passen die Passkeys nicht mehr. |
 | `SESSION_LIFETIME`       | Session-Dauer in Minuten (Standard: 90 Tage)            |
