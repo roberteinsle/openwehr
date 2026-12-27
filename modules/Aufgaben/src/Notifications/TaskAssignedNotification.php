@@ -5,6 +5,7 @@ namespace Modules\Aufgaben\src\Notifications;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Aufgaben\src\Models\Task;
@@ -27,7 +28,7 @@ class TaskAssignedNotification extends Notification
             $mail->line('Anlass: '.$occasion['label']);
         }
         if ($this->task->description) {
-            $mail->line($this->task->description);
+            $mail->line(MailText::of($this->task->description));
         }
 
         return $mail->line('Ist sie erledigt, melde es bitte in openwehr.')

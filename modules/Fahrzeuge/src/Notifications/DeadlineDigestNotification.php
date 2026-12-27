@@ -25,7 +25,7 @@ class DeadlineDigestNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Fahrzeugfristen: '.implode(', ', $parts))
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Bei den Fahrzeugen stehen Fristen an: '.implode(', ', $parts).'.');
+            ->line('bei den Fahrzeugen stehen Fristen an: '.implode(', ', $parts).'.');
         foreach (['Überfällig' => $this->overdue, 'Bald fällig' => $this->due] as $label => $deadlines) {
             if ($deadlines->isNotEmpty()) {
                 $mail->line('**'.$label.':**');

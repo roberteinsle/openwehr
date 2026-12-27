@@ -5,6 +5,7 @@ namespace Modules\Maengelmanagement\src\Notifications;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Maengelmanagement\src\Models\Defect;
@@ -30,7 +31,7 @@ class DefectUpdatedNotification extends Notification
             ->line('**'.$this->defect->title.'** ('.$this->defect->subject().')');
 
         if (filled($this->text)) {
-            $mail->line($this->text);
+            $mail->line(MailText::of($this->text));
         }
 
         return $mail

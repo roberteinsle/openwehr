@@ -4,6 +4,7 @@ namespace Modules\Fahrzeugbuchung\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Fahrzeugbuchung\src\Models\BookingDecision;
@@ -38,7 +39,7 @@ class DecisionClosedNotification extends Notification
         if (! $withdrawn) {
             $mail->line('**Ergebnis:** '.$this->decision->statusLabel());
             if ($this->decision->decision_note) {
-                $mail->line('**Anmerkung:** '.$this->decision->decision_note);
+                $mail->line(MailText::of('**Anmerkung:** '.$this->decision->decision_note));
             }
         }
 

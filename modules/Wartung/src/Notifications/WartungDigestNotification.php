@@ -28,7 +28,7 @@ class WartungDigestNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Wartungen: '.implode(', ', $parts))
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Im Wartungsmanagement stehen Prüfungen an: '.implode(', ', $parts).'.');
+            ->line('im Wartungsmanagement stehen Prüfungen an: '.implode(', ', $parts).'.');
 
         foreach (['Überfällig' => $this->overdue, 'Neu fällig' => $this->due] as $label => $tasks) {
             if ($tasks->isEmpty()) {

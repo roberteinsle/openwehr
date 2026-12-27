@@ -4,6 +4,7 @@ namespace Modules\Personalverwaltung\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Personalverwaltung\src\Models\ChangeRequest;
@@ -21,7 +22,7 @@ class ChangeRequestedNotification extends Notification
             ->subject('Änderungswunsch von '.$this->request->user->name)
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($this->request->user->name.' meldet einen Änderungswunsch zur Personalakte ('.$this->request->topicLabel().'):')
-            ->line('„'.$this->request->message.'“')
+            ->line(MailText::of('„'.$this->request->message.'“'))
             ->action('Änderungswünsche öffnen', route('personalverwaltung.requests'))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

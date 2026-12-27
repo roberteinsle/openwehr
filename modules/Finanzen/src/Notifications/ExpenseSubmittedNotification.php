@@ -22,7 +22,7 @@ class ExpenseSubmittedNotification extends Notification
         return (new MailMessage)
             ->subject('Ausgabe zur Genehmigung: '.$entry->title.' ('.$entry->amount().')')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line(($entry->submitter?->name ?? 'Ein Kamerad').' hat eine Ausgabe über **'.$entry->amount().'** eingereicht: '.$entry->title.'.')
+            ->line(($entry->submitter?->name ?? 'ein Kamerad').' hat eine Ausgabe über **'.$entry->amount().'** eingereicht: '.$entry->title.'.')
             ->line('Kostenstelle: '.$entry->costCenter->label().' · Beleg '.$entry->code().' vom '.$entry->booked_on->format('d.m.Y'))
             ->action('Prüfen und genehmigen', route('finanzen.entry', $entry))
             ->salutation(app(OrganizationSettings::class)->salutation());

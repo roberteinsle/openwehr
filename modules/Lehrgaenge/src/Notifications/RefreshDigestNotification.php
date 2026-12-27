@@ -19,7 +19,7 @@ class RefreshDigestNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $mail = (new MailMessage)->subject('Auffrischungen fällig ('.$this->records->count().')')->greeting('Hallo '.$notifiable->name.',')
-            ->line('Bei diesen Kameraden steht eine Auffrischung an:');
+            ->line('bei diesen Kameraden steht eine Auffrischung an:');
         foreach ($this->records as $r) {
             /** @var Record $r */
             $mail->line($r->user->name.': '.$r->course->name.' bis '.$r->validUntil()->format('d.m.Y'));

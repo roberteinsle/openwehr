@@ -5,6 +5,7 @@ namespace Modules\Kleiderkammer\src\Notifications;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -25,7 +26,7 @@ class WashOrderNotification extends Notification
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($this->by->name.' bittet dich, deine Ausrüstung zu waschen: '.$this->orders->pluck('item_label')->implode(', ').'.');
         if ($this->note !== '') {
-            $mail->line('Hinweis: '.$this->note);
+            $mail->line(MailText::of('Hinweis: '.$this->note));
         }
 
         return $mail->line('Wenn alles gewaschen ist, tippe unter „Meine Ausrüstung“ auf „Gewaschen“.')

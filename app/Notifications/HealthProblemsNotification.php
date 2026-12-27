@@ -20,7 +20,7 @@ class HealthProblemsNotification extends Notification
         $mail = (new MailMessage)
             ->subject('openwehr braucht Aufmerksamkeit: '.count($this->problems).' '.(count($this->problems) === 1 ? 'Punkt' : 'Punkte'))
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Die tägliche Prüfung hat Folgendes gefunden:');
+            ->line('die tägliche Prüfung hat Folgendes gefunden:');
         foreach ($this->problems as $problem) {
             $mail->line('– '.$problem);
         }

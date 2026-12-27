@@ -4,6 +4,7 @@ namespace Modules\Personalverwaltung\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Personalverwaltung\src\Models\ChangeRequest;
@@ -22,7 +23,7 @@ class ChangeRequestAnsweredNotification extends Notification
             ->greeting('Hallo '.$notifiable->name.',')
             ->line('dein Änderungswunsch zur Personalakte ('.$this->request->topicLabel().') ist '.($this->request->status === 'done' ? 'erledigt.' : 'nicht übernommen worden.'));
         if ($this->request->answer) {
-            $mail->line('Antwort: „'.$this->request->answer.'“');
+            $mail->line(MailText::of('Antwort: „'.$this->request->answer.'“'));
         }
 
         return $mail->action('Zur Personalakte', route('personalverwaltung.own'))

@@ -19,7 +19,7 @@ class InstructionDueNotification extends Notification
     {
         $mail = (new MailMessage)->subject($this->digest ? 'Unterweisungen: '.count($this->lines).' Kameraden mit Fristen' : 'Unterweisung fällig')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line($this->digest ? 'Bei diesen Kameraden läuft eine Unterweisung ab:' : 'bei dir steht eine Unterweisung an:');
+            ->line($this->digest ? 'bei diesen Kameraden läuft eine Unterweisung ab:' : 'bei dir steht eine Unterweisung an:');
         foreach ($this->lines as $line) {
             $mail->line($line);
         }

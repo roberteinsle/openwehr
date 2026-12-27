@@ -5,6 +5,7 @@ namespace Modules\Fahrzeugbuchung\src\Notifications;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Fahrzeugbuchung\src\Models\BookingDecision;
@@ -37,7 +38,7 @@ class DecisionReopenedNotification extends Notification
         }
 
         if ($this->note) {
-            $mail->line('**Anmerkung:** '.$this->note);
+            $mail->line(MailText::of('**Anmerkung:** '.$this->note));
         }
 
         $salutation = app(OrganizationSettings::class)->salutation();

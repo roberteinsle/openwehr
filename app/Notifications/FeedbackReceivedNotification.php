@@ -6,6 +6,7 @@ use App\Filament\Resources\FeedbackThreadResource;
 use App\Models\FeedbackThread;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -27,7 +28,7 @@ class FeedbackReceivedNotification extends Notification
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($this->thread->user->name.($this->isNew ? ' hat Feedback geschickt:' : ' hat geantwortet:'))
             ->line('**'.$this->thread->subject.'**')
-            ->line($this->body)
+            ->line(MailText::of($this->body))
             ->action('Im Admin-Bereich antworten', FeedbackThreadResource::getUrl('view', ['record' => $this->thread]))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

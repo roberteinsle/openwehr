@@ -52,7 +52,7 @@ class EventCreatedNotification extends Notification
             $mail->line('Bitte gib eine Rückmeldung'.($event->rsvp_deadline ? ' bis '.$event->rsvp_deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i').' Uhr' : '').'.');
         }
 
-        return $mail->action($event->rsvp ? 'Zum Termin und Rückmeldung' : 'Zum Termin', route('kalender.show', $event))
+        return $mail->action($event->rsvp ? 'Zum Termin und zur Rückmeldung' : 'Zum Termin', route('kalender.show', $event))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }
 }

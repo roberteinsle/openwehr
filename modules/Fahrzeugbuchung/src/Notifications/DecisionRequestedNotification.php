@@ -4,6 +4,7 @@ namespace Modules\Fahrzeugbuchung\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Fahrzeugbuchung\src\Models\BookingDecision;
@@ -23,7 +24,7 @@ class DecisionRequestedNotification extends Notification
             ->greeting('Hallo '.$notifiable->name.',')
             ->line('für ein Fahrzeug liegt ein Buchungskonflikt vor. Bitte entscheide, wer das Fahrzeug bekommt.')
             ->line('**'.($this->decision->replacedBooking ? 'Änderungsanfrage' : 'Anfrage').':** '.BookingSummary::line($request))
-            ->line('**Begründung:** '.$this->decision->reason);
+            ->line(MailText::of('**Begründung:** '.$this->decision->reason));
 
         if ($this->decision->replacedBooking) {
             $mail->line('**Bisherige Buchung (wird bei Genehmigung ersetzt):** '.BookingSummary::line($this->decision->replacedBooking));

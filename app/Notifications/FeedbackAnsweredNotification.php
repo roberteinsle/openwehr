@@ -6,6 +6,7 @@ use App\Models\FeedbackThread;
 use App\Models\User;
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
@@ -26,7 +27,7 @@ class FeedbackAnsweredNotification extends Notification
             ->subject('Antwort auf dein Feedback: '.$this->thread->subject)
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($this->admin->name.' hat auf dein Feedback geantwortet:')
-            ->line($this->body)
+            ->line(MailText::of($this->body))
             ->action('Gespräch ansehen', route('feedback.show', $this->thread))
             ->salutation(app(OrganizationSettings::class)->salutation());
     }

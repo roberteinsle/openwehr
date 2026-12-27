@@ -185,7 +185,7 @@ test('the planer sets a Stationsverantwortung, also for someone without shifts',
     $station = $this->plan->stations()->where('name', 'Kasse')->first();
 
     Livewire::actingAs($this->planer)->test(PlanEditor::class, ['plan' => $this->plan])
-        ->assertSee('Verantwortlich (ganzer Abend)')
+        ->assertSee('Verantwortlich (gesamte Zeit)')
         ->set("stationLeads.{$station->id}", (string) $lead->id)
         ->call('saveStationLead', $station->id)
         ->assertSee('Stationsverantwortung für „Kasse“ gesetzt', false)

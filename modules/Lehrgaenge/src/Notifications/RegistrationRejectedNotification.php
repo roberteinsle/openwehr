@@ -4,6 +4,7 @@ namespace Modules\Lehrgaenge\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Lehrgaenge\src\Models\Record;
@@ -21,7 +22,7 @@ class RegistrationRejectedNotification extends Notification
             ->subject('Lehrgangsanmeldung abgelehnt: '.$this->record->course->name)
             ->greeting('Hallo '.$notifiable->name.',')
             ->line('deine Anmeldung für den Lehrgang **'.$this->record->course->name.'** wurde von der Ausbildungsleitung abgelehnt.')
-            ->line('Kommentar: '.$this->record->cancel_reason)
+            ->line(MailText::of('Kommentar: '.$this->record->cancel_reason))
             ->line('Bei Fragen wende dich bitte an die Ausbildungsleitung.')
             ->action('Meine Lehrgänge', route('lehrgaenge.index'))
             ->salutation(app(OrganizationSettings::class)->salutation());

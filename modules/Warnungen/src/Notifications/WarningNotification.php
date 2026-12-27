@@ -4,6 +4,7 @@ namespace Modules\Warnungen\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Str;
@@ -24,10 +25,10 @@ class WarningNotification extends Notification
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($w->sourceLabel().' meldet: '.$w->title.($w->expires_at ? ' (bis '.$w->expires_at->timezone('Europe/Berlin')->format('d.m. H:i').' Uhr)' : '').'.');
         if ($w->description) {
-            $mail->line(Str::limit($w->description, 1500));
+            $mail->line(MailText::of(Str::limit($w->description, 1500)));
         }
         if ($w->instruction) {
-            $mail->line('Hinweis: '.Str::limit($w->instruction, 800));
+            $mail->line(MailText::of('Hinweis: '.Str::limit($w->instruction, 800)));
         }
 
         return $mail->action('Warnungen ansehen', route('warnungen.index'))

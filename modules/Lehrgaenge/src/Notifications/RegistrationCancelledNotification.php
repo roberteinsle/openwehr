@@ -4,6 +4,7 @@ namespace Modules\Lehrgaenge\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Lehrgaenge\src\Models\Record;
@@ -21,7 +22,7 @@ class RegistrationCancelledNotification extends Notification
             ->subject('Lehrgang abgesagt: '.$this->record->course->name.' – '.$this->record->user->name)
             ->greeting('Hallo '.$notifiable->name.',')
             ->line($this->record->user->name.' hat den Lehrgang **'.$this->record->course->name.'** abgesagt.')
-            ->line('Grund: '.$this->record->cancel_reason);
+            ->line(MailText::of('Grund: '.$this->record->cancel_reason));
 
         foreach ($this->record->sessions as $session) {
             $mail->line('• '.$session->label());

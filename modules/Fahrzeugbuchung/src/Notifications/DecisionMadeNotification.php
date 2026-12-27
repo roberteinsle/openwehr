@@ -4,6 +4,7 @@ namespace Modules\Fahrzeugbuchung\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Fahrzeugbuchung\src\Models\BookingDecision;
@@ -55,7 +56,7 @@ class DecisionMadeNotification extends Notification
         $mail->line('**Entschieden von:** '.$this->decision->decider?->name.', '.BookingSummary::dateTime($this->decision->decided_at));
 
         if ($this->decision->decision_note) {
-            $mail->line('**Anmerkung:** '.$this->decision->decision_note);
+            $mail->line(MailText::of('**Anmerkung:** '.$this->decision->decision_note));
         }
 
         return $mail

@@ -4,6 +4,7 @@ namespace Modules\Lehrgaenge\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Lehrgaenge\src\Models\Record;
@@ -23,7 +24,7 @@ class RequestReceivedNotification extends Notification
             ->line($this->record->user->name.' hat Interesse am Lehrgang **'.$this->record->course->name.'** gemeldet. Bitte in fox112 Bedarf anmelden.');
 
         if ($this->record->notes) {
-            $mail->line('Bemerkung: '.$this->record->notes);
+            $mail->line(MailText::of('Bemerkung: '.$this->record->notes));
         }
 
         return $mail->line('Bitte den Kameraden in fox112 anmelden und nach der Bestätigung die Termine in openwehr eintragen.')

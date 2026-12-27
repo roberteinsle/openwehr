@@ -24,7 +24,7 @@ class ResponsibleNotification extends Notification
         $mail = (new MailMessage)
             ->subject('Übungsdienst am '.$service->dateLabel().': du bist verantwortlich')
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line(($this->by ? $this->by->name.' hat dich' : 'Du bist').' für den Übungsdienst am '.$when.' als verantwortlich eingetragen.')
+            ->line(($this->by ? $this->by->name.' hat dich' : 'du bist').' für den Übungsdienst am '.$when.' als verantwortlich eingetragen.')
             ->line($service->topic ? 'Thema: '.$service->topic : 'Ein Thema steht noch nicht fest.');
 
         // The plan is for the Vorstand; others get the details in the mail only

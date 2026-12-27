@@ -4,6 +4,7 @@ namespace Modules\Finanzen\src\Notifications;
 
 use App\Notifications\Concerns\InApp;
 use App\Services\OrganizationSettings;
+use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Modules\Finanzen\src\Models\Entry;
@@ -24,7 +25,7 @@ class ExpensePaidNotification extends Notification
             ->line('der Kassenwart hat deine Ausgabe **'.$entry->title.'** über '.$entry->amount().' (Beleg '.$entry->code().') bezahlt.');
 
         if ($entry->payment_note) {
-            $mail->line('Hinweis: '.$entry->payment_note);
+            $mail->line(MailText::of('Hinweis: '.$entry->payment_note));
         }
 
         return $mail->action('Ausgabe ansehen', route('finanzen.entry', $entry))

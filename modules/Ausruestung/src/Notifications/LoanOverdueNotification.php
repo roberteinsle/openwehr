@@ -22,7 +22,7 @@ class LoanOverdueNotification extends Notification
         return (new MailMessage)
             ->subject('Rückgabe überfällig: '.$equipment->name)
             ->greeting('Hallo '.$notifiable->name.',')
-            ->line('Du hast **'.$equipment->name.'** ('.$equipment->code.') ausgeliehen. Die Rückgabe war für den '.$this->loan->due_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i').' vereinbart.')
+            ->line('du hast **'.$equipment->name.'** ('.$equipment->code.') ausgeliehen. Die Rückgabe war für den '.$this->loan->due_at->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i').' vereinbart.')
             ->line('Bitte bring das Gerät zurück oder sprich mit dem Gerätewart.')
             ->action('Meine Ausleihen', route('ausruestung.index'))
             ->salutation(app(OrganizationSettings::class)->salutation());
