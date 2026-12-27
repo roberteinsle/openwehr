@@ -28,8 +28,14 @@ class SystemStatus
 
     public const BACKUP_TOKEN_KEY = 'system.backup_token';
 
-    /** A backup older than this is a problem */
+    /** A backup reported by the webhook older than this is a problem */
     public const BACKUP_MAX_HOURS = 26;
+
+    /** Confirmed by hand ("Heute geprüft"): remind only after this many days */
+    public const BACKUP_MANUAL_DAYS = 7;
+
+    /** How a confirmation by hand names its source; also recognises entries stored before the "manual" flag */
+    private const BACKUP_MANUAL_SOURCE = 'von Hand bestätigt';
 
     public const TLS_WARN_DAYS = 14;
 
@@ -143,13 +149,25 @@ class SystemStatus
         Setting::set(self::BACKUP_TOKEN_KEY, Str::random(40));
     }
 
-    /** A backup job (or an admin by hand) reports a backup */
+    /** A backup job reports a backup */
     public function reportBackup(string $source, bool $ok = true, ?string $note = null): void
     {
-        Setting::set(self::BACKUP_KEY, json_encode(['at' => now()->toIso8601String(), 'source' => $source, 'ok' => $ok, 'note' => $note ? mb_substr($note, 0, 200) : null]));
+        $this->storeBackup($source, $ok, $note, manual: false);
     }
 
-    /** @return ?array{at: Carbon, source: string, ok: bool, note: ?string, hours: int} */
+    /** An admin checked the backups by hand */
+    public function confirmBackup(User $by): void
+    {
+        $this->storeBackup(self::BACKUP_MANUAL_SOURCE.' von '.$by->name, ok: true, note: null, manual: true);
+    }
+
+    private function storeBackup(string $source, bool $ok, ?string $note, bool $manual): void
+    {
+        Setting::set(self::BACKUP_KEY, json_encode(['at' => now()->toIso8601String(), 'source' => $source, 'ok' => $ok,
+            'note' => $note ? mb_substr($note, 0, 200) : null, 'manual' => $manual]));
+    }
+
+    /** @return ?array{at: Carbon, source: string, ok: bool, note: ?string, hours: int, manual: bool, overdue: bool, age: string} */
     public function lastBackup(): ?array
     {
         $b = json_decode((string) Setting::get(self::BACKUP_KEY, ''), true);
@@ -157,8 +175,13 @@ class SystemStatus
             return null;
         }
         $at = Carbon::parse($b['at']);
+        $source = (string) $b['source'];
+        $hours = (int) $at->diffInHours(now());
+        $manual = (bool) ($b['manual'] ?? str_starts_with($source, self::BACKUP_MANUAL_SOURCE));
 
-        return ['at' => $at, 'source' => (string) $b['source'], 'ok' => (bool) $b['ok'], 'note' => $b['note'] ?? null, 'hours' => (int) $at->diffInHours(now())];
+        return ['at' => $at, 'source' => $source, 'ok' => (bool) $b['ok'], 'note' => $b['note'] ?? null, 'hours' => $hours, 'manual' => $manual,
+            'overdue' => $manual ? $hours >= self::BACKUP_MANUAL_DAYS * 24 : $hours > self::BACKUP_MAX_HOURS,
+            'age' => $hours < 48 ? 'vor '.$hours.' Std.' : 'vor '.intdiv($hours, 24).' Tagen'];
     }
 
     // ─── TLS certificate ─────────────────────────────────────────────────────
@@ -226,8 +249,12 @@ class SystemStatus
     {
         $problems = [];
         $backup = $this->lastBackup();
-        if ($backup && ($backup['hours'] > self::BACKUP_MAX_HOURS || ! $backup['ok'])) {
-            $problems[] = $backup['ok'] ? 'Letztes gemeldetes Backup ist '.$backup['hours'].' Stunden alt.' : 'Das letzte Backup ist fehlgeschlagen.';
+        if ($backup && ! $backup['ok']) {
+            $problems[] = 'Das letzte Backup ist fehlgeschlagen.';
+        } elseif ($backup && $backup['overdue']) {
+            $problems[] = $backup['manual']
+                ? 'Backup zuletzt '.$backup['age'].' von Hand geprüft. Bitte nachsehen und in der Analyse „Heute geprüft“ anklicken.'
+                : 'Letztes gemeldetes Backup ist '.$backup['hours'].' Stunden alt.';
         }
         $tls = $this->certificate();
         if ($tls && $tls['days'] !== null && $tls['days'] < self::TLS_WARN_DAYS) {

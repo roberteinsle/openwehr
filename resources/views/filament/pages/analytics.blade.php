@@ -52,7 +52,7 @@
             <div class="an-tile">
                 <h3>Backups</h3>
                 @if($backup)
-                    <p class="an-big {{ ! $backup['ok'] ? 'an-bad' : ($backup['hours'] > \App\Services\SystemStatus::BACKUP_MAX_HOURS ? 'an-warn' : 'an-ok') }}">{{ $backup['ok'] ? 'vor '.$backup['hours'].' Std.' : 'fehlgeschlagen' }}</p>
+                    <p class="an-big {{ ! $backup['ok'] ? 'an-bad' : ($backup['overdue'] ? 'an-warn' : 'an-ok') }}">{{ $backup['ok'] ? $backup['age'] : 'fehlgeschlagen' }}</p>
                     <p class="an-small">{{ $backup['at']->setTimezone($tz)->format('d.m.Y H:i') }} · {{ $backup['source'] }}{{ $backup['note'] ? ' · '.$backup['note'] : '' }}</p>
                 @else
                     <p class="an-big an-warn">keine Meldung</p>
