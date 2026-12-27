@@ -13,7 +13,8 @@ class Members extends Component
 {
     public string $search = '';
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(ReportService::canRelease(auth()->user()), 403);
     }

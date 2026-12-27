@@ -103,6 +103,12 @@ class EventForm extends Component
 
     public bool $applyToFollowing = false;
 
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
+    {
+        $this->authorize('manage', Event::class);
+    }
+
     public function mount(?Event $event = null): void
     {
         if ($event?->exists) {
@@ -134,7 +140,6 @@ class EventForm extends Component
             $this->rsvpUntil = $event->rsvp_deadline?->setTimezone('Europe/Berlin')->format(self::LOCAL) ?? '';
             $this->rsvpFollows = false;
         } else {
-            $this->authorize('manage', Event::class);
             $start = now('Europe/Berlin')->addDay()->setTime(19, 0);
             $this->startsAt = $start->format(self::LOCAL);
             $this->endsAt = $start->copy()->addMinutes(self::DEFAULT_MINUTES)->format(self::LOCAL);

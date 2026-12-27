@@ -40,9 +40,14 @@ class PollForm extends Component
 
     public bool $notify = true;
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(auth()->user()->canManageKalender(), 403);
+    }
+
+    public function mount(): void
+    {
         $first = now('Europe/Berlin')->addWeek();
         $this->options = [
             ['date' => $first->format('Y-m-d'), 'from' => '18:00', 'until' => '21:00', 'all_day' => false],

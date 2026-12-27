@@ -7,6 +7,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Kalender\src\Models\Event;
+use Modules\Schichtplan\src\Models\Plan;
 use Modules\Schichtplan\src\Models\Template;
 use Modules\Schichtplan\src\Services\CalendarLink;
 use Modules\Schichtplan\src\Services\PlanService;
@@ -36,6 +37,12 @@ class PlanCreate extends Component
     /** "Schichtplan anlegen" on a Kalender event: the plan takes its data and links to it */
     #[Url(as: 'termin')]
     public ?int $eventId = null;
+
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
+    {
+        $this->authorize('manage', Plan::class);
+    }
 
     public function mount(): void
     {

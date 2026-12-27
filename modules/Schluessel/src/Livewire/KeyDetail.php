@@ -24,7 +24,8 @@ class KeyDetail extends Component
 
     public ?string $flash = null;
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(KeyService::canManage(auth()->user()), 403);
     }

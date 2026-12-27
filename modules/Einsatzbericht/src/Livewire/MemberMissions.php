@@ -17,6 +17,12 @@ class MemberMissions extends Component
         abort_unless($this->member->is(auth()->user()) || ReportService::canRelease(auth()->user()), 403);
     }
 
+    /** Again on every Livewire update: the role may be gone since the page was opened */
+    public function hydrate(): void
+    {
+        abort_unless($this->member->is(auth()->user()) || ReportService::canRelease(auth()->user()), 403);
+    }
+
     public function render(ReportService $reports)
     {
         return view('einsatzbericht::livewire.member-missions', [

@@ -59,9 +59,14 @@ class ReportEditor extends Component
     private const TEXT = ['dispatch_number', 'keyword', 'address', 'object', 'affected_parties', 'category', 'situation', 'measures', 'equipment_used',
         'property_damage', 'environmental_damage', 'neighbor_brigades', 'other_parties', 'handover', 'fire_watch_notes'];
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(ReportService::canLead(auth()->user()), 403);
+    }
+
+    public function mount(): void
+    {
         $this->fillForm();
         $this->placesSession = (string) Str::uuid();
     }
@@ -84,9 +89,15 @@ class ReportEditor extends Component
     public function chooseAddress(string $placeId, AddressSuggestions $suggestions): void
     {
         $place = $suggestions->details($placeId, $this->placesSession);
+        $chosen = collect($this->addressSuggestions)->firstWhere('id', $placeId);
         $this->addressSuggestions = [];
         $this->placesSession = (string) Str::uuid();
         if (! $place) {
+            // Daily limit or an error: at least the text of the suggestion, saving looks for the point
+            if ($chosen) {
+                $this->form['address'] = mb_substr(implode(', ', array_filter([$chosen['main'], $chosen['secondary']])), 0, 255);
+            }
+
             return;
         }
 

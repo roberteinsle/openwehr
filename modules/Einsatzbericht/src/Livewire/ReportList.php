@@ -20,9 +20,14 @@ class ReportList extends Component
     #[Url(as: 'suche')]
     public string $search = '';
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(ReportService::canLead(auth()->user()), 403);
+    }
+
+    public function mount(): void
+    {
         $this->year ??= now('Europe/Berlin')->year;
     }
 

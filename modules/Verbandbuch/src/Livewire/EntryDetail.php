@@ -30,6 +30,12 @@ class EntryDetail extends Component
         $service->log($this->entry, auth()->user(), 'viewed');
     }
 
+    /** Again on every Livewire update: the role may be gone since the page was opened */
+    public function hydrate(): void
+    {
+        abort_unless(VerbandbuchService::canView(auth()->user(), $this->entry), 403);
+    }
+
     public function addAmendment(VerbandbuchService $service): void
     {
         $this->run(fn () => $service->amend(auth()->user(), $this->entry, $this->amendment), 'Nachtrag gespeichert.');

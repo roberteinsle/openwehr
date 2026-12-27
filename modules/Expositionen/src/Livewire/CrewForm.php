@@ -19,9 +19,14 @@ class CrewForm extends Component
     /** @var list<string> */
     public array $crewIds = [];
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(ExposureService::canPropose(auth()->user()), 403);
+    }
+
+    public function mount(): void
+    {
         $this->form = $this->blankForm($this->report);
         // Preselected: who wore Atemschutz
         $this->crewIds = $this->report->crew()->where('breathing_apparatus', true)->pluck('user_id')->map(fn ($id) => (string) $id)->all();

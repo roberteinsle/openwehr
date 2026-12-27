@@ -35,7 +35,11 @@ class ObjectForm extends Component
         $this->resetErrorBag('latitude');
         $point = $geocoder->locate(trim((string) $this->form['address']));
         if (! $point) {
-            $this->addError('latitude', $geocoder->available() ? 'Zu dieser Adresse wurde keine Position gefunden. Bitte auf die Karte tippen.' : 'Ohne Google-Schlüssel (Admin → Dienste) bitte die Position auf der Karte setzen.');
+            $this->addError('latitude', match (true) {
+                ! $geocoder->available() => 'Ohne Google-Schlüssel (Admin → Dienste) bitte die Position auf der Karte setzen.',
+                $geocoder->limitReached() => 'Das Tageslimit für die Adresssuche ist erreicht. Bitte auf die Karte tippen.',
+                default => 'Zu dieser Adresse wurde keine Position gefunden. Bitte auf die Karte tippen.',
+            });
 
             return;
         }

@@ -20,6 +20,12 @@ class Sources extends Component
 
     public ?string $flash = null;
 
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
+    {
+        $this->authorize('manage', Event::class);
+    }
+
     public function add(SourceSync $sync): void
     {
         $this->validate([

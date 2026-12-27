@@ -16,9 +16,14 @@ class Access extends Component
 
     public ?string $flash = null;
 
-    public function mount(): void
+    /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
+    public function boot(): void
     {
         abort_unless(auth()->user()->is_admin, 403);
+    }
+
+    public function mount(): void
+    {
         foreach ($this->managers() as $manager) {
             $this->scopes[$manager->id] = array_map('strval', PersonnelService::scopeOf($manager));
         }
