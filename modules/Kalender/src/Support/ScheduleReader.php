@@ -124,7 +124,7 @@ class ScheduleReader
 
     /**
      * OpenSpout 4 trusts the "spans" of a row and fills that many cells, so a tiny crafted file could use up all
-     * memory (GHSA-84qc-g7hh-cwgg, fixed in version 5 only, which Filament doesn't allow yet). Refuse such a file
+     * memory (GHSA-84qc-g7hh-cwgg, limited by OpenSpout itself since 4.33.1). Refuse such a file
      * before OpenSpout sees it; every part is checked, because the workbook decides which ones are sheets.
      */
     private function assertSaneSpans(string $path): void
