@@ -72,6 +72,18 @@ test('Erziehungsberechtigte sign in with the address stored at the child and lan
     expect(Auth::guard('guardian')->check())->toBeFalse();
 });
 
+test('a new login link ends the older ones of the parents, also those of a sibling entry', function () {
+    Notification::fake();
+    $older = LoginToken::create(['guardian_id' => $this->mumPia->id, 'token_hash' => str_repeat('0', 64), 'code_hash' => str_repeat('1', 64), 'expires_at' => now()->addMinutes(15), 'created_at' => now()]);
+
+    $this->post(route('auth.magic-link.send'), ['email' => 'petra@example.com']);
+    $first = LoginToken::where('guardian_id', $this->mum->id)->sole();
+    expect($older->fresh())->toBeNull();
+
+    $this->post(route('auth.magic-link.send'), ['email' => 'petra@example.com']);
+    expect($first->fresh())->toBeNull()->and(LoginToken::count())->toBe(1);
+});
+
 test('the code from the mail works for parents too, and the access ends with the last active child', function () {
     Notification::fake();
     Livewire::test(LoginForm::class)->set('email', 'petra@example.com')->call('submit');

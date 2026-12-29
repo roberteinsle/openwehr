@@ -352,6 +352,58 @@ test('guessing tokens is throttled', function () {
     $this->post(route('auth.magic-link.consume', Str::random(64)))->assertTooManyRequests();
 });
 
+/** Requests a login link and returns the raw token from the mail */
+function requestLoginLink(User $user): string
+{
+    test()->post(route('auth.magic-link.send'), ['email' => $user->email])->assertSessionHasNoErrors();
+
+    return (fn () => $this->rawToken)->call(Notification::sent($user, MagicLinkNotification::class)->last());
+}
+
+test('a new login link ends the older ones, not an Einladung and not the links of others', function () {
+    Notification::fake();
+    $user = User::factory()->create(['last_login_at' => now()->subDay()]);
+    $other = User::factory()->create();
+    $foreign = requestLoginLink($other);
+    $invite = app(Invitation::class)->create($user)['url'];
+
+    $first = requestLoginLink($user);
+    $firstCode = loginCode($user);
+    $second = requestLoginLink($user);
+    expect($second)->not->toBe($first);
+
+    $this->post(route('auth.magic-link.consume', $first))->assertRedirect(route('auth.magic-link.form'))->assertSessionHasErrors('email');
+    Livewire::test(LoginForm::class)->set('email', $user->email)->set('sent', true)->set('code', $firstCode)->call('verify')->assertHasErrors('code');
+    $this->assertGuest();
+    expect(LoginToken::where('token_hash', hash('sha256', basename($invite)))->exists())->toBeTrue()
+        ->and(LoginToken::where('token_hash', hash('sha256', $foreign))->exists())->toBeTrue();
+
+    $this->post(route('auth.magic-link.consume', $second))->assertRedirect(route('home'));
+    $this->assertAuthenticatedAs($user);
+});
+
+test('an Einladung still works after somebody requested a login link for the address', function () {
+    Notification::fake();
+    $user = User::factory()->create(['last_login_at' => null]);
+    $invite = app(Invitation::class)->create($user)['url'];
+    requestLoginLink($user);
+
+    $this->post($invite)->assertRedirect(route('welcome'));
+    $this->assertAuthenticatedAs($user);
+});
+
+test('an older link stays valid when the mail with the new one fails', function () {
+    Notification::fake();
+    $user = User::factory()->create(['last_login_at' => now()->subDay()]);
+    $first = requestLoginLink($user);
+
+    Notification::shouldReceive('send')->once()->andThrow(new RuntimeException('smtp down'));
+    $this->post(route('auth.magic-link.send'), ['email' => $user->email])->assertRedirect(route('auth.magic-link.sent'));
+
+    $this->post(route('auth.magic-link.consume', $first))->assertRedirect(route('home'));
+    $this->assertAuthenticatedAs($user);
+});
+
 test('a login ends every other open link of the Kamerad, not those of others', function () {
     $user = User::factory()->create(['last_login_at' => now()->subDay()]);
     $other = User::factory()->create();
