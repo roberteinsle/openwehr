@@ -8,7 +8,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 use Modules\Personalverwaltung\src\Services\PersonnelService;
 
-/** Admins: which Abteilungen each Personalverwalter may see (none ticked = all) */
+/** Admins: which Abteilungen each Personalverwalter and each Kamerad with Personaleinsicht may see (none ticked = all) */
 class Access extends Component
 {
     /** @var array<int, list<string>> */
@@ -32,7 +32,7 @@ class Access extends Component
     private function managers()
     {
         return User::active()->where('is_admin', false)
-            ->whereHas('moduleAccess', fn ($q) => $q->where('module', PersonnelService::MODULE)->where('role', 'personalverwalter'))
+            ->whereHas('moduleAccess', fn ($q) => $q->where('module', PersonnelService::MODULE)->whereIn('role', ['personalverwalter', 'personaleinsicht']))
             ->orderBy('name')->get();
     }
 

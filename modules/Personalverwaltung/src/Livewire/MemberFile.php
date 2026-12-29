@@ -39,7 +39,7 @@ class MemberFile extends Component
 
     public array $honor = ['honor_type_id' => '', 'title' => '', 'awarded_on' => '', 'awarded_by' => '', 'note' => ''];
 
-    /** Switched-on personal data (Anschrift, Geburtsdatum, Mobilnummer) */
+    /** Switched-on personal data (Anschrift, Geburtsdatum, Mobilnummer); empty for the Personaleinsicht, because public properties reach the browser */
     public array $data = [];
 
     public ?string $flash = null;
@@ -49,16 +49,47 @@ class MemberFile extends Component
         abort_unless(PersonnelService::mayRead(auth()->user(), $this->member), 403);
         $personnel->syncHistory($this->member);
         $profile = MemberProfile::find($this->member->id);
-        $this->idCard = ['number' => (string) $profile?->id_card_number, 'valid_until' => (string) $profile?->id_card_valid_until?->toDateString(), 'birth_place' => (string) $profile?->birth_place];
+        $this->idCard = ['number' => (string) $profile?->id_card_number, 'valid_until' => (string) $profile?->id_card_valid_until?->toDateString(), 'birth_place' => $this->canEdit() ? (string) $profile?->birth_place : ''];
         $this->honor['awarded_on'] = PersonnelService::today()->toDateString();
+        $this->data = $this->canEdit() ? $this->personalData(PersonnelService::activeFields()) : [];
+    }
+
+    /** Again on every Livewire update: the role may be gone since the page was opened */
+    public function hydrate(): void
+    {
+        abort_unless(PersonnelService::mayRead(auth()->user(), $this->member), 403);
+        if (! $this->canEdit()) {
+            $this->data = [];
+            $this->idCard['birth_place'] = '';
+            $this->invite = null;
+        }
+    }
+
+    private function canEdit(): bool
+    {
+        return PersonnelService::mayView(auth()->user(), $this->member);
+    }
+
+    /**
+     * @param  list<string>  $fields  keys of PersonnelService::FIELDS
+     * @return array<string, string>
+     */
+    private function personalData(array $fields): array
+    {
         $m = $this->member;
-        $this->data = ['street' => (string) $m->street, 'postal_code' => (string) $m->postal_code, 'city' => (string) $m->city,
-            'birth_date' => (string) $m->birth_date?->toDateString(), 'phone' => (string) $m->phone];
+
+        return [
+            ...(in_array('address', $fields, true) ? ['street' => (string) $m->street, 'postal_code' => (string) $m->postal_code, 'city' => (string) $m->city] : []),
+            ...(in_array('birth_date', $fields, true) ? ['birth_date' => (string) $m->birth_date?->toDateString()] : []),
+            ...(in_array('phone', $fields, true) ? ['phone' => (string) $m->phone] : []),
+        ];
     }
 
     public function savePersonalData(PersonnelService $personnel): void
     {
-        $this->run(fn () => $personnel->savePersonalData(auth()->user(), $this->member, $this->data), 'Persönliche Daten gespeichert.');
+        // A field switched on since the page was opened keeps its stored value instead of being emptied
+        $data = [...$this->personalData(array_keys(PersonnelService::FIELDS)), ...$this->data];
+        $this->run(fn () => $personnel->savePersonalData(auth()->user(), $this->member, $data), 'Persönliche Daten gespeichert.');
     }
 
     public function saveIdCard(PersonnelService $personnel): void
@@ -193,7 +224,7 @@ class MemberFile extends Component
             'hours' => app(HoursRegistry::class)->forUser($member, ...Hours::period($year))->groupBy('source')->map->sum('minutes'),
             'year' => $year,
             'isAdmin' => auth()->user()->is_admin,
-            'canEdit' => PersonnelService::mayView(auth()->user(), $member),
+            'canEdit' => $this->canEdit(),
             'inviteQr' => $this->invite ? QrCode::dataUri($this->invite['url'], 220) : null,
             'guardians' => $member->guardians()->get(),
             'fields' => PersonnelService::activeFields(),

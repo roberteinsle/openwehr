@@ -9,9 +9,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use Modules\Personalverwaltung\src\Livewire\Access;
 use Modules\Personalverwaltung\src\Livewire\MemberFile;
 use Modules\Personalverwaltung\src\Livewire\MemberList;
 use Modules\Personalverwaltung\src\Livewire\NewMembers;
+use Modules\Personalverwaltung\src\Models\MemberProfile;
+use Modules\Personalverwaltung\src\Services\PersonnelService;
 
 beforeEach(function () {
     Module::where('key', 'personalverwaltung')->update(['is_active' => true]);
@@ -84,4 +87,74 @@ test('Personaleinsicht sees the files read-only, without personal data and witho
         $this->get(route('personalverwaltung.'.$route))->assertForbidden();
     }
     $this->get('/admin/personalverwaltung/einstellungen')->assertForbidden();
+});
+
+/** Hanna with every kind of personal data on file */
+function memberWithPersonalData(Group $group): User
+{
+    $member = User::factory()->create(['name' => 'Hanna Hydrant', 'street' => 'Musterweg 7', 'postal_code' => '12345', 'city' => 'Musterstadt',
+        'birth_date' => '1990-04-17', 'phone' => '0170 5551234']);
+    $member->groups()->attach($group);
+    MemberProfile::create(['user_id' => $member->id, 'id_card_number' => 'FF-0815', 'birth_place' => 'Geburtshausen']);
+
+    return $member;
+}
+
+const PERSONAL_VALUES = ['Musterweg 7', '12345', 'Musterstadt', '1990-04-17', '0170 5551234', 'Geburtshausen'];
+
+test('personal data never reaches the browser of the Personaleinsicht, not even in the Livewire snapshot', function (array $fields) {
+    app(PersonnelService::class)->saveSettings($this->pv, $fields);
+    $hanna = memberWithPersonalData($this->ea);
+    $viewer = User::factory()->create();
+    $viewer->moduleAccess()->create(['module' => 'personalverwaltung', 'role' => 'personaleinsicht']);
+
+    $html = $this->actingAs($viewer)->get(route('personalverwaltung.member', $hanna))->assertOk()->assertSee('FF-0815')->getContent();
+    foreach (PERSONAL_VALUES as $value) {
+        expect($html)->not->toContain($value);
+    }
+    $file = Livewire::actingAs($viewer)->test(MemberFile::class, ['member' => $hanna])->call('$refresh')
+        ->assertSet('data', [])->assertSet('idCard.birth_place', '');
+    foreach (PERSONAL_VALUES as $value) {
+        expect(json_encode($file->snapshot))->not->toContain($value);
+    }
+})->with([
+    'fields on' => [['address' => true, 'birth_date' => true, 'phone' => true]],
+    'fields off' => [[]],
+]);
+
+test('the Personalverwalter gets only the switched-on fields, and one switched on later is not emptied', function () {
+    $personnel = app(PersonnelService::class);
+    $personnel->saveSettings($this->pv, ['address' => true]);
+    $hanna = memberWithPersonalData($this->ea);
+
+    $file = Livewire::actingAs($this->pv)->test(MemberFile::class, ['member' => $hanna])
+        ->assertSet('data', ['street' => 'Musterweg 7', 'postal_code' => '12345', 'city' => 'Musterstadt'])
+        ->assertSet('idCard.birth_place', 'Geburtshausen');
+    $personnel->saveSettings($this->pv, ['address' => true, 'phone' => true]);
+    $file->set('data.street', 'Musterweg 8')->call('savePersonalData')->assertHasNoErrors();
+    expect($hanna->fresh())->street->toBe('Musterweg 8')->phone->toBe('0170 5551234');
+});
+
+test('a file still open loses the personal data with the role, and closes without any role', function () {
+    app(PersonnelService::class)->saveSettings($this->pv, ['address' => true]);
+    $hanna = memberWithPersonalData($this->ea);
+    $file = Livewire::actingAs($this->pv)->test(MemberFile::class, ['member' => $hanna])->assertSet('data.street', 'Musterweg 7');
+
+    $this->pv->moduleAccess()->update(['role' => 'personaleinsicht']);
+    $this->actingAs($this->pv->fresh());
+    $file->call('$refresh')->assertSet('data', [])->assertSet('idCard.birth_place', '');
+
+    $this->pv->moduleAccess()->update(['role' => null]);
+    $this->actingAs($this->pv->fresh());
+    $file->call('$refresh')->assertForbidden();
+});
+
+test('an admin limits the Personaleinsicht to Abteilungen too', function () {
+    $hanna = memberWithPersonalData($this->ea);
+    $viewer = User::factory()->create(['name' => 'Bernd Blaulicht']);
+    $viewer->moduleAccess()->create(['module' => 'personalverwaltung', 'role' => 'personaleinsicht']);
+
+    Livewire::actingAs(User::factory()->admin()->create())->test(Access::class)->assertSee('Bernd Blaulicht')
+        ->set("scopes.{$viewer->id}", [(string) $this->jf->id])->call('save', $viewer->id)->assertSee('Zugriff gespeichert');
+    $this->actingAs($viewer)->get(route('personalverwaltung.member', $hanna))->assertForbidden();
 });
