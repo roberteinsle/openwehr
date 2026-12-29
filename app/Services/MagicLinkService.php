@@ -7,6 +7,7 @@ use App\Models\LoginToken;
 use App\Models\User;
 use App\Notifications\MagicLinkNotification;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -24,7 +25,9 @@ class MagicLinkService
 
     public const CODE_ATTEMPTS = 5;
 
-    private const CODE_INVALID = 'Der Code stimmt nicht oder ist abgelaufen. Bitte prüfe ihn oder fordere einen neuen an.';
+    private const LINK_INVALID = 'Dieser Link ist ungültig oder abgelaufen. Es gilt nur der Link aus der neuesten Mail. Bitte nimm diesen oder fordere einen neuen an.';
+
+    private const CODE_INVALID = 'Der Code stimmt nicht oder ist abgelaufen. Es gilt nur der Code aus der neuesten Mail. Bitte prüfe ihn oder fordere einen neuen an.';
 
     public function sendLink(string $email, Request $request): void
     {
@@ -66,7 +69,7 @@ class MagicLinkService
         $tokenHash = hash('sha256', $rawToken);
         $code = str_pad((string) random_int(0, 10 ** self::CODE_LENGTH - 1), self::CODE_LENGTH, '0', STR_PAD_LEFT);
 
-        LoginToken::create([
+        $token = LoginToken::create([
             ...self::owner($user),
             'token_hash' => $tokenHash,
             'code_hash' => self::codeHash($code),
@@ -79,7 +82,36 @@ class MagicLinkService
             $user->notify(new MagicLinkNotification($rawToken, $code));
         } catch (\Throwable $e) {
             report($e);
+
+            return;
         }
+
+        $this->endOlderLinks($user, $token);
+    }
+
+    /**
+     * A new login link ends the older ones of the account – only once its mail is out, so a mail error leaves
+     * nobody without a link. Tokens without a code (an Einladung) stay: anyone can request a link for an address,
+     * that must not end an Einladung. Only older ids, so two requests at the same moment never end each other.
+     */
+    private function endOlderLinks(User|Guardian $account, LoginToken $newest): void
+    {
+        LoginToken::whereNull('used_at')->whereNotNull('code_hash')->where('id', '<', $newest->id)
+            ->when(
+                $account instanceof Guardian,
+                fn ($q) => $q->whereIn('guardian_id', self::guardianIds((string) $account->email)),
+                fn ($q) => $q->where('user_id', $account->id),
+            )->delete();
+    }
+
+    /**
+     * Siblings share the address, so all guardian rows with it are one account
+     *
+     * @return Collection<int, int>
+     */
+    private static function guardianIds(string $email): Collection
+    {
+        return Guardian::whereRaw('lower(email) = ?', [self::normalize($email)])->pluck('id');
     }
 
     public function consumeToken(string $rawToken, Request $request): User|Guardian
@@ -87,7 +119,7 @@ class MagicLinkService
         // Not even the format: refused without a database query (and without a log entry)
         if (! preg_match('/^'.self::TOKEN_PATTERN.'$/', $rawToken)) {
             throw ValidationException::withMessages([
-                'token' => ['Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen Link an.'],
+                'token' => [self::LINK_INVALID],
             ]);
         }
 
@@ -199,8 +231,7 @@ class MagicLinkService
             throw ValidationException::withMessages(['token' => ['Für diese Adresse gibt es keinen Zugang mehr. Bitte wende dich an die Jugendfeuerwehr.']]);
         }
 
-        $siblings = Guardian::whereRaw('lower(email) = ?', [self::normalize((string) $guardian->email)])->pluck('id');
-        LoginToken::whereIn('guardian_id', $siblings)->whereNull('used_at')->delete();
+        LoginToken::whereIn('guardian_id', self::guardianIds((string) $guardian->email))->whereNull('used_at')->delete();
 
         $guardian->forceFill(['last_login_at' => now()])->save();
         app(ActivityRecorder::class)->record('login', Guardian::class, $guardian->id, 'Eltern-Login: '.$guardian->name);
@@ -217,7 +248,7 @@ class MagicLinkService
     }
 
     /** A login link or code that doesn't work: logged for the admin "Analyse" (with the IP, no address), then refused */
-    private function failed(string $reason, string $field = 'token', string $message = 'Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen Link an.'): never
+    private function failed(string $reason, string $field = 'token', string $message = self::LINK_INVALID): never
     {
         app(ActivityRecorder::class)->record('login_failed', null, null, $reason);
         throw ValidationException::withMessages([$field => [$message]]);
