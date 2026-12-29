@@ -372,7 +372,7 @@ test('a new login link ends the older ones, not an Einladung and not the links o
     $second = requestLoginLink($user);
     expect($second)->not->toBe($first);
 
-    $this->post(route('auth.magic-link.consume', $first))->assertRedirect(route('auth.magic-link.form'))->assertSessionHasErrors('token');
+    $this->post(route('auth.magic-link.consume', $first))->assertRedirect(route('auth.magic-link.form'))->assertSessionHasErrors('email');
     Livewire::test(LoginForm::class)->set('email', $user->email)->set('sent', true)->set('code', $firstCode)->call('verify')->assertHasErrors('code');
     $this->assertGuest();
     expect(LoginToken::where('token_hash', hash('sha256', basename($invite)))->exists())->toBeTrue()
