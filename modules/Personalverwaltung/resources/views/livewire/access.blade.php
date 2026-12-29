@@ -1,7 +1,7 @@
 <div class="space-y-4">
     <div>
         <h1 class="text-xl font-bold text-gray-900">Zugriff</h1>
-        <p class="text-sm text-gray-500">Welche @term('abteilungen') ein Personalverwalter sieht – z. B. der Jugendwart nur die Jugendfeuerwehr. Ohne Haken sieht er alle. Admins sehen immer alle. Die Rolle „Personalverwalter“ vergibst du unter Admin → Module.</p>
+        <p class="text-sm text-gray-500">Welche @term('abteilungen') ein Personalverwalter oder ein Kamerad mit Personaleinsicht sieht – z. B. der Jugendwart nur die Jugendfeuerwehr. Ohne Haken sieht er alle. Admins sehen immer alle. Die Rollen „Personalverwalter“ und „Personaleinsicht“ vergibst du unter Admin → Module.</p>
     </div>
     @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
     @error('scope')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
@@ -16,6 +16,6 @@
             <button type="button" wire:click="save({{ $manager->id }})" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Speichern</button>
         </section>
     @empty
-        <p class="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-500">Noch niemand hat die Rolle „Personalverwalter“.</p>
+        <p class="rounded-2xl border border-gray-100 bg-white p-4 text-sm text-gray-500">Noch niemand hat die Rolle „Personalverwalter“ oder „Personaleinsicht“.</p>
     @endforelse
 </div>
