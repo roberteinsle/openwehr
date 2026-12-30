@@ -19,6 +19,7 @@ use Modules\Ausruestung\src\Filament\Resources\LocationResource\Pages\EditLocati
 use Modules\Ausruestung\src\Filament\Resources\LocationResource\RelationManagers\CompartmentsRelationManager;
 use Modules\Ausruestung\src\Filament\Resources\RecallResource\Pages\CreateRecall;
 use Modules\Ausruestung\src\Filament\Resources\RecallResource\Pages\EditRecall;
+use Modules\Ausruestung\src\Filament\Resources\RecallResource\Pages\ListRecalls;
 use Modules\Ausruestung\src\Filament\Resources\RecallResource\RelationManagers\AffectedEquipmentRelationManager;
 use Modules\Ausruestung\src\Livewire\EquipmentDetail;
 use Modules\Ausruestung\src\Livewire\MyLoans;
@@ -181,6 +182,18 @@ test('creating a recall locks the matching items at once', function () {
         ->assertNotified('1 Gerät(e) gefunden und gesperrt');
 
     expect($this->helmet->refresh()->status)->toBe(EquipmentStatus::Locked);
+});
+
+test('the recall list shows the open recalls first and filters by status', function () {
+    Filament::setCurrentPanel(Filament::getPanel('admin'));
+    $open = Recall::create(['title' => 'Offen', 'manufacturer' => 'Dräger', 'model' => 'HPS 7000']);
+    $closed = Recall::create(['title' => 'Erledigt', 'manufacturer' => 'Dräger', 'model' => 'HPS 7000']);
+    $closed->forceFill(['closed_at' => now()])->save();
+
+    Livewire::actingAs($this->warden)->test(ListRecalls::class)
+        ->assertCanSeeTableRecords([$open])->assertCanNotSeeTableRecords([$closed])
+        ->filterTable('open', false)->assertCanSeeTableRecords([$closed])->assertCanNotSeeTableRecords([$open])
+        ->removeTableFilter('open')->assertCanSeeTableRecords([$open, $closed]);
 });
 
 test('every sub-list of an item, a recall and a location renders', function () {
