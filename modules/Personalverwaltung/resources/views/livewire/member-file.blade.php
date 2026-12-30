@@ -6,6 +6,15 @@
     @error('personal')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @error('history')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
+    {{-- Above the data, so the code is in sight on a phone right after the tap --}}
+    @if($inviteQr)
+        <section class="space-y-2 rounded-2xl border border-fw-navy bg-white p-4 text-center shadow-sm">
+            <img src="{{ $inviteQr }}" alt="QR-Code der Einladung" class="mx-auto h-64 w-64 max-w-full">
+            <p class="text-xs text-gray-500">Mit dem Handy scannen – {{ $member->name }} ist angemeldet, ohne Passwort. Gilt bis {{ $invite['until'] }} Uhr und nur einmal.</p>
+            <p class="break-all text-xs text-gray-600">{{ $invite['url'] }}</p>
+        </section>
+    @endif
+
     <section class="{{ $card }}">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -19,7 +28,7 @@
                 <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600" title="Ohne E-Mail-Adresse angelegt: in den Modulen geführt, aber kein Login und keine Mails">ohne Login</span>
             @elseif($canEdit && $member->is_active)
                 <span class="flex flex-wrap gap-2">
-                    @if($isAdmin || (! $member->is_admin && ! $member->last_login_at))<button type="button" wire:click="invite" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Einladung (QR-Code)</button>@endif
+                    @if($isAdmin || (! $member->is_admin && ! $member->last_login_at))<button type="button" wire:click="showInvite" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Einladung (QR-Code)</button>@endif
                     <button type="button" wire:click="mailInvite" wire:confirm="Einladung senden?\nSie geht an {{ $member->email }}." data-confirm-button="Einladung senden" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700 hover:bg-gray-50">Einladung per Mail</button>
                 </span>
             @endif
@@ -33,14 +42,6 @@
         @include('personalverwaltung::partials.service-time', ['member' => $member])
         <p class="text-xs text-gray-500">Dienstgrad, @term('abteilungen'), Funktionen und Status ändern Admins unter Admin → Kameraden, Beförderungen und Funktionen auch Personalverwalter über die Sammelverarbeitung in der Liste; jede Änderung landet hier von selbst in der Diensthistorie.</p>
     </section>
-
-    @if($inviteQr)
-        <section class="space-y-2 rounded-2xl border border-fw-navy bg-white p-4 text-center shadow-sm">
-            <img src="{{ $inviteQr }}" alt="QR-Code der Einladung" class="mx-auto h-48 w-48">
-            <p class="text-xs text-gray-500">Mit dem Handy scannen – {{ $member->name }} ist angemeldet, ohne Passwort. Gilt bis {{ $invite['until'] }} Uhr und nur einmal.</p>
-            <p class="break-all text-xs text-gray-600">{{ $invite['url'] }}</p>
-        </section>
-    @endif
 
     @if($fields && $canEdit)
         <section class="{{ $card }}">

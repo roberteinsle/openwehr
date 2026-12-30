@@ -656,7 +656,7 @@ test('the Ausbildungsleiter registers Kameraden for a Lehrgang; they are told an
 
     Livewire::actingAs($this->leader)->test(Registrations::class)
         ->set('registerCourse', (string) $this->agt->id)->set('registerMembers', [(string) $this->member->id, (string) $tim->id])
-        ->set('registerNote', 'Absprache Dienstbesprechung')->call('registerMembers')
+        ->set('registerNote', 'Absprache Dienstbesprechung')->call('registerSelected')
         ->assertSee('Angemeldet für „Atemschutzgeräteträger“: Tim Tanklösch.')->assertSee('Schon angemeldet oder absolviert: Hanna Hydrant.');
 
     $record = Record::where('user_id', $tim->id)->sole();

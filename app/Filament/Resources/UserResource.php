@@ -30,6 +30,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Width;
 use Filament\Tables;
 use Filament\Tables\Enums\RecordActionsPosition;
 use Filament\Tables\Table;
@@ -312,6 +313,9 @@ class UserResource extends Resource
 
         return $table
             ->modifyQueryUsing(fn ($query) => $query->with(['groups', 'functions.parent']))
+            // On a phone each Kamerad is a card with the actions below the name, nothing to scroll sideways
+            ->stackedOnMobile()
+            ->extraAttributes(['class' => 'ow-members'])
             ->columns([
                 Tables\Columns\TextColumn::make('name')
                     ->label('Name')
@@ -345,11 +349,13 @@ class UserResource extends Resource
                     ->label('Funktionen')
                     ->view('filament.member-functions')
                     ->state(fn (User $record) => MemberFunction::byParent($record->functions))
+                    ->visibleFrom('sm')
                     ->toggleable(),
 
                 Tables\Columns\IconColumn::make('is_admin')
                     ->label('Admin')
                     ->boolean()
+                    ->visibleFrom('sm')
                     ->sortable(),
 
                 Tables\Columns\TextColumn::make('status')
@@ -432,7 +438,9 @@ class UserResource extends Resource
                     ->visible(fn (User $record) => $record->is_active && $record->hasLogin())
                     ->modalHeading(fn (User $record) => 'Einladung für '.$record->name)
                     ->modalContent(fn (User $record) => view('filament.invite', ['user' => $record, 'invite' => app(Invitation::class)->create($record)]))
+                    ->modalWidth(Width::Medium)
                     ->modalSubmitActionLabel('Per E-Mail schicken')
+                    ->modalCancelActionLabel('Schließen')
                     ->action(function (User $record, Invitation $invitation) {
                         $invitation->send($record, auth()->user());
                         Notification::make()->title('Einladung an '.$record->email.' geschickt')->success()->send();
