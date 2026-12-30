@@ -31,8 +31,12 @@ class SystemStatus
     /** A backup reported by the webhook older than this is a problem */
     public const BACKUP_MAX_HOURS = 26;
 
-    /** Confirmed by hand ("Heute geprüft"): remind only after this many days */
-    public const BACKUP_MANUAL_DAYS = 7;
+    public const BACKUP_REMINDER_KEY = 'system.backup_reminder_days';
+
+    /** Confirmed by hand ("Heute geprüft"): days until the reminder, chosen under Analyse; 0 = never */
+    public const BACKUP_REMINDERS = [7 => 'nach 7 Tagen', 30 => 'nach 30 Tagen', 0 => 'gar nicht'];
+
+    private const BACKUP_REMINDER_DEFAULT = 7;
 
     /** How a confirmation by hand names its source; also recognises entries stored before the "manual" flag */
     private const BACKUP_MANUAL_SOURCE = 'von Hand bestätigt';
@@ -161,13 +165,27 @@ class SystemStatus
         $this->storeBackup(self::BACKUP_MANUAL_SOURCE.' von '.$by->name, ok: true, note: null, manual: true);
     }
 
+    /** Days until a confirmation by hand is too old, 0 = never */
+    public function backupReminderDays(): int
+    {
+        $days = (int) Setting::get(self::BACKUP_REMINDER_KEY, (string) self::BACKUP_REMINDER_DEFAULT);
+
+        return isset(self::BACKUP_REMINDERS[$days]) ? $days : self::BACKUP_REMINDER_DEFAULT;
+    }
+
+    public function setBackupReminderDays(int $days): void
+    {
+        abort_unless(isset(self::BACKUP_REMINDERS[$days]), 422);
+        Setting::set(self::BACKUP_REMINDER_KEY, (string) $days);
+    }
+
     private function storeBackup(string $source, bool $ok, ?string $note, bool $manual): void
     {
         Setting::set(self::BACKUP_KEY, json_encode(['at' => now()->toIso8601String(), 'source' => $source, 'ok' => $ok,
             'note' => $note ? mb_substr($note, 0, 200) : null, 'manual' => $manual]));
     }
 
-    /** @return ?array{at: Carbon, source: string, ok: bool, note: ?string, hours: int, manual: bool, overdue: bool, age: string} */
+    /** @return ?array{at: Carbon, source: string, ok: bool, note: ?string, hours: int, manual: bool, overdue: bool, tone: string, age: string} tone: ok, warn, bad or none (nobody wants to be reminded) */
     public function lastBackup(): ?array
     {
         $b = json_decode((string) Setting::get(self::BACKUP_KEY, ''), true);
@@ -178,9 +196,17 @@ class SystemStatus
         $source = (string) $b['source'];
         $hours = (int) $at->diffInHours(now());
         $manual = (bool) ($b['manual'] ?? str_starts_with($source, self::BACKUP_MANUAL_SOURCE));
+        $limit = $this->backupReminderDays();
+        $overdue = $manual ? $limit > 0 && $hours >= $limit * 24 : $hours > self::BACKUP_MAX_HOURS;
+        $tone = match (true) {
+            ! $b['ok'] => 'bad',
+            $overdue => 'warn',
+            $manual && $limit === 0 => 'none',
+            default => 'ok',
+        };
 
         return ['at' => $at, 'source' => $source, 'ok' => (bool) $b['ok'], 'note' => $b['note'] ?? null, 'hours' => $hours, 'manual' => $manual,
-            'overdue' => $manual ? $hours >= self::BACKUP_MANUAL_DAYS * 24 : $hours > self::BACKUP_MAX_HOURS,
+            'overdue' => $overdue, 'tone' => $tone,
             'age' => $hours < 48 ? 'vor '.$hours.' Std.' : 'vor '.intdiv($hours, 24).' Tagen'];
     }
 

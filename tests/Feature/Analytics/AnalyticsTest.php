@@ -123,6 +123,51 @@ test('a backup confirmed by hand reminds only after 7 days, webhook reports afte
     expect($status->problems())->toBe(['Das letzte Backup ist fehlgeschlagen.']);
 });
 
+test('admins choose when to be reminded after a confirmation by hand: 7 days, 30 days or never', function () {
+    Notification::fake();
+    $status = app(SystemStatus::class);
+    $page = Livewire::actingAs($this->admin)->test(Analytics::class)->assertSet('backupReminder', '7')->call('confirmBackup');
+
+    $page->set('backupReminder', '30')->assertHasNoErrors();
+    expect($status->backupReminderDays())->toBe(30);
+    $this->travel(29)->days();
+    expect($status->lastBackup())->overdue->toBeFalse()->tone->toBe('ok');
+    $this->travel(1)->days();
+    $status->heartbeat();
+    expect($status->problems())->toBe(['Backup zuletzt vor 30 Tagen von Hand geprüft. Bitte nachsehen und in der Analyse „Heute geprüft“ anklicken.']);
+
+    $page->set('backupReminder', '0')->assertHasNoErrors();
+    $this->travel(300)->days();
+    $status->heartbeat();
+    $status->dailyCheck();
+    Notification::assertNothingSent();
+    expect($status->lastBackup())->overdue->toBeFalse()->tone->toBe('none');
+    Livewire::actingAs($this->admin)->test(Analytics::class)->assertSet('backupReminder', '0')->assertSee('vor 330 Tagen');
+    Livewire::actingAs($this->admin)->test(SystemStatusWidget::class)->assertSeeHtml('color:inherit">vor 330 Tagen');
+
+    // The webhook still reports a failure and a missing backup
+    $url = '/webhooks/backup/'.$status->backupToken();
+    $this->post($url.'?status=failed')->assertOk();
+    expect($status->problems())->toBe(['Das letzte Backup ist fehlgeschlagen.']);
+    $this->post($url)->assertOk();
+    $this->travel(27)->hours();
+    $status->heartbeat();
+    expect($status->problems())->toBe(['Letztes gemeldetes Backup ist 27 Stunden alt.']);
+});
+
+test('the backup reminder takes only the offered values, and only from admins', function () {
+    $page = Livewire::actingAs($this->admin)->test(Analytics::class);
+    foreach (['9999', '-1', '', 'abc'] as $value) {
+        $page->set('backupReminder', $value)->assertHasErrors('backupReminder');
+    }
+    expect(app(SystemStatus::class)->backupReminderDays())->toBe(7);
+
+    User::factory()->admin()->create();
+    $this->admin->update(['is_admin' => false]);
+    $page->set('backupReminder', '0')->assertForbidden();
+    expect(app(SystemStatus::class)->backupReminderDays())->toBe(7);
+});
+
 test('backup entries stored before the manual flag are recognised by their source', function (string $source, bool $overdue) {
     Setting::set(SystemStatus::BACKUP_KEY, json_encode(['at' => now()->subDays(2)->toIso8601String(), 'source' => $source, 'ok' => true, 'note' => null]));
     expect(app(SystemStatus::class)->lastBackup())->manual->toBe(! $overdue)->overdue->toBe($overdue);
