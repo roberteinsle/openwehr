@@ -144,6 +144,24 @@ test('Admin → Eltern lists the Erziehungsberechtigte with their child, searcha
     $this->actingAs($this->kid)->get('/admin/eltern')->assertForbidden();
 });
 
+test('the filters of Admin → Eltern narrow the list by youth, Abteilung, login and active child', function () {
+    $petra = Guardian::create(['user_id' => $this->kid->id, 'name' => 'Petra Pumpe', 'email' => 'petra@example.com']);
+    $petra->forceFill(['last_login_at' => now()])->save();
+    $adult = User::factory()->create(['name' => 'Otto Aktiv', 'status' => 'inactive']);
+    $adult->groups()->attach($this->aktive);
+    $olga = Guardian::create(['user_id' => $adult->id, 'name' => 'Olga Aktiv', 'email' => 'olga@example.com']);
+
+    $this->actingAs($this->admin);
+    $list = fn (string $filter, mixed $value) => Livewire::test(ListGuardians::class)->removeTableFilter('youth')->removeTableFilter('active')->filterTable($filter, $value);
+    $list('youth', true)->assertCanSeeTableRecords([$petra])->assertCanNotSeeTableRecords([$olga]);
+    $list('youth', false)->assertCanSeeTableRecords([$olga])->assertCanNotSeeTableRecords([$petra]);
+    $list('group', [$this->aktive->id])->assertCanSeeTableRecords([$olga])->assertCanNotSeeTableRecords([$petra]);
+    $list('login', true)->assertCanSeeTableRecords([$petra])->assertCanNotSeeTableRecords([$olga]);
+    $list('login', false)->assertCanSeeTableRecords([$olga])->assertCanNotSeeTableRecords([$petra]);
+    $list('active', true)->assertCanSeeTableRecords([$petra])->assertCanNotSeeTableRecords([$olga]);
+    $list('active', false)->assertCanSeeTableRecords([$olga])->assertCanNotSeeTableRecords([$petra]);
+});
+
 test('from 16 a Jugendlicher joins the Übungen of the Einsatzabteilung as a guest, at 18 moves over', function () {
     Notification::fake();
     activateKalender();

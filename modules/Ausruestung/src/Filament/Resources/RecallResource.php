@@ -85,7 +85,7 @@ class RecallResource extends Resource
             ->defaultSort('created_at', 'desc')
             ->filters([
                 Tables\Filters\TernaryFilter::make('open')->label('Status')->placeholder('Alle')->trueLabel('Offen')->falseLabel('Geschlossen')->default(true)
-                    ->queries(true: fn ($q) => $q->whereNull('closed_at'), false: fn ($q) => $q->whereNotNull('closed_at'), blank: fn ($q) => $q),
+                    ->queries(true: fn ($query) => $query->whereNull('closed_at'), false: fn ($query) => $query->whereNotNull('closed_at'), blank: fn ($query) => $query),
             ])
             ->recordActions([
                 Actions\EditAction::make()->label('Öffnen'),

@@ -67,25 +67,25 @@ class GuardianResource extends Resource
                     ->placeholder('Alle')->trueLabel('Nur Jugendabteilungen')->falseLabel('Andere')
                     ->default(true)
                     ->queries(
-                        true: fn (Builder $q) => $q->whereHas('user.groups', fn ($g) => $g->where('is_youth', true)),
-                        false: fn (Builder $q) => $q->whereDoesntHave('user.groups', fn ($g) => $g->where('is_youth', true)),
+                        true: fn (Builder $query) => $query->whereHas('user.groups', fn ($g) => $g->where('is_youth', true)),
+                        false: fn (Builder $query) => $query->whereDoesntHave('user.groups', fn ($g) => $g->where('is_youth', true)),
                     ),
                 Tables\Filters\SelectFilter::make('group')
                     ->label(Terms::word('abteilung').' des Kindes')
                     ->options(fn () => Group::orderBy('sort_order')->pluck('name', 'id'))
                     ->multiple()->searchable()
-                    ->query(fn (Builder $q, array $data) => filled($data['values'] ?? null)
-                        ? $q->whereHas('user.groups', fn ($g) => $g->whereIn('groups.id', $data['values'])) : $q),
+                    ->query(fn (Builder $query, array $data) => filled($data['values'] ?? null)
+                        ? $query->whereHas('user.groups', fn ($g) => $g->whereIn('groups.id', $data['values'])) : $query),
                 Tables\Filters\TernaryFilter::make('login')
                     ->label('Eltern-Login')
                     ->placeholder('Alle')->trueLabel('Schon angemeldet')->falseLabel('Noch nie angemeldet')
-                    ->queries(true: fn (Builder $q) => $q->whereNotNull('last_login_at'), false: fn (Builder $q) => $q->whereNull('last_login_at')),
+                    ->queries(true: fn (Builder $query) => $query->whereNotNull('last_login_at'), false: fn (Builder $query) => $query->whereNull('last_login_at')),
                 Tables\Filters\TernaryFilter::make('active')
                     ->label('Kind aktiv')
                     ->placeholder('Alle')->trueLabel('Nur aktive Kinder')->falseLabel('Nicht aktiv')
                     ->default(true)
-                    ->queries(true: fn (Builder $q) => $q->whereHas('user', fn ($u) => $u->where('is_active', true)),
-                        false: fn (Builder $q) => $q->whereHas('user', fn ($u) => $u->where('is_active', false))),
+                    ->queries(true: fn (Builder $query) => $query->whereHas('user', fn ($u) => $u->where('is_active', true)),
+                        false: fn (Builder $query) => $query->whereHas('user', fn ($u) => $u->where('is_active', false))),
             ])
             ->actions([
                 UserResource::impersonateParentAction(Actions\Action::make('impersonate_parent')),
