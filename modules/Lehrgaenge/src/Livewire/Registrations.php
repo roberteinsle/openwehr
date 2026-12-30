@@ -173,7 +173,7 @@ class Registrations extends Component
         }
     }
 
-    public function registerMembers(RegistrationService $registrations): void
+    public function registerSelected(RegistrationService $registrations): void
     {
         $this->reset('flash', 'error');
         $course = Course::find((int) $this->registerCourse);

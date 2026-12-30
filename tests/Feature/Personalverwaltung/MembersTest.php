@@ -89,6 +89,15 @@ test('Personaleinsicht sees the files read-only, without personal data and witho
     $this->get('/admin/personalverwaltung/einstellungen')->assertForbidden();
 });
 
+test('the member page shows the Einladung as QR code', function () {
+    $hanna = User::factory()->create(['name' => 'Hanna Hydrant', 'last_login_at' => null]);
+    $hanna->groups()->attach($this->ea);
+
+    Livewire::actingAs($this->pv)->test(MemberFile::class, ['member' => $hanna])
+        ->assertSeeHtml('wire:click="showInvite"')->assertDontSeeHtml('QR-Code der Einladung')
+        ->call('showInvite')->assertHasNoErrors()->assertSeeHtml('QR-Code der Einladung');
+});
+
 /** Hanna with every kind of personal data on file */
 function memberWithPersonalData(Group $group): User
 {

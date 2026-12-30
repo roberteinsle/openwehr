@@ -32,3 +32,27 @@ it('gives no Livewire action a name the browser side reserves', function () {
 
     expect($clashes)->toBe([]);
 });
+
+/*
+ * A public property and a public method with one name: $wire returns the property, so wire:click on the
+ * method does nothing in the browser, while Livewire::test()->call() still works.
+ */
+it('gives no Livewire action the name of a public property', function () {
+    $clashes = [];
+    $finder = Finder::create()->files()->name('*.php')->in([app_path(), base_path('modules')])->path('/Livewire/');
+    foreach ($finder as $file) {
+        $root = str_starts_with($file->getPathname(), app_path()) ? app_path().'/' : base_path('modules').'/';
+        $class = ($root === app_path().'/' ? 'App\\' : 'Modules\\').str_replace(['/', '.php'], ['\\', ''], substr($file->getPathname(), strlen($root)));
+        if (! class_exists($class) || ! is_subclass_of($class, Component::class)) {
+            continue;
+        }
+        $reflection = new ReflectionClass($class);
+        foreach ($reflection->getProperties(ReflectionProperty::IS_PUBLIC) as $property) {
+            if ($reflection->hasMethod($property->getName()) && $reflection->getMethod($property->getName())->isPublic()) {
+                $clashes[] = $class.'::'.$property->getName();
+            }
+        }
+    }
+
+    expect($clashes)->toBe([]);
+});

@@ -251,3 +251,16 @@ test('lists use the full screen width, forms keep a readable one', function () {
     $this->get(UserResource::getUrl('edit', ['record' => $this->admin]))->assertOk()
         ->assertDontSee('fi-width-full', false)->assertSee('fi-width-7xl', false);
 });
+
+// ─── Handy ───────────────────────────────────────────────────────────────────
+
+test('the list is stacked on a phone and the Einladung window fits: its long link may break', function () {
+    $member = User::factory()->create(['name' => 'Bernd Blaulicht']);
+
+    $page = Livewire::test(ListUsers::class);
+    expect($page->instance()->getTable()->isStackedOnMobile())->toBeTrue();
+
+    $page->mountTableAction('invite', $member)
+        ->assertMountedActionModalSee(['Einladung für Bernd Blaulicht', 'Schließen', '/anmelden/'])
+        ->assertMountedActionModalSeeHtml('overflow-wrap:anywhere');
+});

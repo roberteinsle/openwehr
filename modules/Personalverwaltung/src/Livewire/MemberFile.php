@@ -148,7 +148,8 @@ class MemberFile extends Component
     /** Einladung: a one-time login link, as QR code to scan or by mail */
     public ?array $invite = null;
 
-    public function invite(Invitation $invitation): void
+    /** Not named like the property $invite: the browser would find that one and the button would do nothing */
+    public function showInvite(Invitation $invitation): void
     {
         abort_unless(PersonnelService::mayView(auth()->user(), $this->member), 403);
         $this->run(function () use ($invitation) {

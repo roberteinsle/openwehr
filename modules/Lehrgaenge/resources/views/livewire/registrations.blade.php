@@ -22,7 +22,7 @@
     {{-- The Ausbildungsleiter puts Kameraden down for a Lehrgang himself --}}
     <details class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm" @if($registerCourse !== '' || $registerMembers) open @endif>
         <summary class="cursor-pointer text-sm font-semibold text-gray-900">Kameraden zu einem Lehrgang anmelden</summary>
-        <form wire:submit="registerMembers" class="mt-3 space-y-3">
+        <form wire:submit="registerSelected" class="mt-3 space-y-3">
             <label class="block text-sm text-gray-700">Lehrgang
                 <select wire:model.live="registerCourse" class="{{ $input }} mt-1 w-full"><option value="">Lehrgang wählen …</option>@foreach($offeredCourses as $c)<option value="{{ $c->id }}">{{ $c->name }}</option>@endforeach</select>
             </label>
