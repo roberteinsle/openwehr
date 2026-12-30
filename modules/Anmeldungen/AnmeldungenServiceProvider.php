@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\AnnualReportRegistry;
 use App\Services\CalendarRegistry;
 use App\Services\DashboardRegistry;
+use App\Services\MailTemplateRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\OccasionRegistry;
 use App\Services\ParentRegistry;
@@ -29,6 +30,7 @@ use Modules\Anmeldungen\src\Livewire\RegistrationForm;
 use Modules\Anmeldungen\src\Models\Form;
 use Modules\Anmeldungen\src\Models\FormFile;
 use Modules\Anmeldungen\src\Models\Registration;
+use Modules\Anmeldungen\src\Notifications\GuardianFormNotification;
 use Modules\Anmeldungen\src\Policies\FormFilePolicy;
 use Modules\Anmeldungen\src\Policies\FormPolicy;
 use Modules\Anmeldungen\src\Services\RegistrationService;
@@ -49,6 +51,8 @@ class AnmeldungenServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $base = __DIR__;
+
+        GuardianFormNotification::registerTemplates(app(MailTemplateRegistry::class));
 
         $this->loadViewsFrom($base.'/resources/views', 'anmeldungen');
         if (! $this->app->routesAreCached()) {

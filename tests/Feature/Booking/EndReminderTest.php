@@ -1,20 +1,15 @@
 <?php
 
+use App\Models\MailTemplate;
 use App\Models\User;
 use Carbon\Carbon;
-use Filament\Facades\Filament;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
-use Livewire\Livewire;
-use Modules\Fahrzeugbuchung\src\Filament\Resources\MailTemplateResource\Pages\EditMailTemplate;
-use Modules\Fahrzeugbuchung\src\Filament\Resources\MailTemplateResource\Pages\ListMailTemplates;
-use Modules\Fahrzeugbuchung\src\Models\MailTemplate;
 use Modules\Fahrzeugbuchung\src\Models\Vehicle;
 use Modules\Fahrzeugbuchung\src\Notifications\BookingEndReminderNotification;
 use Modules\Fahrzeugbuchung\src\Services\BookingService;
 
 beforeEach(function () {
-    Filament::setCurrentPanel(Filament::getPanel('admin'));
     $this->travelTo(Carbon::parse('2026-10-10 13:05', 'Europe/Berlin'));
 
     $this->vehicle = Vehicle::factory()->create(['name' => 'MTW']);
@@ -94,7 +89,7 @@ test('reminder says one hour when sent on time', function () {
 });
 
 test('reminder mail uses the text edited by an admin', function () {
-    MailTemplate::for(MailTemplate::BOOKING_END_REMINDER)->update([
+    MailTemplate::store(BookingEndReminderNotification::TEMPLATE, [
         'subject' => '{fahrzeug} bitte bis {ende_uhrzeit} zurück',
         'body' => "Erster Absatz für {name}.\n\nZweiter Absatz.",
         'action_label' => null,
@@ -127,29 +122,4 @@ test('return link without valid signature is rejected', function () {
     $this->post('/fahrzeugbuchung/buchungen/'.$this->booking->id.'/zurueckgeben')->assertForbidden();
 
     expect($this->booking->fresh()->isRunning())->toBeTrue();
-});
-
-test('admin sees and edits the mail texts', function () {
-    $this->actingAs(User::factory()->admin()->create());
-
-    Livewire::test(ListMailTemplates::class)
-        ->assertSee('Erinnerung: Buchung endet bald');
-
-    $template = MailTemplate::where('key', MailTemplate::BOOKING_END_REMINDER)->firstOrFail();
-
-    Livewire::test(EditMailTemplate::class, ['record' => $template->getRouteKey()])
-        ->fillForm(['subject' => 'Neuer Betreff'])
-        ->call('save')
-        ->assertHasNoFormErrors();
-    expect($template->fresh()->subject)->toBe('Neuer Betreff');
-
-    Livewire::test(EditMailTemplate::class, ['record' => $template->getRouteKey()])
-        ->callAction('reset');
-    expect($template->fresh()->subject)->toBe(MailTemplate::defaults()[MailTemplate::BOOKING_END_REMINDER]['subject']);
-});
-
-test('members cannot open the mail texts', function () {
-    $this->actingAs($this->owner);
-
-    $this->get('/admin/fahrzeugbuchung/e-mail-texte')->assertForbidden();
 });

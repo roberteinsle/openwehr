@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\AnnualReportRegistry;
 use App\Services\DashboardRegistry;
 use App\Services\HoursRegistry;
+use App\Services\MailTemplateRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\MonitorRegistry;
 use App\Services\OccasionRegistry;
@@ -44,6 +45,7 @@ use Modules\Kalender\src\Models\Event;
 use Modules\Kalender\src\Models\Poll;
 use Modules\Kalender\src\Models\PollVote;
 use Modules\Kalender\src\Models\Response;
+use Modules\Kalender\src\Notifications\RsvpReminderNotification;
 use Modules\Kalender\src\Policies\EventPolicy;
 use Modules\Kalender\src\Services\AttendanceService;
 use Modules\Kalender\src\Services\EventService;
@@ -71,6 +73,8 @@ class KalenderServiceProvider extends ServiceProvider
         app(SearchRegistry::class)->register('kalender.termine', 'kalender', 'Termine', fn (string $term, User $user) => KalenderSearchSource::search($term, $user), 10);
 
         $base = __DIR__;
+
+        RsvpReminderNotification::registerTemplate(app(MailTemplateRegistry::class));
 
         $this->loadViewsFrom($base.'/resources/views', 'kalender');
         if (! $this->app->routesAreCached()) {

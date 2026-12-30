@@ -181,12 +181,6 @@ parameters:
 			path: modules/Fahrzeugbuchung/src/Filament/Resources/BookingResource/Pages/EditBooking.php
 
 		-
-			message: '#^Using nullsafe property access "\?\-\>key" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: modules/Fahrzeugbuchung/src/Filament/Resources/MailTemplateResource.php
-
-		-
 			message: '#^Using nullsafe property access "\?\-\>name" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 1

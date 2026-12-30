@@ -4,6 +4,7 @@ namespace App\Notifications\Concerns;
 
 use App\Models\User;
 use App\Services\ModuleRegistry;
+use App\Support\MailText;
 use Illuminate\Support\Str;
 
 /**
@@ -38,13 +39,12 @@ trait InApp
     {
         $mail = $this->toMail($notifiable);
         $module = self::moduleKey();
-        $first = collect($mail->introLines)->map(fn ($line) => trim(str_replace(['**', '__'], '', strip_tags((string) $line))))->first(fn ($line) => $line !== '');
 
         $own = method_exists($this, 'inApp') ? $this->inApp($notifiable) : [];
 
         return [
             'title' => (string) $mail->subject,
-            'body' => Str::limit((string) ($own['body'] ?? $first), 200),
+            'body' => isset($own['body']) ? Str::limit((string) $own['body'], MailText::BELL_LENGTH) : MailText::firstLine($mail),
             'url' => array_key_exists('url', $own) ? $own['url'] : ($mail->actionUrl ?: self::moduleUrl($module)),
             'module' => $module,
         ];

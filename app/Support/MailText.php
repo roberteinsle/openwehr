@@ -3,7 +3,9 @@
 namespace App\Support;
 
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\EncodedHtmlString;
+use Illuminate\Support\Str;
 use Stringable;
 
 /**
@@ -13,6 +15,8 @@ use Stringable;
  */
 final class MailText implements Htmlable, Stringable
 {
+    public const BELL_LENGTH = 200;
+
     /** @var list<string> */
     private readonly array $lines;
 
@@ -24,6 +28,14 @@ final class MailText implements Htmlable, Stringable
     public static function of(?string $text): self
     {
         return new self($text);
+    }
+
+    /** The first line of a mail as plain text: what the bell and push show below the subject */
+    public static function firstLine(MailMessage $mail): string
+    {
+        $first = collect($mail->introLines)->map(fn ($line) => trim(str_replace(['**', '__'], '', strip_tags((string) $line))))->first(fn ($line) => $line !== '');
+
+        return Str::limit((string) $first, self::BELL_LENGTH);
     }
 
     /**

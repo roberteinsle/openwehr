@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\FeedbackThread;
+use App\Models\MailTemplate;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\FeedbackAnsweredNotification;
@@ -9,7 +10,7 @@ use App\Support\MailText;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Modules\Fahrzeugbuchung\src\Models\MailTemplate;
+use Modules\Fahrzeugbuchung\src\Notifications\BookingEndReminderNotification;
 use Symfony\Component\Mime\Email;
 
 /** The last mail as it left the app */
@@ -67,16 +68,16 @@ test('as a string a typed text is one line, for the bell', function () {
 });
 
 test('the reminder mail follows the Mail-Signatur of the settings unless an admin wrote an own one', function () {
-    $template = MailTemplate::for(MailTemplate::BOOKING_END_REMINDER);
+    $template = MailTemplate::for(BookingEndReminderNotification::TEMPLATE);
     Setting::set('org_name', 'Freiwillige Feuerwehr Neustadt');
     expect($template->toMailMessage([])->salutation)->toBe('Deine Freiwillige Feuerwehr Neustadt');
 
-    $template->update(['salutation' => 'Euer Gerätewart']);
+    $template = MailTemplate::store(BookingEndReminderNotification::TEMPLATE, ['salutation' => 'Euer Gerätewart']);
     expect($template->toMailMessage([])->salutation)->toBe('Euer Gerätewart');
 });
 
 test('the migration empties only a stored default Grußformel', function (string $salutation, bool $edited, ?string $expected) {
-    $template = MailTemplate::for(MailTemplate::BOOKING_END_REMINDER);
+    $template = MailTemplate::store(BookingEndReminderNotification::TEMPLATE, ['subject' => 'Betreff']);
     DB::table('mail_templates')->where('id', $template->id)->update(['salutation' => $salutation, 'updated_at' => $template->created_at->copy()->addMinutes($edited ? 5 : 0)]);
 
     (require base_path('modules/Fahrzeugbuchung/database/migrations/2027_02_03_000000_clear_stored_default_mail_salutation.php'))->up();
