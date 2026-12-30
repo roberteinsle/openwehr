@@ -52,7 +52,7 @@
             <div class="an-tile">
                 <h3>Backups</h3>
                 @if($backup)
-                    <p class="an-big {{ ! $backup['ok'] ? 'an-bad' : ($backup['overdue'] ? 'an-warn' : 'an-ok') }}">{{ $backup['ok'] ? $backup['age'] : 'fehlgeschlagen' }}</p>
+                    <p class="an-big {{ ['bad' => 'an-bad', 'warn' => 'an-warn', 'ok' => 'an-ok'][$backup['tone']] ?? '' }}">{{ $backup['ok'] ? $backup['age'] : 'fehlgeschlagen' }}</p>
                     <p class="an-small">{{ $backup['at']->setTimezone($tz)->format('d.m.Y H:i') }} · {{ $backup['source'] }}{{ $backup['note'] ? ' · '.$backup['note'] : '' }}</p>
                 @else
                     <p class="an-big an-warn">keine Meldung</p>
@@ -64,6 +64,14 @@
                     <x-filament::button size="xs" color="gray" wire:click="confirmBackup">Heute geprüft</x-filament::button>
                     <x-filament::button size="xs" color="gray" wire:click="newBackupToken" wire:confirm="Neue Adresse erzeugen?\nDie bisherige gilt dann nicht mehr." data-confirm-button="Neue Adresse erzeugen" data-confirm-danger>Neue Adresse</x-filament::button>
                 </div>
+                <label class="text-sm" for="backup-reminder" style="display: block; margin-top: .75rem;">Nach „Heute geprüft“ wieder erinnern</label>
+                <x-filament::input.wrapper :valid="! $errors->has('backupReminder')">
+                    <x-filament::input.select id="backup-reminder" wire:model.live="backupReminder" aria-describedby="backup-reminder-hint">
+                        @foreach($backupReminders as $days => $label)<option value="{{ $days }}">{{ $label }}</option>@endforeach
+                    </x-filament::input.select>
+                </x-filament::input.wrapper>
+                @error('backupReminder')<p class="an-small an-bad">Bitte einen Wert aus der Liste wählen.</p>@enderror
+                <p class="an-small" id="backup-reminder-hint" style="margin-top: .25rem;">Meldet sich das Backup über den Webhook, kommt bei einem Fehler oder Ausfall immer eine Mail.</p>
             </div>
             <div class="an-tile">
                 <h3>Mailversand</h3>

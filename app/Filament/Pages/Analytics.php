@@ -10,6 +10,7 @@ use App\Services\SystemStatus;
 use App\Support\Retention;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Validation\Rule;
 
 /**
  * Admins: is the app running and does anything need them (errors, uptime, backups, jobs, mail,
@@ -37,13 +38,23 @@ class Analytics extends Page
 
     public bool $showToken = false;
 
+    /** Days until the reminder after "Heute geprüft" (SystemStatus::BACKUP_REMINDERS); a string, as the select sends it */
+    public string $backupReminder = '';
+
     public static function canAccess(): bool
     {
         return (bool) auth()->user()?->is_admin;
     }
 
+    /** Livewire updates don't run mount() again */
+    public function boot(): void
+    {
+        abort_unless(static::canAccess(), 403);
+    }
+
     public function mount(): void
     {
+        $this->backupReminder = (string) app(SystemStatus::class)->backupReminderDays();
         $this->retention = Retention::days();
     }
 
@@ -57,6 +68,13 @@ class Analytics extends Page
     {
         $status->confirmBackup(auth()->user());
         Notification::make()->title('Backup als geprüft vermerkt')->success()->send();
+    }
+
+    public function updatedBackupReminder(string $value): void
+    {
+        $this->validate(['backupReminder' => ['required', Rule::in(array_keys(SystemStatus::BACKUP_REMINDERS))]]);
+        app(SystemStatus::class)->setBackupReminderDays((int) $value);
+        Notification::make()->title('Backup-Erinnerung: '.SystemStatus::BACKUP_REMINDERS[(int) $value])->success()->send();
     }
 
     public function newBackupToken(SystemStatus $status): void
@@ -89,6 +107,7 @@ class Analytics extends Page
             'uptime7' => $status->uptime(7),
             'uptime30' => $status->uptime(30),
             'backup' => $status->lastBackup(),
+            'backupReminders' => SystemStatus::BACKUP_REMINDERS,
             'backupUrl' => route('webhooks.backup', $status->backupToken()),
             'runs' => $analytics->scheduleRuns(),
             'mail' => $analytics->mail(),
