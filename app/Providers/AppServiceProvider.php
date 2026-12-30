@@ -8,6 +8,7 @@ use App\Http\Middleware\EnsureUserIsActive;
 use App\Models\Contact;
 use App\Models\Guardian;
 use App\Models\User;
+use App\Notifications\InvitationNotification;
 use App\Services\ActivityRecorder;
 use App\Services\AlarmRegistry;
 use App\Services\AnnualReportRegistry;
@@ -18,6 +19,7 @@ use App\Services\DashboardRegistry;
 use App\Services\DriverRegistry;
 use App\Services\HoursRegistry;
 use App\Services\InventoryRegistry;
+use App\Services\MailTemplateRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\MonitorRegistry;
 use App\Services\OccasionRegistry;
@@ -85,6 +87,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(CalendarRegistry::class);
         $this->app->singleton(OccasionRegistry::class);
         $this->app->singleton(ScheduleImportRegistry::class);
+        $this->app->singleton(MailTemplateRegistry::class);
 
         // Passkeys: no package routes (English, JSON); App\Services\PasskeyService works through Livewire
         Passkeys::ignoreRoutes();
@@ -124,6 +127,8 @@ class AppServiceProvider extends ServiceProvider
             ->orderBy('sort_order')->orderBy('name')->get()
             ->filter(fn (Contact $c) => ($ids = Contact::groupIdsFor($user)) === null || $c->visibleFor($ids))->take(SearchRegistry::LIMIT)
             ->map(fn (Contact $c) => ['title' => $c->name, 'detail' => collect([$c->role, $c->phone])->filter()->implode(' · '), 'url' => route('contacts')]), 80);
+
+        InvitationNotification::registerTemplate(app(MailTemplateRegistry::class));
 
         // Webhooks without session and CSRF (backup reports for the admin "Analyse")
         if (! $this->app->routesAreCached()) {

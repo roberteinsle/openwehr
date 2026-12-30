@@ -3,6 +3,7 @@
 namespace Modules\Fahrzeugbuchung;
 
 use App\Models\User;
+use App\Services\MailTemplateRegistry;
 use App\Services\ModuleRegistry;
 use App\Services\MonitorRegistry;
 use App\Services\VehicleBookingRegistry;
@@ -28,6 +29,7 @@ use Modules\Fahrzeugbuchung\src\Models\Booking;
 use Modules\Fahrzeugbuchung\src\Models\BookingComment;
 use Modules\Fahrzeugbuchung\src\Models\BookingDecision;
 use Modules\Fahrzeugbuchung\src\Models\Vehicle;
+use Modules\Fahrzeugbuchung\src\Notifications\BookingEndReminderNotification;
 use Modules\Fahrzeugbuchung\src\Policies\BookingCommentPolicy;
 use Modules\Fahrzeugbuchung\src\Policies\BookingPolicy;
 use Modules\Fahrzeugbuchung\src\Policies\VehiclePolicy;
@@ -59,6 +61,8 @@ class FahrzeugbuchungServiceProvider extends ServiceProvider
                 }
             },
         );
+
+        BookingEndReminderNotification::registerTemplate(app(MailTemplateRegistry::class));
 
         $this->loadViewsFrom($base.'/resources/views', 'fahrzeugbuchung');
         if (! $this->app->routesAreCached()) {
