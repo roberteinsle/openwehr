@@ -16,7 +16,8 @@
         .err { background: #fef2f2; color: #991b1b; border-radius: .6rem; padding: .6rem .8rem; }
         .buttons { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem; }
         button { border: 0; border-radius: .6rem; padding: .75rem .5rem; font-size: 1rem; font-weight: 600; color: #fff; }
-        textarea { width: 100%; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: .6rem; padding: .5rem; font: inherit; margin-top: .75rem; }
+        textarea { width: 100%; box-sizing: border-box; border: 1px solid #d1d5db; border-radius: .6rem; padding: .5rem; font: inherit; margin-top: .25rem; }
+        .field { display: block; margin-top: .75rem; font-size: .9rem; color: #374151; }
     </style>
 </head>
 <body>
@@ -38,7 +39,7 @@
         @if($event->acceptsResponses() && ! $event->isCancelled())
             <form method="POST" action="{{ request()->fullUrl() }}">
                 @csrf
-                <textarea name="comment" rows="2" maxlength="400" placeholder="Bemerkung (optional)"></textarea>
+                <label class="field">Bemerkung (optional)<textarea name="comment" rows="2" maxlength="400"></textarea></label>
                 <div class="buttons">
                     <button type="submit" name="status" value="yes" style="background:#15803d">Zusage</button>
                     <button type="submit" name="status" value="maybe" style="background:#b45309">Vielleicht</button>

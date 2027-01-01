@@ -14,7 +14,7 @@
         <p class="text-sm text-gray-500">{{ $import->statusLabel() }}@if($import->applied_at) am {{ $import->applied_at->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }}@endif</p>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('import')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ $message }}</p>@enderror
 
     @foreach($import->sheets ?? [] as $sheet)

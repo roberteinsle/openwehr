@@ -21,7 +21,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @if($betreuerWithoutGroup)<p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Als Betreuer siehst du die Dienste deiner Jugendabteilung. In deinen Mitgliedsdaten steht noch keine – bitte einen Admin, sie bei dir einzutragen.</p>@endif
     @error('plan')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 

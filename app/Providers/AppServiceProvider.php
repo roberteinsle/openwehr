@@ -36,6 +36,7 @@ use App\Services\SystemStatus;
 use App\Services\VehicleBlockRegistry;
 use App\Services\VehicleBookingRegistry;
 use App\Support\Demo;
+use App\Support\FlashMessages;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -147,6 +148,8 @@ class AppServiceProvider extends ServiceProvider
         // Livewire actions (/livewire/update) run the same checks as the page: still active, module
         // still on and still allowed – a Kamerad who left can't keep acting from an open tab
         Livewire::addPersistentMiddleware([EnsureUserIsActive::class, EnsureModuleAccess::class, EnsureParent::class]);
+
+        FlashMessages::register();
 
         // Every change of a record goes to the admin "Logs"
         foreach (['created', 'updated', 'deleted'] as $event) {

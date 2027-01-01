@@ -12,7 +12,7 @@
             @if($source->status_note)<p class="text-xs text-gray-600">{{ $source->status_note }}</p>@endif
         </div>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('wasserkarte')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     <section class="{{ $card }}">
@@ -32,8 +32,9 @@
     <section class="{{ $card }}">
         <p class="text-sm font-semibold text-gray-900">Mangel melden</p>
         <p class="text-xs text-gray-500">Zugeparkt, Deckel festgerostet, Schild fehlt, kein Wasser? Die Quelle steht dann sofort auf „defekt“ und der Hydrantenwart wird informiert.</p>
-        <textarea wire:model="defectDescription" rows="2" maxlength="1000" class="{{ $input }}" placeholder="Was stimmt nicht?"></textarea>
-        <input type="file" wire:model="defectPhoto" accept="image/*" class="text-sm">
+        <label class="block text-sm text-gray-700">Was stimmt nicht?<textarea wire:model="defectDescription" rows="2" maxlength="1000" class="{{ $input }}"></textarea></label>
+        <label class="block text-sm text-gray-700">Foto <span class="text-gray-500">(optional)</span><input type="file" wire:model="defectPhoto" accept="image/*" class="mt-1 block text-sm"></label>
+        <span wire:loading wire:target="defectPhoto" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @error('defect_description')<p class="{{ $error }}">{{ $message }}</p>@enderror
         @error('defectPhoto')<p class="{{ $error }}">{{ $message }}</p>@enderror
         <button type="button" wire:click="reportDefect" wire:loading.attr="disabled" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white">Mangel melden</button>
@@ -43,7 +44,7 @@
                 @if($d->photo)<a href="{{ route('wasserkarte.defect.photo', $d) }}" target="_blank" class="text-xs text-fw-navy underline">Foto</a>@endif
                 @if($d->isOpen())
                     @if($canManage)
-                        <div class="mt-1 flex flex-wrap gap-2"><input type="text" wire:model="resolution" maxlength="500" placeholder="Was wurde gemacht?" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm"><button type="button" wire:click="resolveDefect({{ $d->id }})" class="rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white">Behoben</button></div>
+                        <div class="mt-1 flex flex-wrap items-end gap-2"><label class="block text-xs text-gray-600 min-w-48 flex-1">Was wurde gemacht?<input type="text" wire:model="resolution" maxlength="500" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-1.5 text-sm"></label><button type="button" wire:click="resolveDefect({{ $d->id }})" class="rounded-lg bg-green-700 px-3 py-1.5 text-sm font-semibold text-white">Behoben</button></div>
                     @endif
                 @else
                     <p class="text-xs text-green-700">Behoben {{ $d->resolved_at->setTimezone('Europe/Berlin')->format('d.m.Y') }} ({{ $d->resolver?->name }}){{ $d->resolution ? ': '.$d->resolution : '' }}</p>
@@ -56,8 +57,8 @@
         <section class="{{ $card }}">
             <p class="text-sm font-semibold text-gray-900">Status</p>
             <div class="flex flex-wrap items-end gap-2">
-                <select wire:model="status" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">@foreach(\Modules\Wasserkarte\src\Models\Source::STATUSES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>
-                <input type="text" wire:model="statusNote" maxlength="300" placeholder="Grund, z. B. Baustelle bis 30.06." class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                <label class="block text-sm text-gray-700">Status<select wire:model="status" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">@foreach(\Modules\Wasserkarte\src\Models\Source::STATUSES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></label>
+                <label class="block text-sm text-gray-700 min-w-48 flex-1">Grund<input type="text" wire:model="statusNote" maxlength="300" placeholder="z. B. Baustelle bis 30.06." class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
                 <button type="button" wire:click="saveStatus" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">Speichern</button>
             </div>
             @error('status_note')<p class="{{ $error }}">{{ $message }}</p>@enderror
@@ -72,7 +73,7 @@
                 <label class="block text-xs text-gray-600">Ruhedruck (bar)<input type="text" inputmode="decimal" wire:model="inspection.static_pressure_bar" class="{{ $input }}"></label>
                 <label class="block text-xs text-gray-600">Fließdruck (bar)<input type="text" inputmode="decimal" wire:model="inspection.flow_pressure_bar" class="{{ $input }}"></label>
             </div>
-            <input type="text" wire:model="inspection.notes" maxlength="1000" placeholder="Bemerkung (bei Mangel Pflicht)" class="{{ $input }}">
+            <label class="block text-xs text-gray-600">Bemerkung (bei Mangel Pflicht)<input type="text" wire:model="inspection.notes" maxlength="1000" class="{{ $input }}"></label>
             @foreach(['inspected_on', 'result', 'inspection_notes'] as $field)@error($field)<p class="{{ $error }}">{{ $message }}</p>@enderror @endforeach
             <button type="button" wire:click="saveInspection" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">Prüfung speichern</button>
         </section>

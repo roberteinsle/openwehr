@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('osm')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @if($osm)
         <section class="space-y-2 rounded-2xl border-2 border-blue-300 bg-blue-50 p-4 text-sm">

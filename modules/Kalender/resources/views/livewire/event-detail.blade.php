@@ -49,7 +49,7 @@
                 @if($event->rsvp_deadline)<span class="font-normal {{ $event->pastDeadline() && ! $mine?->status ? 'text-fw-red' : 'text-gray-500' }}">(bitte bis {{ $event->rsvp_deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr)</span>@endif
             </h2>
             @if($event->acceptsResponses())
-                <input type="text" wire:model="comment" maxlength="500" placeholder="Kommentar (optional), z. B. komme später" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
+                <label class="block text-sm text-gray-700">Kommentar <span class="text-gray-500">(optional)</span><input type="text" wire:model="comment" maxlength="500" placeholder="z. B. komme später" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></label>
                 <div class="flex flex-wrap gap-2">
                     @foreach(['yes' => ['Zusagen', 'bg-green-700'], 'maybe' => ['Vielleicht', 'bg-amber-700'], 'no' => ['Absagen', 'bg-gray-600']] as $status => [$label, $color])
                         @php($chosen = ($mine?->own_status ?? $mine?->status) === $status)

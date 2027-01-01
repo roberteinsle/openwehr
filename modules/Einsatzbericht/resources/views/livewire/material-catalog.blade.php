@@ -4,7 +4,7 @@
         <h1 class="text-xl font-bold text-gray-900">Material-Katalog</h1>
         <p class="text-sm text-gray-500">Verbrauchsmaterial, das im Einsatzbericht ausgewählt wird. Die Einheit ist je Material fest; dasselbe Material mit anderer Einheit ist ein eigener Eintrag. Erfasst wird nur der Verbrauch, kein Bestand.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     <form wire:submit="save" class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm space-y-3">
         <h2 class="text-sm font-semibold text-gray-900">{{ $editingId ? 'Material bearbeiten' : 'Material anlegen' }}</h2>

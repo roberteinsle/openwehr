@@ -11,7 +11,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('entry')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @if($closed)<p class="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">Das Jahr {{ $entry->year }} ist abgeschlossen – die Buchung lässt sich nicht mehr ändern.</p>@endif
 
@@ -64,7 +64,7 @@
     @if($canDecide)
         <section class="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <p class="text-sm font-semibold text-amber-900">Genehmigen?</p>
-            <textarea wire:model="comment" rows="2" maxlength="1000" placeholder="Kommentar (bei Ablehnung Pflicht)" class="{{ $input }}"></textarea>
+            <label class="block text-sm text-gray-700">Kommentar (bei Ablehnung Pflicht)<textarea wire:model="comment" rows="2" maxlength="1000" class="mt-1 {{ $input }}"></textarea></label>
             @error('comment')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             <div class="flex flex-wrap gap-2">
                 <button type="button" wire:click="approve" class="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800">Genehmigen</button>
@@ -76,7 +76,7 @@
     @if($canPay)
         <section class="space-y-2 rounded-2xl border border-blue-200 bg-blue-50 p-4">
             <p class="text-sm font-semibold text-blue-900">Genehmigt – bezahlt?</p>
-            <input type="text" wire:model="paymentNote" maxlength="150" placeholder="Zahlungshinweis (optional), z. B. Überweisung an {{ $entry->submitter?->name ?? 'Kamerad' }}" class="{{ $input }}">
+            <label class="block text-sm text-gray-700">Zahlungshinweis <span class="text-gray-500">(optional)</span><input type="text" wire:model="paymentNote" maxlength="150" placeholder="z. B. Überweisung an {{ $entry->submitter?->name ?? 'Kamerad' }}" class="mt-1 {{ $input }}"></label>
             <button type="button" wire:click="pay" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Als bezahlt eintragen</button>
         </section>
     @endif

@@ -20,7 +20,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('fahrzeuge')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @if($assignment)
         <p class="rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-900">Im Einsatz: {{ $assignment['keyword'] ?: 'Einsatz' }} ({{ $assignment['number'] }}), {{ $assignment['crew'] }} Personen{{ $assignment['departed_at'] ? ', ausgerückt '.$assignment['departed_at']->setTimezone('Europe/Berlin')->format('H:i') : '' }}
@@ -84,7 +84,7 @@
                     <label class="block text-xs text-gray-600">Art<select wire:model="doc.kind" class="{{ $input }}">@foreach(\Modules\Fahrzeuge\src\Models\Document::KINDS as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
                     <label class="block text-xs text-gray-600">Bezeichnung (optional)<input type="text" wire:model="doc.title" maxlength="150" class="{{ $input }}"></label>
                     <label class="block text-xs text-gray-600">Gültig bis (optional)<input type="date" wire:model="doc.valid_until" class="{{ $input }}"></label>
-                    <label class="block text-xs text-gray-600">Datei (Foto oder PDF)<input type="file" wire:model="docFile" accept="image/*,application/pdf" class="mt-1 text-sm"></label>
+                    <label class="block text-xs text-gray-600">Datei (Foto oder PDF)<input type="file" wire:model="docFile" accept="image/*,application/pdf" class="mt-1 text-sm"><span wire:loading wire:target="docFile" class="text-sm text-gray-500">Wird hochgeladen …</span></label>
                     <label class="flex items-center gap-2 text-xs text-gray-600"><input type="checkbox" wire:model="doc.internal" class="rounded border-gray-300"> nur für Fahrzeugwarte (z. B. Kaufvertrag)</label>
                     <div><button type="button" wire:click="addDocument" wire:loading.attr="disabled" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Ablegen</button></div>
                     @foreach(['docFile', 'document_kind', 'document_valid_until', 'document_file'] as $field)@error($field)<p class="{{ $error }} sm:col-span-2">{{ $message }}</p>@enderror @endforeach
@@ -98,10 +98,10 @@
             <p class="text-sm font-semibold text-gray-900">Status</p>
             @if($vehicle->is_active)
                 <div class="flex flex-wrap items-end gap-2">
-                    <select wire:model="status" class="rounded-lg border border-gray-300 px-3 py-2 text-sm" aria-label="Status">
+                    <label class="block text-xs text-gray-600">Status<select wire:model="status" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
                         @foreach(\Modules\Fahrzeuge\src\Models\Profile::STATUSES as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                    </select>
-                    <input type="text" wire:model="statusNote" maxlength="300" placeholder="Was ist los? (z. B. Blaulicht hinten links defekt)" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                    </select></label>
+                    <label class="block text-xs text-gray-600 min-w-48 flex-1">Was ist los?<input type="text" wire:model="statusNote" maxlength="300" placeholder="z. B. Blaulicht hinten links defekt" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
                     <button type="button" wire:click="saveStatus" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">Speichern</button>
                 </div>
                 @error('status_note')<p class="{{ $error }}">{{ $message }}</p>@enderror
@@ -214,7 +214,7 @@
                                         <label class="flex items-center gap-1 {{ $value === 'defect' ? 'text-red-700' : '' }}"><input type="radio" wire:model.live="checklist.{{ $i }}.state" value="{{ $value }}"> {{ $label }}</label>
                                     @endforeach
                                 </span>
-                                <input type="text" wire:model="checklist.{{ $i }}.note" maxlength="300" placeholder="Bemerkung" class="rounded-lg border border-gray-300 px-2 py-1 text-xs">
+                                <label class="block text-xs text-gray-600">Bemerkung<input type="text" wire:model="checklist.{{ $i }}.note" maxlength="300" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-1 text-xs"></label>
                             </div>
                         @endforeach
                     </div>
@@ -230,7 +230,7 @@
                     </div>
                 @endif
                 <label class="block text-xs text-gray-600 sm:col-span-2">Notizen<textarea wire:model="record.notes" rows="2" class="{{ $input }}"></textarea></label>
-                <label class="block text-xs text-gray-600 sm:col-span-2">Prüfbericht / Rechnung (Fotos oder PDF)<input type="file" wire:model="uploads" multiple accept="image/*,application/pdf" class="mt-1 text-sm"></label>
+                <label class="block text-xs text-gray-600 sm:col-span-2">Prüfbericht / Rechnung (Fotos oder PDF)<input type="file" wire:model="uploads" multiple accept="image/*,application/pdf" class="mt-1 text-sm"><span wire:loading wire:target="uploads" class="text-sm text-gray-500">Wird hochgeladen …</span></label>
                 @foreach(['record_kind', 'record_title', 'record_done_on', 'record_mileage', 'record_cost', 'record_files', 'record_checklist', 'record_result', 'record_signature', 'record_signer', 'record_finance', 'uploads.*'] as $field)@error($field)<p class="{{ $error }} sm:col-span-2">{{ $message }}</p>@enderror @endforeach
                 <div class="flex gap-3 sm:col-span-2"><button type="button" wire:click="saveRecord" wire:loading.attr="disabled" class="rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white">Speichern</button><button type="button" wire:click="cancel" class="text-sm text-gray-500 underline">Abbrechen</button></div>
             </div>

@@ -11,7 +11,7 @@
             @if($license->validClasses())<p class="mt-1 text-gray-700">Gültig: {{ collect($license->validClasses())->map(fn ($c) => $L::FIRE[$c] ?? $c)->implode(', ') }}</p>@endif
         </section>
     @endif
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     <form wire:submit="submit" class="space-y-4 rounded-2xl border border-gray-200 bg-white p-4">
         <div>
             <h2 class="text-sm font-semibold text-gray-900">{{ $license ? 'Angaben und Fotos erneuern' : 'Führerschein hinterlegen' }}</h2>
@@ -33,10 +33,10 @@
             @error('classes')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         </fieldset>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label class="block text-sm text-gray-700">Foto Vorderseite<input type="file" wire:model="front" accept="image/*" capture="environment" class="mt-1 block text-sm">@error('front')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror</label>
-            <label class="block text-sm text-gray-700">Foto Rückseite (Klassen)<input type="file" wire:model="back" accept="image/*" capture="environment" class="mt-1 block text-sm">@error('back')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror</label>
+            <label class="block text-sm text-gray-700">Foto Vorderseite<input type="file" wire:model="front" accept="image/*" capture="environment" class="mt-1 block text-sm"><span wire:loading wire:target="front" class="text-sm text-gray-500">Wird hochgeladen …</span>@error('front')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror</label>
+            <label class="block text-sm text-gray-700">Foto Rückseite (Klassen)<input type="file" wire:model="back" accept="image/*" capture="environment" class="mt-1 block text-sm"><span wire:loading wire:target="back" class="text-sm text-gray-500">Wird hochgeladen …</span>@error('back')<span class="block text-xs text-red-600">{{ $message }}</span>@enderror</label>
         </div>
-        <button type="submit" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Zur Prüfung einreichen</button>
+        <button type="submit" wire:loading.attr="disabled" wire:target="submit,front,back" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Zur Prüfung einreichen</button>
     </form>
     @if($license && $license->checks->isNotEmpty())
         <ul class="space-y-0.5 text-xs text-gray-500">@foreach($license->checks as $c)<li>{{ $c->created_at->setTimezone('Europe/Berlin')->format('d.m.Y') }} · {{ $c->result === 'validated' ? 'geprüft' : 'zurückgewiesen' }}{{ $c->checker ? ' von '.$c->checker->name : '' }}{{ $c->note ? ': '.$c->note : '' }}</li>@endforeach</ul>

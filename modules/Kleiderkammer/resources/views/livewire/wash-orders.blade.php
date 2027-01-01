@@ -1,7 +1,5 @@
 <div class="space-y-6">
-    @if($flash)
-        <p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>
-    @endif
+    <x-flash :text="$flash" />
 
     <form wire:submit="send" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-4">
         @if($groups->count() > 1)

@@ -5,7 +5,7 @@
         <h1 class="text-xl font-bold text-gray-900">{{ $task->title }}</h1>
         @if($distribute)<x-page-action :href="route('aufgaben.edit', $task)">Bearbeiten</x-page-action>@endif
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     <div class="space-y-3 rounded-2xl border border-gray-200 bg-white p-5 text-sm">
         <p>@include('aufgaben::partials.due', ['task' => $task])</p>
         @if($task->description)<p class="whitespace-pre-line text-gray-800">{{ $task->description }}</p>@endif

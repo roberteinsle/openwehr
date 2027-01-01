@@ -6,7 +6,7 @@
         <h1 class="text-xl font-bold text-gray-900">Atemschutzgeräteträger</h1>
         <p class="text-sm text-gray-500">Einsatzbereit ist, wer den AGT-Lehrgang hat, eine gültige G26.3 und in den letzten {{ \Modules\Atemschutz\src\Services\ReadinessService::VALID_MONTHS }} Monaten Unterweisung und Belastungsübung (FwDV 7). CSA-Träger brauchen zusätzlich die CSA-Ausbildung und eine CSA-Übung in den letzten 12 Monaten. Gespeichert werden nur Daten, keine Befunde. Absolvierte Lehrgänge „Atemschutzgeräteträger…“ und Belastungsübungen aus dem Modul Lehrgänge zählen mit.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     <div class="flex flex-wrap items-center gap-2">
         <select wire:model.live="filter" class="{{ $select }}" aria-label="Filter">
@@ -62,12 +62,12 @@
 
     <section class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <p class="text-sm font-semibold text-gray-900">Unterweisung, Belastungsübung oder Übung eintragen</p>
-        <div class="flex flex-wrap items-center gap-2">
-            <select wire:model="trainingKind" class="{{ $select }}">@foreach(\Modules\Atemschutz\src\Models\Training::KINDS as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select>
-            <input type="date" wire:model="trainingDate" class="{{ $select }}">
-            <input type="number" min="1" max="600" wire:model="trainingMinutes" placeholder="Tragezeit (min)" class="{{ $select }} w-36" aria-label="Tragezeit in Minuten">
-            <label class="flex items-center gap-1.5 text-sm text-gray-700"><input type="checkbox" wire:model="trainingCsa" class="rounded"> mit CSA</label>
-            <input type="text" wire:model="trainingNotes" maxlength="300" placeholder="Notiz, z. B. Übungsstrecke Kreisfeuerwehrzentrale" class="{{ $select }} w-full sm:w-72">
+        <div class="flex flex-wrap items-end gap-2">
+            <label class="block text-sm text-gray-700">Art<select wire:model="trainingKind" class="mt-1 w-full {{ $select }}">@foreach(\Modules\Atemschutz\src\Models\Training::KINDS as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
+            <label class="block text-sm text-gray-700">Datum<input type="date" wire:model="trainingDate" class="mt-1 w-full {{ $select }}"></label>
+            <label class="block text-sm text-gray-700 w-36">Tragezeit (min)<input type="number" min="1" max="600" wire:model="trainingMinutes" class="mt-1 w-full {{ $select }}"></label>
+            <label class="flex items-center gap-1.5 py-1.5 text-sm text-gray-700"><input type="checkbox" wire:model="trainingCsa" class="rounded"> mit CSA</label>
+            <label class="block text-sm text-gray-700 w-full sm:w-72">Notiz <span class="text-gray-500">(optional)</span><input type="text" wire:model="trainingNotes" maxlength="300" placeholder="z. B. Übungsstrecke Kreisfeuerwehrzentrale" class="mt-1 w-full {{ $select }}"></label>
             <button type="button" wire:click="recordTraining" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Für {{ count($selected) }} eintragen</button>
             <button type="button" wire:click="selectAll" class="text-xs text-gray-500 underline">alle wählen</button>
         </div>

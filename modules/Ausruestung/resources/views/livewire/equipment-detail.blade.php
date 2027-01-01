@@ -1,9 +1,7 @@
 <div class="max-w-3xl mx-auto">
     <a href="{{ route('ausruestung.equipment') }}" class="inline-flex items-center gap-1 rounded-lg py-1.5 pr-2 text-sm font-medium text-fw-navy hover:text-fw-red">← Alle Geräte</a>
 
-    @if($flash)
-        <p class="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>
-    @endif
+    <x-flash :text="$flash" class="mt-2" />
 
     <div class="mt-2 bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
         <div class="flex items-start justify-between gap-3">
@@ -55,8 +53,8 @@
         @if($equipment->status->value !== 'retired')
         <form wire:submit="reportDamage" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2">
             <h2 class="text-sm font-semibold text-gray-900">Schaden melden</h2>
-            <textarea wire:model="damage" rows="3" maxlength="3000" placeholder="Was ist kaputt?"
-                      class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></textarea>
+            <label class="block text-sm text-gray-700">Was ist kaputt?<textarea wire:model="damage" rows="3" maxlength="3000"
+                      class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></textarea></label>
             @error('damage')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             <p class="text-xs text-gray-500">Das Gerät wird als defekt gekennzeichnet und der Gerätewart informiert.</p>
             @if(app(\App\Services\ModuleRegistry::class)->isActive('maengelmanagement') && auth()->user()->canUseModule('maengelmanagement'))
@@ -85,10 +83,10 @@
         <form wire:submit="logWork" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2">
             <h2 class="text-sm font-semibold text-gray-900">Reinigung oder Wartung</h2>
             <div class="grid grid-cols-2 gap-2">
-                <select wire:model="workType" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">@foreach($workTypes as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select>
-                <input type="datetime-local" wire:model="workDate" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                <input type="text" wire:model="workText" maxlength="1000" placeholder="z. B. nach Brandeinsatz gewaschen" class="col-span-2 rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                <input type="text" inputmode="decimal" wire:model="workCost" placeholder="Kosten in € (optional)" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                <label class="block text-sm text-gray-700">Art<select wire:model="workType" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">@foreach($workTypes as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach</select></label>
+                <label class="block text-sm text-gray-700">Zeitpunkt<input type="datetime-local" wire:model="workDate" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
+                <label class="block text-sm text-gray-700 col-span-2">Was wurde gemacht?<input type="text" wire:model="workText" maxlength="1000" placeholder="z. B. nach Brandeinsatz gewaschen" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
+                <label class="block text-sm text-gray-700">Kosten in € <span class="text-gray-500">(optional)</span><input type="text" inputmode="decimal" wire:model="workCost" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
             </div>
             @error('workType')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             @error('workCost')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
@@ -98,7 +96,7 @@
         <form wire:submit="saveTag" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2"
               x-data="{ nfc: 'NDEFReader' in window, on: false, async learn() { try { const r = new NDEFReader(); await r.scan(); this.on = true; r.onreading = (e) => { this.on = false; $wire.set('tag', e.serialNumber); $wire.saveTag(); }; } catch (e) { this.on = false; } } }">
             <h2 class="text-sm font-semibold text-gray-900">RFID-/NFC-Tag</h2>
-            <input type="text" wire:model="tag" maxlength="80" placeholder="Tag scannen oder Kennung eintippen" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+            <label class="block text-sm text-gray-700">Kennung des Tags<input type="text" wire:model="tag" maxlength="80" placeholder="Tag scannen oder eintippen" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
             @error('tag')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             <div class="flex flex-wrap gap-2">
                 <button type="submit" class="inline-flex items-center rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">Speichern</button>
@@ -111,11 +109,11 @@
         <form wire:submit="logUse" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 space-y-2 md:col-span-2">
             <h2 class="text-sm font-semibold text-gray-900">Einsatz oder Übung eintragen</h2>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <select wire:model="useType" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
+                <label class="block text-sm text-gray-700">Art<select wire:model="useType" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
                     @foreach($useTypes as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                </select>
-                <input type="datetime-local" wire:model="useDate" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
-                <input type="text" wire:model="useText" maxlength="1000" placeholder="z. B. Brand Scheune" class="rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
+                </select></label>
+                <label class="block text-sm text-gray-700">Zeitpunkt<input type="datetime-local" wire:model="useDate" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></label>
+                <label class="block text-sm text-gray-700">Anlass<input type="text" wire:model="useText" maxlength="1000" placeholder="z. B. Brand Scheune" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></label>
             </div>
             @error('useDate')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             <button type="submit" class="inline-flex items-center rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">Eintragen</button>

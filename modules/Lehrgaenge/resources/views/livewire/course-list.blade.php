@@ -4,21 +4,21 @@
         <p class="text-sm text-gray-500">Kameraden können Interesse an jedem Lehrgang melden, den du hier <strong>anbietest</strong>. fox112 macht nur Vorschläge: Neue Lehrgänge (und gelöschte, die fox112 weiter führt) erscheinen unten zum Anbieten oder Nicht-Anbieten. Verschwindet ein angebotener Lehrgang aus fox112, bleibt er – du entscheidest, ob du ihn weiter anbietest. Fehlt ein Lehrgang ganz, hier von Hand ergänzen.</p>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     <form wire:submit="saveFoxUrl" class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <p class="text-sm font-semibold text-gray-900">fox112 des Kreises</p>
         <p class="text-sm text-gray-500">Die Seite „Restplätze Lehrgänge“ eures Kreises im Lehrgangsportal fox112. Es reicht die Adresse des Kreises, z. B. <code>https://kreis.fox112.de</code>. Von dort werden täglich die Lehrgänge ohne festen Termin eingelesen; leer lassen, wenn ihr die Liste nur von Hand pflegt.</p>
-        <div class="flex flex-wrap items-start gap-2">
-            <input type="text" wire:model="foxUrl" maxlength="255" placeholder="https://kreis.fox112.de" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
+        <div class="flex flex-wrap items-end gap-2">
+            <label class="block text-sm text-gray-700 min-w-48 flex-1">Adresse<input type="text" wire:model="foxUrl" maxlength="255" placeholder="https://kreis.fox112.de" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></label>
             <button type="submit" wire:loading.attr="disabled" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Speichern und einlesen</button>
         </div>
         @error('foxUrl')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
     </form>
 
-    <form wire:submit="add" class="flex flex-wrap items-start gap-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+    <form wire:submit="add" class="flex flex-wrap items-end gap-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <div class="min-w-0 flex-1">
-            <input type="text" wire:model="newName" maxlength="150" placeholder="Lehrgang ergänzen, z. B. Vegetationsbrandbekämpfung" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">
+            <label class="block text-sm text-gray-700">Lehrgang ergänzen<input type="text" wire:model="newName" maxlength="150" placeholder="z. B. Vegetationsbrandbekämpfung" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></label>
             @error('newName')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
         <button type="submit" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-fw-red-dark">Hinzufügen</button>

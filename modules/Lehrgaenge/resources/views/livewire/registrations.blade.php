@@ -16,7 +16,7 @@
             </p>
         </div>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @if($error)<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $error }}</p>@endif
 
     {{-- The Ausbildungsleiter puts Kameraden down for a Lehrgang himself --}}

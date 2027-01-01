@@ -1,5 +1,5 @@
 <div class="space-y-3">
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800" role="status">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @foreach($rows as $row)
         @php(['event' => $event, 'forChild' => $forChild] = $row)
         @php($key = ($forChild ? '' : 'p').$event->id)

@@ -3,7 +3,7 @@
         <h1 class="text-xl font-bold text-gray-900">Zugriff</h1>
         <p class="text-sm text-gray-500">Welche @term('abteilungen') ein Personalverwalter oder ein Kamerad mit Personaleinsicht sieht – z. B. der Jugendwart nur die Jugendfeuerwehr. Ohne Haken sieht er alle. Admins sehen immer alle. Die Rollen „Personalverwalter“ und „Personaleinsicht“ vergibst du unter Admin → Module.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('scope')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @forelse($managers as $manager)
         <section class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm" wire:key="s-{{ $manager->id }}">

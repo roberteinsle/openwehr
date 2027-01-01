@@ -1,5 +1,5 @@
 <div class="space-y-4">
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('issue')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     <div class="rounded-2xl border border-gray-200 bg-white p-5 space-y-3">
         <h2 class="text-sm font-semibold text-gray-900">Meine Schlüssel</h2>

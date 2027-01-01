@@ -10,11 +10,11 @@
                         @if($edit && $editing === $entry->id)
                             <div class="w-full space-y-2">
                                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-4">
-                                    <input type="text" wire:model="edit.label" @disabled($entry->isCurrent()) class="rounded-lg border border-gray-300 px-2 py-1 text-sm sm:col-span-2 disabled:bg-gray-50">
-                                    <input type="date" wire:model="edit.since" class="rounded-lg border border-gray-300 px-2 py-1 text-sm">
-                                    <input type="date" wire:model="edit.until" @disabled($entry->isCurrent() || $entry->kind === 'event') class="rounded-lg border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-50">
+                                    <label class="block text-xs text-gray-600 sm:col-span-2">Bezeichnung<input type="text" wire:model="edit.label" @disabled($entry->isCurrent()) class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-50"></label>
+                                    <label class="block text-xs text-gray-600">seit<input type="date" wire:model="edit.since" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-1 text-sm"></label>
+                                    <label class="block text-xs text-gray-600">bis<input type="date" wire:model="edit.until" @disabled($entry->isCurrent() || $entry->kind === 'event') class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-1 text-sm disabled:bg-gray-50"></label>
                                 </div>
-                                <input type="text" wire:model="edit.note" maxlength="300" placeholder="Bemerkung" class="w-full rounded-lg border border-gray-300 px-2 py-1 text-sm">
+                                <label class="block text-xs text-gray-600">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="edit.note" maxlength="300" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-1 text-sm"></label>
                                 <div class="flex gap-3"><button type="button" wire:click="saveEdit" class="text-fw-navy underline">Speichern</button><button type="button" wire:click="$set('editing', null)" class="text-gray-500 underline">Abbrechen</button></div>
                             </div>
                         @else
@@ -27,7 +27,8 @@
                                 @if($edit && $attaching === $entry->id)
                                     <span class="mt-1 flex flex-wrap items-center gap-2 text-xs">
                                         <input type="file" wire:model="upload" accept="application/pdf,image/jpeg,image/png" class="text-xs">
-                                        <button type="button" wire:click="saveFile" class="rounded border border-gray-300 bg-white px-2 py-0.5 font-semibold text-gray-700">Hochladen</button>
+                                        <span wire:loading wire:target="upload" class="text-sm text-gray-500">Wird hochgeladen …</span>
+                                        <button type="button" wire:click="saveFile" wire:loading.attr="disabled" wire:target="saveFile,upload" class="disabled:opacity-50 rounded border border-gray-300 bg-white px-2 py-0.5 font-semibold text-gray-700">Hochladen</button>
                                         <button type="button" wire:click="$set('attaching', null)" class="text-gray-500 underline">Abbrechen</button>
                                         @error('upload')<span class="block w-full text-red-600">{{ $message }}</span>@enderror
                                     </span>

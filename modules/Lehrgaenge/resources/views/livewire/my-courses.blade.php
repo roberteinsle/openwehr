@@ -5,7 +5,7 @@
         <p class="text-sm text-gray-500">Melde dein Interesse an einem Lehrgang. Die Ausbildungsleitung meldet für dich in fox112 Bedarf an und trägt die Termine ein, sobald die Anmeldung bestätigt ist – du bekommst sie per E-Mail.</p>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('request')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     <section>
@@ -38,7 +38,7 @@
                     @endif
                     @if($cancelRecordId === $record->id)
                         <form wire:submit="cancel" class="space-y-2">
-                            <input type="text" wire:model="cancelReason" maxlength="1000" placeholder="Grund der Absage, z. B. beruflich verhindert" class="{{ $input }}">
+                            <label class="block text-sm text-gray-700">Grund der Absage<input type="text" wire:model="cancelReason" maxlength="1000" placeholder="z. B. beruflich verhindert" class="mt-1 {{ $input }}"></label>
                             @error('cancelReason')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                             <div class="flex gap-3">
                                 <button type="submit" class="inline-flex items-center rounded-lg bg-gray-700 px-3 py-1.5 text-sm font-semibold text-white hover:bg-gray-800">Verbindlich absagen</button>
@@ -76,7 +76,7 @@
                     </div>
                     @if($requestCourseId === $course->id)
                         <form wire:submit="sendRequest" class="mt-3 space-y-2">
-                            <input type="text" wire:model="requestNote" maxlength="1000" placeholder="Bemerkung (optional), z. B. lieber am Wochenende" class="{{ $input }}">
+                            <label class="block text-sm text-gray-700">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="requestNote" maxlength="1000" placeholder="z. B. lieber am Wochenende" class="mt-1 {{ $input }}"></label>
                             <div class="flex gap-3">
                                 <button type="submit" class="inline-flex items-center rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white hover:bg-fw-red-dark">Interesse melden</button>
                                 <button type="button" wire:click="$set('requestCourseId', null)" class="text-sm text-gray-500 underline">Abbrechen</button>

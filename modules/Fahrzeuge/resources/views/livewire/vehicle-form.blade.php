@@ -5,7 +5,7 @@
     @error('fahrzeuge')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     <section class="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-        <p class="text-sm font-semibold text-gray-900">Grunddaten <span class="font-normal text-gray-500">(auch in Fahrzeugbuchung und Einsatzbericht)</span></p>
+        <h2 class="text-sm font-semibold text-gray-900">Grunddaten <span class="font-normal text-gray-500">(auch in Fahrzeugbuchung und Einsatzbericht)</span></h2>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label class="block text-sm text-gray-700">Name<input type="text" wire:model="form.name" maxlength="255" placeholder="z. B. HLF 20" class="{{ $input }}"></label>
             <label class="block text-sm text-gray-700">Kurzname (Handy, optional)<input type="text" wire:model="form.short_name" maxlength="255" class="{{ $input }}"></label>
@@ -18,7 +18,7 @@
     </section>
 
     <section class="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-        <p class="text-sm font-semibold text-gray-900">Stammdaten</p>
+        <h2 class="text-sm font-semibold text-gray-900">Stammdaten</h2>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label class="block text-sm text-gray-700">Funkrufname<input type="text" wire:model="form.call_sign" maxlength="50" placeholder="z. B. Florian Musterstadt 1/46-1" class="{{ $input }}"></label>
             <label class="block text-sm text-gray-700">Kennzeichen<input type="text" wire:model="form.license_plate" maxlength="20" placeholder="z. B. MU-FW 112" class="{{ $input }}"></label>
@@ -31,6 +31,13 @@
             <label class="block text-sm text-gray-700">Baujahr<input type="number" wire:model="form.year_built" class="{{ $input }}"></label>
             <label class="block text-sm text-gray-700">Erstzulassung<input type="date" wire:model="form.first_registration" class="{{ $input }}"></label>
             <label class="block text-sm text-gray-700">Fahrgestellnummer (FIN)<input type="text" wire:model="form.vin" maxlength="30" class="{{ $input }}"></label>
+        </div>
+        @foreach(['category', 'year_built', 'first_registration'] as $field)@error($field)<p class="{{ $error }}">{{ $message }}</p>@enderror @endforeach
+    </section>
+
+    <section class="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <h2 class="text-sm font-semibold text-gray-900">Technik</h2>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <label class="block text-sm text-gray-700">Zul. Gesamtmasse (kg)<input type="number" wire:model="form.gross_weight_kg" class="{{ $input }}"></label>
             <label class="block text-sm text-gray-700">Besatzung<input type="text" wire:model="form.crew" maxlength="20" placeholder="z. B. 1/8" class="{{ $input }}"></label>
             <label class="block text-sm text-gray-700">Führerscheinklasse<input type="text" wire:model="form.license_class" maxlength="30" placeholder="z. B. C, C1, Feuerwehrführerschein" class="{{ $input }}"></label>
@@ -45,11 +52,11 @@
                 </label>
             @endif
         </div>
-        @foreach(['category', 'year_built', 'first_registration', 'gross_weight_kg', 'water_liters', 'foam_liters', 'mileage_km', 'location_id'] as $field)@error($field)<p class="{{ $error }}">{{ $message }}</p>@enderror @endforeach
+        @foreach(['gross_weight_kg', 'water_liters', 'foam_liters', 'mileage_km', 'location_id'] as $field)@error($field)<p class="{{ $error }}">{{ $message }}</p>@enderror @endforeach
     </section>
 
     <section class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-        <p class="text-sm font-semibold text-gray-900">Beschaffung</p>
+        <h2 class="text-sm font-semibold text-gray-900">Beschaffung</h2>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label class="block text-sm text-gray-700">Gekauft / in Dienst gestellt am<input type="date" wire:model="form.purchased_on" class="{{ $input }}"></label>
             <label class="block text-sm text-gray-700">Kaufpreis in €<input type="text" inputmode="decimal" wire:model="form.purchase_price" placeholder="0,00" class="{{ $input }}"></label>
@@ -64,21 +71,21 @@
     </section>
 
     <section class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-        <p class="text-sm font-semibold text-gray-900">Ausstattung</p>
+        <h2 class="text-sm font-semibold text-gray-900">Ausstattung</h2>
         <div class="flex flex-wrap gap-2">
             @foreach($features as $i => $feature)
                 <span class="flex items-center gap-1 rounded-full bg-gray-100 px-3 py-1 text-sm" wire:key="f-{{ $i }}">{{ $feature }}<button type="button" wire:click="removeFeature({{ $i }})" class="text-gray-500" aria-label="entfernen">×</button></span>
             @endforeach
         </div>
-        <div class="flex gap-2">
-            <input type="text" wire:model="newFeature" wire:keydown.enter.prevent="addFeature" placeholder="z. B. Hydraulischer Rettungssatz, Wärmebildkamera, Lichtmast" class="{{ $input }} mt-0">
+        <div class="flex items-end gap-2">
+            <label class="block text-sm text-gray-700 min-w-0 flex-1">Weitere Ausstattung<input type="text" wire:model="newFeature" wire:keydown.enter.prevent="addFeature" placeholder="z. B. Hydraulischer Rettungssatz, Wärmebildkamera, Lichtmast" class="{{ $input }}"></label>
             <button type="button" wire:click="addFeature" class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">Hinzufügen</button>
         </div>
         <label class="block text-sm text-gray-700">Notizen<textarea wire:model="form.notes" rows="3" class="{{ $input }}"></textarea></label>
     </section>
 
     <section class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-        <p class="text-sm font-semibold text-gray-900">Foto</p>
+        <h2 class="text-sm font-semibold text-gray-900">Foto</h2>
         <input type="file" wire:model="photo" accept="image/*" class="text-sm">
         <span wire:loading wire:target="photo" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @error('photo')<p class="{{ $error }}">{{ $message }}</p>@enderror

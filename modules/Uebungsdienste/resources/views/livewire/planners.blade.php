@@ -9,7 +9,7 @@
             <span><strong>Betreuer dürfen planen</strong> – Betreuer legen ohne die Rolle Dienste ihrer Jugendabteilung an, ändern und löschen sie und tragen Thema und Verantwortliche ein. Ohne Haken sehen sie diese nur.</span>
         </label>
     </section>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('scope')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @forelse($planners as $planner)
         <section class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm" wire:key="p-{{ $planner->id }}">

@@ -6,7 +6,7 @@
         <p class="text-sm text-gray-500">Kalender anderer Stellen (z. B. Kreisfeuerwehrverband, Gemeinde, Schulferien) per iCal-Adresse einbinden. Die Termine erscheinen für alle im Kalender, sind nur lesbar und werden stündlich aktualisiert.</p>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" :failed="$flashFailed" />
 
     <form wire:submit="add" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">

@@ -31,9 +31,7 @@
                 @endif
             </div>
         </div>
-        @if($flash)
-            <p class="mt-3 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>
-        @endif
+        <x-flash :text="$flash" class="mt-3" />
     </div>
 
     {{-- Settings --}}
@@ -87,23 +85,23 @@
                 <p class="text-sm text-gray-500">Noch keine Stationen.</p>
             @endforelse
 
-            <form wire:submit="addStation" class="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
-                <input type="text" wire:model="newStationName" placeholder="z. B. Fritteuse, Kasse, Grill" class="flex-1 min-w-0 {{ $input }}">
-                <label class="inline-flex items-center gap-1 text-xs text-gray-500">Personen
-                    <input type="number" min="1" max="20" wire:model="newStationCapacity" class="w-16 {{ $input }}">
+            <form wire:submit="addStation" class="flex flex-wrap items-end gap-2 border-t border-gray-100 pt-3">
+                <label class="block text-xs text-gray-600 flex-1 min-w-0">Neue Station<input type="text" wire:model="newStationName" placeholder="z. B. Fritteuse, Kasse, Grill" class="mt-1 w-full {{ $input }}"></label>
+                <label class="block w-20 text-xs text-gray-600">Personen
+                    <input type="number" min="1" max="20" wire:model="newStationCapacity" class="mt-1 w-full {{ $input }}">
                 </label>
                 <button type="submit" class="inline-flex items-center rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white hover:opacity-90">Hinzufügen</button>
             </form>
             @error('newStationName')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
 
-            <div class="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3 text-sm">
+            <div class="flex flex-wrap items-end gap-2 border-t border-gray-100 pt-3 text-sm">
                 @if($templates->isNotEmpty())
-                    <select wire:model="templateId" class="{{ $input }}"><option value="">Vorlage wählen …</option>@foreach($templates as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-                    <button type="button" wire:click="applyTemplate" class="text-fw-navy underline">Stationen übernehmen</button>
+                    <label class="block text-xs text-gray-600">Vorlage<select wire:model="templateId" class="mt-1 w-full {{ $input }}"><option value="">Vorlage wählen …</option>@foreach($templates as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select></label>
+                    <button type="button" wire:click="applyTemplate" class="py-2 text-fw-navy underline">Stationen übernehmen</button>
                 @endif
                 @if($stations->isNotEmpty())
-                    <input type="text" wire:model="templateName" placeholder="Name der Vorlage" class="{{ $input }}">
-                    <button type="button" wire:click="saveTemplate" class="text-fw-navy underline">Als Vorlage speichern</button>
+                    <label class="block text-xs text-gray-600">Name der Vorlage<input type="text" wire:model="templateName" class="mt-1 w-full {{ $input }}"></label>
+                    <button type="button" wire:click="saveTemplate" class="py-2 text-fw-navy underline">Als Vorlage speichern</button>
                 @endif
             </div>
             @error('templateName')<p class="text-sm text-red-600">{{ $message }}</p>@enderror

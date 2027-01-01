@@ -9,6 +9,7 @@
         <label class="block text-sm text-gray-700">Datei
             <input type="file" wire:model="file" accept=".xlsx,.docx,.csv" class="mt-1 block w-full text-sm text-gray-700 file:mr-3 file:rounded-lg file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm file:font-semibold">
         </label>
+        <span wire:loading wire:target="file" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @error('file')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         <p class="text-xs text-gray-500">Gebraucht wird eine Überschriftenzeile mit „Datum“ und „Dienst“ (oder „Termin“, „Titel“). Erkannt werden außerdem Zeit, Ort, Anzug, Teilnehmer und Ausführender – egal in welcher Reihenfolge und auf wie vielen Blättern. Hinweise und Kontakte unter der Tabelle werden ignoriert.</p>
         <button type="submit" wire:loading.attr="disabled" class="inline-flex items-center rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-fw-red-dark disabled:opacity-50">Hochladen und prüfen</button>

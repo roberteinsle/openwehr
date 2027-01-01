@@ -63,7 +63,7 @@
                 </li>
             @endforeach
         </ol>
-        <textarea wire:model="newItem" rows="2" placeholder="Prüfpunkt(e) – einer pro Zeile, z. B. „Mantel ohne Beschädigung“" class="{{ $input }}"></textarea>
+        <label class="block text-sm text-gray-700">Prüfpunkte hinzufügen<textarea wire:model="newItem" rows="2" placeholder="Einer pro Zeile, z. B. „Mantel ohne Beschädigung“" class="{{ $input }}"></textarea></label>
         <button type="button" wire:click="addItem" class="rounded-lg border border-gray-300 px-3 py-1.5 text-sm">Hinzufügen</button>
         @error('checklist')<p class="{{ $error }}">{{ $message }}</p>@enderror
     </section>

@@ -50,7 +50,7 @@
         </div>
     </div>
 
-    @if($flash)<p x-show="! flashOld" class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" x-show="! flashOld" />
     @error('operation')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     @if($unacknowledged->isNotEmpty())
@@ -134,13 +134,13 @@
         <section class="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
             <p class="text-sm font-semibold text-gray-900">Trupp registrieren</p>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input type="text" wire:model="teamName" maxlength="100" placeholder="z. B. Angriffstrupp 1" class="{{ $input }}" aria-label="Truppname">
-                <input type="text" wire:model="task" maxlength="300" placeholder="Auftrag, z. B. Menschenrettung 1. OG" class="{{ $input }}" aria-label="Auftrag">
+                <label class="block text-sm text-gray-700">Truppname<input type="text" wire:model="teamName" maxlength="100" placeholder="z. B. Angriffstrupp 1" class="mt-1 {{ $input }}"></label>
+                <label class="block text-sm text-gray-700">Auftrag<input type="text" wire:model="task" maxlength="300" placeholder="z. B. Menschenrettung 1. OG" class="mt-1 {{ $input }}"></label>
             </div>
             <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="csa" class="rounded"> Trupp im Chemikalienschutzanzug (CSA) – nur einsatzbereite CSA-Träger</label>
             @error('team_name')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-            <div class="flex flex-wrap items-center gap-2">
-                <input type="text" wire:model="rfid" wire:keydown.enter.prevent="addByRfid" autocomplete="off" placeholder="RFID-Chip scannen …" class="{{ $input }} sm:w-64" aria-label="RFID-Chip">
+            <div class="flex flex-wrap items-end gap-2">
+                <label class="block text-sm text-gray-700 sm:w-64">RFID-Chip<input type="text" wire:model="rfid" wire:keydown.enter.prevent="addByRfid" autocomplete="off" placeholder="Chip scannen …" class="mt-1 {{ $input }}"></label>
                 <span class="text-xs text-gray-500">Ins Feld tippen und den Chip an den Leser halten.</span>
             </div>
             @error('rfid')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
@@ -166,8 +166,8 @@
                 </ul>
             @endif
             @error('members')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-            <div class="flex flex-wrap items-center gap-2">
-                <input type="text" wire:model="guestName" wire:keydown.enter.prevent="addGuest" maxlength="150" placeholder="AGT einer anderen Wehr (Name)" class="{{ $input }} sm:w-64">
+            <div class="flex flex-wrap items-end gap-2">
+                <label class="block text-sm text-gray-700 sm:w-64">AGT einer anderen Wehr<input type="text" wire:model="guestName" wire:keydown.enter.prevent="addGuest" maxlength="150" placeholder="Name" class="mt-1 {{ $input }}"></label>
                 <button type="button" wire:click="addGuest" class="rounded-lg border border-gray-300 px-3 py-2 text-sm">Hinzufügen</button>
             </div>
             <button type="button" wire:click="register" @disabled(count($draft) < 2) class="data-loading:pointer-events-none data-loading:opacity-60 rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Trupp registrieren</button>

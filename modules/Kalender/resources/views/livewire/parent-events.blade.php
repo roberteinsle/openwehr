@@ -1,5 +1,5 @@
 <div class="space-y-3">
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     {{-- One card per Termin. A Termin for the child and for "Eltern der Abteilung" asks both questions on the same
          card: the answer for the child (counts for the child) and the parent's own (kal_parent_responses). --}}

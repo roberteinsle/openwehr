@@ -5,9 +5,7 @@
     @if(session('success'))
         <p class="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ session('success') }}</p>
     @endif
-    @if($flash)
-        <p class="mt-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>
-    @endif
+    <x-flash :text="$flash" class="mt-2" />
     @if($defect->question_open_at)
         <p class="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
             @if($isReporter)<strong>Rückfrage an dich</strong> – bitte unten antworten (ein Foto hilft oft).@else<strong>Rückfrage offen</strong> seit {{ $defect->question_open_at->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} – wartet auf {{ $defect->reporter->name }}.@endif
@@ -60,7 +58,7 @@
                 <label class="block text-xs text-gray-600">Dringlichkeit<select wire:model="urgency" class="{{ $input }} mt-1">@foreach(\Modules\Maengelmanagement\src\Enums\Urgency::cases() as $u)<option value="{{ $u->value }}">{{ $u->label() }}</option>@endforeach</select></label>
                 <label class="block text-xs text-gray-600">Zuständig<select wire:model="assignee" class="{{ $input }} mt-1"><option value="">– niemand –</option>@foreach($people as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach</select></label>
             </div>
-            <textarea wire:model="note" rows="2" maxlength="3000" placeholder="Notiz zur Änderung (z. B. Ersatzteil bestellt, Werkstatt informiert)" class="{{ $input }}"></textarea>
+            <label class="block text-xs text-gray-600">Notiz zur Änderung<textarea wire:model="note" rows="2" maxlength="3000" placeholder="z. B. Ersatzteil bestellt, Werkstatt informiert" class="mt-1 {{ $input }}"></textarea></label>
             <div class="flex flex-wrap items-center gap-3">
                 <button type="submit" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Speichern</button>
                 @if($canManage)<a href="{{ \Modules\Maengelmanagement\src\Filament\Resources\DefectResource::getUrl('edit', ['record' => $defect]) }}" class="text-xs text-gray-500 underline">in der Verwaltung</a>@endif
@@ -98,10 +96,11 @@
                 <button type="button" wire:click="$set('mode', 'reopen')" class="rounded-full px-3 py-1 {{ $mode === 'reopen' ? 'bg-fw-red text-white' : 'bg-gray-100 text-gray-700' }}">Doch nicht behoben</button>
             @endif
         </div>
-        <textarea wire:model="comment" rows="3" maxlength="3000" aria-label="Text" class="{{ $input }}"
-                  placeholder="{{ ['question' => 'Was muss der Melder noch sagen? z. B. Welches Fach genau?', 'reopen' => 'Was ist noch nicht in Ordnung?'][$mode] ?? 'Kommentar' }}"></textarea>
+        <label for="mm-comment" class="block text-sm font-medium text-gray-700">{{ ['question' => 'Deine Rückfrage', 'reopen' => 'Was ist noch nicht in Ordnung?'][$mode] ?? ($isReporter && $defect->question_open_at ? 'Deine Antwort' : 'Kommentar') }}</label>
+        <textarea id="mm-comment" wire:model="comment" rows="3" maxlength="3000" class="{{ $input }}" @if($mode === 'question') placeholder="z. B. Welches Fach genau?" @endif></textarea>
         @error('comment')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         <input type="file" wire:model="photos" multiple accept="image/*" capture="environment" class="text-sm">
+        <span wire:loading wire:target="photos" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @if($photos)<p class="text-xs text-gray-500">{{ count($photos) }} Foto{{ count($photos) === 1 ? '' : 's' }} angehängt</p>@endif
         @foreach(['photos', 'photos.*'] as $field)@error($field)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
         <button type="submit" wire:loading.attr="disabled" class="inline-flex items-center rounded-lg bg-fw-red px-3 py-1.5 text-sm font-semibold text-white hover:bg-fw-red-dark">{{ ['question' => 'Rückfrage stellen', 'reopen' => 'Wieder öffnen'][$mode] ?? ($isReporter && $defect->question_open_at ? 'Antworten' : 'Kommentieren') }}</button>

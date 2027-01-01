@@ -17,7 +17,7 @@
     <div class="mt-1 grid grid-cols-1 gap-1 sm:grid-cols-2">
         @foreach($E::SUBSTANCES as $s)<label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="form.substances" value="{{ $s }}" class="rounded"> {{ $s }}</label>@endforeach
     </div>
-    <input type="text" wire:model="form.other_substances" maxlength="500" placeholder="weitere, mit Komma getrennt – gern mit CAS-Nummer" class="{{ $in }}">
+    <label class="block text-sm text-gray-700 mt-2">Weitere Gefahrstoffe<input type="text" wire:model="form.other_substances" maxlength="500" placeholder="mit Komma getrennt, gern mit CAS-Nummer" class="{{ $in }}"></label>
     @error('substances')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
 </fieldset>
 <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">

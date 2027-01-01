@@ -77,12 +77,12 @@
                                     @break
                                 @case('place')
                                     <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                                        <select wire:model.live="placeId" aria-label="Ort" class="{{ $input }}"><option value="">– frei eingeben –</option>@foreach($places as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-                                        <input type="text" wire:model="location" maxlength="150" aria-label="Ort (frei)" placeholder="z. B. Gerätehaus" class="{{ $input }}">
+                                        <label class="block text-sm text-gray-700">Ort<select wire:model.live="placeId" class="mt-1 w-full {{ $input }}"><option value="">– frei eingeben –</option>@foreach($places as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select></label>
+                                        <label class="block text-sm text-gray-700">Ort (frei)<input type="text" wire:model="location" maxlength="150" placeholder="z. B. Gerätehaus" class="mt-1 w-full {{ $input }}"></label>
                                     </div>
                                     @break
                                 @case('organizer')
-                                    <input type="text" wire:model="organizer" maxlength="100" placeholder="leer = ohne" class="{{ $input }}">
+                                    <label class="block text-sm text-gray-700">Ausführend (leer = ohne)<input type="text" wire:model="organizer" maxlength="100" class="mt-1 {{ $input }}"></label>
                                     @break
                                 @case('dress_code_ids')
                                     <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-gray-700">
