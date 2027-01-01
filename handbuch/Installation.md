@@ -1,37 +1,40 @@
 # Installation
 
-Diese Anleitung bringt openwehr auf einen eigenen Server: eine virtuelle Maschine bei **UpCloud**, darauf **Coolify** als Verwaltungsoberfläche, darin eine **PostgreSQL-Datenbank** und die App mit eigener Domain und HTTPS. Programmieren muss dafür niemand; gebraucht werden ein UpCloud-Konto, eine Domain (bzw. Zugriff auf die DNS-Einträge der Wehr-Domain), ein Postfach zum Versenden der Mails und etwa eine Stunde Zeit.
+Diese Anleitung bringt openwehr auf einen eigenen Server: eine virtuelle Maschine bei **Hetzner**, darauf **Coolify** als Verwaltungsoberfläche, darin eine **PostgreSQL-Datenbank** und die App mit eigener Domain und HTTPS. Programmieren muss dafür niemand; gebraucht werden ein Hetzner-Konto, eine Domain (bzw. Zugriff auf die DNS-Einträge der Wehr-Domain), ein Postfach zum Versenden der Mails und etwa eine Stunde Zeit.
 
 Die Beispiele verwenden die Wehr „FF Musterstadt“ mit der Domain `ff-musterstadt.de`. Die App soll unter `openwehr.ff-musterstadt.de` laufen, Coolify unter `coolify.ff-musterstadt.de`.
 
-## 1. UpCloud-Konto anlegen
+## 1. Hetzner-Konto anlegen
 
-UpCloud ist ein europäischer Cloud-Anbieter mit Rechenzentrum in Frankfurt; abgerechnet wird stundengenau.
+Hetzner ist ein deutscher Anbieter mit eigenen Rechenzentren in Nürnberg und Falkenstein; abgerechnet wird stundengenau bis zu einem festen Monatspreis. openwehr läuft genauso bei jedem anderen Anbieter, der einen Server mit Ubuntu vermietet; die Anleitung nimmt Hetzner als Beispiel.
 
-**Konto über den Empfehlungslink anlegen:** <https://signup.upcloud.com/?promo=R5F4K3> (Empfehlungscode **`R5F4K3`**)
-
-- **Du** bekommst bei der Anmeldung über den Link oder Code **25 € Startguthaben**.
-- **Wir** bekommen für jedes neue Konto, das über den Code angelegt wird und mindestens zwei erfolgreiche Einmalzahlungen leistet, 28 Tage nach der ersten Zahlung **50 € Guthaben**. Damit wird der Betrieb von openwehr für die örtliche Freiwillige Feuerwehr unterstützt – danke!
-
-Nach der Anmeldung im UpCloud-Hub die Zahlungsdaten hinterlegen und unter **Account → SSH keys** deinen öffentlichen SSH-Schlüssel eintragen. Wer noch keinen hat, erzeugt ihn auf dem eigenen Rechner mit `ssh-keygen -t ed25519` und kopiert den Inhalt von `~/.ssh/id_ed25519.pub`.
+Konto auf [hetzner.com/de/cloud](https://www.hetzner.com/de/cloud/) anlegen und die Zahlungsdaten hinterlegen. Danach in der **Hetzner Console** (`console.hetzner.com`) ein Projekt anlegen, z. B. `openwehr`, und darin unter **Security → SSH Keys** deinen öffentlichen SSH-Schlüssel eintragen. Wer noch keinen hat, erzeugt ihn auf dem eigenen Rechner mit `ssh-keygen -t ed25519` und kopiert den Inhalt von `~/.ssh/id_ed25519.pub`.
 
 ## 2. Server anlegen
 
-Im UpCloud-Hub **Servers → Deploy server**:
+In der Hetzner Console im Projekt **Servers → Add server**:
 
 | Einstellung | Wert |
 |---|---|
-| Standort | **DE-FRA1 (Frankfurt)** – die Daten bleiben in Deutschland |
-| Plan | mindestens **2 CPU-Kerne und 4 GB RAM**. Das reicht für Coolify, die Datenbank und openwehr; gebaut wird auf dem Server nichts, das fertige Image kommt von GitHub. Server mit **ARM-Prozessor** (z. B. Hetzner CAX) gehen auch: Die Release-Images nach V.0.9.16.1 gibt es für x86 (amd64) und ARM64. |
-| Speicher | 50 GB oder mehr (Belege und Fotos liegen in der Datenbank) |
-| Betriebssystem | **Ubuntu Server 24.04 LTS** |
-| Anmeldung | den SSH-Schlüssel aus Schritt 1, **kein** Passwort |
-| Hostname | z. B. `openwehr` |
-| Backups | tägliche Sicherung des ganzen Servers einschalten (*Simple Backups*) |
+| Standort (*Location*) | **Nürnberg** oder **Falkenstein** – die Daten bleiben in Deutschland |
+| Servertyp (*Type*) | mindestens **2 CPU-Kerne und 4 GB RAM**. Das reicht für Coolify, die Datenbank und openwehr; gebaut wird auf dem Server nichts, das fertige Image kommt von GitHub. Bei Hetzner z. B. **CPX22**, siehe unten. Server mit **ARM-Prozessor** (z. B. Hetzner CAX) gehen auch: Die Release-Images nach V.0.9.16.1 gibt es für x86 (amd64) und ARM64. |
+| Speicher | am besten 50 GB oder mehr, beim CPX22 sind es 80 GB (Belege und Fotos liegen in der Datenbank) |
+| Betriebssystem (*Image*) | **Ubuntu 24.04** |
+| Netzwerk (*Networking*) | öffentliche IPv4- und IPv6-Adresse |
+| Anmeldung (*SSH key*) | den SSH-Schlüssel aus Schritt 1 auswählen; später lässt er sich über die Console nicht mehr hinzufügen |
+| Backups | einschalten: tägliche Sicherung des ganzen Servers, die letzten sieben bleiben erhalten |
+| Name | z. B. `openwehr` |
+
+**Welcher Servertyp?** (Stand Januar 2027, Preise netto je Monat mit IPv4-Adresse; maßgeblich ist die Anzeige bei Hetzner)
+
+- **CPX22** (2 Kerne, 4 GB RAM, 80 GB Speicher): 19,99 €.
+- **CX23** oder **CAX11** (ARM), je 2 Kerne, 4 GB RAM, 40 GB Speicher: 5,99 € und 6,49 €. Sie reichen für den Anfang, sind aber oft ausverkauft. Bei 40 GB den freien Speicherplatz im Blick behalten; später lässt sich auf einen größeren Typ wechseln (*Rescale*).
+
+Die Backups des Servers kosten 20 % des Serverpreises zusätzlich.
 
 Nach ein bis zwei Minuten läuft der Server. Seine **öffentliche IPv4- und IPv6-Adresse** steht in der Serverübersicht.
 
-**Firewall:** Unter dem Server → **Firewall** nur eingehende Verbindungen auf den Ports **22** (SSH), **80** (HTTP) und **443** (HTTPS) erlauben, alles andere sperren. Die Oberfläche von Coolify (Port 8000) bleibt damit von außen zu; für die Ersteinrichtung reicht ein SSH-Tunnel (Schritt 4).
+**Firewall:** Im Projekt unter **Firewalls** eine Firewall anlegen und dem Server zuweisen (geht auch schon beim Anlegen des Servers): nur eingehende Verbindungen auf den Ports **22** (SSH), **80** (HTTP) und **443** (HTTPS) erlauben, alles andere bleibt gesperrt. Die Oberfläche von Coolify (Port 8000) bleibt damit von außen zu; für die Ersteinrichtung reicht ein SSH-Tunnel (Schritt 4).
 
 ## 3. Domains auf den Server zeigen lassen
 
@@ -82,7 +85,7 @@ und im Browser `http://localhost:8000` aufrufen. **Sofort** das Admin-Konto anle
 
 Unter der Datenbank steht die **interne Verbindung** (Postgres URL, *internal*). Daraus werden für die App gebraucht: der **Hostname** (eine lange Zeichenkette), Benutzer und Passwort. Die Erweiterung `btree_gist`, die openwehr braucht, legt die App beim ersten Start selbst an.
 
-**Backups der Datenbank** (dringend empfohlen): Bei der Datenbank → **Backups** einen täglichen Zeitplan anlegen, z. B. `0 3 * * *`. Sicherer als auf dem Server selbst liegen die Sicherungen in einem S3-Speicher, z. B. **UpCloud Managed Object Storage**: Bucket anlegen, in Coolify unter **Settings → S3 Storages** eintragen (Endpoint, Bucket, Access Key, Secret Key, mit **Validate** prüfen) und beim Backup als Ziel wählen. Aufbewahrung z. B. 30 Tage.
+**Backups der Datenbank** (dringend empfohlen): Bei der Datenbank → **Backups** einen täglichen Zeitplan anlegen, z. B. `0 3 * * *`. Sicherer als auf dem Server selbst liegen die Sicherungen in einem S3-Speicher, z. B. **Hetzner Object Storage** (6,49 € netto im Monat, Stand Januar 2027): in der Hetzner Console unter **Object Storage** einen Bucket anlegen, unter **Security → S3 Credentials** die Zugangsdaten erzeugen (der Secret Key wird nur einmal angezeigt) und beides in Coolify unter **Settings → S3 Storages** eintragen (Endpoint je nach Standort des Buckets, z. B. `https://nbg1.your-objectstorage.com` mit Region `nbg1`, dazu Bucket, Access Key und Secret Key; mit **Validate** prüfen) und beim Backup als Ziel wählen. Aufbewahrung z. B. 30 Tage.
 
 ## 6. openwehr anlegen
 
@@ -182,7 +185,7 @@ Zurück auf die vorige Version geht genauso über den alten Tag. Die Datenbank w
 | Was | Wo | Wie oft |
 |---|---|---|
 | Datenbank | Coolify → S3-Speicher | täglich |
-| ganzer Server | UpCloud *Simple Backups* | täglich |
+| ganzer Server | Hetzner *Backups* | täglich |
 | Coolify-Einstellungen | Coolify → **Settings → Backup** → S3-Speicher | täglich |
 
 Damit openwehr das Alter des letzten Backups kennt (Admin → **Analyse** → Backups), lässt man den Backup-Job nach jedem Lauf die dort angezeigte **Webhook-Adresse** aufrufen (`curl -fsS -X POST <Adresse>`, bei Fehler mit `?status=failed`) – oder bestätigt die Prüfung dort von Hand mit „Heute geprüft“. Ist das letzte über den Webhook gemeldete Backup älter als 26 Stunden oder fehlgeschlagen, bekommen die Admins morgens eine Mail. Nach „Heute geprüft“ erinnert openwehr erst nach 7 Tagen wieder, dann täglich, bis jemand neu bestätigt. In der Kachel **Backups** lässt sich das auf 30 Tage stellen oder ganz abschalten; Fehler und Ausfälle, die der Webhook bemerkt, kommen trotzdem per Mail. Der Webhook ist sicherer, weil ein ausgefallenes Backup schon am nächsten Morgen auffällt.
@@ -201,7 +204,8 @@ Alles, was openwehr speichert – auch Anhänge, Fotos, Belege und Profilbilder 
 |---|---|
 | Ein Update macht Probleme | Schritte unten **mit** Zurücksetzen des Tags (Rollback) |
 | Daten versehentlich gelöscht oder kaputt | Schritte unten, Tag bleibt wie er ist |
-| ganzer Server weg oder Coolify startet nicht mehr | im UpCloud-Hub beim Server → **Backups** die letzte Sicherung des ganzen Servers wiederherstellen; danach prüfen, ob die App läuft, und notfalls die Datenbank wie unten einspielen |
+| Server oder Coolify startet nicht mehr | in der Hetzner Console beim Server → **Backups** die letzte Sicherung des ganzen Servers wiederherstellen (sie überschreibt den jetzigen Stand); danach prüfen, ob die App läuft, und notfalls die Datenbank wie unten einspielen |
+| Server gelöscht | Hetzner löscht die Backups eines Servers mit ihm zusammen. Dann Server, Coolify und openwehr neu einrichten (Schritte 2 bis 6, mit dem alten `APP_KEY`) und die Datenbank aus dem S3-Speicher wie unten einspielen |
 
 **Schritt für Schritt** (Beispiel: Datenbank und Benutzer heißen `openwehr` wie in Schritt 5):
 
