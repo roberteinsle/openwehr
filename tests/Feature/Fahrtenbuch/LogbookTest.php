@@ -97,6 +97,7 @@ test('the vehicle of a running booking and the running Einsatz are filled in by 
 });
 
 test('trips entered afterwards: no overlap, gaps in the Kilometerstand are shown', function () {
+    $this->travelTo(Carbon::parse('2026-06-15 12:00', 'Europe/Berlin')); // the figures are per calendar year, in January "-3 days" is last year
     $day = Carbon::parse('-3 days 09:00', 'Europe/Berlin');
     $first = $this->l->record($this->hanna, tripData(['started_at' => $day->format('Y-m-d\TH:i'), 'ended_at' => $day->copy()->addHours(2)->format('Y-m-d\TH:i'), 'end_km' => 48250, 'destination' => 'Kreisstadt']));
     expect(fn () => $this->l->record($this->hanna, tripData(['started_at' => $day->copy()->addHour()->format('Y-m-d\TH:i'), 'ended_at' => $day->copy()->addHours(3)->format('Y-m-d\TH:i'), 'start_km' => 48250, 'end_km' => 48260, 'destination' => 'x'])))
@@ -127,6 +128,7 @@ test('the Fahrtenbuchwart corrects with a reason (the old values stay) or cancel
 });
 
 test('fuel stops: consumption from full tank to full tank, receipt and statistics', function () {
+    $this->travelTo(Carbon::parse('2026-06-15 12:00', 'Europe/Berlin')); // the figures are per calendar year, in January "-3 days" is last year
     $fuel = fn (string $when, int $km, string $liters, bool $full) => $this->l->addFueling($this->hanna, ['vehicle_id' => $this->mtw->id, 'fueled_at' => Carbon::parse($when, 'Europe/Berlin')->format('Y-m-d\TH:i'),
         'km' => $km, 'liters' => $liters, 'full_tank' => $full, 'cost_cents' => 15000]);
     $fuel('-30 days', 48300, '60,00', true);

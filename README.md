@@ -50,7 +50,7 @@ openwehr läuft als fertiges Docker-Image (`ghcr.io/roberteinsle/openwehr`) mit 
 
 Die **[Schritt-für-Schritt-Anleitung im Wiki](https://github.com/roberteinsle/openwehr/wiki/Installation)** führt in etwa einer Stunde durch alles:
 
-1. Server bei **UpCloud** anlegen (Rechenzentrum in Frankfurt) – über den [Empfehlungslink](https://signup.upcloud.com/?promo=R5F4K3) gibt es 25 € Startguthaben, und das Projekt bekommt eine kleine Gutschrift.
+1. Server anlegen, zum Beispiel bei **[Hetzner](https://www.hetzner.com/de/cloud/)** (Rechenzentren in Deutschland).
 2. **Coolify** als Verwaltungsoberfläche installieren und die Domain auf den Server zeigen lassen.
 3. **PostgreSQL** und **openwehr** in Coolify anlegen, Umgebungsvariablen eintragen ([Konfiguration](https://github.com/roberteinsle/openwehr/wiki/Konfiguration)).
 4. Mit der Adresse aus `ADMIN_EMAILS` anmelden, Abteilungen, Funktionen und Fahrzeuge anlegen, Module einschalten (einzeln oder mit einer Vorlage nach Wehrgröße).
