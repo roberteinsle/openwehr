@@ -16,10 +16,10 @@
             @if(($canManage ?? false) && ($editingId ?? null) === $record->id)
                 <form wire:submit="saveEdit" class="mt-2 space-y-2 rounded-xl bg-gray-50 p-3">
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                        <input type="text" wire:model="edit.course" list="lq-course-names" maxlength="150" class="sm:col-span-2 w-full rounded-lg border-gray-300 text-sm" aria-label="Lehrgang">
-                        <input type="date" wire:model="edit.completed_on" max="{{ now('Europe/Berlin')->toDateString() }}" class="w-full rounded-lg border-gray-300 text-sm" aria-label="absolviert am">
+                        <label class="block text-sm text-gray-700 sm:col-span-2">Lehrgang<input type="text" wire:model="edit.course" list="lq-course-names" maxlength="150" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
+                        <label class="block text-sm text-gray-700">absolviert am<input type="date" wire:model="edit.completed_on" max="{{ now('Europe/Berlin')->toDateString() }}" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
                     </div>
-                    <input type="text" wire:model="edit.note" maxlength="500" placeholder="Bemerkung (optional)" class="w-full rounded-lg border-gray-300 text-sm">
+                    <label class="block text-sm text-gray-700">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="edit.note" maxlength="500" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
                     @foreach(['entry_course', 'entry_date'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
                     <div class="flex gap-3"><button type="submit" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Speichern</button><button type="button" wire:click="cancel" class="text-sm text-gray-500 underline">Abbrechen</button></div>
                 </form>
@@ -27,7 +27,7 @@
             @if(($canManage ?? false) && ($deletingId ?? null) === $record->id)
                 <form wire:submit="confirmDelete" class="mt-2 space-y-2 rounded-xl bg-red-50 p-3">
                     <p class="text-sm text-red-900">„{{ $record->course->name }}“ löschen? Mit Begründung bleibt dokumentiert, was gelöscht wurde und warum – ohne Begründung ist der Eintrag einfach weg.</p>
-                    <textarea wire:model="deleteReason" rows="2" maxlength="1000" placeholder="Begründung (optional), z. B. „versehentlich beim falschen Kameraden eingetragen“" class="w-full rounded-lg border-gray-300 text-sm"></textarea>
+                    <label class="block text-sm text-gray-700">Begründung <span class="text-gray-500">(optional)</span><textarea wire:model="deleteReason" rows="2" maxlength="1000" placeholder="z. B. „versehentlich beim falschen Kameraden eingetragen“" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></textarea></label>
                     <div class="flex gap-3"><button type="submit" class="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white">Löschen</button><button type="button" wire:click="cancel" class="text-sm text-gray-500 underline">Abbrechen</button></div>
                 </form>
             @endif

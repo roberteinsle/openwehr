@@ -18,9 +18,10 @@
                 @foreach($users as $u)<label class="flex items-center gap-2 text-sm"><input type="checkbox" value="{{ $u->id }}" wire:model.live="userIds" class="rounded"> {{ $u->name }}</label>@endforeach
             </div>
         </fieldset>
-        <textarea wire:model="form.notes" rows="2" maxlength="2000" placeholder="Inhalt, Bemerkungen (optional)" class="{{ $in }}"></textarea>
+        <label class="block text-sm text-gray-700">Inhalt, Bemerkungen <span class="text-gray-500">(optional)</span><textarea wire:model="form.notes" rows="2" maxlength="2000" class="{{ $in }}"></textarea></label>
         <label class="block text-sm text-gray-700">Dokumente (optional, je bis 10 MB)<input type="file" wire:model="uploads" multiple class="mt-1 block text-sm"></label>
+        <span wire:loading wire:target="uploads" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @foreach(['session_topic', 'session_date', 'session_users', 'session_instructor', 'session_files'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
-        <button type="submit" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Speichern und unterschreiben lassen</button>
+        <button type="submit" wire:loading.attr="disabled" wire:target="save,uploads" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Speichern und unterschreiben lassen</button>
     </form>
 </div>

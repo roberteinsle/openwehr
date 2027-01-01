@@ -14,7 +14,7 @@
     <p x-show="!supported && !(ios && !standalone)" x-cloak class="text-xs text-gray-500">Dieser Browser kann keine Push-Benachrichtigungen.</p>
     <p x-show="denied" x-cloak class="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900">Benachrichtigungen sind für diese Seite im Browser blockiert. In den Einstellungen des Browsers erlauben, dann hier einschalten.</p>
     @error('push')<p class="text-xs text-red-600">{{ $message }}</p>@enderror
-    @if($flash)<p class="text-xs text-green-700">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" :failed="$flashFailed" />
 
     @if($devices->isNotEmpty())
         <ul class="divide-y divide-gray-100 text-sm">

@@ -2,6 +2,7 @@ import './bootstrap';
 import './confirm';
 import './overlay';
 import './waiting';
+import './flash';
 import './camera-scanner';
 import './calendar';
 import './einsatz-map';

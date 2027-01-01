@@ -33,12 +33,12 @@
     <section class="{{ $card }}" id="aenderung">
         <h2 class="text-sm font-semibold text-gray-900">Stimmt etwas nicht?</h2>
         <p class="text-xs text-gray-500">Melde der Personalverwaltung, was in deiner Personalakte fehlt oder falsch ist – sie prüft es und gibt dir Bescheid.</p>
-        @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+        <x-flash :text="$flash" />
         <form wire:submit="requestChange" class="space-y-2">
-            <select wire:model="topic" class="w-full rounded-lg border-gray-300 text-sm" aria-label="Worum geht es?">
+            <label class="block text-sm text-gray-700">Worum geht es?<select wire:model="topic" class="mt-1 w-full rounded-lg border-gray-300 text-sm">
                 @foreach(\Modules\Personalverwaltung\src\Models\ChangeRequest::topics() as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach
-            </select>
-            <textarea wire:model="requestText" rows="3" maxlength="2000" placeholder="z. B. „Beförderung zum Oberfeuerwehrmann war am 12.03.2027“" class="w-full rounded-lg border-gray-300 text-sm"></textarea>
+            </select></label>
+            <label class="block text-sm text-gray-700">Was stimmt nicht?<textarea wire:model="requestText" rows="3" maxlength="2000" placeholder="z. B. „Beförderung zum Oberfeuerwehrmann war am 12.03.2027“" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></textarea></label>
             @foreach(['request_topic', 'request_message'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
             <button type="submit" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Änderung melden</button>
         </form>

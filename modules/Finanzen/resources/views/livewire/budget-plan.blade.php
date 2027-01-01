@@ -11,7 +11,7 @@
         </select>@endif
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @foreach(['center', 'year', 'budget', 'name'] as $field)@error($field)<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror @endforeach
 
     {{-- Budget of the year --}}
@@ -47,9 +47,9 @@
         <h2 class="text-sm font-semibold text-gray-700">Kostenstellen</h2>
         <form wire:submit="saveCenter" class="grid grid-cols-1 gap-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:grid-cols-[8rem_1fr]">
             <p class="text-sm font-semibold text-gray-900 sm:col-span-2">{{ $editingId ? 'Kostenstelle ändern' : 'Neue Kostenstelle' }}</p>
-            <input type="text" wire:model="center.code" maxlength="20" placeholder="Nr. (optional)" class="{{ $input }}">
-            <input type="text" wire:model="center.name" maxlength="100" placeholder="Name, z. B. Jugendfeuerwehr" class="{{ $input }}">
-            <textarea wire:model="center.description" rows="2" placeholder="Wofür (optional)" class="{{ $input }} sm:col-span-2"></textarea>
+            <label class="block text-sm text-gray-700">Nr. <span class="text-gray-500">(optional)</span><input type="text" wire:model="center.code" maxlength="20" class="mt-1 {{ $input }}"></label>
+            <label class="block text-sm text-gray-700">Name<input type="text" wire:model="center.name" maxlength="100" placeholder="z. B. Jugendfeuerwehr" class="mt-1 {{ $input }}"></label>
+            <label class="block text-sm text-gray-700 sm:col-span-2">Wofür <span class="text-gray-500">(optional)</span><textarea wire:model="center.description" rows="2" class="mt-1 {{ $input }}"></textarea></label>
             <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
                 <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="center.is_active" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> aktiv (wählbar)</label>
                 <button type="submit" class="ml-auto rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">{{ $editingId ? 'Speichern' : 'Anlegen' }}</button>

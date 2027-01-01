@@ -13,7 +13,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('entry')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @if($entry->isVoided())
         <p class="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">Storniert von {{ $entry->voider?->name ?? '–' }} am {{ $time($entry->voided_at) }}: „{{ $entry->void_reason }}“. Der Eintrag bleibt zum Nachweis erhalten.</p>
@@ -71,7 +71,7 @@
             <p class="text-sm text-gray-500">Keine Nachträge.</p>
         @endforelse
         @if($canAmend)
-            <textarea wire:model="amendment" rows="2" maxlength="2000" placeholder="Ergänzung oder Korrektur, z. B. „Am Folgetag Arzt aufgesucht, Prellung bestätigt.“" class="{{ $input }}"></textarea>
+            <label class="block text-sm text-gray-700">Nachtrag<textarea wire:model="amendment" rows="2" maxlength="2000" placeholder="Ergänzung oder Korrektur, z. B. „Am Folgetag Arzt aufgesucht, Prellung bestätigt.“" class="mt-1 {{ $input }}"></textarea></label>
             @error('amendment')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             <button type="button" wire:click="addAmendment" class="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50">Nachtrag speichern</button>
         @endif
@@ -83,8 +83,8 @@
                 <p class="text-sm font-semibold text-amber-900">Unfallanzeige an die Unfallkasse</p>
                 <p class="text-sm text-amber-900">Pflicht, wenn der Unfall zu mehr als drei Tagen Arbeitsunfähigkeit führt oder ärztlich behandelt werden musste. Hier vermerken, wann sie rausging (oder warum nicht nötig).</p>
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-[10rem_1fr]">
-                    <input type="date" wire:model="reportedAt" class="{{ $input }}" aria-label="Datum der Unfallanzeige">
-                    <input type="text" wire:model="reportNote" maxlength="300" placeholder="z. B. per Online-Meldung, Aktenzeichen 123/27" class="{{ $input }}" aria-label="Hinweis">
+                    <label class="block text-sm text-gray-700">Gemeldet am<input type="date" wire:model="reportedAt" class="mt-1 {{ $input }}"></label>
+                    <label class="block text-sm text-gray-700">Hinweis<input type="text" wire:model="reportNote" maxlength="300" placeholder="z. B. per Online-Meldung, Aktenzeichen 123/27" class="mt-1 {{ $input }}"></label>
                 </div>
                 @error('reported_at')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                 <button type="button" wire:click="markReported" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Unfallanzeige vermerken</button>
@@ -107,7 +107,7 @@
             <summary class="cursor-pointer text-sm font-semibold text-gray-700">Eintrag stornieren</summary>
             <div class="mt-2 space-y-2">
                 <p class="text-sm text-gray-600">Für Einträge, die falsch oder doppelt sind. Der Eintrag bleibt mit dem Grund sichtbar und wird nicht gelöscht.</p>
-                <input type="text" wire:model="voidReason" maxlength="500" placeholder="Grund, z. B. doppelt erfasst, siehe Nr. 2027-004" class="{{ $input }}">
+                <label class="block text-sm text-gray-700">Grund<input type="text" wire:model="voidReason" maxlength="500" placeholder="z. B. doppelt erfasst, siehe Nr. 2027-004" class="mt-1 {{ $input }}"></label>
                 @error('void_reason')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                 <button type="button" wire:click="void" wire:confirm="Eintrag stornieren?\n{{ $entry->code() }} bleibt lesbar, gilt aber als storniert. Das lässt sich nicht zurücknehmen." data-confirm-button="Eintrag stornieren" data-confirm-danger class="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Stornieren</button>
             </div>

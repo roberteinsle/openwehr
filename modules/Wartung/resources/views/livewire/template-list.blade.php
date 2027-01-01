@@ -6,7 +6,7 @@
         </div>
         <a href="{{ route('wartung.template.create') }}" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-fw-red-dark">Neue Vorlage</a>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     <div class="divide-y divide-gray-100 rounded-2xl border border-gray-100 bg-white shadow-sm">
         @forelse($templates as $t)

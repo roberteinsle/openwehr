@@ -13,6 +13,8 @@ class PushSettings extends Component
 {
     public ?string $flash = null;
 
+    public bool $flashFailed = false;
+
     public function subscribe(array $subscription, ?string $userAgent = null): void
     {
         try {
@@ -36,6 +38,7 @@ class PushSettings extends Component
     public function test(PushService $push): void
     {
         $sent = $push->toUser(auth()->user(), 'Test von openwehr', 'So sehen Push-Benachrichtigungen auf diesem Gerät aus.', route('profile'));
+        $this->flashFailed = ! $sent;
         $this->flash = $sent ? 'Test an '.$sent.' '.($sent === 1 ? 'Gerät' : 'Geräte').' geschickt.' : 'Kein Gerät hat die Nachricht angenommen.';
     }
 

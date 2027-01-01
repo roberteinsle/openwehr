@@ -7,7 +7,7 @@
 
     <section>
         <h2 class="text-sm font-semibold text-gray-700 mb-2">Absolvierte Lehrgänge</h2>
-        @if($flash)<p class="mb-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+        <x-flash :text="$flash" class="mb-2" />
         @if($completed->isNotEmpty())
             @include('lehrgaenge::partials.completed', ['records' => $completed, 'canManage' => $canManage])
         @else
@@ -18,11 +18,11 @@
                 <p class="text-sm font-semibold text-gray-900">Absolvierten Lehrgang nachtragen</p>
                 <p class="text-xs text-gray-500">Für Lehrgänge aus der Zeit vor der App, aus einem anderen Kreis oder von der Landesfeuerwehrschule. Ein Lehrgang, der nicht in der Liste steht, wird mit seinem Namen angelegt. Das Datum ist freiwillig – ohne Datum gibt es keine Erinnerung an eine Auffrischung. Viele Kameraden auf einmal: unter <a href="{{ route('lehrgaenge.members') }}" class="underline">Lehrgänge der Kameraden</a>.</p>
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    <input type="text" wire:model="entry.course" list="lq-course-names" maxlength="150" placeholder="Lehrgang" class="sm:col-span-2 w-full rounded-lg border-gray-300 text-sm">
-                    <input type="date" wire:model="entry.completed_on" max="{{ now('Europe/Berlin')->toDateString() }}" class="w-full rounded-lg border-gray-300 text-sm" aria-label="absolviert am (optional)" title="Leer lassen, wenn das Datum nicht bekannt ist">
+                    <label class="block text-sm text-gray-700 sm:col-span-2">Lehrgang<input type="text" wire:model="entry.course" list="lq-course-names" maxlength="150" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
+                    <label class="block text-sm text-gray-700">absolviert am <span class="text-gray-500">(optional)</span><input type="date" wire:model="entry.completed_on" max="{{ now('Europe/Berlin')->toDateString() }}" class="mt-1 w-full rounded-lg border-gray-300 text-sm" title="Leer lassen, wenn das Datum nicht bekannt ist"></label>
                 </div>
                 <datalist id="lq-course-names">@foreach($courseNames as $name)<option value="{{ $name }}">@endforeach</datalist>
-                <input type="text" wire:model="entry.note" maxlength="500" placeholder="Bemerkung, z. B. Ort oder Nachweis (optional)" class="w-full rounded-lg border-gray-300 text-sm">
+                <label class="block text-sm text-gray-700">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="entry.note" maxlength="500" placeholder="z. B. Ort oder Nachweis" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
                 @foreach(['entry_course', 'entry_date'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
                 <button type="submit" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Als absolviert eintragen</button>
             </form>

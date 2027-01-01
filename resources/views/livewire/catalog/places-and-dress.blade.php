@@ -5,7 +5,7 @@
         <h1 class="text-xl font-bold text-gray-900">Orte &amp; Kleidung</h1>
         <p class="text-sm text-gray-500">Diese Listen teilen sich alle Module (z. B. Kalender und Übungsdienstplaner): Was du hier änderst, steht überall gleich zur Auswahl.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     <section class="{{ $card }}">
         <h2 class="text-sm font-semibold text-gray-900">Orte</h2>
@@ -25,9 +25,9 @@
                 <li class="py-2 text-gray-500">Noch keine Orte.</li>
             @endforelse
         </ul>
-        <form wire:submit="savePlace" class="grid grid-cols-1 gap-2 border-t border-gray-100 pt-3 sm:grid-cols-5">
-            <input type="text" wire:model="place.name" maxlength="150" placeholder="z. B. Gerätehaus Musterstadt" class="{{ $input }} sm:col-span-2">
-            <input type="text" wire:model="place.address" maxlength="255" placeholder="Straße, PLZ Ort" class="{{ $input }} sm:col-span-2">
+        <form wire:submit="savePlace" class="grid grid-cols-1 items-end gap-2 border-t border-gray-100 pt-3 sm:grid-cols-5">
+            <label class="block text-sm text-gray-700 sm:col-span-2">Name<input type="text" wire:model="place.name" maxlength="150" placeholder="z. B. Gerätehaus Musterstadt" class="mt-1 w-full {{ $input }}"></label>
+            <label class="block text-sm text-gray-700 sm:col-span-2">Adresse<input type="text" wire:model="place.address" maxlength="255" placeholder="Straße, PLZ Ort" class="mt-1 w-full {{ $input }}"></label>
             <button type="submit" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">{{ $editingPlace ? 'Speichern' : 'Hinzufügen' }}</button>
         </form>
         @error('place')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
@@ -51,8 +51,8 @@
                 <li class="py-2 text-gray-500">Noch keine Kleidung.</li>
             @endforelse
         </ul>
-        <form wire:submit="saveDress" class="flex flex-wrap gap-2 border-t border-gray-100 pt-3">
-            <input type="text" wire:model="dress" maxlength="100" placeholder="z. B. Einsatzkleidung" class="{{ $input }} min-w-0 flex-1">
+        <form wire:submit="saveDress" class="flex flex-wrap items-end gap-2 border-t border-gray-100 pt-3">
+            <label class="block text-sm text-gray-700 min-w-48 flex-1">Kleidung<input type="text" wire:model="dress" maxlength="100" placeholder="z. B. Einsatzkleidung" class="mt-1 w-full {{ $input }}"></label>
             <button type="submit" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">{{ $editingDress ? 'Speichern' : 'Hinzufügen' }}</button>
         </form>
         @error('dress')<p class="text-sm text-red-600">{{ $message }}</p>@enderror

@@ -19,7 +19,7 @@
             <a href="{{ route('fahrtenbuch.fuel', ['fahrzeug' => $vehicle->id]) }}" class="rounded-lg border border-gray-300 bg-white px-4 py-3 text-center font-semibold text-gray-700 sm:py-2">Tanken</a>
         </div>
     </section>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @if($canManage)
         <p class="flex flex-wrap gap-3 text-xs">
             <a href="{{ route('fahrtenbuch.export.trips', [$vehicle, $year]) }}" class="text-fw-navy underline">Fahrten als CSV</a>

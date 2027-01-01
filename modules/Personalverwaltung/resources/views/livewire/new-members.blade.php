@@ -1,7 +1,7 @@
 @php($input = 'mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red')
 <div class="mx-auto max-w-3xl space-y-4">
     <h1 class="text-xl font-bold text-gray-900">Neue Mitglieder</h1>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @if($invite)
         <section class="space-y-2 rounded-2xl border border-fw-navy bg-white p-4 text-center shadow-sm">
             <p class="text-sm font-semibold text-gray-900">Einladung für {{ $invite['name'] }}</p>
@@ -28,6 +28,7 @@
         <p class="text-sm font-semibold text-gray-900">Viele auf einmal (CSV)</p>
         <p class="text-xs text-gray-500">Z. B. die bisherige Excel-Liste: Kopfzeile mit <b>Name</b> (oder Vorname/Nachname) und <b>E-Mail</b>, optional @term('abteilung') (mehrere mit Komma), Dienstgrad, Eintritt, Geschlecht – und Geburtsdatum, Mobil, Straße, PLZ, Ort, soweit diese Felder eingeschaltet sind. Neue werden angelegt, bekannte (gleiche E-Mail) ergänzt; vorher siehst du, was passiert.</p>
         <input type="file" wire:model="file" accept=".csv,text/csv,text/plain" class="text-sm">
+        <span wire:loading wire:target="file" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @error('import')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         @if($rows->isNotEmpty())
             <table class="w-full text-sm"><tbody class="divide-y divide-gray-100">

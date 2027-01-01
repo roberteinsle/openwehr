@@ -1,7 +1,5 @@
 <div>
-    @if($flash)
-        <p class="{{ $childId ? 'mb-3' : 'mb-4' }} rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>
-    @endif
+    <x-flash :text="$flash" class="{{ $childId ? 'mb-3' : 'mb-4' }}" />
     @if($orders->isNotEmpty())
         <div class="{{ $childId ? '' : 'mb-4 ' }}rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <div class="flex flex-wrap items-start justify-between gap-3">

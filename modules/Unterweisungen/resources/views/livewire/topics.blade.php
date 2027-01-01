@@ -4,7 +4,7 @@
         <h1 class="text-xl font-bold text-gray-900">Arten</h1>
         <button type="button" wire:click="presets" class="text-sm text-fw-navy underline">Übliche Unterweisungen anlegen</button>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     <form wire:submit="save" class="space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <p class="text-sm font-semibold text-gray-900">{{ $editing ? 'Art ändern' : 'Neue Art' }}</p>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
@@ -22,7 +22,7 @@
                 <div class="mt-2">@include('partials.function-picker', ['model' => 'form.function_ids', 'children' => false, 'label' => 'Funktionen (schließen Unterfunktionen ein)'])</div>
             @endunless
         </fieldset>
-        <textarea wire:model="form.description" rows="2" maxlength="2000" placeholder="Inhalt / Grundlage (optional)" class="{{ $in }}"></textarea>
+        <label class="block text-sm text-gray-700">Inhalt / Grundlage <span class="text-gray-500">(optional)</span><textarea wire:model="form.description" rows="2" maxlength="2000" class="{{ $in }}"></textarea></label>
         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="form.is_active" class="rounded"> aktiv</label>
         @foreach(['topic_name', 'topic_kind', 'topic_interval'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
         <div class="flex gap-3"><button type="submit" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Speichern</button>@if($editing)<button type="button" wire:click="cancel" class="text-sm text-gray-500 underline">Abbrechen</button>@endif</div>

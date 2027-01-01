@@ -9,7 +9,7 @@
             @elseif(! $poll->isOpen()) · geschlossen @endif</p>
         @if($poll->description)<p class="mt-1 whitespace-pre-line text-sm text-gray-700">{{ $poll->description }}</p>@endif
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('poll')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     <div class="overflow-x-auto rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">

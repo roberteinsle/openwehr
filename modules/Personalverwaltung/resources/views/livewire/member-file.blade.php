@@ -2,7 +2,7 @@
 @php($card = 'space-y-3 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm')
 <div class="mx-auto max-w-4xl space-y-4">
     <a href="{{ route('personalverwaltung.index') }}" class="inline-flex items-center gap-1 rounded-lg py-1.5 pr-2 text-sm font-medium text-fw-navy hover:text-fw-red">← Kameraden</a>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('personal')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @error('history')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
@@ -65,12 +65,12 @@
             <p class="text-sm font-medium text-gray-700">Nachtragen (z. B. aus der Papierakte)</p>
             <p class="text-xs text-gray-500">Frühere Stationen mit „seit“ und „bis“. Ein <b>Ereignis</b> (Verpflichtung, Ernennung, Versetzung, Übertritt …) hat nur ein Datum („seit“). Eine <b>Dienstzeit in anderer Wehr</b> (z. B. „FF Nachbarstadt“) zählt zur anrechenbaren Dienstzeit.</p>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-5">
-                <select wire:model="stage.kind" class="{{ $input }}">@foreach(\Modules\Personalverwaltung\src\Models\HistoryEntry::kinds() as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>
-                <input type="text" wire:model="stage.label" maxlength="200" placeholder="z. B. Oberfeuerwehrmann, Verpflichtung" class="{{ $input }} sm:col-span-2">
-                <input type="date" wire:model="stage.since" title="seit" class="{{ $input }}">
-                <input type="date" wire:model="stage.until" title="bis" class="{{ $input }}">
+                <label class="block text-sm text-gray-700">Art<select wire:model="stage.kind" class="{{ $input }}">@foreach(\Modules\Personalverwaltung\src\Models\HistoryEntry::kinds() as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></label>
+                <label class="block text-sm text-gray-700 sm:col-span-2">Bezeichnung<input type="text" wire:model="stage.label" maxlength="200" placeholder="z. B. Oberfeuerwehrmann, Verpflichtung" class="{{ $input }}"></label>
+                <label class="block text-sm text-gray-700">seit<input type="date" wire:model="stage.since" class="{{ $input }}"></label>
+                <label class="block text-sm text-gray-700">bis<input type="date" wire:model="stage.until" class="{{ $input }}"></label>
             </div>
-            <input type="text" wire:model="stage.note" maxlength="300" placeholder="Bemerkung (optional)" class="{{ $input }}">
+            <label class="block text-sm text-gray-700">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="stage.note" maxlength="300" class="{{ $input }}"></label>
             @foreach(['history_kind', 'history_label', 'history_since', 'history_until'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
             <button type="submit" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Nachtragen</button>
         </form>
@@ -97,13 +97,13 @@
         @if($canEdit)
 <form wire:submit="addHonor" class="space-y-2 border-t border-gray-100 pt-3">
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                <select wire:model="honor.honor_type_id" class="{{ $input }}"><option value="">– Ehrung wählen –</option>@foreach($types as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select>
-                <input type="text" wire:model="honor.title" maxlength="200" placeholder="oder frei benennen" class="{{ $input }}">
-                <input type="date" wire:model="honor.awarded_on" class="{{ $input }}">
+                <label class="block text-sm text-gray-700">Ehrung<select wire:model="honor.honor_type_id" class="{{ $input }}"><option value="">– Ehrung wählen –</option>@foreach($types as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</select></label>
+                <label class="block text-sm text-gray-700">oder frei benennen<input type="text" wire:model="honor.title" maxlength="200" class="{{ $input }}"></label>
+                <label class="block text-sm text-gray-700">verliehen am<input type="date" wire:model="honor.awarded_on" class="{{ $input }}"></label>
             </div>
             <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <input type="text" wire:model="honor.awarded_by" maxlength="150" placeholder="verliehen von (optional)" class="{{ $input }}">
-                <input type="text" wire:model="honor.note" maxlength="300" placeholder="Bemerkung (optional)" class="{{ $input }}">
+                <label class="block text-sm text-gray-700">verliehen von <span class="text-gray-500">(optional)</span><input type="text" wire:model="honor.awarded_by" maxlength="150" class="{{ $input }}"></label>
+                <label class="block text-sm text-gray-700">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="honor.note" maxlength="300" class="{{ $input }}"></label>
             </div>
             @foreach(['honor_title', 'honor_date'] as $f)@error($f)<p class="text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
             <button type="submit" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Ehrung eintragen</button>
@@ -127,10 +127,10 @@
                 <li class="py-1.5 text-gray-500">Keine eingetragen.</li>
             @endforelse
         </ul>
-        <form wire:submit="addGuardian" class="grid grid-cols-1 gap-2 border-t border-gray-100 pt-3 sm:grid-cols-4">
-            <input type="text" wire:model="guardian.name" maxlength="150" placeholder="Name" class="{{ $input }}">
-            <input type="email" wire:model="guardian.email" maxlength="255" placeholder="E-Mail" class="{{ $input }}">
-            <input type="tel" wire:model="guardian.phone" maxlength="50" placeholder="Telefon (optional)" class="{{ $input }}">
+        <form wire:submit="addGuardian" class="grid grid-cols-1 items-end gap-2 border-t border-gray-100 pt-3 sm:grid-cols-4">
+            <label class="block text-sm text-gray-700">Name<input type="text" wire:model="guardian.name" maxlength="150" class="{{ $input }}"></label>
+            <label class="block text-sm text-gray-700">E-Mail<input type="email" wire:model="guardian.email" maxlength="255" class="{{ $input }}"></label>
+            <label class="block text-sm text-gray-700">Telefon <span class="text-gray-500">(optional)</span><input type="tel" wire:model="guardian.phone" maxlength="50" class="{{ $input }}"></label>
             <button type="submit" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Hinzufügen</button>
             @foreach(['guardian_name', 'guardian_email', 'guardian_phone'] as $f)@error($f)<p class="text-sm text-red-600 sm:col-span-4">{{ $message }}</p>@enderror @endforeach
         </form>

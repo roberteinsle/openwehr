@@ -10,7 +10,7 @@
     @if(! $valid)
         <p class="rounded-xl bg-gray-100 p-4 text-sm text-gray-700">Dieser Zugang ist gesperrt oder der Einsatz ist beendet. Bitte direkt an die Einsatzleitung wenden.</p>
     @else
-        @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+        <x-flash :text="$flash" />
         @error('message')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
         @if(! $unit)
@@ -40,12 +40,13 @@
             {{-- Lagemeldung --}}
             <form wire:submit="sendMessage" class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                 <p class="text-sm font-semibold text-gray-900">Lagemeldung aus dem eigenen Abschnitt</p>
-                <textarea wire:model="text" rows="3" maxlength="2000" placeholder="Lage kurz beschreiben …" class="{{ $input }}"></textarea>
+                <textarea wire:model="text" aria-label="Lagemeldung" rows="3" maxlength="2000" placeholder="Lage kurz beschreiben …" class="{{ $input }}"></textarea>
                 @if($photos)<p class="text-sm text-gray-600">{{ count($photos) }} {{ count($photos) === 1 ? 'Foto' : 'Fotos' }} ausgewählt</p>@endif
                 @error('photos')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                 @error('photos.*')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                 <div class="flex items-center gap-3">
                     <label class="inline-flex cursor-pointer items-center rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700">Foto<input type="file" wire:model="photos" accept="image/*" capture="environment" multiple class="sr-only"></label>
+                    <span wire:loading wire:target="photos" class="text-sm text-gray-500">Wird hochgeladen …</span>
                     <button type="submit" wire:loading.attr="disabled" class="ml-auto rounded-lg bg-fw-red px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-50">Senden</button>
                 </div>
                 <p class="text-xs text-gray-500">Fotos sollen die Lage zeigen, keine erkennbaren Personen.</p>

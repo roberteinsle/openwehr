@@ -61,15 +61,15 @@
         @foreach($fields as $i => $field)
             <div class="space-y-2 rounded-xl border border-gray-100 p-3" wire:key="fe-{{ $i }}">
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_12rem]">
-                    <input type="text" wire:model="fields.{{ $i }}.label" maxlength="200" placeholder="Frage, z. B. Schwimmer" class="{{ $input }}">
-                    <select wire:model.live="fields.{{ $i }}.type" class="{{ $input }}">
+                    <label class="block text-sm text-gray-700">Frage<input type="text" wire:model="fields.{{ $i }}.label" maxlength="200" placeholder="z. B. Schwimmer" class="mt-1 {{ $input }}"></label>
+                    <label class="block text-sm text-gray-700">Art der Antwort<select wire:model.live="fields.{{ $i }}.type" class="mt-1 {{ $input }}">
                         @foreach(\Modules\Anmeldungen\src\Models\Form::TYPES as $value => $label)<option value="{{ $value }}">{{ $label }}</option>@endforeach
-                    </select>
+                    </select></label>
                 </div>
                 @if(($field['type'] ?? '') === 'choice')
-                    <textarea wire:model="fields.{{ $i }}.options" rows="3" placeholder="Antworten, eine pro Zeile" class="{{ $input }}"></textarea>
+                    <label class="block text-sm text-gray-700">Antworten zur Auswahl<textarea wire:model="fields.{{ $i }}.options" rows="3" placeholder="Eine pro Zeile" class="mt-1 {{ $input }}"></textarea></label>
                 @endif
-                <input type="text" wire:model="fields.{{ $i }}.help" maxlength="300" placeholder="Hinweis (optional)" class="{{ $input }}">
+                <label class="block text-sm text-gray-700">Hinweis <span class="text-gray-500">(optional)</span><input type="text" wire:model="fields.{{ $i }}.help" maxlength="300" class="mt-1 {{ $input }}"></label>
                 <div class="flex flex-wrap items-center gap-4 text-sm text-gray-700">
                     <label class="flex items-center gap-1.5"><input type="checkbox" wire:model="fields.{{ $i }}.required" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Pflicht</label>
                     <label class="flex items-center gap-1.5"><input type="checkbox" wire:model="fields.{{ $i }}.health" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Gesundheit</label>

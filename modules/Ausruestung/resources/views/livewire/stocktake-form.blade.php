@@ -61,7 +61,7 @@
         @endif
 
         <div class="space-y-2">
-            <textarea wire:model="notes" rows="2" maxlength="2000" placeholder="Bemerkung (optional)" class="{{ $input }} w-full"></textarea>
+            <label class="block text-sm text-gray-700">Bemerkung <span class="text-gray-500">(optional)</span><textarea wire:model="notes" rows="2" maxlength="2000" class="mt-1 w-full {{ $input }}"></textarea></label>
             <button type="button" wire:click="finish" wire:confirm="Inventur abschließen?\nFehlende Geräte werden im Verlauf vermerkt." data-confirm-button="Inventur abschließen" class="rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white">Inventur abschließen</button>
         </div>
     @endif

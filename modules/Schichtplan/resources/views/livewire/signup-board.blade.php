@@ -19,7 +19,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('signup')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     @if($canChoose)
@@ -48,7 +48,7 @@
     @if($requests->isNotEmpty())
         <section class="space-y-2 rounded-2xl border border-amber-200 bg-amber-50 p-4">
             <p class="text-sm font-semibold text-amber-900">Anfragen bestätigen</p>
-            <input type="text" wire:model="rejectReason" maxlength="300" placeholder="Begründung bei Ablehnung (optional)" class="w-full {{ $input }}">
+            <label class="block text-sm text-gray-700">Begründung bei Ablehnung <span class="text-gray-500">(optional)</span><input type="text" wire:model="rejectReason" maxlength="300" class="mt-1 w-full {{ $input }}"></label>
             @foreach($requests as $r)
                 <div class="flex flex-wrap items-center justify-between gap-2 text-sm" wire:key="r-{{ $r->id }}">
                     <span>{{ $r->user->name }} · {{ $blocks->firstWhere('id', $r->slot_id)?->label() }} · {{ $stations->firstWhere('id', $r->station_id)?->name }}</span>

@@ -3,7 +3,7 @@
         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         Alle Anmeldungen
     </a>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('status')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     <div class="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm space-y-2">
@@ -43,8 +43,9 @@
             @if($manager)
                 <form wire:submit="uploadFile" class="flex flex-wrap items-center gap-3 text-sm">
                     <input type="file" wire:model="upload" class="text-sm">
+                    <span wire:loading wire:target="upload" class="text-sm text-gray-500">Wird hochgeladen …</span>
                     <label class="flex items-center gap-2 text-gray-700"><input type="checkbox" wire:model="uploadForParticipants" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Auch für Teilnehmer (und deren Eltern)</label>
-                    <button type="submit" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700" wire:loading.attr="disabled" wire:target="upload">Hochladen</button>
+                    <button type="submit" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700" wire:loading.attr="disabled" wire:target="uploadFile,upload">Hochladen</button>
                 </form>
                 @error('upload')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             @endif

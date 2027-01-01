@@ -15,7 +15,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @if($protocol->isVoided())
         <p class="rounded-lg bg-gray-100 px-3 py-2 text-sm text-gray-700">Storniert von {{ $protocol->voider?->name ?? '–' }} am {{ $protocol->voided_at->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }}: „{{ $protocol->void_reason }}“</p>
     @endif
@@ -85,7 +85,7 @@
             <summary class="cursor-pointer text-sm font-semibold text-gray-700">Protokoll stornieren</summary>
             <div class="mt-2 space-y-2">
                 <p class="text-sm text-gray-600">Für falsche oder doppelte Protokolle. Es bleibt mit dem Grund sichtbar. Die Prüffrist am Gerät ändert sich dadurch nicht – bitte in der Ausrüstungsverwaltung prüfen.</p>
-                <input type="text" wire:model="voidReason" maxlength="500" placeholder="Grund, z. B. falsches Gerät gewählt" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                <label class="block text-sm text-gray-700">Grund<input type="text" wire:model="voidReason" maxlength="500" placeholder="z. B. falsches Gerät gewählt" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></label>
                 @error('void_reason')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                 @error('wartung')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                 <button type="button" wire:click="void" wire:confirm="Protokoll stornieren?\n{{ $protocol->code() }} bleibt lesbar, gilt aber als storniert. Das lässt sich nicht zurücknehmen." data-confirm-button="Protokoll stornieren" data-confirm-danger class="rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Stornieren</button>

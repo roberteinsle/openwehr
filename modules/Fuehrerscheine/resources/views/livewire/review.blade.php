@@ -4,7 +4,7 @@
         <h1 class="text-xl font-bold text-gray-900">Führerscheine prüfen</h1>
         <p class="text-sm text-gray-500">Die Kameraden reichen Klassen und Fotos ein; du gleichst ab und bestätigst. Ein abgelaufener Führerschein lässt sich nicht bestätigen, eine abgelaufene Klasse schon (der Kamerad entscheidet, ob er sie verlängert). Mit der Entscheidung werden die Fotos gelöscht.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @forelse($pending as $l)
         <section class="space-y-2 rounded-2xl border border-amber-200 bg-white p-4 shadow-sm" wire:key="p-{{ $l->id }}">
             <p class="font-semibold text-gray-900">{{ $l->user->name }} <span class="text-xs font-normal text-gray-500">eingereicht {{ $l->submitted_at->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }}</span></p>
@@ -15,7 +15,7 @@
             </div>
             <p class="text-sm text-gray-700">Karte gültig bis: <b>{{ $l->document_valid_until?->format('d.m.Y') ?? 'ohne Angabe' }}</b>@if($l->documentExpired()) <span class="font-semibold text-red-700">– abgelaufen</span>@endif</p>
             <p class="text-sm text-gray-700">Klassen: {{ collect($l->classes)->map(fn ($c) => ($L::FIRE[$c['class']] ?? $c['class']).($c['valid_until'] ? ' bis '.\Illuminate\Support\Carbon::parse($c['valid_until'])->format('d.m.Y') : ''))->implode(', ') }}</p>
-            <input type="text" wire:model="reasons.{{ $l->id }}" maxlength="500" placeholder="Bemerkung bzw. was nicht passt (beim Zurückweisen Pflicht)" class="w-full rounded-lg border-gray-300 text-sm">
+            <label class="block text-sm text-gray-700">Bemerkung bzw. was nicht passt (beim Zurückweisen Pflicht)<input type="text" wire:model="reasons.{{ $l->id }}" maxlength="500" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
             @error('license-'.$l->id)<p class="text-sm text-red-600">{{ $message }}</p>@enderror
             <div class="flex gap-2"><button type="button" wire:click="validateLicense({{ $l->id }})" class="rounded-lg bg-fw-navy px-3 py-1.5 text-sm font-semibold text-white">Stimmt – bestätigen</button>
                 <button type="button" wire:click="rejectLicense({{ $l->id }})" class="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm font-semibold text-gray-700">Zurückweisen</button></div>

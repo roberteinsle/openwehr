@@ -32,7 +32,7 @@
         </div>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('report')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
     @if($missing)
         <p class="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">Zum Abschließen fehlt noch: {{ implode(', ', $missing) }}.</p>
@@ -242,22 +242,22 @@
                 <div class="space-y-2 border-t border-gray-100 pt-3">
                     @if($newMaterial['free'])
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <input type="text" wire:model="newMaterial.name" maxlength="150" placeholder="Bezeichnung" class="col-span-2 rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm">
-                            <select wire:model="newMaterial.category" class="rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm" aria-label="Kategorie">@foreach(\Modules\Einsatzbericht\src\Models\Material::CATEGORIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>
-                            <select wire:model="newMaterial.unit" class="rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm" aria-label="Einheit">@foreach(\Modules\Einsatzbericht\src\Models\Material::UNITS as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>
+                            <label class="block text-sm text-gray-700 col-span-2">Bezeichnung<input type="text" wire:model="newMaterial.name" maxlength="150" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm"></label>
+                            <label class="block text-sm text-gray-700">Kategorie<select wire:model="newMaterial.category" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm">@foreach(\Modules\Einsatzbericht\src\Models\Material::CATEGORIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></label>
+                            <label class="block text-sm text-gray-700">Einheit<select wire:model="newMaterial.unit" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm">@foreach(\Modules\Einsatzbericht\src\Models\Material::UNITS as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></label>
                         </div>
                     @else
-                        <select wire:model="newMaterial.material" class="w-full rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm" aria-label="Material">
+                        <label class="block text-sm text-gray-700">Material<select wire:model="newMaterial.material" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm">
                             <option value="">Material aus dem Katalog …</option>
                             @foreach($catalog as $category => $items)
                                 <optgroup label="{{ \Modules\Einsatzbericht\src\Models\Material::CATEGORIES[$category] ?? $category }}">
                                     @foreach($items as $material)<option value="{{ $material->id }}">{{ $material->label() }}</option>@endforeach
                                 </optgroup>
                             @endforeach
-                        </select>
+                        </select></label>
                     @endif
-                    <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" inputmode="decimal" wire:model="newMaterial.quantity" placeholder="Menge" class="w-28 rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm" aria-label="Menge">
+                    <div class="flex flex-wrap items-end gap-2">
+                        <label class="block text-sm text-gray-700 w-28">Menge<input type="text" inputmode="decimal" wire:model="newMaterial.quantity" class="mt-1 w-full rounded-lg border border-gray-300 px-2 py-2 text-base sm:text-sm"></label>
                         <button type="button" wire:click="addMaterial" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">Hinzufügen</button>
                         <label class="ml-auto flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model.live="newMaterial.free" class="h-5 w-5 rounded border-gray-300 text-fw-red focus:ring-fw-red"> Nicht im Katalog</label>
                     </div>
@@ -387,8 +387,8 @@
                 <p class="text-sm font-semibold text-gray-900">Gesamtstärke mit Nebenberichten: {{ $all['label'] }}</p>
             @endif
             @if($canEdit)
-                <div class="flex flex-wrap gap-2">
-                    <input type="text" wire:model="sideLabel" maxlength="150" placeholder="z. B. Löschzug Nord, Abschnitt B" class="min-w-0 flex-1 rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm">
+                <div class="flex flex-wrap items-end gap-2">
+                    <label class="block text-sm text-gray-700 min-w-48 flex-1">Bezeichnung des Nebenberichts<input type="text" wire:model="sideLabel" maxlength="150" placeholder="z. B. Löschzug Nord, Abschnitt B" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm"></label>
                     <button type="button" wire:click="createSide" class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-semibold text-gray-700">Nebenbericht anlegen</button>
                 </div>
             @endif

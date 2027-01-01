@@ -324,7 +324,6 @@ class ReportEditor extends Component
         if ($this->attempt(fn () => $reports->close(auth()->user(), $this->report, $this->signature ?: null))) {
             $this->signature = '';
             $this->flash = 'Bericht abgeschlossen. Die Wehrführung gibt ihn frei.';
-            $this->dispatch('report-saved', message: $this->flash, field: null, warn: false);
         } elseif ($field = $reports->missingFields($this->report)[0] ?? null) {
             $this->dispatch('report-saved', message: 'Nicht abgeschlossen – es fehlen noch Pflichtfelder.', field: $field, warn: true);
         }

@@ -8,10 +8,12 @@
 
     <form wire:submit="save" class="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
         <div>
-            <input type="text" wire:model="title" aria-label="Titel" maxlength="150" placeholder="Titel" class="{{ $input }}">
+            <label for="mt-title" class="mb-1 block text-sm font-medium text-gray-700">Titel</label>
+            <input id="mt-title" type="text" wire:model="title" maxlength="150" class="{{ $input }}">
             @error('title')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
         <div>
+            <label for="mt-body" class="mb-1 block text-sm font-medium text-gray-700">Text <span class="font-normal text-gray-500">(optional)</span></label>
             <div class="flex items-center gap-1 text-sm" role="tablist">
                 <button type="button" role="tab" wire:click="$set('preview', false)" aria-selected="{{ $preview ? 'false' : 'true' }}" class="rounded-t-lg px-3 py-1.5 {{ $preview ? 'text-gray-500 hover:text-gray-800' : 'bg-gray-100 font-semibold text-gray-900' }}">Schreiben</button>
                 <button type="button" role="tab" wire:click="$set('preview', true)" aria-selected="{{ $preview ? 'true' : 'false' }}" class="rounded-t-lg px-3 py-1.5 {{ $preview ? 'bg-gray-100 font-semibold text-gray-900' : 'text-gray-500 hover:text-gray-800' }}">Vorschau</button>
@@ -31,7 +33,7 @@
                     <p class="mt-2 text-xs text-gray-500">So erscheint die Mitteilung auf der Startseite. In der E-Mail kommt die Formatierung mit.</p>
                 </div>
             @else
-                <textarea wire:model="body" rows="10" maxlength="5000" placeholder="Text (optional)" class="{{ $input }} rounded-tl-none font-mono"></textarea>
+                <textarea id="mt-body" wire:model="body" rows="10" maxlength="5000" class="{{ $input }} rounded-tl-none font-mono"></textarea>
                 <details class="mt-1 text-xs text-gray-500">
                     <summary class="cursor-pointer select-none">Formatieren mit Markdown</summary>
                     <div class="mt-1 grid grid-cols-1 gap-x-6 gap-y-0.5 sm:grid-cols-2 font-mono">
@@ -90,6 +92,7 @@
             <p class="text-sm text-gray-700 mb-1">Anhänge (PDF, Office, Bilder, je bis 10 MB)</p>
             @foreach($editingFiles as $f)<p class="text-xs text-gray-600">📎 {{ $f->filename }} <button type="button" wire:click="deleteFile({{ $f->id }})" wire:confirm="Anhang löschen?\nDie Datei wird sofort entfernt." data-confirm-button="Anhang löschen" data-confirm-danger class="text-red-600 underline">entfernen</button></p>@endforeach
             <input type="file" wire:model="uploads" multiple class="text-sm">
+            <span wire:loading wire:target="uploads" class="text-sm text-gray-500">Wird hochgeladen …</span>
             @error('uploads')<p class="text-sm text-red-600">{{ $message }}</p>@enderror @error('uploads.*')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="needsAck" class="rounded border-gray-300 text-fw-red focus:ring-fw-red"> Lesebestätigung: jeder Empfänger bestätigt „gelesen“ – du siehst, wer noch fehlt, und kannst erinnern</label>
@@ -115,7 +118,7 @@
             @error('notify')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </fieldset>
         <div class="flex gap-3">
-            <button type="submit" class="inline-flex items-center rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-fw-red-dark">{{ $editingId ? 'Speichern' : 'Veröffentlichen' }}</button>
+            <button type="submit" wire:loading.attr="disabled" wire:target="save,uploads" class="inline-flex items-center rounded-lg bg-fw-red px-4 py-2 text-sm font-semibold text-white hover:bg-fw-red-dark disabled:opacity-50">{{ $editingId ? 'Speichern' : 'Veröffentlichen' }}</button>
             <a href="{{ route('mitteilungen.manage') }}" class="inline-flex items-center px-2 text-sm text-gray-500 underline">Abbrechen</a>
         </div>
     </form>

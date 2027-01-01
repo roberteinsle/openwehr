@@ -89,6 +89,7 @@
                             <button type="button" wire:click="removeFile({{ $f->id }})" wire:confirm="Datei entfernen?\nDie Teilnehmer sehen sie dann nicht mehr." data-confirm-button="Datei entfernen" data-confirm-danger class="text-red-600 underline">entfernen</button></p>
                     @endforeach
                     <input type="file" wire:model="uploads" multiple class="text-sm">
+                    <span wire:loading wire:target="uploads" class="text-sm text-gray-500">Wird hochgeladen …</span>
                     @error('uploads')<p class="text-sm text-red-600">{{ $message }}</p>@enderror @error('uploads.*')<p class="text-sm text-red-600">{{ $message }}</p>@enderror @error('files')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
                 </div>
             @endif
@@ -123,7 +124,7 @@
         @endif
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button type="submit" class="inline-flex items-center rounded-lg bg-fw-red px-4 py-2.5 text-sm font-semibold text-white hover:bg-fw-red-dark">{{ $service ? 'Speichern' : 'Anlegen' }}</button>
+            <button type="submit" wire:loading.attr="disabled" wire:target="save,uploads" class="inline-flex items-center rounded-lg bg-fw-red px-4 py-2.5 text-sm font-semibold text-white hover:bg-fw-red-dark disabled:opacity-50">{{ $service ? 'Speichern' : 'Anlegen' }}</button>
             <a href="{{ route('uebungsdienste.index') }}" class="text-sm text-gray-500 underline">Abbrechen</a>
             @if($service)
                 <button type="button" wire:click="delete" wire:confirm="Dienst löschen?\nDer Dienst am {{ $service->dateLabel() }} verschwindet mit seinem Termin im Kalender und den gebuchten Fahrzeugen." data-confirm-button="Dienst löschen" data-confirm-danger class="ml-auto text-sm text-red-600 underline">Dienst löschen</button>

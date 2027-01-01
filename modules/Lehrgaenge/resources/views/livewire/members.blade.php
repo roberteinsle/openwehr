@@ -3,7 +3,7 @@
         <h1 class="text-xl font-bold text-gray-900">Lehrgänge der Kameraden</h1>
         <input type="search" wire:model.live.debounce.300ms="search" placeholder="Name suchen" class="w-full sm:w-64 rounded-lg border border-gray-300 px-3 py-1.5 text-sm focus:border-fw-red focus:ring-fw-red">
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     @if($canManage)
         {{-- One Lehrgang for many Kameraden at once, e.g. when the old Lehrgänge go in for the first time --}}
@@ -12,11 +12,11 @@
             <form wire:submit="addMany" class="mt-3 space-y-3">
                 <p class="text-xs text-gray-500">Zum Einpflegen bereits absolvierter Lehrgänge: Lehrgang wählen, Kameraden ankreuzen, fertig. Das Datum ist freiwillig – ohne Datum steht „Datum unbekannt“ und es gibt keine Erinnerung an eine Auffrischung. Wer den Lehrgang schon hat, wird übersprungen.</p>
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    <input type="text" wire:model.live.debounce.400ms="bulkCourse" list="lq-bulk-course-names" maxlength="150" placeholder="Lehrgang, z. B. Truppmann" class="sm:col-span-2 w-full rounded-lg border-gray-300 text-sm">
-                    <input type="date" wire:model="bulkDate" max="{{ now('Europe/Berlin')->toDateString() }}" class="w-full rounded-lg border-gray-300 text-sm" aria-label="absolviert am (optional)" title="Leer lassen, wenn das Datum nicht bekannt ist">
+                    <label class="block text-sm text-gray-700 sm:col-span-2">Lehrgang<input type="text" wire:model.live.debounce.400ms="bulkCourse" list="lq-bulk-course-names" maxlength="150" placeholder="z. B. Truppmann" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
+                    <label class="block text-sm text-gray-700">absolviert am <span class="text-gray-500">(optional)</span><input type="date" wire:model="bulkDate" max="{{ now('Europe/Berlin')->toDateString() }}" class="mt-1 w-full rounded-lg border-gray-300 text-sm" title="Leer lassen, wenn das Datum nicht bekannt ist"></label>
                 </div>
                 <datalist id="lq-bulk-course-names">@foreach($courseNames as $name)<option value="{{ $name }}">@endforeach</datalist>
-                <input type="text" wire:model="bulkNote" maxlength="500" placeholder="Bemerkung, z. B. „aus der alten Liste übernommen“ (optional)" class="w-full rounded-lg border-gray-300 text-sm">
+                <label class="block text-sm text-gray-700">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="bulkNote" maxlength="500" placeholder="z. B. „aus der alten Liste übernommen“" class="mt-1 w-full rounded-lg border-gray-300 text-sm"></label>
                 @if($bulkCourse !== '')
                     <div>
                         <div class="flex flex-wrap items-center justify-between gap-2">

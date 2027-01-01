@@ -37,6 +37,7 @@
         <p class="text-sm font-semibold text-gray-900">Liste des Wasserversorgers einlesen (CSV)</p>
         <p class="text-xs text-gray-500">Kopfzeile mit mindestens <code>Breitengrad</code>/<code>lat</code> und <code>Längengrad</code>/<code>lng</code>; erkannt werden außerdem Nummer, Art (z. B. „Unterflur“, „Überflur“, „Teich“), Lage, Durchfluss (l/min), Druck, DN, Inhalt (m³) und Betreiber. Semikolon oder Komma. Gibt es eine Nummer schon, wird die Quelle aktualisiert statt doppelt angelegt.</p>
         <input type="file" wire:model="csv" accept=".csv,text/csv,text/plain" class="text-sm">
+        <span wire:loading wire:target="csv" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @error('csv')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
         <button type="button" wire:click="import" wire:loading.attr="disabled" class="rounded-lg bg-fw-navy px-3 py-2 text-sm font-semibold text-white">Einlesen</button>
         @if($importResult)

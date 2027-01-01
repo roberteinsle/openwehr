@@ -20,6 +20,8 @@ class Sources extends Component
 
     public ?string $flash = null;
 
+    public bool $flashFailed = false;
+
     /** Every request, also Livewire updates (which don't run the route's can: middleware again) */
     public function boot(): void
     {
@@ -37,6 +39,7 @@ class Sources extends Component
         $source = Source::create(['name' => trim($this->name), 'url' => trim($this->url), 'type' => $this->type]);
         $count = $sync->sync($source);
 
+        $this->flashFailed = $count < 0;
         $this->flash = $count < 0 ? 'Gespeichert, aber der Abruf ist fehlgeschlagen: '.$source->refresh()->last_error : $count.' Termine aus „'.$source->name.'“ übernommen.';
         $this->reset('name', 'url');
     }
@@ -45,6 +48,7 @@ class Sources extends Component
     {
         $source = Source::findOrFail($id);
         $count = $sync->sync($source);
+        $this->flashFailed = $count < 0;
         $this->flash = $count < 0 ? 'Abruf fehlgeschlagen: '.$source->refresh()->last_error : $count.' Termine aktualisiert.';
     }
 

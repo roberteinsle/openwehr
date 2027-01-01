@@ -3,7 +3,7 @@
     <p class="text-xs {{ $event->pastDeadline() && $missing ? 'text-fw-red' : 'text-gray-500' }}">Bitte bis {{ $event->rsvp_deadline->copy()->setTimezone('Europe/Berlin')->format('d.m.Y H:i') }} Uhr</p>
 @endif
 @if($event->acceptsResponses())
-    @if($withComment ?? true)<input type="text" wire:model="comments.{{ $commentKey }}" maxlength="400" placeholder="Bemerkung (optional)" class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red">@endif
+    @if($withComment ?? true)<label class="block text-sm text-gray-700 mt-2">Bemerkung <span class="text-gray-500">(optional)</span><input type="text" wire:model="comments.{{ $commentKey }}" maxlength="400" class="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-fw-red focus:ring-fw-red"></label>@endif
     <div class="mt-2 grid grid-cols-3 gap-2">
         @foreach(['yes' => ['Zusage', 'bg-green-700'], 'maybe' => ['Vielleicht', 'bg-amber-700'], 'no' => ['Absage', 'bg-gray-600']] as $status => [$label, $color])
             <button type="button" wire:click="{{ $method }}({{ $event->id }}, '{{ $status }}')"

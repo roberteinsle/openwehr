@@ -1,10 +1,10 @@
 {{-- Einsatztagebuch; refreshes every 15 seconds while the Einsatz runs --}}
 <div class="space-y-3" @if($running) wire:poll.15s @endif>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @error('message')<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">{{ $message }}</p>@enderror
 
     <form wire:submit="send" class="space-y-2 rounded-xl border border-gray-200 bg-white p-3">
-        <textarea wire:model="text" rows="2" maxlength="2000" placeholder="Lage kurz beschreiben …" class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm focus:border-fw-red focus:ring-fw-red"></textarea>
+        <textarea wire:model="text" aria-label="Lagemeldung" rows="2" maxlength="2000" placeholder="Lage kurz beschreiben …" class="block w-full rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm focus:border-fw-red focus:ring-fw-red"></textarea>
         @if($photos)
             <div class="flex flex-wrap gap-2">
                 @foreach($photos as $i => $photo)

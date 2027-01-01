@@ -3,9 +3,10 @@
         <h1 class="text-xl font-bold text-gray-900">Lehrgangsergebnisse importieren</h1>
         <p class="text-sm text-gray-500">Für Ergebnislisten externer Träger – Kreisausbildung, Landesfeuerwehrschule, Export aus FireCircle oder einer anderen Lehrgangsverwaltung – statt jedes Ergebnis einzeln nachzutragen. CSV mit Kopfzeile (Semikolon oder Komma): <b>Lehrgang</b>, <b>Datum</b> (Abschluss, TT.MM.JJJJ) und <b>E-Mail</b> oder <b>Name</b> (auch „Nachname, Vorname“ oder Spalten Vorname/Nachname); optional <b>Ergebnis</b> – „nicht bestanden“ wird übersprungen. Zuerst siehst du, was passiert.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     <div class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <input type="file" wire:model="file" accept=".csv,text/csv,text/plain" class="text-sm" aria-label="CSV-Datei">
+        <span wire:loading wire:target="file" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @foreach(['file', 'import'] as $f)@error($f)<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror @endforeach
     </div>
     @if($rows->isNotEmpty())

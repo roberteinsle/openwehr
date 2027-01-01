@@ -162,6 +162,15 @@ test('an external calendar is added and pulled in at once', function () {
     $this->actingAs($this->member)->get('/kalender?monat=2027-06')->assertSee('Kreisfeuerwehrtag');
 });
 
+test('an external calendar that can\'t be fetched is reported in red', function () {
+    Http::fake(['*' => Http::response('', 500)]);
+
+    Livewire::actingAs($this->manager)->test(Sources::class)
+        ->set('name', 'KFV')->set('url', 'https://kfv.example.com/k.ics')->set('type', 'veranstaltung')
+        ->call('add')
+        ->assertSee('der Abruf ist fehlgeschlagen')->assertSet('flashFailed', true)->assertSeeHtml('bg-red-50');
+});
+
 test('the subscription link is shown on request', function () {
     Livewire::actingAs($this->member)->test(CalendarView::class)
         ->call('toggleFeed')

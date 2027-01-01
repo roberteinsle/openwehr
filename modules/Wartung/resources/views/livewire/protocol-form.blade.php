@@ -60,7 +60,7 @@
                     @endforeach
                 </div>
                 @if(($row['result'] ?? '') === 'defect' || filled($row['note'] ?? ''))
-                    <input type="text" wire:model="checklist.{{ $i }}.note" maxlength="500" placeholder="Mangel / Bemerkung" class="{{ $input }}">
+                    <label class="block text-sm text-gray-700">Mangel / Bemerkung<input type="text" wire:model="checklist.{{ $i }}.note" maxlength="500" class="{{ $input }}"></label>
                 @endif
                 @error('checklist.'.$i)<p class="{{ $error }}">{{ $message }}</p>@enderror
             </div>
@@ -68,8 +68,8 @@
             <p class="text-sm text-gray-500">Ohne Vorlage: eigene Prüfpunkte ergänzen oder nur den Befund beschreiben.</p>
         @endforelse
         @unless($template)
-            <div class="flex gap-2">
-                <input type="text" wire:model="newItem" wire:keydown.enter.prevent="addItem" maxlength="200" placeholder="Prüfpunkt hinzufügen" class="{{ $input }} mt-0">
+            <div class="flex items-end gap-2">
+                <label class="block text-sm text-gray-700 min-w-0 flex-1">Weiterer Prüfpunkt<input type="text" wire:model="newItem" wire:keydown.enter.prevent="addItem" maxlength="200" class="{{ $input }}"></label>
                 <button type="button" wire:click="addItem" class="shrink-0 rounded-lg border border-gray-300 px-3 py-2 text-sm">Hinzufügen</button>
             </div>
             <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="countsAsInspection" class="rounded text-fw-red focus:ring-fw-red"> Gilt als Prüfung (setzt die nächste Prüffrist am Gerät)</label>

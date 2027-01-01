@@ -4,7 +4,7 @@
         <h1 class="text-xl font-bold text-gray-900">Expositionen – Meldeliste</h1>
         <p class="text-sm text-gray-500">Erfasste Expositionen werden in der <b>Zentralen Expositionsdatenbank (ZED)</b> der DGUV gemeldet (zed.dguv.de). Eine direkte Schnittstelle bietet die DGUV nicht an: Die CSV enthält alle Angaben für die Eingabe dort; danach hier auswählen und „als gemeldet vermerken“. Aufbewahrt wird jede Exposition 40 Jahre; vorher lässt sie sich nicht löschen.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     <div class="flex flex-wrap items-center gap-2">
         <select wire:model.live="status" class="{{ $sel }}" aria-label="Status">
             <option value="">Alle</option>

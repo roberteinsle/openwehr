@@ -7,7 +7,7 @@
         </div>
         <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $equipment->status->badgeClasses() }}">{{ $equipment->status->label() }}</span>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     <section class="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <dl class="grid grid-cols-1 gap-x-4 gap-y-2 text-sm sm:grid-cols-[12rem_1fr]">

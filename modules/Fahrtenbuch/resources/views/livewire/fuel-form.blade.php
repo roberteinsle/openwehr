@@ -19,6 +19,7 @@
         <label class="flex items-center gap-2 text-sm text-gray-700"><input type="checkbox" wire:model="fullTank" class="rounded text-fw-red focus:ring-fw-red"> Voll getankt (für die Verbrauchsberechnung)</label>
         <label class="block text-sm text-gray-700">Tankstelle (optional)<input type="text" wire:model="station" maxlength="150" class="{{ $input }}"></label>
         <label class="block text-sm text-gray-700">Beleg (Foto oder PDF, optional)<input type="file" wire:model="receipt" accept="image/*,application/pdf" class="mt-1 text-sm"></label>
+        <span wire:loading wire:target="receipt" class="text-sm text-gray-500">Wird hochgeladen …</span>
         @error('receipt')<p class="{{ $error }}">{{ $message }}</p>@enderror
         <label class="block text-sm text-gray-700">Bemerkung (optional)<input type="text" wire:model="notes" maxlength="500" class="{{ $input }}"></label>
     </section>

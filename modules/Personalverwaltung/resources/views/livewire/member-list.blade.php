@@ -13,24 +13,24 @@
         <select wire:model.live="status" class="{{ $input }}"><option value="active">Aktiv</option><option value="inactive">Inaktiv</option><option value="left">Ausgetreten</option><option value="">Alle</option></select>
     </div>
 
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
     @if($canEdit && $selected)
         <section class="space-y-2 rounded-2xl border border-fw-navy bg-white p-4 shadow-sm">
             <p class="text-sm font-semibold text-gray-900">{{ count($selected) }} ausgewählt – Sammelverarbeitung</p>
             <div class="flex flex-wrap items-end gap-2">
-                <select wire:model.live="bulkAction" class="{{ $input }}" aria-label="Aktion">
+                <label class="block text-sm text-gray-700">Aktion<select wire:model.live="bulkAction" class="mt-1 w-full {{ $input }}">
                     <option value="promote">Befördern</option><option value="honor">Ehrung eintragen</option>
                     <option value="function_add">Funktion zuweisen</option><option value="function_remove">Funktion entfernen</option>
-                </select>
+                </select></label>
                 @if($bulkAction === 'promote')
-                    <select wire:model="bulkStep" class="{{ $input }}" aria-label="Dienstgrad"><option value="">eine Stufe höher</option>@foreach($steps as $s => $label)<option value="{{ $s }}">auf {{ $label }}</option>@endforeach</select>
+                    <label class="block text-sm text-gray-700">Dienstgrad<select wire:model="bulkStep" class="mt-1 w-full {{ $input }}"><option value="">eine Stufe höher</option>@foreach($steps as $s => $label)<option value="{{ $s }}">auf {{ $label }}</option>@endforeach</select></label>
                 @elseif($bulkAction === 'honor')
-                    <select wire:model="bulkHonorType" class="{{ $input }}" aria-label="Ehrung"><option value="">– Ehrung wählen –</option>@foreach($honorTypes as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select>
-                    <input type="text" wire:model="bulkHonorTitle" maxlength="200" placeholder="oder frei benennen" class="{{ $input }}">
+                    <label class="block text-sm text-gray-700">Ehrung<select wire:model="bulkHonorType" class="mt-1 w-full {{ $input }}"><option value="">– Ehrung wählen –</option>@foreach($honorTypes as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach</select></label>
+                    <label class="block text-sm text-gray-700">oder frei benennen<input type="text" wire:model="bulkHonorTitle" maxlength="200" class="mt-1 w-full {{ $input }}"></label>
                 @else
-                    <select wire:model="bulkFunction" class="{{ $input }}" aria-label="Funktion"><option value="">– Funktion wählen –</option>@foreach($functions as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach</select>
+                    <label class="block text-sm text-gray-700">Funktion<select wire:model="bulkFunction" class="mt-1 w-full {{ $input }}"><option value="">– Funktion wählen –</option>@foreach($functions as $id => $label)<option value="{{ $id }}">{{ $label }}</option>@endforeach</select></label>
                 @endif
-                @if(in_array($bulkAction, ['promote', 'honor'], true))<input type="date" wire:model="bulkDate" class="{{ $input }}" aria-label="am">@endif
+                @if(in_array($bulkAction, ['promote', 'honor'], true))<label class="block text-sm text-gray-700">am<input type="date" wire:model="bulkDate" class="mt-1 w-full {{ $input }}"></label>@endif
                 <button type="button" wire:click="applyBulk" wire:confirm="Für {{ count($selected) }} Kameraden ausführen?\nDie Änderung wird bei allen Ausgewählten eingetragen." data-confirm-button="Für alle ausführen" class="rounded-lg bg-fw-navy px-4 py-2 text-sm font-semibold text-white">Ausführen</button>
                 <button type="button" wire:click="$set('selected', [])" class="py-2 text-sm text-gray-500 underline">Auswahl aufheben</button>
             </div>

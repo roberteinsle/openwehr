@@ -5,7 +5,7 @@
         <h1 class="text-xl font-bold text-gray-900">Anwesenheit</h1>
         <p class="text-sm text-gray-500">Nach einem Dienst schließt der Wehrführer (oder ein Stellvertreter) die Anwesenheit am Termin ab; die Liste geht per E-Mail mit CSV im Anhang an die Empfänger unten. Ohne Abschluss geht sie 24 Stunden nach dem Ende automatisch raus – ist dann noch keine Anwesenheit erfasst, bekommen die Abschließenden einmal eine Erinnerung statt einer leeren Liste.</p>
     </div>
-    @if($flash)<p class="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800">{{ $flash }}</p>@endif
+    <x-flash :text="$flash" />
 
     <fieldset class="space-y-2 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
         <legend class="text-sm font-semibold text-gray-900">Für welche Terminarten</legend>
