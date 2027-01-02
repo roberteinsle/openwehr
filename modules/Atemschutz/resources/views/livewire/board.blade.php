@@ -1,7 +1,7 @@
 @php($input = 'w-full rounded-lg border border-gray-300 px-3 py-2 text-base sm:text-sm focus:border-fw-red focus:ring-fw-red')
 @php($running = $operation->isRunning())
 @php($ms = fn ($t) => $t ? $t->getTimestampMs() : 'null')
-<div class="space-y-4" x-data="asAlarm({{ $warningCount }}, @js($running))" @if($running) wire:poll.5s @endif>
+<div class="space-y-4" data-own-connection x-data="asAlarm({{ $warningCount }}, @js($running))" @if($running) wire:poll.5s @endif>
     {{-- A new element per count: its x-init hands the count to the alarm. An Überwachung ended on another device needs no connection any more --}}
     <span hidden wire:key="alarm-{{ $warningCount }}-{{ (int) $running }}" x-init="count = {{ $warningCount }}; running = @js($running); if (! running) lost = false"></span>
 
