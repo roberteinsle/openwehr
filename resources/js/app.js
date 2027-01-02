@@ -3,6 +3,8 @@ import './confirm';
 import './overlay';
 import './waiting';
 import './flash';
+import './connection';
+import './uploads';
 import './camera-scanner';
 import './calendar';
 import './einsatz-map';
