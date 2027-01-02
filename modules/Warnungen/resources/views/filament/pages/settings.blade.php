@@ -69,7 +69,7 @@
                         </select>
                     </label>
                 </div>
-                <p class="wn-hint">Die Warnzellen-ID (9 Ziffern) steht in der Liste „cap_warncellids“ auf dwd.de unter Open Data: Gemeinden beginnen mit 8, Landkreise mit 1. Vorabinformationen des DWD und Warnungen unter der gewählten Stufe sehen nur Admins unten unter „Alle Meldungen“.</p>
+                <p class="wn-hint">Die Warnzellen-ID (9 Ziffern) steht in der Liste „cap_warncellids“ auf dwd.de unter Open Data: Gemeinden beginnen mit 8, Landkreise mit 1, geteilte oder zusammengefasste Landkreise mit 9. Die Gemeinde ist am genauesten. Vorabinformationen des DWD und Warnungen unter der gewählten Stufe sehen nur Admins unten unter „Alle Meldungen“.</p>
             </div>
         </x-filament::section>
 

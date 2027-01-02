@@ -8,7 +8,8 @@ use RuntimeException;
 
 /**
  * The DWD's weather warnings for one Warnzelle, from its open GeoServer (maps.dwd.de). Warnzellen of a
- * Gemeinde start with 8 (or 7 for parts), those of a Landkreis with 1. Only warnings that are in force
+ * Gemeinde start with 8 (or 7), those of a Landkreis with 1 and those of a divided or joined one with 9.
+ * The two layers name the Warnzelle differently and build IDENTIFIER differently (see externalId). Only warnings that are in force
  * or about to start ("Immediate") are shown to the Kameraden; advance information is kept for the admin only.
  */
 class DwdSource
@@ -30,7 +31,7 @@ class DwdSource
             'request' => 'GetFeature',
             'typeName' => self::layer($warncell),
             'outputFormat' => 'application/json',
-            'CQL_FILTER' => "WARNCELLID='".$warncell."'",
+            'CQL_FILTER' => (self::isDistrict($warncell) ? 'GC_WARNCELLID' : 'WARNCELLID')."='".$warncell."'",
         ]);
         $features = $response->json('features');
         if (! $response->successful() || ! is_array($features)) {
@@ -40,7 +41,7 @@ class DwdSource
         $warnings = [];
         foreach ($features as $feature) {
             $p = is_array($feature['properties'] ?? null) ? $feature['properties'] : [];
-            $id = (string) ($p['IDENTIFIER'] ?? '');
+            $id = self::externalId($warncell, $p);
             if ($id === '' || mb_strlen($id) > 200) {
                 continue;
             }
@@ -63,9 +64,31 @@ class DwdSource
         return $warnings;
     }
 
-    /** Gemeinde (8…, 7…) or Landkreis (1…) */
+    /**
+     * In the Gemeinden layer IDENTIFIER names one warning. In the Landkreise layer it names the whole
+     * bulletin: all warnings in Germany share it and the next bulletin brings a new one. There the
+     * warning is known by what stays the same: Warnzelle, kind, start and height.
+     *
+     * @param  array<string, mixed>  $p
+     */
+    private static function externalId(string $warncell, array $p): string
+    {
+        $identifier = (string) ($p['IDENTIFIER'] ?? '');
+        if ($identifier === '' || ! self::isDistrict($warncell)) {
+            return $identifier;
+        }
+
+        return implode('.', ['dwd.kreis', $warncell, $p['EC_II'] ?? $p['EVENT'] ?? '', $p['ONSET'] ?? '', (int) ($p['ALTITUDE'] ?? 0)]);
+    }
+
+    /** Landkreis (1…), part of one or several joined (9…) */
+    private static function isDistrict(string $warncell): bool
+    {
+        return in_array($warncell[0], ['1', '9'], true);
+    }
+
     public static function layer(string $warncell): string
     {
-        return str_starts_with($warncell, '1') ? 'dwd:Warnungen_Landkreise' : 'dwd:Warnungen_Gemeinden';
+        return self::isDistrict($warncell) ? 'dwd:Warnungen_Landkreise' : 'dwd:Warnungen_Gemeinden';
     }
 }
