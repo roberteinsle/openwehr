@@ -158,6 +158,34 @@ test('the DWD is shown only from Stufe 3 – directly and inside NINA – and NI
     Notification::assertSentToTimes($this->hanna, WarningNotification::class, 1);
 });
 
+test('DWD: a Landkreis keeps every warning of a bulletin, and the next bulletin makes no new ones', function (string $warncell) {
+    // All warnings in the Landkreise layer carry the IDENTIFIER of the bulletin
+    $feature = function (string $bulletin, string $code, string $severity, string $headline) use ($warncell): array {
+        $feature = dwdFeature($bulletin, $severity, $headline);
+        unset($feature['properties']['WARNCELLID']);
+        $feature['properties'] += ['GC_WARNCELLID' => (int) $warncell, 'EC_II' => $code, 'ALTITUDE' => 1968.50394];
+
+        return $feature;
+    };
+    $bulletin = fn (string $id) => ['features' => [
+        $feature($id, '53', 'Severe', 'Amtliche UNWETTERWARNUNG vor ORKANBÖEN'),
+        $feature($id, '22', 'Minor', 'Amtliche WARNUNG vor FROST'),
+    ]];
+    warnSettings(['dwd' => true, 'dwd_warncell' => $warncell]);
+    Http::fake(['maps.dwd.de/*' => Http::sequence()->push($bulletin('bulletin.1'))->push($bulletin('bulletin.2'))->push(['features' => []])]);
+
+    $this->service->scan();
+    Http::assertSent(fn ($request) => $request['typeName'] === 'dwd:Warnungen_Landkreise' && $request['CQL_FILTER'] === "GC_WARNCELLID='".$warncell."'");
+    expect(Warning::count())->toBe(2)->and(WarningService::current()->pluck('title')->all())->toBe(['Amtliche UNWETTERWARNUNG vor ORKANBÖEN']);
+
+    $this->service->scan();
+    expect(Warning::count())->toBe(2)->and(Warning::whereNotNull('ended_at')->count())->toBe(0);
+    Notification::assertSentToTimes($this->hanna, WarningNotification::class, 1);
+
+    $this->service->scan();
+    expect(Warning::whereNull('ended_at')->count())->toBe(0);
+})->with(['Landkreis' => '112345000', 'part of a Landkreis' => '912345001']);
+
 test('ODL: a value over the threshold opens a warning, a value below ends it', function () {
     warnSettings(['odl' => true, 'odl_kenn' => '012345678', 'odl_threshold' => '0,3', 'push' => 'functions', 'function_ids' => []]);
     Http::fake(['www.imis.bfs.de/*' => Http::sequence()->push(odlFeature(0.11))->push(odlFeature(0.42))->push(odlFeature(0.45))->push(odlFeature(0.12))]);
